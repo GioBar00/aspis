@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+import AspisCore
 import SwiftUI
 
 extension View {

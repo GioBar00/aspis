@@ -35,11 +35,15 @@ public actor SettingsSync {
 
     private let store: AspisStore
     private let cloud: any SettingsCloud
+    private let copyInterval: TimeInterval
     private var state: State
     /// The last work that was asked for. Each waits for the one before.
     private var newest: Task<Bool, any Error>?
 
-    public init(store: AspisStore, cloud: any SettingsCloud) {
+    /// - Parameter copyInterval: How old the last copy of the earlier settings has to be before a change from iCloud makes another.
+    ///   Devices in use change something many times a day, and only a few copies are kept.
+    public init(store: AspisStore, cloud: any SettingsCloud, copyInterval: TimeInterval = 24 * 60 * 60) {
+        self.copyInterval = copyInterval
         self.store = store
         self.cloud = cloud
         let data = try? Data(contentsOf: Self.stateURL(in: store.container))
@@ -197,6 +201,8 @@ public actor SettingsSync {
     /// - Parameter own: The settings `parts` was made from. What was changed since then stays.
     private func adopt(_ parts: [SyncedPart: SyncedValue], madeFrom own: AspisConfiguration) async throws -> Bool {
         let container = store.container
+        let age = EarlierSettings.all(in: container).first.map { -$0.date.timeIntervalSinceNow }
+        let keepsCopy = state.isJoining || age.map { $0 >= copyInterval } ?? true
         return try await store.mutateConfiguration { current in
             let before = current
             let latest = Dictionary(uniqueKeysWithValues: parts.map { part, value in
@@ -204,7 +210,7 @@ public actor SettingsSync {
             })
             let after = try SyncedPart.adopt(latest, in: before)
             guard after != before else { return false }
-            try EarlierSettings.keep(before, in: container)
+            if keepsCopy { try EarlierSettings.keep(before, in: container) }
             current = after
             return true
         }

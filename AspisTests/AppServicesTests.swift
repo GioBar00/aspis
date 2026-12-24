@@ -67,6 +67,19 @@ struct AppServicesTests {
         try await services.restoreBackup(backup)
         try await wait { services.settings.configuration.listStates["custom-one"]?.lastUpdatedAt != nil }
     }
+
+    @Test("Settings from another device leave a DNS Shield running that was turned on in the system's settings, and a reset stops it")
+    func shieldTurnedOnElsewhere() async throws {
+        var tunnel: (any DNSTunnelCoordinating)?
+        let services = makeServices { tunnel = $0.dnsTunnel }
+        await services.start()
+        try await tunnel?.start()
+        #expect(!services.settings.configuration.dnsShieldSettings.isEnabled)
+        await services.sync.didReceive()
+        #expect(await tunnel?.status() == .connected)
+        try await services.reset(.everything)
+        #expect(await tunnel?.status() == .disconnected)
+    }
 }
 
 extension JSONEncoder {

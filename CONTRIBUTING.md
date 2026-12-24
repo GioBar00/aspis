@@ -34,13 +34,13 @@ connection. `scripts/try-scenario.sh` starts one and takes a picture. A new stat
 - **Two variants**: `Config/Personal.xcconfig` and `Config/AppStore.xcconfig` say what each includes.
 - **Texts are in seven languages.** Give a new one an ID and add it to the catalogue in every language you can write, and say in the pull request which are
   missing.
-- **Corners, distances and colours have names** in `Aspis/Views/Parts/Design.swift`. Use the name, not the number.
+- **Corners, distances and colours have names** in `Aspis/Shared/Design.swift`. Use the name, not the number.
 - **When the compiled rules change**, a test fails. If you meant to change them, raise `RuleCompilerRevision.current` and copy the new fingerprint
   into the test, so that installed copies compile their rules again.
 - Write for people: say in `CHANGELOG.md` in a line what a user notices.
 
 **A new filter list** goes into `FilterListCatalog.all`. Check that its licence allows the use, and name it in `THIRD_PARTY_NOTICES.md` and in
-`Aspis/Views/Settings/HelpView.swift`.
+`Aspis/Features/Settings/Help/HelpView.swift`.
 
 **A new scriptlet** needs a case in `AuditedScriptlet` (`WebExtensionCompiler.swift`), its code in `WebExtension/page-scriptlets.js`, tests in
 `WebExtensionRuntimeTests`, and a run of `scripts/refresh-scriptlet-snapshot.sh`. Follow uBlock Origin's behaviour, but write it from the documentation, not

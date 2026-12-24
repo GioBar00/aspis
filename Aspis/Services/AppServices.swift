@@ -205,6 +205,7 @@ final class AppServices {
     func restoreBackup(_ data: Data) async throws {
         try await settings.restore(data)
         await useNewSettings()
+        await dnsShield.stopIfUnwanted()
     }
 
     /// Back to the defaults. For everything, sync goes off here first, or the other devices would lose their settings too.
@@ -215,9 +216,10 @@ final class AppServices {
         }
         try await settings.reset(reset)
         await useNewSettings()
+        await dnsShield.stopIfUnwanted()
     }
 
-    /// They came from another device and are stored already.
+    /// They came from another device and are stored already. Whether the DNS Shield is on belongs to each device, so it stays.
     private func takeOverSettings() async {
         await settings.reload()
         await useNewSettings()
@@ -227,7 +229,6 @@ final class AppServices {
         applyUpdatePolicy()
         await matchIconToTheme()
         await rules.build(tellsExtensions: true)
-        await dnsShield.stopIfUnwanted()
         Task { await rules.getMissingLists() } // Not waited for: a download can take long.
     }
 

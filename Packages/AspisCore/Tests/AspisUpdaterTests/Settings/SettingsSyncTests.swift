@@ -15,7 +15,7 @@ struct SettingsSyncTests {
         let store = makeTempStore()
         let sync: SettingsSync
 
-        init(_ cloud: FakeCloud) { sync = SettingsSync(store: store, cloud: cloud) }
+        init(_ cloud: FakeCloud, copyInterval: TimeInterval) { sync = SettingsSync(store: store, cloud: cloud, copyInterval: copyInterval) }
 
         func change(_ change: @escaping @Sendable (inout AspisConfiguration) -> Void) async throws {
             try await store.mutateConfiguration { change(&$0) }
@@ -26,8 +26,10 @@ struct SettingsSyncTests {
     }
 
     /// Two devices that are in sync.
-    private func twoDevices(_ start: @escaping @Sendable (inout AspisConfiguration) -> Void = { _ in }) async throws -> (Device, Device) {
-        let a = Device(cloud), b = Device(cloud)
+    private func twoDevices(
+        copyInterval: TimeInterval = 0, _ start: @escaping @Sendable (inout AspisConfiguration) -> Void = { _ in }
+    ) async throws -> (Device, Device) {
+        let a = Device(cloud, copyInterval: copyInterval), b = Device(cloud, copyInterval: copyInterval)
         try await a.change(start)
         for device in [a, b] {
             try await device.sync.setOn(true)
@@ -41,14 +43,14 @@ struct SettingsSyncTests {
 
     @Test("Nothing leaves the device while sync is off")
     func off() async throws {
-        let device = Device(cloud)
+        let device = Device(cloud, copyInterval: 0)
         #expect(try await !device.sync.sync())
         #expect(await cloud.calls == 0)
     }
 
     @Test("A new device takes the settings and brings along what was chosen on it")
     func joining() async throws {
-        let a = Device(cloud), b = Device(cloud)
+        let a = Device(cloud, copyInterval: 0), b = Device(cloud, copyInterval: 0)
         try await a.change {
             $0.interfaceSettings.theme = .bronze
             $0.customRulesText = "||a.example^"
@@ -91,7 +93,7 @@ struct SettingsSyncTests {
 
     @Test("Paused websites go only with their own switch")
     func websites() async throws {
-        let device = Device(cloud)
+        let device = Device(cloud, copyInterval: 0)
         try await device.change { $0.allowlistedDomains = ["private.example"] }
         try await device.sync.setOn(true)
         try await device.sync.sync()
@@ -234,6 +236,21 @@ struct SettingsSyncTests {
         try await b.sync.sync()
         try await a.sync.sync()
         #expect(await a.settings.customRulesText == "||6.example^")
+    }
+
+    @Test("Many changes from another device in one day use up one copy, so that older ones stay")
+    func copiesPerDay() async throws {
+        let (a, b) = try await twoDevices(copyInterval: 60 * 60)
+        try await b.change { $0.customRulesText = "||before.example^" }
+        for number in 1...3 {
+            try await a.change { $0.customSubscriptions = [CustomSubscription(id: "\(number)", name: "List", urlString: "https://lists.example/a.txt")] }
+            try await a.sync.sync()
+            try await b.sync.sync()
+        }
+        #expect(await b.settings.customSubscriptions.map(\.id) == ["3"])
+        #expect(b.earlier.count == 1)
+        #expect(try await b.store.importBackup(#require(b.earlier.first).backup()).customRulesText == "||before.example^")
+        #expect(b.earlier.count == 2) // Restoring always makes one.
     }
 
     @Test("Deleting the copy in iCloud turns sync off on every device, and each keeps its settings")

@@ -79,17 +79,3 @@ struct ExampleTexts: View {
         .padding(.vertical, 2)
     }
 }
-
-/// The label of a button that has a row of its own. iOS 18 keeps the title black while the button is disabled.
-struct RowButtonLabel: View {
-    let title: LocalizedStringResource
-    let systemImage: String
-    @Environment(\.isEnabled) private var isEnabled
-
-    var body: some View {
-        Label(title, systemImage: systemImage)
-            #if os(iOS)
-            .foregroundStyle(isEnabled ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-            #endif
-    }
-}
