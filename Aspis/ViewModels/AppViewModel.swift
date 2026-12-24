@@ -13,8 +13,10 @@ final class AppViewModel {
     let navigation: AppNavigation
     /// One for all windows, because an update may go on while the page that started it is gone.
     let protection: ProtectionViewModel
-    /// What the new version brings, once after an update.
-    var showsNews: Bool
+    /// What the new version brings, once after an update. Seen when someone closes it: Aspis also starts without a window.
+    var showsNews: Bool {
+        didSet { if !showsNews { services.memory.set(News.version, forKey: Self.newsKey) } }
+    }
     private static let newsKey = "aspis.lastNews"
 
     init(services: AppServices = .shared, navigation: AppNavigation = .shared) {
@@ -24,7 +26,7 @@ final class AppViewModel {
         // Whoever installs Aspis now has rules only later, and nothing is new to them.
         let isUpdate = services.settings.configuration.compilerRevision != nil
         showsNews = isUpdate && services.memory.string(forKey: Self.newsKey) != News.version
-        services.memory.set(News.version, forKey: Self.newsKey)
+        if !isUpdate { services.memory.set(News.version, forKey: Self.newsKey) }
     }
 
     var theme: AppTheme { services.settings.configuration.interfaceSettings.theme }
