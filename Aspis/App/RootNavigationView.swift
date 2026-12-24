@@ -28,15 +28,15 @@ struct RootNavigationView: View {
 
     private func screen(for section: AspisSection) -> some View {
         let services = model.services
-        return NavigationStack {
+        return Group {
             switch section {
-            case .home: HomeView(services: services, protection: model.protection)
-            case .websites: WebsitesView(services: services)
-            case .filters: FilterListsView(services: services)
-            case .dnsShield: DNSShieldView(services: services)
+            case .home: NavigationStack { HomeView(services: services, protection: model.protection) }
+            case .websites: NavigationStack { WebsitesView(services: services) }
+            case .filters: NavigationStack { FilterListsView(services: services) }
+            case .dnsShield: NavigationStack { DNSShieldView(services: services) }
             case .settings:
                 #if os(iOS)
-                SettingsView(services: services, navigation: navigation)
+                SettingsView(services: services, navigation: navigation) // With columns of its own.
                 #endif
             }
         }

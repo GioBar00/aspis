@@ -32,6 +32,9 @@ struct HelpSection: View {
             } label: {
                 Label(.creditsTitle, systemImage: "heart")
             }
+            #if os(iOS)
+            GitHubLink(isRow: true) // On the Mac it is below the sidebar.
+            #endif
         }
         .labelStyle(.themed)
     }

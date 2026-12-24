@@ -25,6 +25,9 @@ struct SettingsView: View {
     let services: AppServices
     let navigation: AppNavigation
     @State private var model: SettingsViewModel
+    @State private var columns = NavigationSplitViewVisibility.all
+    @State private var columnWhenNarrow = NavigationSplitViewColumn.sidebar
+    @Environment(\.horizontalSizeClass) private var width
 
     init(services: AppServices, navigation: AppNavigation) {
         self.services = services
@@ -32,7 +35,28 @@ struct SettingsView: View {
         _model = State(initialValue: SettingsViewModel(services))
     }
 
+    /// Beside each other where there is room, on iPad and an open iPhone Duo. Elsewhere the pages open on top of the list.
     var body: some View {
+        NavigationSplitView(columnVisibility: $columns, preferredCompactColumn: $columnWhenNarrow) {
+            list
+                .environment(\.isInColumn, hasGreyGroups)
+                .toolbar(removing: .sidebarToggle)
+                .navigationSplitViewColumnWidth(min: 340, ideal: 420, max: 480)
+        } detail: {
+            NavigationStack { updates }
+        }
+        .navigationSplitViewStyle(.balanced)
+    }
+
+    private var hasGreyGroups: Bool {
+        if #available(iOS 26, *) { width == .regular } else { false }
+    }
+
+    private var updates: some View {
+        page(.updateTitle) { UpdatesSection(services: services) }
+    }
+
+    private var list: some View {
         ScrollViewReader { proxy in
             Form {
                 ThemeSection(model: model)
@@ -42,7 +66,7 @@ struct SettingsView: View {
                             LabeledContent { Text(verbatim: model.addOnsSummary) } label: { Label(.addOnsTitle, systemImage: "puzzlepiece") }
                         }
                     }
-                    NavigationLink { page(.updateTitle) { UpdatesSection(services: services) } } label: {
+                    NavigationLink { updates } label: {
                         LabeledContent {
                             Text(model.updatesAutomatically ? .settingsAutomatic : .commonOff)
                         } label: { Label(.updateTitle, systemImage: "arrow.triangle.2.circlepath") }
@@ -92,9 +116,6 @@ struct SettingsView: View {
             }
         }
         .pageTitle(.tabSettings)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) { GitHubLink().labelStyle(.iconOnly) }
-        }
     }
 
     private func page(_ title: LocalizedStringResource, @ViewBuilder content: () -> some View) -> some View {
