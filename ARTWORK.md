@@ -13,6 +13,7 @@ other pictures in their place.
 | `Aspis/Assets.xcassets/aspis.symbolset/` | The logo as a symbol |
 | `WebExtension/icons/` | The icons of Aspis: Extra |
 | `scripts/dmg/background.tiff` | The picture in the Mac installer's window |
+| `.github/images/` | The pictures in the README |
 | `scripts/generate-app-icon.swift` | The script that contains the drawing of the icon |
 | `Aspis/ShieldLaurel.json` | The laurel on the moving shield. Without this file the shield is plain |
 

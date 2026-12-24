@@ -1,8 +1,31 @@
-<img src="Aspis/Assets.xcassets/IconPreview-Teal.imageset/teal-light.png" alt="" width="96">
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset=".github/images/header-still.webp">
+    <img src=".github/images/header.webp" alt="Ads, trackers and cookie banners rush onto a web page. Aspis steps in with its shield, and just the page is left." width="100%">
+  </picture>
+</p>
 
-# Aspis
+<h1 align="center">Aspis</h1>
 
-Aspis blocks ads and trackers in Safari on iPhone, iPad and Mac. The blocking happens on your device: no account, no statistics, no server of ours.
+<p align="center">
+  <strong>Blocks ads and trackers in Safari on iPhone, iPad and Mac.</strong><br>
+  Everything happens on your device: no account, no statistics, no server of ours.
+</p>
+
+<p align="center">
+  <a href="https://github.com/GioBar00/aspis/releases/latest">Download for Mac</a> ·
+  <a href="#get-it">Get it on iPhone</a> ·
+  <a href="https://aspis.barbiero.dev/privacy">Privacy</a> ·
+  <a href="CHANGELOG.md">What's new</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
+
+<p align="center">
+  <img src=".github/images/iphone-2-switches.webp" alt="Five pests. Five switches. Ads, trackers, dangerous websites, cookie banners and pop-ups." width="24%">
+  <img src=".github/images/iphone-3-websites.webp" alt="Site acting up? One tap in Safari turns Aspis off for that website." width="24%">
+  <img src=".github/images/iphone-4-privacy.webp" alt="We know nothing about you. The app's page about privacy." width="24%">
+  <img src=".github/images/iphone-5-colors.webp" alt="Pick your shield. Four colours, with matching app icons." width="24%">
+</p>
 
 ## What it does
 
@@ -11,16 +34,22 @@ Aspis blocks ads and trackers in Safari on iPhone, iPad and Mac. The blocking ha
 - **DNS Shield** blocks ad servers in other apps too. The App Store variant of the code has it only on the Mac.
 - **Add-ons for YouTube**, off until you turn them on: skip sponsored parts, show dislikes. They ask a public service about the video.
 - **Sync through your own iCloud**, off until you turn it on.
-- iOS and iPadOS 18, macOS 15 or later. Seven languages, English in its British and American spelling.
+- **Seven languages**: English, French, German, Italian, Japanese, Portuguese (Brazil) and Spanish.
 
 The app lists every connection it makes under Settings → Privacy. The [privacy policy](https://aspis.barbiero.dev/privacy) is online.
 
-## Status
+<p align="center">
+  <img src=".github/images/mac-2-apps.webp" alt="Other apps? One click. Aspis on the Mac with the switch Block Ads in Other Apps." width="80%">
+</p>
+
+## Get it
 
 Version 1.2.1, a hobby project. It is not in the App Store.
 
-- **Mac**: the image under [Releases](https://github.com/GioBar00/aspis/releases/latest) is signed and notarised. Drag Aspis into Applications and open it.
-- **iPhone and iPad**: the file there is not signed, so it does not install as it is. Build Aspis with your own team, as below.
+| | Needs | How |
+|---|---|---|
+| **Mac** | macOS 15 or later | Open the image under [Releases](https://github.com/GioBar00/aspis/releases/latest), which is signed and notarised, and drag Aspis into Applications |
+| **iPhone and iPad** | iOS or iPadOS 18 or later | [Build Aspis](#build-it) with your own team. The file under Releases is not signed, so it does not install as it is |
 
 ## Build it
 
