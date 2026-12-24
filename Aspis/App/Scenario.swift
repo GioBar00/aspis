@@ -47,15 +47,21 @@ enum Scenario: String, CaseIterable {
 
     @MainActor
     func dependencies() -> AppDependencies {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "Scenario", directoryHint: .isDirectory)
+        let suite = "aspis.scenario"
+        let memory = UserDefaults(suiteName: suite)!
+        memory.removePersistentDomain(forName: suite)
+        return dependencies(
+            in: FileManager.default.temporaryDirectory.appending(path: "Scenario", directoryHint: .isDirectory), memory: memory
+        )
+    }
+
+    /// For tests, which run at the same time and need a folder each.
+    @MainActor
+    func dependencies(in folder: URL, memory: UserDefaults) -> AppDependencies {
         try? FileManager.default.removeItem(at: folder)
         let container = AppGroupContainer(baseURL: folder)
         save(startingConfiguration, in: container)
         if self == .syncOn { turnSyncOn(in: container) }
-
-        let suite = "aspis.scenario"
-        let memory = UserDefaults(suiteName: suite)!
-        memory.removePersistentDomain(forName: suite)
 
         let store = AspisStore(container: container)
         return AppDependencies(

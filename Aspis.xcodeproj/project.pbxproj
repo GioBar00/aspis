@@ -35,6 +35,8 @@
 		A5E6BF92BD011153F42D82E9 /* AspisBlockerAds.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5CC65FE95DDBF82057ABE4D /* AspisBlockerAds.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A5F065C1A024BBAD251DC500 /* AspisTunnelRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = A5EEBE7D22EDCB56DDCB306D /* AspisTunnelRuntime */; };
 		A5F30EF28F6E61B5311946DA /* AspisExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = A5FE1121F7624DA4D98940E1 /* AspisExtensionKit */; };
+		A57E57000000000000000011 /* AspisDNS in Frameworks */ = {isa = PBXBuildFile; productRef = A57E57000000000000000021 /* AspisDNS */; };
+		A57E57000000000000000012 /* AspisCore in Frameworks */ = {isa = PBXBuildFile; productRef = A57E57000000000000000022 /* AspisCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -172,6 +174,8 @@
 		A5CF00040000000000000004 /* AppStore.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppStore.xcconfig; sourceTree = "<group>"; };
 		A5DP00020000000000000002 /* dev.barbiero.aspis.dns-proxy.systemextension */ = {isa = PBXFileReference; explicitFileType = "wrapper.system-extension"; includeInIndex = 0; path = "dev.barbiero.aspis.dns-proxy.systemextension"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A5F8B2E0734D87C9D7340FC7 /* AspisBlockerAnnoyances.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AspisBlockerAnnoyances.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A57E57000000000000000002 /* AspisTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AspisTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A57E57000000000000000003 /* Tests.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Tests.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -238,6 +242,14 @@
 			);
 			target = A57B22629FC300E4A8F1B960 /* AspisBlockerAds */;
 		};
+		A57E57000000000000000004 /* Exceptions for "Aspis" folder in "AspisTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				App/AspisApp.swift,
+				Info.plist,
+			);
+			target = A57E57000000000000000001 /* AspisTests */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -278,6 +290,7 @@
 			exceptions = (
 				A5907B5BF3F7FF4AC269BB48 /* Exceptions for "Aspis" folder in "Aspis" target */,
 				A5907B5BF3F7FF4AC269BB49 /* Exceptions for "Aspis" folder in "AspisAppStore" target */,
+				A57E57000000000000000004 /* Exceptions for "Aspis" folder in "AspisTests" target */,
 			);
 			path = Aspis;
 			sourceTree = "<group>";
@@ -315,6 +328,11 @@
 				snapshot,
 			);
 			path = WebExtension;
+			sourceTree = "<group>";
+		};
+		A57E57000000000000000005 /* AspisTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AspisTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -402,6 +420,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A57E57000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A57E57000000000000000011 /* AspisDNS in Frameworks */,
+				A57E57000000000000000012 /* AspisCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -418,6 +445,7 @@
 				A5568A6354DB58532528F6B1 /* AspisDNSTunnel.appex */,
 				A5DP00020000000000000002 /* dev.barbiero.aspis.dns-proxy.systemextension */,
 				A51098E5541A0E92DA9FB782 /* AspisWebExtension.appex */,
+				A57E57000000000000000002 /* AspisTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -452,6 +480,7 @@
 			isa = PBXGroup;
 			children = (
 				A58A41425289B9BDF190FC68 /* Aspis */,
+				A57E57000000000000000005 /* AspisTests */,
 				A5CF00100000000000000010 /* Config */,
 				A5145E8CF8479566FE9B2A39 /* Extensions */,
 				A5WE00010000000000000001 /* WebExtension */,
@@ -476,6 +505,7 @@
 				A5CF00000000000000000012 /* DNSTunnel.xcconfig */,
 				A5CF00000000000000000013 /* BlockerCustom.xcconfig */,
 				A5CF00000000000000000014 /* BlockerSecurity.xcconfig */,
+				A57E57000000000000000003 /* Tests.xcconfig */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -732,6 +762,31 @@
 			productReference = A5775DE3CF41BB11658F1210 /* AspisBlockerCustom.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		A57E57000000000000000001 /* AspisTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A57E57000000000000000030 /* Build configuration list for PBXNativeTarget "AspisTests" */;
+			buildPhases = (
+				A57E57000000000000000007 /* Sources */,
+				A57E57000000000000000006 /* Frameworks */,
+				A57E57000000000000000008 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A58A41425289B9BDF190FC68 /* Aspis */,
+				A57E57000000000000000005 /* AspisTests */,
+			);
+			name = AspisTests;
+			packageProductDependencies = (
+				A57E57000000000000000021 /* AspisDNS */,
+				A57E57000000000000000022 /* AspisCore */,
+			);
+			productName = AspisTests;
+			productReference = A57E57000000000000000002 /* AspisTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -759,6 +814,9 @@
 					};
 					A598EBA76F2D0BF09B714FEA = {
 						CreatedOnToolsVersion = 27.2;
+					};
+					A57E57000000000000000001 = {
+						CreatedOnToolsVersion = 27.3;
 					};
 					A5C67B101DC4C31A1ABEB0EB = {
 						CreatedOnToolsVersion = 27.2;
@@ -807,6 +865,7 @@
 				A5076F8559B7AE9F326F4637 /* AspisDNSTunnel */,
 				A5DP00100000000000000010 /* AspisDNSProxy */,
 				A55AB2BB533B200E9B9653EA /* AspisWebExtension */,
+				A57E57000000000000000001 /* AspisTests */,
 			);
 		};
 /* End PBXProject section */
@@ -883,6 +942,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A57E57000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -951,6 +1017,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A5FC12C1CB09E94FAB3F7D5C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A57E57000000000000000007 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -1363,6 +1436,34 @@
 			};
 			name = "Release-Personal";
 		};
+		A57E57000000000000000031 /* Debug-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A57E57000000000000000003 /* Tests.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-Personal";
+		};
+		A57E57000000000000000032 /* Release-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A57E57000000000000000003 /* Tests.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-Personal";
+		};
+		A57E57000000000000000033 /* Debug-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A57E57000000000000000003 /* Tests.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-AppStore";
+		};
+		A57E57000000000000000034 /* Release-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A57E57000000000000000003 /* Tests.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-AppStore";
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1487,6 +1588,17 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = "Release-Personal";
 		};
+		A57E57000000000000000030 /* Build configuration list for PBXNativeTarget "AspisTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A57E57000000000000000031 /* Debug-Personal */,
+				A57E57000000000000000032 /* Release-Personal */,
+				A57E57000000000000000033 /* Debug-AppStore */,
+				A57E57000000000000000034 /* Release-AppStore */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release-Personal";
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -1556,6 +1668,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
 			productName = AspisExtensionKit;
+		};
+		A57E57000000000000000021 /* AspisDNS */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisDNS;
+		};
+		A57E57000000000000000022 /* AspisCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

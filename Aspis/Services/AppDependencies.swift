@@ -9,19 +9,19 @@ import Foundation
 /// Everything outside the app that its services talk to: the disk, the network, Safari and the system. `AppServices` gets it
 /// once, so that a simulated device can take its place.
 struct AppDependencies {
-    let store: AspisStore
+    var store: AspisStore
     /// Small things the app remembers that are no settings.
-    let memory: UserDefaults
-    let http: any HTTPFetching
-    let safari: any SafariBlockerCoordinating
-    let dnsTunnel: any DNSTunnelCoordinating
-    let loginItem: any LoginItemCoordinating
-    let otherVPN: @Sendable () -> OtherVPN?
-    let dnsServiceAnswers: @Sendable (DNSUpstreamEndpoint) async -> Bool
-    let cloud: any SettingsCloud
-    let notifier: any Notifying
+    var memory: UserDefaults
+    var http: any HTTPFetching
+    var safari: any SafariBlockerCoordinating
+    var dnsTunnel: any DNSTunnelCoordinating
+    var loginItem: any LoginItemCoordinating
+    var otherVPN: @Sendable () -> OtherVPN?
+    var dnsServiceAnswers: @Sendable (DNSUpstreamEndpoint) async -> Bool
+    var cloud: any SettingsCloud
+    var notifier: any Notifying
     /// The domains the network gives its devices.
-    let networkDomains: @Sendable () -> [String]
+    var networkDomains: @Sendable () -> [String]
 
     @MainActor static var live: AppDependencies {
         let store = AspisStore()

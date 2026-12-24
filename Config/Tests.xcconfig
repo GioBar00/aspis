@@ -1,0 +1,9 @@
+// The tests of the app's services and view models. They contain the app's code themselves, so they start no app, need no
+// signature and cannot touch the settings of an installed Aspis.
+PRODUCT_BUNDLE_IDENTIFIER = dev.barbiero.aspis.tests
+SUPPORTED_PLATFORMS = macosx
+CODE_SIGNING_ALLOWED = NO
+ENABLE_APP_SANDBOX = NO
+SKIP_INSTALL = YES
+ASSETCATALOG_COMPILER_APPICON_NAME =
+ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES =

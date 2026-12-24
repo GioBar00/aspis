@@ -72,6 +72,9 @@ jobs:
       - name: Test the package
         if: ${{ !cancelled() }}
         run: swift test --package-path Packages/AspisCore
+      - name: Test the app's services and view models
+        if: ${{ !cancelled() }}
+        run: xcodebuild test -project Aspis.xcodeproj -scheme Aspis-Personal -destination 'platform=macOS' -quiet
       - name: Build and check Personal
         if: ${{ !cancelled() }}
         run: scripts/check-build.sh macos personal

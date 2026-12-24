@@ -22,13 +22,16 @@ final class ProtectionNoticeService {
     @ObservationIgnored private let settings: LiveSettings
     @ObservationIgnored private let notifier: any Notifying
     @ObservationIgnored private let memory: UserDefaults
+    /// Right after an update of Aspis, Safari may say "off" for a moment.
+    @ObservationIgnored private let patience: Duration
     @ObservationIgnored private var looking: Task<Void, Never>?
 
-    init(safari: SafariService, settings: LiveSettings, notifier: any Notifying, memory: UserDefaults) {
+    init(safari: SafariService, settings: LiveSettings, notifier: any Notifying, memory: UserDefaults, patience: Duration = .seconds(5)) {
         self.safari = safari
         self.settings = settings
         self.notifier = notifier
         self.memory = memory
+        self.patience = patience
         isOn = memory.bool(forKey: Self.onKey)
     }
 
@@ -63,9 +66,8 @@ final class ProtectionNoticeService {
     /// For the background, where the system stops Aspis as soon as it says that it is done.
     func finish() async { await looking?.value }
 
-    /// Right after an update of Aspis, Safari may say "off" for a moment.
     private func lookAgain() async {
-        try? await Task.sleep(for: .seconds(5))
+        try? await Task.sleep(for: patience)
         _ = await safari.monitor.check()
         guard !safari.switchesGoneOff.isEmpty else { return }
         memory.set(true, forKey: Self.toldKey)

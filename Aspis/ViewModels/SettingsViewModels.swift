@@ -276,8 +276,19 @@ final class AdvancedSettingsViewModel {
     let version = Bundle.main.versionAndBuild
     let edition = BuildFlavor.current == .appStore ? "App Store" : String(localized: .aboutEditionPersonal)
     let appGroup = ContentBlockerSlot.resolvedAppGroupIdentifier()
-    /// For a message about a fault. In English, for whoever reads it, and without websites, own rules or addresses of own lists.
+
     func copyDetails() {
+        #if os(macOS)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(details, forType: .string)
+        #else
+        UIPasteboard.general.string = details
+        #endif
+        services.settings.messages[.status] = String(localized: .aboutCopied)
+    }
+
+    /// For a message about a fault. In English, for whoever reads it, and without websites, own rules or addresses of own lists.
+    var details: String {
         let safari = services.safari
         let states = SafariSwitch.allCases.map { "\($0.rawValue)=\(Self.word(for: safari.monitor.switches?.states[$0]))" }
         let failed = configuration.listStates.values.filter { $0.lastError != nil && !$0.listID.hasPrefix("custom-") }.map(\.listID).sorted()
@@ -298,14 +309,7 @@ final class AdvancedSettingsViewModel {
             let isOn = configuration.dnsShieldSettings.isEnabled
             lines.append("DNS Shield: \(isOn ? "on" : "off"), \(services.dnsShield.status), \(configuration.dnsShieldSettings.upstreamPreset.rawValue)")
         }
-        let text = lines.joined(separator: "\n")
-        #if os(macOS)
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
-        #else
-        UIPasteboard.general.string = text
-        #endif
-        services.settings.messages[.status] = String(localized: .aboutCopied)
+        return lines.joined(separator: "\n")
     }
 
     private static func word(for state: SlotExtensionState?) -> String {
