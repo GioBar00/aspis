@@ -21,9 +21,12 @@ struct ThreatDrawing {
         let half = radius * 0.27 // Of the largest icon, which is the one that flies in from the right.
         let room = min(size.width - half - position.x, position.y, size.height - position.y) / (radius * 0.3)
         let opacity = place.opacity * min(1, max(0, room))
-        if opacity > 0 {
-            var layer = context
-            layer.opacity = opacity
+        drawSparks(in: context) // Below the icon, or they lie on it.
+        guard opacity > 0 else { return }
+        var faded = context
+        faded.opacity = opacity
+        // In a layer of its own, so that it fades as one thing and its parts do not shine through each other.
+        faded.drawLayer { layer in
             layer.translateBy(x: position.x, y: position.y)
             layer.rotate(by: .radians(place.rotation))
             let scale = radius * 0.2 * place.scale
@@ -31,7 +34,6 @@ struct ThreatDrawing {
             let gray: ShieldColor = isDark ? 0x8A8A92 : 0x9A9AA2
             drawIcon(in: layer, .color(Color(color.mixed(with: gray, place.gray))))
         }
-        drawSparks(in: context)
     }
 
     private var color: ShieldColor {
@@ -75,7 +77,10 @@ struct ThreatDrawing {
         switch threat.category {
         case .ads:
             context.fill(box(2.2, 1.44, 0.3), with: color)
-            context.draw(Text(verbatim: "AD").font(.system(size: 1.05, weight: .heavy)).foregroundStyle(.white), at: .zero)
+            // Large and made smaller: the system rounds the measures of a text one point high, and it was off the middle.
+            var text = context
+            text.scaleBy(x: 0.01, y: 0.01)
+            text.draw(Text(verbatim: "AD").font(.system(size: 105, weight: .heavy)).foregroundStyle(.white), at: .zero)
         case .trackers:
             context.fill(Path { path in
                 path.move(to: CGPoint(x: -1.1, y: 0))
