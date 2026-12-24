@@ -22,11 +22,15 @@ final class AppServices {
     let dnsShield: DNSShieldService
     let ruleHelper: RuleHelperService
     let sync: SyncService
+    let notice: ProtectionNoticeService
+    /// The domains the network gives its devices.
+    let networkDomains: @Sendable () -> [String]
     #if os(macOS)
     let loginItem: LoginItemService
     #endif
 
     private let store: AspisStore
+    private let notifier: any Notifying
     private let background: BackgroundRefreshCoordinator
     private var didStart = false
     private var isSwitchingBlocking = false
@@ -36,6 +40,8 @@ final class AppServices {
     init(_ dependencies: AppDependencies) {
         store = dependencies.store
         memory = dependencies.memory
+        notifier = dependencies.notifier
+        networkDomains = dependencies.networkDomains
         hasSharedFolder = !store.container.isUsingFallbackStorage
         let jobs = RuleJobs(
             store: store, updater: SmartListUpdater(store: store, httpClient: dependencies.http),
@@ -43,15 +49,19 @@ final class AppServices {
         )
         let settingsSync = SettingsSync(store: store, cloud: dependencies.cloud)
         let canSync = features.contains(.iCloudSync) && hasSharedFolder
-        background = BackgroundRefreshCoordinator(store: store, jobs: jobs) {
-            if canSync { _ = try? await settingsSync.sync() }
-        }
         // `start()` loads them properly, but only after the first screen is drawn.
         settings = LiveSettings(store: store, stored: store.configurationForFirstScreen()) { recovery in
             let lost = recovery.lostItems.map(\.localizedName).formatted(.list(type: .and))
             return lost.isEmpty ? String(localized: .repairComplete) : String(localized: .repairPartial(lost))
         }
         safari = SafariService(settings: settings, coordinator: dependencies.safari, memory: memory)
+        background = BackgroundRefreshCoordinator(
+            store: store, jobs: jobs,
+            willUpdate: { if canSync { _ = try? await settingsSync.sync() } },
+            didUpdate: { [safari] in await safari.checkSwitches() }
+        )
+        notice = ProtectionNoticeService(safari: safari, settings: settings, notifier: notifier, memory: memory)
+        safari.didCheck = { [notice] in await notice.look() }
         rules = RuleService(jobs: jobs, settings: settings, safari: safari)
         dnsShield = DNSShieldService(
             settings: settings, rules: rules, isIncluded: features.contains(.dnsShield), dependencies: dependencies
@@ -66,7 +76,10 @@ final class AppServices {
     }
 
     /// Once, before the app has finished launching.
-    static func registerBackgroundTasks() { shared.background.registerHandlers() }
+    static func registerWithSystem() {
+        shared.background.registerHandlers()
+        (shared.notifier as? SystemNotifier)?.listenForClicks()
+    }
 
     func applyUpdatePolicy() { background.applyPolicy(settings.configuration.updatePolicy) }
 
@@ -145,6 +158,14 @@ final class AppServices {
     /// The switch for all blocking. The rules stay as they are, and Safari gets none of them while it is off. The add-ons go on.
     func setBlocking(_ isOn: Bool) {
         settings.set { $0.isBlockingOn = isOn } then: { await self.applyBlocking() }
+    }
+
+    /// The same for Siri and Shortcuts, which wait until it is done. Returns what went wrong.
+    func switchBlocking(to isOn: Bool) async -> String? {
+        guard settings.configuration.isBlockingOn != isOn else { return nil }
+        settings.messages[.error] = nil
+        if await settings.save({ $0.isBlockingOn = isOn }) { await applyBlocking() }
+        return settings.messages[.error]
     }
 
     private func applyBlocking() async {

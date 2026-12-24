@@ -16,7 +16,7 @@ struct AspisApp: App {
     #endif
 
     init() {
-        AppServices.registerBackgroundTasks()
+        AppServices.registerWithSystem()
         Task { @MainActor in await AppServices.shared.start() }
     }
 
@@ -28,6 +28,7 @@ struct AspisApp: App {
             .defaultLaunchBehavior(.suppressed)
             .restorationBehavior(.disabled)
             .onChange(of: delegate.mainWindowRequests) { openMainWindow() }
+            .onChange(of: model.navigation.mainWindowRequests) { openMainWindow() }
             .onChange(of: model.navigation.settingsRequests) {
                 openWindow.settings()
             }
@@ -79,6 +80,7 @@ struct AspisApp: App {
             .onOpenURL { model.navigation.open($0) }
             .onChange(of: model.theme, initial: true) { _, theme in UIKitTheme.show(theme) }
             #endif
+            .sheet(isPresented: $model.showsNews) { WhatIsNewSheet().theme(model.theme) }
             .onChange(of: scenePhase) { _, phase in model.scenePhaseChanged(to: phase) }
     }
     #if os(macOS)

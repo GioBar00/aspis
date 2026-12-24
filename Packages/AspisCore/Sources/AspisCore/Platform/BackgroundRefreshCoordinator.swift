@@ -17,16 +17,19 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
     private let jobs: RuleJobs
     /// Before each update, so that it builds the rules from the newest settings.
     private let willUpdate: @Sendable () async -> Void
+    private let didUpdate: @Sendable () async -> Void
 
     #if os(macOS)
     private let lock = NSLock()
     private var macActivityScheduler: NSBackgroundActivityScheduler?
     #endif
 
-    public init(store: any AspisStoring, jobs: RuleJobs, willUpdate: @escaping @Sendable () async -> Void = {}) {
+    public init(store: any AspisStoring, jobs: RuleJobs, willUpdate: @escaping @Sendable () async -> Void = {},
+                didUpdate: @escaping @Sendable () async -> Void = {}) {
         self.store = store
         self.jobs = jobs
         self.willUpdate = willUpdate
+        self.didUpdate = didUpdate
     }
 
     /// Call once during app launch to register background task handlers.
@@ -156,6 +159,7 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
             if let error = update.error ?? update.build.error {
                 AspisLog.background.error("iOS background task failed: \(error, privacy: .public)")
             }
+            await didUpdate()
             // Re-schedule next run BEFORE completing the BGTask so iOS never suspends mid-reschedule
             await scheduleNext()
             lockedTask.complete(success: update.isComplete)

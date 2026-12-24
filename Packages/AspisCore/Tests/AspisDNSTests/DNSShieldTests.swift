@@ -599,6 +599,13 @@ struct PlainDNSTests {
         #expect(start.duration(to: .now) < .seconds(10)) // The timeout is 0.3 s; this only rules out waiting on.
     }
 
+    @Test("The network's own domains are names to look up, or there are none")
+    func searchDomains() {
+        for domain in NetworkDNS.searchDomains() {
+            #expect(!domain.isEmpty && domain != "local" && domain == domain.lowercased() && !domain.contains(where: \.isWhitespace))
+        }
+    }
+
     @Test("Finds the network's servers and the interface that leads to one")
     func system() {
         for server in NetworkDNS.systemServers() {

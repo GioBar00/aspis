@@ -44,6 +44,7 @@ struct SettingsView: View {
                             if model.hasSync { Text(model.syncsSettings ? .commonOn : .commonOff) }
                         } label: { Label(model.backupTitle, systemImage: model.hasSync ? "icloud" : "externaldrive") }
                     }
+                    Toggle(isOn: $model.tellsWhenProtectionStops) { Label(.noticeToggle, systemImage: "bell") }
                     LanguageRow(language: model.language)
                 } header: {
                     Text(.settingsGeneral)
@@ -324,13 +325,18 @@ struct DiagnosticsSections: View {
     init(services: AppServices) { _model = State(initialValue: AdvancedSettingsViewModel(services)) }
 
     var body: some View {
-        Section(.commonAspis) {
+        Section {
             LabeledContent(.aboutVersion, value: model.version)
             LabeledContent(.aboutEdition, value: model.edition)
             LabeledContent(.aboutAppGroup, value: model.appGroup)
             if model.isUnsigned {
                 Notice(.aboutUnsigned)
             }
+            Button(.aboutCopy, systemImage: "doc.on.doc", action: model.copyDetails)
+        } header: {
+            Text(.commonAspis)
+        } footer: {
+            Text(.aboutCopyHelp)
         }
         Section(.aboutBuild) {
             if let report = model.report {

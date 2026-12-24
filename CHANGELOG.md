@@ -10,6 +10,10 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - Fixed: the privacy page in the app says that Aspis: Extra sends something for each add-on that is on, not only for Skip Sponsors.
 - Fixed: the connections Aspis shows to Little Snitch name HaGeZi's list.
 - **Sync your settings with iCloud**, if you turn it on. Paused websites have a switch of their own, and earlier settings can be brought back.
+- **A notification when protection stops**, if you turn it on: when Safari has switched off a part of Aspis. There are no others.
+- **Turn Aspis on and off** with Siri and in the Shortcuts app. **What Is New** is shown once after an update, and stays in the settings.
+- In Advanced Mode, **Use My Own Rules and Lists** shows quickly whether one of them breaks a website, technical details can be copied for a message
+  about a fault, and Aspis suggests the domain of your home or company network.
 - **Cancel an update** that takes long, and see how far it is. Slow connections get more time, and changes no longer wait for a running update.
 - **Tidier pages**: the Ads tile uses its whole row, setup names the switches that are still off, and Your Rules can discard changes.
 - **Clearer texts**: warnings now call blocking in other apps by the name of its switch, and less is written in technical words.

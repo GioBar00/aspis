@@ -110,6 +110,7 @@ struct SettingsWindow: View {
                 case .general, .addOns:
                     ThemeSection(model: model)
                     UpdatesSection(services: services)
+                    Section { Toggle(.noticeToggle, isOn: $model.tellsWhenProtectionStops) }
                     Section { LanguageRow(language: model.language) } footer: { Text(.settingsLanguageWhereMac) }
                 case .backup:
                     if model.hasSync { SyncSection(services: services) }

@@ -11,7 +11,7 @@ import Foundation
 /// switch is on, and nobody can make a download fail when they want to. Only in Debug builds (`scripts/check-build.sh`
 /// checks that). `scripts/try-scenario.sh` starts one:
 ///
-///     -AspisScenario allOn|setupNeeded|safariSilent|updateFails|updateSlow|syncOn
+///     -AspisScenario allOn|setupNeeded|safariSilent|updateFails|updateSlow|syncOn|updated|switchOff
 ///     -AspisPage websites -AspisAdvanced YES      (both optional)
 ///
 /// It starts from the same state each time, in a folder of its own, and never touches the real settings or the network.
@@ -28,6 +28,10 @@ enum Scenario: String, CaseIterable {
     case updateSlow
     /// Everything works, and settings of another device wait in iCloud: another colour and a paused website more.
     case syncOn
+    /// Aspis has just been updated, and says what is new.
+    case updated
+    /// Safari switched one of the switches off.
+    case switchOff
 
     static let current = UserDefaults.standard.string(forKey: "AspisScenario").map { name in
         guard let scenario = Scenario(rawValue: name) else {
@@ -56,20 +60,32 @@ enum Scenario: String, CaseIterable {
             store: store,
             memory: memory,
             http: SimulatedServer(isReachable: self != .updateFails, delay: self == .updateSlow ? .seconds(6) : .milliseconds(200)),
-            safari: SimulatedSafari(store: store, answers: self != .safariSilent, turnedOn: self == .setupNeeded ? [] : SafariSwitch.allCases),
+            safari: SimulatedSafari(store: store, answers: self != .safariSilent, turnedOn: turnedOn),
             dnsTunnel: SimulatedDNSTunnel(store: store),
             loginItem: SimulatedLoginItem(),
             otherVPN: { nil },
             dnsServiceAnswers: { _ in true },
-            cloud: SimulatedCloud(isReachable: self != .updateFails, hasOtherDevice: self == .syncOn)
+            cloud: SimulatedCloud(isReachable: self != .updateFails, hasOtherDevice: self == .syncOn),
+            notifier: SimulatedNotifier(),
+            networkDomains: { ["home.example"] }
         )
+    }
+
+    private var turnedOn: [SafariSwitch] {
+        switch self {
+        case .setupNeeded: []
+        case .switchOff: SafariSwitch.allCases.filter { $0 != .extra }
+        default: SafariSwitch.allCases
+        }
     }
 
     private var startingConfiguration: AspisConfiguration {
         var configuration = AspisConfiguration()
+        if self == .updated { configuration.compilerRevision = 1 }
         configuration.interfaceSettings.isAdvanced = UserDefaults.standard.bool(forKey: "AspisAdvanced")
         guard self != .setupNeeded else { return configuration }
         configuration.allowlistedDomains = ["example.com", "example.org"]
+        configuration.customRulesText = "example.com##.promo"
         let updatedAt = Date.now.addingTimeInterval(self == .updateFails ? -3 * 86_400 : -3_600)
         configuration.updatePolicy.lastSuccessfulSyncAt = updatedAt
         // Not due, or an update would start by itself and change what is on the screen.
@@ -248,6 +264,13 @@ private actor SimulatedCloud: SettingsCloud {
         place?[part] = CloudCopy(data: data, version: Data(UUID().uuidString.utf8))
         return true
     }
+}
+
+/// Always allowed, and shows nothing.
+private struct SimulatedNotifier: Notifying {
+    func requestPermission() async -> Bool { true }
+    func show(title: String, text: String) async {}
+    func remove() {}
 }
 
 /// Only the Mac has one.

@@ -45,11 +45,29 @@ struct NetworkDomainsView: View {
             } footer: {
                 Text(.dnsNetworkDomainsHelp)
             }
+            if !model.suggestions.isEmpty {
+                Section(.dnsNetworkDomainsFound) {
+                    ForEach(model.suggestions, id: \.self) { domain in
+                        LabeledContent {
+                            Button(.commonAdd) {
+                                Task {
+                                    _ = await model.addNetworkDomain(domain)
+                                    model.lookForSuggestions()
+                                }
+                            }
+                            .buttonStyle(.row)
+                        } label: {
+                            Label(domain, systemImage: "wifi").labelStyle(.themed)
+                        }
+                    }
+                }
+            }
             DomainList(title: .dnsNetworkDomainsList, systemImage: "house", domains: model.network) {
                 await model.removeNetworkDomain($0)
             }
         }
         .subpageTitle(.dnsNetworkDomainsTitle)
+        .onAppear(perform: model.lookForSuggestions)
     }
 }
 

@@ -17,6 +17,13 @@ struct HelpSection: View {
                 Label(.helpTitle, systemImage: "questionmark.circle")
             }
             NavigationLink {
+                WhatIsNewView()
+                    .navigationTitle(.newsRow)
+                    .inlineTitle()
+            } label: {
+                Label(.newsRow, systemImage: "sparkles")
+            }
+            NavigationLink {
                 PrivacyView(features: features)
             } label: {
                 Label(.privacyTitle, systemImage: "hand.raised")

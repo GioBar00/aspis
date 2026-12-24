@@ -68,6 +68,7 @@ private extension AspisConfiguration {
         var known = Set(customRulesText.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) })
         let added = rules.filter { known.insert($0).inserted }
         guard !added.isEmpty else { return }
+        usesOwnRules = true // Whoever adds a rule wants it to work.
         if !customRulesText.isEmpty, !customRulesText.hasSuffix("\n") { customRulesText += "\n" }
         customRulesText += added.joined(separator: "\n")
     }

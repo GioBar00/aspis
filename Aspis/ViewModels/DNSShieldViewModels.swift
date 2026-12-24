@@ -184,6 +184,12 @@ final class DNSDomainsViewModel {
     var blocked: [String] { settings.customBlockedDomains }
     var allowed: [String] { settings.customAllowedDomains }
     var network: [String] { settings.networkDNSDomains }
+    /// What this network calls itself, if that is not in the list yet.
+    private(set) var suggestions: [String] = []
+
+    func lookForSuggestions() {
+        suggestions = services.networkDomains().compactMap(DNSShieldService.domain).filter { !network.contains($0) }
+    }
 
     /// Returns what is wrong with the text, or nothing.
     func add(_ text: String, isBlocked: Bool) async -> String? {

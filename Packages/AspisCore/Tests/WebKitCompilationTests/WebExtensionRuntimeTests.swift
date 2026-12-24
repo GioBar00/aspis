@@ -836,6 +836,16 @@ struct WebExtensionRuntimeTests {
         let customRules = try JSONDecoder().decode([SafariContentBlockerRule].self, from: try Data(contentsOf: customURL))
         #expect(customRules.contains { $0.action.selector?.contains(".sticky-ad") == true })
 
+        // Hiding a part while the own rules rest turns them on again, with those from before.
+        _ = try await store.mutateConfiguration { $0.usesOwnRules = false }
+        _ = try await SmartListUpdater(store: store, catalog: []).compileLocal()
+        #expect(try !String(contentsOf: customURL, encoding: .utf8).contains(".sticky-ad"))
+        let addedWhileOff = try await invoke(["action": "addCustomRule", "rule": "example.com##.late-ad", "hostname": "example.com"])
+        #expect((addedWhileOff["ok"] as? Bool) == true)
+        #expect(await store.loadConfiguration().usesOwnRules)
+        let allOwn = try String(contentsOf: customURL, encoding: .utf8)
+        #expect(allOwn.contains(".sticky-ad") && allOwn.contains(".late-ad"))
+
         // Reject wildcards, bare tags, scriptlets, CR injection, and cross-domain rules from Web Extension
         for badMsg: [String: String] in [
             ["action": "addCustomRule", "rule": "   "],

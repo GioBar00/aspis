@@ -84,7 +84,7 @@ public actor SmartListUpdater {
               config.updatePolicy.backgroundRefreshEnabled
         else { return false }
         let ids = catalog.map(\.id).filter(config.enabledListIDs.contains)
-            + config.customSubscriptions.filter { $0.isEnabled && $0.url != nil }.map { "custom-\($0.id)" }
+            + config.activeSubscriptions.filter { $0.url != nil }.map { "custom-\($0.id)" }
         return ids.contains { id in
             guard let state = config.listStates[id] else { return true }
             return !state.isFresh(at: now) && !state.isInFailureBackoff(at: now)
@@ -146,7 +146,7 @@ public actor SmartListUpdater {
                 defaultIntervalSeconds: TimeInterval($0.defaultRefreshIntervalHours * 3_600),
                 isBuiltIn: true
             )
-        } + initialConfig.customSubscriptions.filter(\.isEnabled).compactMap { custom in
+        } + initialConfig.activeSubscriptions.compactMap { custom in
             custom.url.map {
                 FetchTarget(
                     id: "custom-\(custom.id)",
@@ -569,7 +569,7 @@ public actor SmartListUpdater {
         }
 
         // 2. Enabled custom subscriptions
-        for custom in config.customSubscriptions where custom.isEnabled {
+        for custom in config.activeSubscriptions {
             let key = "custom-\(custom.id)"
             if let text = await store.loadRawFilterList(listID: key) {
                 texts.append((text, key, custom.slot))
@@ -577,7 +577,7 @@ public actor SmartListUpdater {
         }
 
         // 3. The user's own uBO rules, in the Custom slot
-        let trimmedCustom = config.customRulesText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedCustom = config.activeRulesText
         if !trimmedCustom.isEmpty {
             texts.append((trimmedCustom, "user-custom-rules", .custom))
         }

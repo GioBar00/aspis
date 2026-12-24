@@ -246,6 +246,32 @@ struct StoredStateTests {
         #expect(try await !updater.needsLocalCompile())
     }
 
+    @Test("Own rules and lists can rest, without being lost and without a compile because the switch exists")
+    func ownRulesRest() async throws {
+        let (updater, store) = try await makeSyncedInstall()
+        let before = await store.loadConfiguration()
+        let customURL = await store.compiledSlotURL(for: .custom)
+        func blocksMine() throws -> Bool { try String(contentsOf: customURL, encoding: .utf8).contains("mine\\\\.example") }
+        #expect(try blocksMine())
+
+        _ = try await store.mutateConfiguration { $0.usesOwnRules = false }
+        #expect(try await updater.needsLocalCompile())
+        _ = try await updater.compileLocal()
+        #expect(try !blocksMine())
+        let resting = await store.loadConfiguration()
+        #expect(resting.customRulesText == before.customRulesText)
+        #expect(resting.customSubscriptions == before.customSubscriptions)
+
+        // Neither a backup nor another device brings it.
+        let backup = try JSONEncoder().encode(AspisBackup(from: resting))
+        #expect(!String(decoding: backup, as: UTF8.self).contains("usesOwnRules"))
+
+        _ = try await store.mutateConfiguration { $0.usesOwnRules = true }
+        #expect(await store.loadConfiguration().ruleChoicesFingerprint == before.ruleChoicesFingerprint)
+        _ = try await updater.compileLocal()
+        #expect(try blocksMine())
+    }
+
     @Test("A config.json from before the split keeps the user's data and drops the old state")
     func configurationFromEarlierVersion() async throws {
         let store = makeTempStore()

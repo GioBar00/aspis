@@ -31,6 +31,14 @@ struct FilterListsView: View {
             }
             .labelStyle(.themed)
 
+            if model.hasOwnRules {
+                Section {
+                    Toggle(.rulesUseOwn, isOn: $model.usesOwnRules)
+                } footer: {
+                    Text(.rulesUseOwnHelp)
+                }
+            }
+
             ForEach(model.groups) { group in
                 Section {
                     ForEach(group.lists) { BuiltInListRow(list: $0, model: model) }

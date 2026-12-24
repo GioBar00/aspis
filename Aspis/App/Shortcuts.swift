@@ -65,6 +65,34 @@ struct ResumeWebsiteIntent: AppIntent {
     }
 }
 
+struct TurnOnIntent: AppIntent {
+    static let title = LocalizedStringResource("intent.on.title", defaultValue: "Turn On Blocking")
+    static let description = IntentDescription(
+        LocalizedStringResource("intent.on.description", defaultValue: "Turns on everything Aspis blocks.")
+    )
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let services = AppServices.shared
+        try await services.runForShortcut { await services.switchBlocking(to: true) }
+        return .result(dialog: IntentDialog(.intentOnDone))
+    }
+}
+
+struct TurnOffIntent: AppIntent {
+    static let title = LocalizedStringResource("intent.off.title", defaultValue: "Turn Off Blocking")
+    static let description = IntentDescription(
+        LocalizedStringResource("intent.off.description", defaultValue: "Turns off everything Aspis blocks, until you turn it on again.")
+    )
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let services = AppServices.shared
+        try await services.runForShortcut { await services.switchBlocking(to: false) }
+        return .result(dialog: IntentDialog(.intentOffDone))
+    }
+}
+
 struct UpdateRulesIntent: AppIntent {
     static let title = LocalizedStringResource("intent.update.title", defaultValue: "Update Rules")
     static let description = IntentDescription(
@@ -97,6 +125,18 @@ struct AspisShortcuts: AppShortcutsProvider {
             phrases: ["Resume \(.applicationName) on a website", "Resume \(.applicationName)"],
             shortTitle: LocalizedStringResource("intent.resume.title", defaultValue: "Resume on a Website"),
             systemImageName: "play.circle"
+        )
+        AppShortcut(
+            intent: TurnOnIntent(),
+            phrases: ["Turn on \(.applicationName)"],
+            shortTitle: LocalizedStringResource("intent.on.title", defaultValue: "Turn On Blocking"),
+            systemImageName: "checkmark.shield"
+        )
+        AppShortcut(
+            intent: TurnOffIntent(),
+            phrases: ["Turn off \(.applicationName)"],
+            shortTitle: LocalizedStringResource("intent.off.title", defaultValue: "Turn Off Blocking"),
+            systemImageName: "shield.slash"
         )
         AppShortcut(
             intent: UpdateRulesIntent(),

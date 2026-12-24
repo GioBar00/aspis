@@ -50,6 +50,17 @@ final class FilterListsViewModel {
 
     // MARK: - The state of a list
 
+    /// Without any, the switch for them would do nothing.
+    var hasOwnRules: Bool {
+        let configuration = services.settings.configuration
+        return !configuration.usesOwnRules || !configuration.customRulesText.isEmpty || !configuration.customSubscriptions.isEmpty
+    }
+
+    var usesOwnRules: Bool {
+        get { services.settings.configuration.usesOwnRules }
+        set { services.rules.setLists(isOn: newValue) { $0.usesOwnRules = newValue } }
+    }
+
     enum ListState { case failed(String), updated(Date, size: String), builtIn, notDownloaded }
 
     func state(of list: BuiltInFilterList) -> ListState { state(of: list.id) ?? (list.bundledFallbackName == nil ? .notDownloaded : .builtIn) }

@@ -364,7 +364,9 @@ public actor WebExtensionNativeMessageHandler {
             return ["ok": false, "refused": true, "error": reason]
         }
 
-        try await store.mutateConfiguration { config in
+        let usedOwnRules = try await store.mutateConfiguration { config -> Bool in
+            let usedOwnRules = config.usesOwnRules
+            config.usesOwnRules = true // Whoever hides a part wants it gone.
             let existingLines = Set(
                 config.customRulesText
                     .split(whereSeparator: \.isNewline)
@@ -376,9 +378,12 @@ public actor WebExtensionNativeMessageHandler {
                 }
                 config.customRulesText += trimmed
             }
+            return usedOwnRules
         }
 
-        let changedSlots = try await patchCustomRuleIncrementallyOrCompile(ruleText: trimmed)
+        let changedSlots = usedOwnRules
+            ? try await patchCustomRuleIncrementallyOrCompile(ruleText: trimmed)
+            : try await updater.compileLocal().changedSlots
         return ["ok": true, "reloadFailed": await reloadInSafari(changedSlots) == false, "rule": trimmed]
     }
 
