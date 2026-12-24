@@ -185,6 +185,6 @@ public enum DNSUpstreamProbe {
               let reply = try? await resolver.resolve(queryPacket: query, endpoint: endpoint),
               DNSWireCodec.validateUpstreamResponse(reply, for: question)
         else { return false }
-        return reply[reply.startIndex + 3] & 0x0F == 0
+        return DNSWireCodec.responseCode(of: reply) == 0
     }
 }

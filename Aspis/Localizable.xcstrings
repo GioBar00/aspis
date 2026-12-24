@@ -1,6 +1,53 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "dns.other_vpn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anderes VPN scheint an zu sein. Wenn du das hier einschaltest, geht es vielleicht aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another VPN seems to be on. Turning this on may turn it off."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parece que hay otra VPN activada. Si activas esto, puede que se desactive."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un autre VPN semble activé. Activer ceci peut le désactiver."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sembra che sia attiva un'altra VPN. Attivando questa opzione potrebbe disattivarsi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかのVPNがオンになっているようです。これをオンにすると、そのVPNはオフになる可能性があります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parece que outra VPN está ativada. Ativar isto pode desativá-la."
+          }
+        }
+      }
+    },
     "Pause Aspis on ${website}" : {
       "comment" : "Apple looks this up by its English text, so it has no ID.",
       "extractionState" : "manual",
@@ -7983,43 +8030,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tailscale ist an. iOS erlaubt nur ein VPN gleichzeitig, deshalb schaltet das hier Tailscale aus."
+            "value" : "Tailscale ist an. Wenn du das hier einschaltest, geht Tailscale wahrscheinlich aus, denn iOS lässt meist nur ein solches VPN gleichzeitig laufen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tailscale is on. iOS allows one VPN at a time, so this turns Tailscale off."
+            "value" : "Tailscale is on. Turning this on will probably turn Tailscale off, because iOS usually runs only one such VPN at a time."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tailscale está activado. iOS solo permite una VPN a la vez, así que esto desactiva Tailscale."
+            "value" : "Tailscale está activado. Si activas esto, Tailscale probablemente se desactivará, porque iOS suele permitir solo una VPN de este tipo a la vez."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tailscale est activé. iOS n’autorise qu’un VPN à la fois, ceci désactive donc Tailscale."
+            "value" : "Tailscale est activé. Activer ceci désactivera probablement Tailscale, car iOS n’autorise en général qu’un seul VPN de ce type à la fois."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tailscale è attiva. iOS consente una sola VPN alla volta, quindi questo disattiva Tailscale."
+            "value" : "Tailscale è attiva. Attivando questa opzione probabilmente Tailscale si disattiverà, perché iOS di solito consente una sola VPN di questo tipo alla volta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tailscaleがオンです。iOSでは同時に1つのVPNしか使えないため、これをオンにするとTailscaleはオフになります。"
+            "value" : "Tailscaleがオンです。iOSでは通常、この種類のVPNは同時に1つしか使えないため、これをオンにするとTailscaleはオフになる可能性があります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Tailscale está ativado. O iOS permite só uma VPN por vez, então isto desativa o Tailscale."
+            "value" : "O Tailscale está ativado. Ativar isto provavelmente desativará o Tailscale, porque o iOS costuma permitir só uma VPN desse tipo por vez."
           }
         }
       }
@@ -11633,43 +11680,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einige der Filterlisten dafür sind aus."
+            "value" : "Teilweise an. Tippe, um alles einzuschalten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Some of its filter lists are off."
+            "value" : "Partly on. Tap to turn all of it on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Algunas de sus listas de filtros están desactivadas."
+            "value" : "Activado en parte. Toca para activarlo todo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Certaines de ses listes de filtres sont désactivées."
+            "value" : "En partie activé. Touchez pour tout activer."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alcune delle sue liste di filtri sono disattivate."
+            "value" : "Attivo in parte. Tocca per attivare tutto."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一部のフィルタリストがオフです。"
+            "value" : "一部がオンです。タップするとすべてオンになります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Algumas das listas de filtros disto estão desativadas."
+            "value" : "Ativado em parte. Toque para ativar tudo."
           }
         }
       }
@@ -18456,6 +18503,100 @@
         }
       }
     },
+    "update.cellular" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobile Daten verwenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Cellular Data"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar datos móviles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser les données cellulaires"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa dati cellulare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モバイルデータ通信を使う"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar Dados Celulares"
+          }
+        }
+      }
+    },
+    "update.cellular.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ist das aus, warten automatische Aktualisierungen auf ein WLAN. „Jetzt aktualisieren“ geht immer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When this is off, automatic updates wait for Wi-Fi. Update Now always works."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si está desactivado, las actualizaciones automáticas esperan a una red Wi-Fi. «Actualizar ahora» funciona siempre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si cette option est désactivée, les mises à jour automatiques attendent le Wi-Fi. « Mettre à jour » fonctionne toujours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se è disattivato, gli aggiornamenti automatici aspettano il Wi-Fi. Aggiorna ora funziona sempre."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフの場合、自動アップデートはWi-Fiに接続するまで待ちます。「今すぐアップデート」はいつでも使えます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se estiver desativado, as atualizações automáticas esperam pelo Wi-Fi. Atualizar agora sempre funciona."
+          }
+        }
+      }
+    },
     "update.done" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19485,53 +19626,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atualizações"
-          }
-        }
-      }
-    },
-    "update.wifi" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WLAN bevorzugen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prefer Wi-Fi"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preferir Wi-Fi"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Préférer le Wi-Fi"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preferisci il Wi-Fi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wi-Fiを優先"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preferir Wi-Fi"
           }
         }
       }

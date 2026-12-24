@@ -33,13 +33,13 @@ struct ListDownloadTests {
         let client = StubWebServer.makeClient()
 
         let first = try await client.fetch(
-            url: URL(string: url)!, etag: nil, lastModified: nil, allowExpensiveNetwork: true
+            url: URL(string: url)!, etag: nil, lastModified: nil, networks: .all
         )
         #expect(first.statusCode == 200)
         #expect(first.etag == "\"v1\"")
 
         let second = try await client.fetch(
-            url: URL(string: url)!, etag: first.etag, lastModified: nil, allowExpensiveNetwork: true
+            url: URL(string: url)!, etag: first.etag, lastModified: nil, networks: .all
         )
         #expect(second.statusCode == 304)
         #expect(second.data.isEmpty)
@@ -54,10 +54,10 @@ struct ListDownloadTests {
         StubWebServer.serve("", status: 304, at: unrequested.absoluteString)
 
         await #expect(throws: HTTPClientError.tooManyRedirects) {
-            try await client.fetch(url: redirect, etag: nil, lastModified: nil, allowExpensiveNetwork: true)
+            try await client.fetch(url: redirect, etag: nil, lastModified: nil, networks: .all)
         }
         await #expect(throws: HTTPClientError.unexpectedStatus(304)) {
-            try await client.fetch(url: unrequested, etag: nil, lastModified: nil, allowExpensiveNetwork: true)
+            try await client.fetch(url: unrequested, etag: nil, lastModified: nil, networks: .all)
         }
     }
 
@@ -69,10 +69,10 @@ struct ListDownloadTests {
         StubWebServer.serve(rules(30, prefix: "mirror"), etag: "\"m1\"", at: mirror)
         let (updater, store) = try await makeUpdater([makeList("stable", urls: [primary, mirror])])
 
-        _ = try await updater.syncAndCompile(forceNetworkCheck: true, now: start)
+        _ = try await updater.syncAndCompile(checksEveryList: true, now: start)
         for check in 1...4 {
             let summary = try await updater.syncAndCompile(
-                forceNetworkCheck: true,
+                checksEveryList: true,
                 now: start.addingTimeInterval(Double(check) * hour)
             )
             #expect(summary.outcomes["stable"] == .notModified304)
@@ -80,6 +80,26 @@ struct ListDownloadTests {
         }
         #expect(await store.loadRawFilterList(listID: "stable") == rules(3))
         #expect(StubWebServer.takeRequests(host: "stable-mirror.example").isEmpty)
+    }
+
+    @Test("Downloading everything again replaces a damaged copy, although the server's list did not change")
+    func damagedCopyIsReplaced() async throws {
+        let url = "https://damaged.example/list.txt"
+        StubWebServer.serve(rules(30), etag: "\"v1\"", at: url)
+        let (updater, store) = try await makeUpdater([makeList("damaged", urls: [url])])
+        _ = try await updater.syncAndCompile(now: start)
+        try await store.saveRawFilterList(rules(20, prefix: "broken"), listID: "damaged")
+        _ = try await updater.compileLocal(now: start) // Safari has the damaged rules.
+
+        let summary = try await updater.syncAndCompile(forceNetworkCheck: true, now: start.addingTimeInterval(hour))
+        #expect(summary.outcomes["damaged"] == .updated(bytes: rules(30).utf8.count))
+        #expect(await store.loadRawFilterList(listID: "damaged") == rules(30))
+        #expect(!summary.changedSlots.isEmpty)
+
+        // With a good copy, downloading it again changes nothing.
+        let again = try await updater.syncAndCompile(forceNetworkCheck: true, now: start.addingTimeInterval(2 * hour))
+        #expect(again.outcomes["damaged"] == .unchangedContent)
+        #expect(again.changedSlots.isEmpty)
     }
 
     @Test("A missing local file is downloaded again instead of being confirmed by a 304")
@@ -101,7 +121,7 @@ struct ListDownloadTests {
         let url = URL(string: "https://by-date.example/list.txt")!
         StubWebServer.serve("", status: 304, at: url.absoluteString)
         let result = try await StubWebServer.makeClient().fetch(
-            url: url, etag: nil, lastModified: "Mon, 14 Dec 2026 00:00:00 GMT", allowExpensiveNetwork: true
+            url: url, etag: nil, lastModified: "Mon, 14 Dec 2026 00:00:00 GMT", networks: .all
         )
         #expect(result.statusCode == 304)
     }
@@ -129,7 +149,7 @@ struct ListDownloadTests {
     )
     func catalogURLIsLive(url: URL) async throws {
         let result = try await EphemeralHTTPSClient().fetch(
-            url: url, etag: nil, lastModified: nil, allowExpensiveNetwork: true
+            url: url, etag: nil, lastModified: nil, networks: .all
         )
         let text = try #require(String(data: result.data, encoding: .utf8))
         let rejection = FilterListContentCheck.rejection(
@@ -422,14 +442,14 @@ struct ListDownloadTests {
         let client = StubWebServer.makeClient()
 
         func fetch(
-            url: URL, etag: String?, lastModified: String?, allowExpensiveNetwork: Bool
+            url: URL, etag: String?, lastModified: String?, networks: AllowedNetworks
         ) async throws -> HTTPFetchResult {
             if url == interruptedURL {
                 for _ in 0..<1_000 where await !isTime() { try await Task.sleep(for: .milliseconds(10)) }
                 throw CancellationError()
             }
             return try await client.fetch(
-                url: url, etag: etag, lastModified: lastModified, allowExpensiveNetwork: allowExpensiveNetwork
+                url: url, etag: etag, lastModified: lastModified, networks: networks
             )
         }
     }

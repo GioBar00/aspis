@@ -70,7 +70,7 @@ struct SponsorPartsService: Sendable {
               let url = Self.requestURL(videoID: videoID, categories: categories) else { return SponsorParts() }
         let answer: HTTPFetchResult
         do {
-            answer = try await httpClient.fetch(url: url, etag: nil, lastModified: nil, allowExpensiveNetwork: true)
+            answer = try await httpClient.fetch(url: url, etag: nil, lastModified: nil, networks: .all)
         } catch HTTPClientError.unexpectedStatus(404) {
             return SponsorParts() // Nobody marked a video whose hash starts like this.
         }

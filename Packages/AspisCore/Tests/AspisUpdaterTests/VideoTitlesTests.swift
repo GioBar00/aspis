@@ -26,7 +26,7 @@ struct VideoTitlesTests {
 
         func answer(with status: Int) { self.status = status }
 
-        func fetch(url: URL, etag: String?, lastModified: String?, allowExpensiveNetwork: Bool) async throws -> HTTPFetchResult {
+        func fetch(url: URL, etag: String?, lastModified: String?, networks: AllowedNetworks) async throws -> HTTPFetchResult {
             asked.append(url)
             running += 1
             mostAtOnce = max(mostAtOnce, running)

@@ -204,7 +204,7 @@ private struct TileToggleStyle: ToggleStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        let isOn = configuration.isOn
+        let isOn = configuration.isOn || isPartlyOn
         Button { configuration.isOn.toggle() } label: {
             VStack(alignment: .leading, spacing: Space.m) {
                 HStack(alignment: .top) {
@@ -212,7 +212,7 @@ private struct TileToggleStyle: ToggleStyle {
                     Spacer()
                     Image(systemName: isPartlyOn ? "minus.circle.fill" : isOn ? "checkmark.circle.fill" : "circle")
                         .font(.title3)
-                        .foregroundStyle(isOn || isPartlyOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+                        .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
                         .contentTransition(.symbolEffect(.replace))
                 }
                 TitleAndDetail(label: configuration.label, titleFont: .subheadline.weight(.semibold), detailFont: .caption) {

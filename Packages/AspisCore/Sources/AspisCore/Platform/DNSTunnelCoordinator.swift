@@ -68,15 +68,19 @@ public enum DNSTunnelStatus: Equatable, Sendable {
     }
 }
 
-/// Whether Tailscale is on, judged by the addresses of this device's tunnels. That is the only VPN an app can recognise
-/// without special rights: the system has tunnels of its own, such as the one to a Mac with Xcode, which look like
-/// those of any other VPN.
-public enum TailscaleProbe {
-    public static func isOn() -> Bool {
+/// Another VPN that is on, judged by the addresses of this device's tunnels. An app gets no list of other VPNs, and the system
+/// has tunnels of its own, such as the one to a Mac with Xcode. So this finds only those with addresses that the system never
+/// uses, and names one only if its addresses are nobody else's.
+public enum OtherVPN: Equatable, Sendable {
+    case tailscale
+    case unnamed
+
+    public static func active() -> OtherVPN? {
         var list: UnsafeMutablePointer<ifaddrs>?
-        guard getifaddrs(&list) == 0 else { return false }
+        guard getifaddrs(&list) == 0 else { return nil }
         defer { freeifaddrs(list) }
 
+        var addresses: [String] = []
         for interface in sequence(first: list, next: { $0?.pointee.ifa_next }) {
             guard let interface = interface?.pointee else { break }
             guard Int32(interface.ifa_flags) & (IFF_UP | IFF_RUNNING) == IFF_UP | IFF_RUNNING,
@@ -86,18 +90,18 @@ public enum TailscaleProbe {
             var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
             guard getnameinfo(address, socklen_t(address.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0
             else { continue }
-            if isTailscaleAddress(String(decoding: host.prefix { $0 != 0 }.map(UInt8.init(bitPattern:)), as: UTF8.self)) {
-                return true
-            }
+            addresses.append(String(decoding: host.prefix { $0 != 0 }.map(UInt8.init(bitPattern:)), as: UTF8.self))
         }
-        return false
+        return from(tunnelAddresses: addresses)
     }
 
-    /// `100.64.0.0/10` or `fd7a:115c:a1e0::/48`.
-    static func isTailscaleAddress(_ address: String) -> Bool {
-        if address.hasPrefix("fd7a:115c:a1e0:") { return true }
-        let parts = address.split(separator: ".").compactMap { UInt8($0) }
-        return parts.count == 4 && parts[0] == 100 && (64...127).contains(parts[1])
+    /// `fd7a:115c:a1e0::/48` is Tailscale's own. `100.64.0.0/10` is used by Tailscale, NetBird, Cloudflare and others.
+    static func from(tunnelAddresses: [String]) -> OtherVPN? {
+        if tunnelAddresses.contains(where: { $0.hasPrefix("fd7a:115c:a1e0:") }) { return .tailscale }
+        return tunnelAddresses.contains { address in
+            let parts = address.split(separator: ".").compactMap { UInt8($0) }
+            return parts.count == 4 && parts[0] == 100 && (64...127).contains(parts[1])
+        } ? .unnamed : nil
     }
 }
 

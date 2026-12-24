@@ -114,12 +114,11 @@ public actor SmartListUpdater {
     /// upstream bytes changed or compiled slots are missing.
     ///
     /// - Parameters:
-    ///   - forceNetworkCheck: Check every enabled list like `checksEveryList`, but without patches: each list is
-    ///     fetched in full unless its server says that it did not change.
+    ///   - forceNetworkCheck: Download every enabled list in full, whatever this device has. It replaces damaged copies.
     ///   - checksEveryList: Ask the servers about every enabled list now, also about those that are still fresh or
     ///     that failed a moment ago. For updates someone asks for.
-    ///   - isBackground: When `true`, enforces `preferUnmeteredNetwork` (both expensive & Low Data Mode).
-    ///     Foreground user-initiated syncs always permit cellular data so manual sync never silently hangs on 5G.
+    ///   - isBackground: An update nobody asked for. It respects Low Data Mode and uses cellular data only if the user
+    ///     allows it. All others use any connection, so that they never wait for one without saying so.
     ///   - differentialOnly: When `true` (used inside iOS's 30s `BGAppRefreshTask`), only runs low-bandwidth
     ///     `! Diff-Path:` patches and defers full multi-MB downloads to `BGProcessingTask` / foreground sync.
     public func syncAndCompile(
@@ -131,7 +130,7 @@ public actor SmartListUpdater {
     ) async throws -> SyncSummary {
         let initialConfig = try await store.loadConfigurationStrictly()
 
-        let allowExpensive = !isBackground || !initialConfig.updatePolicy.preferUnmeteredNetwork
+        let networks = isBackground ? initialConfig.updatePolicy.networks : .all
         var outcomes: [String: ListFetchOutcome] = [:]
         var updatedListStates: [String: ListSyncState] = [:]
         var anyContentChanged = false
@@ -159,8 +158,8 @@ public actor SmartListUpdater {
             forcesFullCheck: forceNetworkCheck,
             skipsRecentlyChecked: !forceNetworkCheck && !checksEveryList,
             differentialOnly: differentialOnly,
-            allowExpensive: allowExpensive,
-            patchBundles: PatchBundles(client: httpClient, allowExpensive: allowExpensive)
+            networks: networks,
+            patchBundles: PatchBundles(client: httpClient, networks: networks)
         )
         try await withThrowingTaskGroup(of: (outcome: ListFetchOutcome, state: ListSyncState).self) { group in
             var waiting = targets.makeIterator()
@@ -246,7 +245,7 @@ public actor SmartListUpdater {
         let forcesFullCheck: Bool
         let skipsRecentlyChecked: Bool
         let differentialOnly: Bool
-        let allowExpensive: Bool
+        let networks: AllowedNetworks
         let patchBundles: PatchBundles
     }
 
@@ -308,7 +307,8 @@ public actor SmartListUpdater {
             localText: localText,
             requiresExpandedIncludes: target.isBuiltIn,
             defaultIntervalSeconds: target.defaultIntervalSeconds,
-            allowExpensive: check.allowExpensive,
+            networks: check.networks,
+            isConditional: !check.forcesFullCheck,
             state: &state,
             now: now
         )
@@ -462,7 +462,8 @@ public actor SmartListUpdater {
         localText: String?,
         requiresExpandedIncludes: Bool,
         defaultIntervalSeconds: TimeInterval,
-        allowExpensive: Bool,
+        networks: AllowedNetworks,
+        isConditional: Bool,
         state: inout ListSyncState,
         now: Date
     ) async throws -> ListFetchOutcome {
@@ -477,7 +478,7 @@ public actor SmartListUpdater {
             // Only send ETag / If-Modified-Since when contacting the exact origin URL that issued them
             // so conditional headers never leak or misfire across different mirrors/CDNs, and only
             // while the copy they describe exists: a 304 cannot restore a missing file.
-            let isMatchingOrigin = localText != nil
+            let isMatchingOrigin = isConditional && localText != nil
                 && (state.etagOriginURLString ?? state.sourceURLString) == url.absoluteString
             let requestETag = isMatchingOrigin ? state.etag : nil
             let requestLastModified = isMatchingOrigin ? state.lastModified : nil
@@ -487,7 +488,7 @@ public actor SmartListUpdater {
                     url: url,
                     etag: requestETag,
                     lastModified: requestLastModified,
-                    allowExpensiveNetwork: allowExpensive
+                    networks: networks
                 )
 
                 if result.statusCode == 304 {
@@ -510,7 +511,8 @@ public actor SmartListUpdater {
                 }
 
                 let sha = result.data.sha256Hex
-                let isSameContent = localText != nil && sha == state.contentSHA256
+                // Compared with the copy itself, which can be damaged, and not with what is stored about it.
+                let isSameContent = localText.map { Data($0.utf8) == result.data } ?? false
                 if !isSameContent,
                    let rejection = FilterListContentCheck.rejection(
                        of: text,
@@ -533,13 +535,13 @@ public actor SmartListUpdater {
                 state.diffExpiresAt = metadata.diffExpiresSeconds.map { now.addingTimeInterval($0) }
                 state.clearFailures()
                 state.shortAnswerCount = 0
+                state.contentSHA256 = sha
 
                 if isSameContent {
                     return .unchangedContent
                 }
 
                 try await store.saveRawFilterList(text, listID: targetID)
-                state.contentSHA256 = sha
                 state.byteCount = result.data.count
                 state.lastUpdatedAt = now
                 state.lastUpdateWasDifferential = false
@@ -690,26 +692,26 @@ private enum PatchBundle: Sendable {
 /// The patches of one sync. Lists published together share them, so each is asked for once.
 private actor PatchBundles {
     private let client: any HTTPFetching
-    private let allowExpensive: Bool
+    private let networks: AllowedNetworks
     private var requests: [URL: Task<PatchBundle, any Error>] = [:]
 
-    init(client: any HTTPFetching, allowExpensive: Bool) {
+    init(client: any HTTPFetching, networks: AllowedNetworks) {
         self.client = client
-        self.allowExpensive = allowExpensive
+        self.networks = networks
     }
 
     func bundle(at url: URL) async throws -> PatchBundle {
-        let request = requests[url] ?? Task { [client, allowExpensive] in
-            try await Self.fetch(url, client: client, allowExpensive: allowExpensive)
+        let request = requests[url] ?? Task { [client, networks] in
+            try await Self.fetch(url, client: client, networks: networks)
         }
         requests[url] = request
         // The lists of a sync are only ever stopped together, so none loses a patch it still waits for.
         return try await withTaskCancellationHandler { try await request.value } onCancel: { request.cancel() }
     }
 
-    private static func fetch(_ url: URL, client: any HTTPFetching, allowExpensive: Bool) async throws -> PatchBundle {
+    private static func fetch(_ url: URL, client: any HTTPFetching, networks: AllowedNetworks) async throws -> PatchBundle {
         do {
-            let result = try await client.fetch(url: url, etag: nil, lastModified: nil, allowExpensiveNetwork: allowExpensive)
+            let result = try await client.fetch(url: url, etag: nil, lastModified: nil, networks: networks)
             guard result.statusCode == 200, let text = String(data: result.data, encoding: .utf8) else { return .unavailable }
             return .published(text: text, bytes: result.data.count)
         } catch is CancellationError {

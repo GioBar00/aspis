@@ -58,7 +58,7 @@ struct VideoTitlesService: Sendable {
     private func ask(hash: String, videoIDs: [String]) async -> [String: String]? {
         guard await !pause.isOn(at: now()), let url = URL(string: "\(Self.server)/api/branding/\(hash)") else { return nil }
         do {
-            let answer = try await httpClient.fetch(url: url, etag: nil, lastModified: nil, allowExpensiveNetwork: true)
+            let answer = try await httpClient.fetch(url: url, etag: nil, lastModified: nil, networks: .all)
             await pause.serverAnswered()
             guard answer.data.count <= Self.maxAnswerBytes else { return [:] }
             return Self.titles(in: answer.data, videoIDs: videoIDs)
