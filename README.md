@@ -10,13 +10,14 @@ Aspis blocks ads and trackers in Safari on iPhone, iPad and Mac. The blocking ha
 - **Aspis: Extra**, a Safari extension, handles what plain blocking cannot, for example ads in YouTube videos, and lets you hide parts of a page.
 - **DNS Shield** blocks ad servers in other apps too. It is not in the App Store variant of the code.
 - **Add-ons for YouTube**, off until you turn them on: skip sponsored parts, show dislikes. They ask a public service about the video.
+- **Sync through your own iCloud**, off until you turn it on.
 - iOS and iPadOS 18, macOS 15 or later. Seven languages, English in its British and American spelling.
 
 The app lists every connection it makes under Settings → Privacy.
 
 ## Status
 
-Version 1.1.0, a hobby project. It is not in the App Store, and there are no finished downloads yet: build it yourself.
+Version 1.2.0, a hobby project. It is not in the App Store, and there are no finished downloads yet: build it yourself.
 
 ## Build it
 
