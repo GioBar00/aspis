@@ -82,8 +82,6 @@ private struct CardSurface: ViewModifier {
     let fill: AnyShapeStyle?
     #if os(macOS)
     @Environment(\.isInForm) private var isInForm
-    #else
-    @Environment(\.isInColumn) private var isInColumn
     #endif
 
     func body(content: Content) -> some View {
@@ -91,7 +89,7 @@ private struct CardSurface: ViewModifier {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(fill ?? AnyShapeStyle(.clear), in: .card)
             #if os(iOS)
-            .background(Color(isInColumn ? .tertiarySystemFill : .secondarySystemGroupedBackground), in: .card)
+            .background(Color(.secondarySystemGroupedBackground), in: .card)
             #else
             // On a form's white ground a white card would not be seen: there it looks like the groups around it.
             .background(isInForm ? AnyShapeStyle(Color(nsColor: .quaternarySystemFill)) : AnyShapeStyle(.background.opacity(0.6)), in: .card)
@@ -104,6 +102,4 @@ private struct CardSurface: ViewModifier {
 extension EnvironmentValues {
     /// Whether a card lies among the groups of a form.
     @Entry var isInForm = false
-    /// Whether a card lies in the left one of two columns. Since iOS 26 its ground is white there, and the groups are grey.
-    @Entry var isInColumn = false
 }

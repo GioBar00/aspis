@@ -7,36 +7,30 @@ import SwiftUI
 
 /// The links to help, privacy and acknowledgements in the settings.
 struct HelpSection: View {
-    let features: Set<BuildFeature>
-
     var body: some View {
         Section(.helpSection) {
-            NavigationLink {
-                HelpView(hasDNSShield: features.contains(.dnsShield))
-            } label: {
-                Label(.helpTitle, systemImage: "questionmark.circle")
-            }
-            NavigationLink {
-                WhatIsNewView()
-                    .pageTitle(.newsRow, isInline: true)
-            } label: {
-                Label(.newsRow, systemImage: "sparkles")
-            }
-            NavigationLink {
-                PrivacyView(features: features)
-            } label: {
-                Label(.privacyTitle, systemImage: "hand.raised")
-            }
-            NavigationLink {
-                AcknowledgementsView()
-            } label: {
-                Label(.creditsTitle, systemImage: "heart")
+            ForEach(SettingsPane.helpPages) { page in
+                NavigationLink(value: page) { page.label }
             }
             #if os(iOS)
             GitHubLink(isRow: true) // On the Mac it is below the sidebar.
             #endif
         }
         .labelStyle(.themed)
+    }
+}
+
+struct HelpPage: View {
+    let pane: SettingsPane
+    let features: Set<BuildFeature>
+
+    var body: some View {
+        switch pane {
+        case .news: WhatIsNewView().pageTitle(.newsRow, isInline: true)
+        case .privacy: PrivacyView(features: features)
+        case .credits: AcknowledgementsView()
+        default: HelpView(hasDNSShield: features.contains(.dnsShield))
+        }
     }
 }
 
