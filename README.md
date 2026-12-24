@@ -13,7 +13,7 @@ Aspis blocks ads and trackers in Safari on iPhone, iPad and Mac. The blocking ha
 - **Sync through your own iCloud**, off until you turn it on.
 - iOS and iPadOS 18, macOS 15 or later. Seven languages, English in its British and American spelling.
 
-The app lists every connection it makes under Settings → Privacy.
+The app lists every connection it makes under Settings → Privacy. The [privacy policy](https://aspis.barbiero.dev/privacy) is online.
 
 ## Status
 
