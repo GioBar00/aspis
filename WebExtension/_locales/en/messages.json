@@ -3,7 +3,7 @@
     "message": "Aspis: Extra"
   },
   "extension_description": {
-    "message": "Stops ads that need more than a simple block, such as those in videos, removes tracking from links, and lets you pause Aspis on a website or hide parts of a page."
+    "message": "Stops ads in videos and tracking in links. Pause Aspis on a website, or hide parts of a page."
   },
   "block_here": {
     "message": "Block ads here"

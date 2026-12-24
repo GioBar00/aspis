@@ -3,7 +3,7 @@
     "message": "Aspis: Extra"
   },
   "extension_description": {
-    "message": "Arrête les publicités qu’un simple blocage n’atteint pas, comme celles des vidéos, retire le pistage des liens et vous permet de suspendre Aspis sur un site web ou de masquer des parties d’une page."
+    "message": "Arrête les pubs des vidéos et le pistage des liens. Suspend Aspis sur un site ou masque des parties de page."
   },
   "block_here": {
     "message": "Bloquer les pubs ici"

@@ -3,7 +3,7 @@
     "message": "Aspis: Extra"
   },
   "extension_description": {
-    "message": "Impede anúncios que um simples bloqueio não alcança, como os dos vídeos, remove o rastreamento dos links e permite pausar o Aspis em um site ou ocultar partes de uma página."
+    "message": "Impede anúncios em vídeos e rastreamento em links. Pausa o Aspis em um site ou oculta partes de uma página."
   },
   "block_here": {
     "message": "Bloquear anúncios aqui"

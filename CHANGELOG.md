@@ -2,12 +2,14 @@
 
 What changed for people who use Aspis. Version numbers follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.1] - 2026-12-24
 
-- **Aspis on GitHub**: GitHub's logo in the settings opens the page of the project.
-- **Settings, Filters and DNS Shield like the system's own settings**: one list of pages on iPhone, on iPad and an open iPhone Duo with the page beside it. The colours and updates are in General.
+- **Settings, Filters and DNS Shield are laid out like the system's own settings**: one list of pages on iPhone, and on iPad and an open iPhone Duo the page
+  beside it. The colours and updates are now in General.
 - **The system's own switches and buttons** instead of ones of our own.
 - **iPhone Duo**: when it is open and wider than high, the shield and the buttons lie on the crease.
+- **Help and Privacy** in the settings has the way to Aspis on GitHub, and the privacy page a link to the privacy policy.
+- The version for the Mac App Store has the DNS Shield.
 - Fixed: small flaws in the shield's animation, such as marks beside the shield and letters that were not in the middle.
 
 ## [1.2.0] - 2026-12-24
