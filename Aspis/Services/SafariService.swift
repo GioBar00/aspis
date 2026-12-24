@@ -15,7 +15,7 @@ import Observation
 final class SafariService {
     let monitor: SafariSwitchMonitor
 
-    @ObservationIgnored private let coordinator: SafariServicesBlockerCoordinator
+    @ObservationIgnored private let coordinator: any SafariBlockerCoordinating
     @ObservationIgnored private let store: AspisStore
     @ObservationIgnored private let settings: LiveSettings
     /// Read at the start, because the shield replaces it with what Safari says first. A device restored from a backup has it
@@ -25,14 +25,14 @@ final class SafariService {
     @ObservationIgnored private var menuBarWatch: [Task<Void, Never>] = []
     #endif
 
-    init(store: AspisStore, settings: LiveSettings, coordinator: SafariServicesBlockerCoordinator) {
+    init(store: AspisStore, settings: LiveSettings, coordinator: any SafariBlockerCoordinating, memory: UserDefaults) {
         self.store = store
         self.settings = settings
         self.coordinator = coordinator
         // A restored device remembers Safari's last answer too, but there the switches have to be set up again.
         let hasRules = settings.configuration.compilerRevision != nil
-        monitor = SafariSwitchMonitor(coordinator: coordinator, memory: hasRules ? .standard : nil)
-        shieldSaidOn = hasRules && ShieldPlayer.lastSeen() == .on
+        monitor = SafariSwitchMonitor(coordinator: coordinator, memory: hasRules ? memory : nil)
+        shieldSaidOn = hasRules && ShieldPlayer.lastSeen(in: memory) == .on
     }
 
     // MARK: - Switches

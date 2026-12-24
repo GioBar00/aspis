@@ -63,6 +63,8 @@ public struct ListSyncState: Codable, Equatable, Sendable {
 }
 
 public extension ListSyncState {
+    init(listID: String) { self.listID = listID }
+
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         listID = try c.decode(String.self, forKey: .listID)

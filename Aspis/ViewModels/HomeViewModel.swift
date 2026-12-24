@@ -13,7 +13,10 @@ final class HomeViewModel {
     @ObservationIgnored private let services: AppServices
     private var configuration: AspisConfiguration { services.settings.configuration }
 
-    init(_ services: AppServices) { self.services = services }
+    init(_ services: AppServices) {
+        self.services = services
+        isSetupHidden = services.memory.bool(forKey: Self.setupKey)
+    }
 
     var isAdvanced: Bool { configuration.interfaceSettings.isAdvanced }
     var hasDNSShield: Bool { services.features.contains(.dnsShield) }
@@ -39,9 +42,10 @@ final class HomeViewModel {
     var switchesGoneOff: [SafariSwitch] { services.safari.switchesGoneOff }
 
     /// Someone hid the steps, although Aspis does not know yet that they are done.
-    private var isSetupHidden = UserDefaults.standard.bool(forKey: "aspis.finishedSafariSetup") {
-        didSet { UserDefaults.standard.set(isSetupHidden, forKey: "aspis.finishedSafariSetup") }
+    private var isSetupHidden: Bool {
+        didSet { services.memory.set(isSetupHidden, forKey: Self.setupKey) }
     }
+    private static let setupKey = "aspis.finishedSafariSetup"
 
     var needsSetup: Bool {
         guard isBlockingOn else { return false }

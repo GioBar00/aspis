@@ -10,9 +10,12 @@ import Observation
 /// needs; the pages themselves never talk to it.
 @MainActor
 final class AppServices {
-    static let shared = AppServices()
+    static let shared = AppServices(.current)
 
     let features = BuildFeature.included
+    let memory: UserDefaults
+    /// Without the shared folder, as in a build without signature, Safari gets nothing.
+    let hasSharedFolder: Bool
     let settings: LiveSettings
     let safari: SafariService
     let rules: RuleService
@@ -29,27 +32,27 @@ final class AppServices {
     /// Counted up each time a new choice is stored.
     private var blockingChanges = 0
 
-    private init() {
-        store = AspisStore()
-        let updater = SmartListUpdater(store: store)
-        let safariCoordinator = SafariServicesBlockerCoordinator(store: store)
-        let dnsTunnel = LiveDNSTunnelCoordinator(store: store)
+    init(_ dependencies: AppDependencies) {
+        store = dependencies.store
+        memory = dependencies.memory
+        hasSharedFolder = !store.container.isUsingFallbackStorage
+        let updater = SmartListUpdater(store: store, httpClient: dependencies.http)
         background = BackgroundRefreshCoordinator(
-            store: store, updater: updater, safariCoordinator: safariCoordinator, dnsTunnelCoordinator: dnsTunnel
+            store: store, updater: updater, safariCoordinator: dependencies.safari, dnsTunnelCoordinator: dependencies.dnsTunnel
         )
         // `start()` loads them properly, but only after the first screen is drawn.
         settings = LiveSettings(store: store, stored: store.configurationForFirstScreen()) { recovery in
             let lost = recovery.lostItems.map(\.localizedName).formatted(.list(type: .and))
             return lost.isEmpty ? String(localized: .repairComplete) : String(localized: .repairPartial(lost))
         }
-        safari = SafariService(store: store, settings: settings, coordinator: safariCoordinator)
-        rules = RuleService(settings: settings, updater: updater, safari: safari, dnsTunnel: dnsTunnel)
+        safari = SafariService(store: store, settings: settings, coordinator: dependencies.safari, memory: memory)
+        rules = RuleService(settings: settings, updater: updater, safari: safari, dnsTunnel: dependencies.dnsTunnel)
         dnsShield = DNSShieldService(
-            settings: settings, rules: rules, coordinator: dnsTunnel, isIncluded: features.contains(.dnsShield)
+            settings: settings, rules: rules, isIncluded: features.contains(.dnsShield), dependencies: dependencies
         )
         ruleHelper = RuleHelperService(settings: settings, rules: rules)
         #if os(macOS)
-        loginItem = LoginItemService(settings: settings)
+        loginItem = LoginItemService(settings: settings, coordinator: dependencies.loginItem)
         #endif
         rules.didSync = { [dnsShield] in await dnsShield.refresh() }
     }

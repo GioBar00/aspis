@@ -11,13 +11,16 @@ import Observation
 @Observable
 @MainActor
 final class ProtectionViewModel {
-    let shield = ShieldPlayer()
+    let shield: ShieldPlayer
 
     @ObservationIgnored private let services: AppServices
     private var configuration: AspisConfiguration { services.settings.configuration }
     private var safari: SafariService { services.safari }
 
-    init(_ services: AppServices) { self.services = services }
+    init(_ services: AppServices) {
+        self.services = services
+        shield = ShieldPlayer(memory: services.memory)
+    }
 
     // MARK: - The switch for all blocking
 

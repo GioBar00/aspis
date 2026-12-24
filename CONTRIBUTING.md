@@ -13,6 +13,8 @@ swift test --package-path Packages/AspisCore
 
 `scripts/check-build.sh macos|ios personal|appStore` builds one variant without signing and checks it. GitHub runs the tests and all four builds for every
 pull request, with Xcode 27. `scripts/launch-test.sh` starts an iPhone build in a simulator, which GitHub does not do: run it if you changed what happens at launch.
+In a simulator Safari never says that a switch is on, so Debug builds come with simulated devices, such as one where everything works and one without a
+connection. `scripts/try-scenario.sh` starts one and takes a picture. A new state of the app gets one too, in `Aspis/App/Scenario.swift`.
 
 **To run Aspis on your own iPhone or in Safari on your Mac**, sign it with your own team:
 

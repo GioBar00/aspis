@@ -45,6 +45,14 @@ FEATURES="$(value AspisFeatures)"
 echo "Features: $FEATURES"
 if grep -q betterTitles <<<"$FEATURES"; then fail "DeArrow's author has not allowed Better Titles yet."; fi
 
+# The simulated devices of `Scenario.swift` are for Debug builds only. This looks for them where they would be in a Release build.
+if [ "$FLAVOR" = appStore ]; then
+  EXECUTABLE="$CONTENTS/Aspis"
+  if [ "$PLATFORM" = macos ]; then EXECUTABLE="$CONTENTS/MacOS/Aspis"; fi
+  [ -f "$EXECUTABLE" ] || fail "There is no $EXECUTABLE."
+  if grep -qa AspisScenario "$EXECUTABLE"; then fail "The App Store variant contains the simulated devices."; fi
+fi
+
 TUNNEL="$CONTENTS/PlugIns/AspisDNSTunnel.appex"
 PROXY="$CONTENTS/Library/SystemExtensions/dev.barbiero.aspis.dns-proxy.systemextension"
 if [ "$FLAVOR" = appStore ]; then

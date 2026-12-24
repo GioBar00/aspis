@@ -12,10 +12,13 @@ import Observation
 final class LoginItemService {
     private(set) var status = LoginItemStatus.unsupported
 
-    @ObservationIgnored private let coordinator = LiveLoginItemCoordinator()
+    @ObservationIgnored private let coordinator: any LoginItemCoordinating
     @ObservationIgnored private let settings: LiveSettings
 
-    init(settings: LiveSettings) { self.settings = settings }
+    init(settings: LiveSettings, coordinator: any LoginItemCoordinating) {
+        self.settings = settings
+        self.coordinator = coordinator
+    }
 
     var isOn: Bool {
         get { status.isEnabled }

@@ -20,14 +20,14 @@ final class RuleService {
     @ObservationIgnored private let settings: LiveSettings
     @ObservationIgnored private let updater: SmartListUpdater
     @ObservationIgnored private let safari: SafariService
-    @ObservationIgnored private let dnsTunnel: LiveDNSTunnelCoordinator
+    @ObservationIgnored private let dnsTunnel: any DNSTunnelCoordinating
     /// What to look at again after an update.
     @ObservationIgnored var didSync: @MainActor () async -> Void = {}
     @ObservationIgnored private var needsAnotherSync = false
     @ObservationIgnored private var needsRecompile = false
     @ObservationIgnored private var pendingForceReloadAll = false
 
-    init(settings: LiveSettings, updater: SmartListUpdater, safari: SafariService, dnsTunnel: LiveDNSTunnelCoordinator) {
+    init(settings: LiveSettings, updater: SmartListUpdater, safari: SafariService, dnsTunnel: any DNSTunnelCoordinating) {
         self.settings = settings
         self.updater = updater
         self.safari = safari

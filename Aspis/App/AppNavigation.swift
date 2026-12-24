@@ -12,7 +12,11 @@ import SwiftUI
 final class AppNavigation {
     static let shared = AppNavigation()
 
+    #if DEBUG
+    var section = Scenario.page ?? .home
+    #else
     var section: AspisSection = .home
+    #endif
     /// Counted up each time a link leads to the settings. Each time, they start from their first page.
     private(set) var settingsRequests = 0
     /// The settings should show where Advanced Mode is.

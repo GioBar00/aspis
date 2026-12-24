@@ -9,6 +9,13 @@ public struct HTTPFetchResult: Sendable, Equatable {
     public let data: Data
     public var etag: String?
     public var lastModified: String?
+
+    public init(statusCode: Int, data: Data, etag: String? = nil, lastModified: String? = nil) {
+        self.statusCode = statusCode
+        self.data = data
+        self.etag = etag
+        self.lastModified = lastModified
+    }
 }
 
 public enum HTTPClientError: Error, LocalizedError, Equatable, Sendable {
