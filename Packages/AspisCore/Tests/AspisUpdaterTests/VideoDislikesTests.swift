@@ -73,10 +73,11 @@ struct VideoDislikesTests {
         await #expect(throws: HTTPClientError.self) { try await service(huge).dislikes(videoID: Self.videoID) }
 
         let server = Server(Self.votes(), status: 500)
-        let service = self.service(server)
-        await #expect(throws: HTTPClientError.unexpectedStatus(500)) { try await service.dislikes(videoID: Self.videoID) }
+        // Not called `service`: Swift 6.1 would then take the call of the function above for this variable.
+        let sameService = service(server)
+        await #expect(throws: HTTPClientError.unexpectedStatus(500)) { try await sameService.dislikes(videoID: Self.videoID) }
         await server.answer(with: 200)
-        #expect(try await service.dislikes(videoID: Self.videoID) == 498_153)
+        #expect(try await sameService.dislikes(videoID: Self.videoID) == 498_153)
     }
 
     @Test("After too many requests nothing is sent for a while, also by another service with the same pause")
