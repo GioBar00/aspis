@@ -17,6 +17,7 @@ ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor
 INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*] = YES
 INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*] = YES
 INFOPLIST_KEY_CFBundleDisplayName = Aspis
+INFOPLIST_KEY_NSHumanReadableCopyright = © 2026 Giovanni Barbiero
 INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
 
 // On the Mac, Aspis lives in the menu bar. MacAppDelegate puts it in the Dock while a window is open.

@@ -62,9 +62,14 @@ struct SettingsView: View {
                 }
                 HelpSection(features: services.features)
                 Section {} footer: {
-                    Text(verbatim: "Aspis \(model.version)")
-                        .monospacedDigit()
-                        .frame(maxWidth: .infinity)
+                    VStack(spacing: Space.xs) {
+                        Text(verbatim: "Aspis \(model.version)").monospacedDigit()
+                        if let copyright = model.copyright { Text(verbatim: copyright) }
+                    }
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .combine)
+                    .padding(.bottom, Space.xxl)
                 }
             }
             .animation(.default, value: model.isAdvanced)

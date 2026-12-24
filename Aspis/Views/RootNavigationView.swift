@@ -19,7 +19,7 @@ struct RootNavigationView: View {
         TabView(selection: $navigation.section) {
             ForEach(model.sections) { section in
                 Tab(section.title, systemImage: section.systemImage, value: section) {
-                    screen(for: section)
+                    screen(for: section).solidTabBar()
                 }
             }
         }
@@ -44,5 +44,16 @@ struct RootNavigationView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             FeedbackBannerOverlay(services: services)
         }
+    }
+}
+
+private extension View {
+    /// Before iOS 26 the bar loses its background at the end of a page, and the page's last lines run into its symbols.
+    @ViewBuilder func solidTabBar() -> some View {
+        #if os(iOS)
+        if #available(iOS 26, *) { self } else { toolbarBackgroundVisibility(.visible, for: .tabBar) }
+        #else
+        self
+        #endif
     }
 }
