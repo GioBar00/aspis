@@ -18,6 +18,7 @@ struct AppDependencies {
     let loginItem: any LoginItemCoordinating
     let otherVPN: @Sendable () -> OtherVPN?
     let dnsServiceAnswers: @Sendable (DNSUpstreamEndpoint) async -> Bool
+    let cloud: any SettingsCloud
 
     static var live: AppDependencies {
         let store = AspisStore()
@@ -29,7 +30,8 @@ struct AppDependencies {
             dnsTunnel: LiveDNSTunnelCoordinator(store: store),
             loginItem: LiveLoginItemCoordinator(),
             otherVPN: { .active() },
-            dnsServiceAnswers: { await DNSUpstreamProbe.answers($0) }
+            dnsServiceAnswers: { await DNSUpstreamProbe.answers($0) },
+            cloud: CloudKitSettingsCloud()
         )
     }
 

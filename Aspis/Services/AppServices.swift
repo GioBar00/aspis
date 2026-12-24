@@ -21,6 +21,7 @@ final class AppServices {
     let rules: RuleService
     let dnsShield: DNSShieldService
     let ruleHelper: RuleHelperService
+    let sync: SyncService
     #if os(macOS)
     let loginItem: LoginItemService
     #endif
@@ -40,7 +41,11 @@ final class AppServices {
             store: store, updater: SmartListUpdater(store: store, httpClient: dependencies.http),
             safari: dependencies.safari, dnsTunnel: dependencies.dnsTunnel
         )
-        background = BackgroundRefreshCoordinator(store: store, jobs: jobs)
+        let settingsSync = SettingsSync(store: store, cloud: dependencies.cloud)
+        let canSync = features.contains(.iCloudSync) && hasSharedFolder
+        background = BackgroundRefreshCoordinator(store: store, jobs: jobs) {
+            if canSync { _ = try? await settingsSync.sync() }
+        }
         // `start()` loads them properly, but only after the first screen is drawn.
         settings = LiveSettings(store: store, stored: store.configurationForFirstScreen()) { recovery in
             let lost = recovery.lostItems.map(\.localizedName).formatted(.list(type: .and))
@@ -55,6 +60,8 @@ final class AppServices {
         #if os(macOS)
         loginItem = LoginItemService(settings: settings, coordinator: dependencies.loginItem)
         #endif
+        sync = SyncService(sync: settingsSync, settings: settings, container: store.container, isAvailable: canSync)
+        sync.didReceive = { [weak self] in await self?.takeOverSettings() }
         rules.didUpdate = { [dnsShield] in await dnsShield.refresh() }
     }
 
@@ -98,6 +105,7 @@ final class AppServices {
         // These can take a while, so the launch does not wait for them.
         Task { await dnsShield.updateExtensionIfNeeded() }
         Task { await rules.updateIfDue() }
+        Task { await sync.catchUp() }
         Task { await removeLeftovers() }
     }
 
@@ -117,6 +125,7 @@ final class AppServices {
         // A change made while the app was away (in the popup of Aspis: Extra) or cut off when it was closed.
         await rules.catchUp()
         Task { await rules.updateIfDue() }
+        Task { await sync.catchUp() }
         if !isSwitchingBlocking { await dnsShield.followBlocking() }
     }
 
@@ -171,6 +180,17 @@ final class AppServices {
 
     func restoreBackup(_ data: Data) async throws {
         try await settings.restore(data)
+        await useNewSettings()
+    }
+
+    /// They came from another device and are stored already.
+    private func takeOverSettings() async {
+        await settings.reload()
+        await useNewSettings()
+        await rules.updateIfDue() // Another device may have turned on a list that is not here yet.
+    }
+
+    private func useNewSettings() async {
         applyUpdatePolicy()
         await matchIconToTheme()
         await rules.build(tellsExtensions: true)

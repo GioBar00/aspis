@@ -20,13 +20,13 @@ connection. `scripts/try-scenario.sh` starts one and takes a picture. A new stat
 
 1. Put `DEVELOPMENT_TEAM = YOURTEAMID` into `Config/Local.xcconfig`, which Git ignores.
 2. Replace `dev.barbiero` with an ID of your own. It is in `Config/`, in Swift, JavaScript, the property lists and the Xcode project.
-3. Your team needs the capabilities App Groups and, for the DNS Shield, Network Extensions and System Extension.
+3. Your team needs the capabilities App Groups, iCloud (CloudKit) and, for the DNS Shield, Network Extensions and System Extension.
 4. On the Mac, copy the finished app to `/Applications` before you turn on the DNS Shield: macOS loads its extension only from there.
 
 ## What to know about the code
 
 - **The logic is in the package**, the app only shows it: no logic in views, and a view model for each page.
-- **Nothing leaves the device**: no telemetry, no statistics, no crash reports, no server of ours.
+- **Nothing leaves the device** except into the user's own iCloud, if they turn sync on: no telemetry, no statistics, no crash reports, no server of ours.
 - **Never run code from a filter list.** Lists choose a scriptlet by name and give it values; the code ships with Aspis.
 - **Two variants**: `Config/Personal.xcconfig` and `Config/AppStore.xcconfig` say what each includes.
 - **Texts are in seven languages.** Give a new one an ID and add it to the catalogue in every language you can write, and say in the pull request which are

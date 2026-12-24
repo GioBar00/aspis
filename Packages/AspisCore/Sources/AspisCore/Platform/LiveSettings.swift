@@ -15,10 +15,15 @@ public final class LiveSettings {
     public typealias Change = @Sendable (inout AspisConfiguration) -> Void
 
     public private(set) var configuration: AspisConfiguration {
-        didSet { if configuration.pendingRecovery != oldValue.pendingRecovery { showRecovery(configuration.pendingRecovery) } }
+        didSet {
+            if configuration.pendingRecovery != oldValue.pendingRecovery { showRecovery(configuration.pendingRecovery) }
+            didChange()
+        }
     }
     /// What went wrong and what is new, for the bottom of every page.
     public let messages = MessageBoard()
+    /// For sync. Called often, also when only a date changed.
+    @ObservationIgnored public var didChange: @MainActor () -> Void = {}
     /// Rules that were typed and not saved. They stay when someone leaves the page.
     public var rulesDraft: RulesDraft?
 

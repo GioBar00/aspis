@@ -59,6 +59,10 @@ final class SettingsViewModel {
         return locale.localizedString(forIdentifier: code)?.capitalized(with: locale) ?? code
     }
 
+    var hasSync: Bool { services.sync.isAvailable }
+    var syncsSettings: Bool { services.sync.status.isOn }
+    var backupTitle: LocalizedStringResource { hasSync ? .backupPage : .backupTitle }
+
     var updatesAutomatically: Bool { configuration.updatePolicy.backgroundRefreshEnabled }
 
     /// How many add-ons are on.
@@ -96,6 +100,63 @@ final class UpdateSettingsViewModel {
 
     func openLoginItemsSettings() { services.loginItem.openSystemSettings() }
     #endif
+}
+
+@Observable
+@MainActor
+final class SyncViewModel {
+    var isAskingToDelete = false
+    /// The settings someone is asked about before they replace the present ones.
+    var settingsToRestore: SettingsSync.EarlierSettings?
+
+    @ObservationIgnored private let services: AppServices
+    private var sync: SyncService { services.sync }
+
+    init(_ services: AppServices) { self.services = services }
+
+    var isOn: Bool {
+        get { sync.status.isOn }
+        set { sync.setOn(newValue) }
+    }
+
+    var includesWebsites: Bool {
+        get { sync.status.includesWebsites }
+        set { sync.setIncludesWebsites(newValue) }
+    }
+
+    var isSyncing: Bool { sync.isSyncing }
+    var problem: String? { sync.problem?.text }
+    var earlierSettings: [SettingsSync.EarlierSettings] { sync.earlierSettings }
+
+    var lastSync: String {
+        guard let date = sync.status.lastSyncedAt else { return String(localized: .syncNever) }
+        // "In 0 seconds" would be odd.
+        return date.timeIntervalSinceNow > -60 ? String(localized: .syncJustNow) : date.formatted(.relative(presentation: .named))
+    }
+
+    static func name(of settings: SettingsSync.EarlierSettings) -> String {
+        settings.date.formatted(date: .abbreviated, time: .shortened)
+    }
+
+    func syncNow() { Task { await sync.syncNow() } }
+
+    func delete() { sync.deleteFromCloud() }
+
+    var isAskingToRestore: Bool {
+        get { settingsToRestore != nil }
+        set { if !newValue { settingsToRestore = nil } }
+    }
+
+    func restore(_ settings: SettingsSync.EarlierSettings) {
+        Task {
+            do {
+                try await services.restoreBackup(settings.backup())
+                services.settings.messages[.status] = String(localized: .syncEarlierRestored)
+            } catch {
+                services.settings.messages[.error] = String(localized: .backupRestoreFailed(error.localizedDescription))
+            }
+        }
+    }
 }
 
 @Observable

@@ -5,4 +5,4 @@ SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) ASPIS_APPSTORE
 
 // What this build includes, by the names in Packages/AspisCore/Sources/AspisModel/BuildFeature.swift.
 // Not betterTitles: DeArrow's author has to allow it first.
-ASPIS_FEATURES = skipSponsors showDislikes
+ASPIS_FEATURES = iCloudSync skipSponsors showDislikes

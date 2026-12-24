@@ -89,6 +89,7 @@ private struct PrivacyView: View {
             Section(.privacyInternetTitle) {
                 Text(.privacyInternetLists)
                 Text(.privacyInternetOwnLists)
+                if features.contains(.iCloudSync) { Text(.privacyInternetSync) }
                 if features.contains(.skipSponsors) { Text(.privacyInternetSponsors) }
                 if features.contains(.showDislikes) { Text(.privacyInternetDislikes) }
                 if features.contains(.betterTitles) { Text(.privacyInternetTitles) }

@@ -276,6 +276,17 @@ public actor AspisStore: AspisStoring {
         } catch {
             throw AspisStoreError.invalidBackupData(error.localizedDescription)
         }
+        let change = try Self.changes(of: backup)
+        return try await mutateConfiguration { current in
+            change(&current)
+            // Invalidate reloaded hashes so restored rules are guaranteed to reload into Safari
+            current.reloadedSlotHashes.removeAll()
+            return current
+        }
+    }
+
+    /// Checks and cleans what a backup or another device brings, and returns what it changes in the settings.
+    static func changes(of backup: AspisBackup) throws -> @Sendable (inout AspisConfiguration) -> Void {
         guard (1...AspisConfiguration.currentSchemaVersion).contains(backup.schemaVersion) else {
             throw AspisStoreError.unsupportedBackupSchema(backup.schemaVersion)
         }
@@ -305,7 +316,7 @@ public actor AspisStore: AspisStoring {
             savedInVersion: backup.schemaVersion
         )
 
-        return try await mutateConfiguration { [updatePolicy] current in
+        return { [updatePolicy] current in
             current.enabledListIDs = enabledIDs
             current.customSubscriptions = subscriptions
             current.customRulesText = backup.customRulesText
@@ -320,9 +331,6 @@ public actor AspisStore: AspisStoring {
             current.aiSettings = backup.aiSettings ?? current.aiSettings
             current.addOns = backup.addOns ?? current.addOns
             current.interfaceSettings = backup.interfaceSettings ?? current.interfaceSettings
-            // Invalidate reloaded hashes so restored rules are guaranteed to reload into Safari
-            current.reloadedSlotHashes.removeAll()
-            return current
         }
     }
 

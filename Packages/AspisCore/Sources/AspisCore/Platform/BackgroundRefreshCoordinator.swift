@@ -15,15 +15,18 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
 
     private let store: any AspisStoring
     private let jobs: RuleJobs
+    /// Before each update, so that it builds the rules from the newest settings.
+    private let willUpdate: @Sendable () async -> Void
 
     #if os(macOS)
     private let lock = NSLock()
     private var macActivityScheduler: NSBackgroundActivityScheduler?
     #endif
 
-    public init(store: any AspisStoring, jobs: RuleJobs) {
+    public init(store: any AspisStoring, jobs: RuleJobs, willUpdate: @escaping @Sendable () async -> Void = {}) {
         self.store = store
         self.jobs = jobs
+        self.willUpdate = willUpdate
     }
 
     /// Call once during app launch to register background task handlers.
@@ -112,6 +115,7 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
                     completion(.deferred)
                     return
                 }
+                await self.willUpdate()
                 let update = await self.jobs.update(.automatic)
                 if let error = update.error ?? update.build.error {
                     AspisLog.background.error("macOS background refresh deferred after error: \(error, privacy: .public)")
@@ -147,6 +151,7 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
     private func handleIOSBackgroundTask(_ task: BGTask, isProcessing: Bool) {
         let lockedTask = LockedBGTask(task)
         Task {
+            await willUpdate()
             let update = await jobs.update(isProcessing ? .automatic : .patchesOnly)
             if let error = update.error ?? update.build.error {
                 AspisLog.background.error("iOS background task failed: \(error, privacy: .public)")

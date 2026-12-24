@@ -9,6 +9,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **Better Titles is off in every build** until DeArrow's author has allowed it for browser extensions.
 - Fixed: the privacy page in the app says that Aspis: Extra sends something for each add-on that is on, not only for Skip Sponsors.
 - Fixed: the connections Aspis shows to Little Snitch name HaGeZi's list.
+- **Sync your settings with iCloud**, if you turn it on. Paused websites have a switch of their own, and earlier settings can be brought back.
 - **Cancel an update** that takes long, and see how far it is. Slow connections get more time, and changes no longer wait for a running update.
 - **Tidier pages**: the Ads tile uses its whole row, setup names the switches that are still off, and Your Rules can discard changes.
 - **Clearer texts**: warnings now call blocking in other apps by the name of its switch, and less is written in technical words.

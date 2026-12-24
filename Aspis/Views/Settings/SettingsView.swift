@@ -34,8 +34,15 @@ struct SettingsView: View {
                             Text(model.updatesAutomatically ? .settingsAutomatic : .commonOff)
                         } label: { Label(.updateTitle, systemImage: "arrow.triangle.2.circlepath") }
                     }
-                    NavigationLink { page(.backupTitle) { BackupSection(services: services) } } label: {
-                        Label(.backupTitle, systemImage: "externaldrive")
+                    NavigationLink {
+                        page(model.backupTitle) {
+                            if model.hasSync { SyncSection(services: services) }
+                            BackupSection(services: services)
+                        }
+                    } label: {
+                        LabeledContent {
+                            if model.hasSync { Text(model.syncsSettings ? .commonOn : .commonOff) }
+                        } label: { Label(model.backupTitle, systemImage: model.hasSync ? "icloud" : "externaldrive") }
                     }
                     LanguageRow(language: model.language)
                 } header: {
@@ -205,9 +212,7 @@ struct BackupSection: View {
                     }
             }
         } header: {
-            #if os(macOS)
-            Text(.backupTitle) // On iPhone, it is the title of the page.
-            #endif
+            Text(.backupTitle)
         } footer: {
             Text(.backupHelp)
         }

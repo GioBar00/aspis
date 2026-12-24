@@ -23,7 +23,7 @@ enum SettingsPane: String, Identifiable {
         switch self {
         case .general: .settingsGeneral
         case .addOns: .addOnsTitle
-        case .backup: .backupTitle
+        case .backup: BuildFeature.included.contains(.iCloudSync) ? .backupPage : .backupTitle
         case .advanced: .advancedTitle
         }
     }
@@ -32,7 +32,7 @@ enum SettingsPane: String, Identifiable {
         switch self {
         case .general: "gearshape"
         case .addOns: "puzzlepiece"
-        case .backup: "externaldrive"
+        case .backup: BuildFeature.included.contains(.iCloudSync) ? "icloud" : "externaldrive"
         case .advanced: AdvancedModeSection.symbol
         }
     }
@@ -112,6 +112,7 @@ struct SettingsWindow: View {
                     UpdatesSection(services: services)
                     Section { LanguageRow(language: model.language) } footer: { Text(.settingsLanguageWhereMac) }
                 case .backup:
+                    if model.hasSync { SyncSection(services: services) }
                     BackupSection(services: services)
                 case .advanced:
                     AdvancedModeSection(model: model)

@@ -54,6 +54,8 @@ enum Space {
 extension ShapeStyle where Self == Color {
     static var good: Color { Color("Status-Good") }
     static var warning: Color { Color("Status-Warning") }
+    /// For the symbol beside a text that the system draws red, because its button deletes something.
+    static var destructive: Color { .red }
     static var bad: Color { Color("Status-Bad") }
 }
 
