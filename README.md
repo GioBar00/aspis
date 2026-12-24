@@ -5,7 +5,10 @@
   </picture>
 </p>
 
-<h1 align="center">Aspis</h1>
+<h1 align="center">
+  <img src="Aspis/Assets.xcassets/IconPreview-Teal.imageset/teal-light.png" alt="" width="48" align="absmiddle">
+  Aspis
+</h1>
 
 <p align="center">
   <strong>Blocks ads and trackers in Safari on iPhone, iPad and Mac.</strong><br>
