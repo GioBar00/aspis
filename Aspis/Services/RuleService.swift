@@ -6,220 +6,148 @@ import AspisCore
 import Foundation
 import Observation
 
-/// Downloads the filter lists, compiles the rules and hands them to Safari and the DNS Shield.
+/// What the app wants from the rules: it asks `RuleJobs` for the work, and says what came of it.
 @Observable
 @MainActor
 final class RuleService {
-    private(set) var isSyncing = false
-    private(set) var isCompiling = false
     /// Whether the last update someone asked for failed and none has worked since.
     private(set) var lastUpdateFailed = false
 
-    var isWorking: Bool { isSyncing || isCompiling }
+    var isWorking: Bool { jobs.isWorking }
+    var isUpdating: Bool { jobs.isUpdating }
+    var isBuilding: Bool { jobs.isBuilding }
+    /// The download that goes on, if any.
+    var download: RuleJobs.Progress? { jobs.download }
 
+    @ObservationIgnored private let jobs: RuleJobs
     @ObservationIgnored private let settings: LiveSettings
-    @ObservationIgnored private let updater: SmartListUpdater
     @ObservationIgnored private let safari: SafariService
-    @ObservationIgnored private let dnsTunnel: any DNSTunnelCoordinating
     /// What to look at again after an update.
-    @ObservationIgnored var didSync: @MainActor () async -> Void = {}
-    @ObservationIgnored private var needsAnotherSync = false
-    @ObservationIgnored private var needsRecompile = false
-    @ObservationIgnored private var pendingForceReloadAll = false
+    @ObservationIgnored var didUpdate: @MainActor () async -> Void = {}
 
-    init(settings: LiveSettings, updater: SmartListUpdater, safari: SafariService, dnsTunnel: any DNSTunnelCoordinating) {
+    init(jobs: RuleJobs, settings: LiveSettings, safari: SafariService) {
+        self.jobs = jobs
         self.settings = settings
-        self.updater = updater
         self.safari = safari
-        self.dnsTunnel = dnsTunnel
+        jobs.didBuild = { [settings] in await settings.reload() }
     }
 
     // MARK: - Changes that need new rules
 
-    /// Stores a change and compiles the rules with it. Returns when Safari has them.
-    func change(_ change: @escaping LiveSettings.Change) async {
-        if await settings.save(change) { await compile() }
+    /// Stores a change and builds the rules with it. Returns when Safari has them, with what went wrong.
+    @discardableResult
+    func change(_ change: @escaping LiveSettings.Change) async -> String? {
+        await settings.save(change) ? await build(tellsExtensions: true) : settings.messages[.error]
     }
 
     /// For switches: moves at once, and the rules follow.
     func set(_ change: @escaping LiveSettings.Change) {
-        settings.set(change) { await self.compile() }
+        settings.set(change) { await self.build(tellsExtensions: true) }
     }
 
     /// The same for a switch of filter lists. A list turned on for the first time still has to be downloaded.
     func setLists(isOn: Bool, _ change: @escaping LiveSettings.Change) {
         settings.set(change) {
-            await self.compile()
-            if isOn { await self.sync() }
+            await self.build(tellsExtensions: true)
+            if isOn { await self.update(.missing) }
         }
+    }
+
+    // MARK: - Building
+
+    /// The same without being asked: when Aspis starts or comes back, and after blocking was switched.
+    func catchUp() async {
+        let backgroundTime = BackgroundTime(for: "Build rules")
+        defer { backgroundTime.end() }
+        if let problem = await problem(with: jobs.build()) { settings.messages[.error] = problem }
+    }
+
+    /// Brings Safari and the DNS Shield what fits the settings now, and does nothing if they have it. Returns what went wrong; a
+    /// message says it too.
+    /// - Parameters:
+    ///   - fromScratch: Compiles and loads everything again.
+    ///   - tellsExtensions: Also if no rule changed, because a setting of theirs did.
+    @discardableResult
+    func build(fromScratch: Bool = false, tellsExtensions: Bool = false) async -> String? {
+        let backgroundTime = BackgroundTime(for: "Build rules")
+        defer { backgroundTime.end() }
+        settings.messages[.error] = nil
+        let build = await jobs.build(fromScratch: fromScratch, tellsExtensions: tellsExtensions)
+        let problem = await problem(with: build)
+        if let problem {
+            settings.messages[.error] = problem
+        } else if fromScratch, let report = build.report {
+            showDetail(.updateDone(report.totalNativeRules))
+        }
+        return problem
+    }
+
+    private func problem(with build: RuleJobs.Build) async -> String? {
+        if let error = build.error { return error }
+        // Safari does not load rules for a switch that is off, which the home screen already shows.
+        guard !build.refusedSlots.isEmpty else { return nil }
+        await safari.checkSwitches()
+        return build.refusedSlots.contains { safari.monitor.switches?.states[SafariSwitch($0)] == .enabled }
+            ? String(localized: .safariKeptOldRules) : nil
     }
 
     // MARK: - Updating
 
-    /// Updates the lists that are due, so opening the app is enough to be up to date. The first download
-    /// happens on any connection, since the lists in the app are only a small start.
+    /// Updates the lists that are due, so opening the app is enough to be up to date.
     func updateIfDue() async {
-        guard !isSyncing, await updater.listsAreDue() else { return }
-        await sync(isAutomatic: settings.configuration.updatePolicy.lastSuccessfulSyncAt != nil)
+        guard let update = await jobs.updateIfDue() else { return }
+        await finish(update, isAskedFor: false)
     }
 
     /// The update someone asked for, on the home screen or with Siri and Shortcuts. It asks the servers even if the lists
-    /// were checked a moment ago. Returns whether every list is up to date and Safari took the rules.
-    func updateNow() async -> Bool {
-        // The result should be about this update, not one that was already running.
-        while isWorking { try? await Task.sleep(for: .milliseconds(100)) }
-        let isUpToDate = await sync(checksEveryList: true)
-        lastUpdateFailed = !isUpToDate || settings.messages[.error] != nil
-        // A switch used meanwhile starts more work. The update is over when that is done too.
-        while isWorking || needsAnotherSync { try? await Task.sleep(for: .milliseconds(100)) }
-        if settings.messages[.error] != nil { lastUpdateFailed = true }
-        return !lastUpdateFailed
-    }
-
-    func waitUntilDone() async throws {
-        while isWorking { try await Task.sleep(for: .milliseconds(100)) }
-    }
-
-    /// Returns whether every list is up to date now.
-    /// - Parameter forceNetworkCheck: Downloads every list, also those that are fresh.
+    /// were checked a moment ago. If another one is running, this one comes after it.
     @discardableResult
-    func sync(forceNetworkCheck: Bool = false, checksEveryList: Bool = false, isAutomatic: Bool = false) async -> Bool {
-        guard !isSyncing else {
-            // Something changed meanwhile, for example a list that was just added: look again afterwards.
-            needsAnotherSync = true
-            return false
-        }
-        isSyncing = true
-        defer {
-            isSyncing = false
-            if needsAnotherSync {
-                Task {
-                    needsAnotherSync = false
-                    await sync()
-                }
-            }
-        }
+    func updateNow() async -> Outcome {
+        let outcome = await update(.everyList)
+        if case .failed = outcome { lastUpdateFailed = true }
+        return outcome
+    }
+
+    enum Outcome: Equatable {
+        case done
+        /// - Parameter problem: What went wrong, unless it was only that some lists did not come.
+        case failed(problem: String?)
+        case cancelled
+    }
+
+    @discardableResult
+    func update(_ kind: ListUpdate) async -> Outcome {
         let backgroundTime = BackgroundTime(for: "Update filter lists")
-        defer {
-            backgroundTime.end()
-            progress?.cancel()
-        }
-        settings.messages[.error] = nil
-        didShowProgress = false
-        showProgress(forceNetworkCheck ? .updateDownloading : .updateLooking)
-
-        do {
-            let summary = try await updater.syncAndCompile(
-                forceNetworkCheck: forceNetworkCheck,
-                checksEveryList: checksEveryList,
-                isBackground: isAutomatic
-            )
-            await settings.reload()
-
-            let slotsToReload = settings.configuration.slotsToReload(changed: summary.changedSlots)
-            if !slotsToReload.isEmpty {
-                showProgress(.updateSafariLoading)
-                await safari.reload(slotsToReload)
-            }
-
-            progress?.cancel()
-            if summary.failedCount > 0, !isAutomatic {
-                settings.messages[.status] = String(localized: .updateFailedLists(summary.failedCount))
-            } else if settings.messages[.error] != nil {
-                settings.messages[.status] = nil // "Up to date" would contradict what Safari could not load.
-            } else {
-                showDetail(.updateDone(summary.compilationReport.totalNativeRules))
-            }
-            await handOverToExtensions()
-            await safari.checkSwitches()
-            await waiting(atMost: Self.handOverLimit) { [didSync] in await didSync() }
-            if summary.failedCount == 0 { lastUpdateFailed = false }
-            return summary.failedCount == 0
-        } catch {
-            settings.messages[.error] = error.localizedDescription
-            settings.messages[.status] = nil
-            return false
-        }
-    }
-
-    // MARK: - Compiling
-
-    /// Compiles what is on this device if Safari's rules do not fit the settings: at the first launch, after an app update with
-    /// another compiler, or when a change was cut off. Returns `false` if that failed.
-    func compileIfNeeded() async -> Bool {
-        do {
-            return try await updater.needsLocalCompile() ? await compile() : true
-        } catch {
-            settings.messages[.error] = error.localizedDescription
-            return false
-        }
-    }
-
-    /// One compile at a time. A change that comes meanwhile is compiled right after it.
-    /// Returns `false` if the rules could not be compiled; a message then says why.
-    @discardableResult
-    func compile(forceReloadAll: Bool = false) async -> Bool {
-        if isCompiling {
-            needsRecompile = true
-            pendingForceReloadAll = pendingForceReloadAll || forceReloadAll
-            return true
-        }
-
-        isCompiling = true
-        let backgroundTime = BackgroundTime(for: "Compile rules")
         defer { backgroundTime.end() }
         settings.messages[.error] = nil
-        pendingForceReloadAll = forceReloadAll
-        defer {
-            isCompiling = false
-            needsRecompile = false
-            pendingForceReloadAll = false
-        }
-
-        repeat {
-            let reloadsAll = pendingForceReloadAll
-            needsRecompile = false
-            pendingForceReloadAll = false
-            do {
-                let result = try await updater.compileLocal(forceReloadAll: reloadsAll)
-                await settings.reload()
-                await safari.reload(settings.configuration.slotsToReload(changed: result.changedSlots))
-                showDetail(.updateDone(result.report.totalNativeRules))
-                await handOverToExtensions()
-            } catch {
-                settings.messages[.error] = error.localizedDescription
-                return false
-            }
-        } while needsRecompile
-        return true
+        settings.messages[.status] = kind == .fromScratch ? String(localized: .updateDownloading) : nil
+        return await finish(await jobs.update(kind), isAskedFor: true)
     }
 
-    private func handOverToExtensions() async {
-        await waiting(atMost: Self.handOverLimit) { [safari, dnsTunnel] in
-            await safari.notifyExtra()
-            await dnsTunnel.reloadRulesIfRunning()
+    @discardableResult
+    private func finish(_ update: RuleJobs.Update, isAskedFor: Bool) async -> Outcome {
+        let problem = if let error = update.error { error } else { await problem(with: update.build) }
+        settings.messages[.error] = problem
+        await safari.checkSwitches()
+        await didUpdate()
+
+        if isAskedFor { settings.messages[.status] = nil }
+        if update.isCancelled, problem == nil { return .cancelled }
+        guard update.isComplete, problem == nil else {
+            if problem == nil, isAskedFor { settings.messages[.status] = String(localized: .updateFailedLists(update.failedLists)) }
+            return .failed(problem: problem)
         }
+        lastUpdateFailed = false
+        if isAskedFor, let report = update.build.report { showDetail(.updateDone(report.totalNativeRules)) }
+        return .done
     }
 
-    /// The rules are saved by then. An extension that does not answer must not keep the update running.
-    private static let handOverLimit = Duration.seconds(15)
+    /// Stops the download. What has arrived is used.
+    func cancelDownload() { jobs.cancelDownload() }
 
-    @ObservationIgnored private var progress: Task<Void, Never>?
-    @ObservationIgnored private var didShowProgress = false
+    func waitUntilDone() async { await jobs.waitUntilDone() }
 
-    /// The same for a step that may be over at once, which would only flash. Someone who closed it does not want to see the
-    /// next step either, only the result.
-    private func showProgress(_ message: LocalizedStringResource) {
-        progress?.cancel()
-        progress = Task {
-            try? await Task.sleep(for: .milliseconds(500))
-            guard !Task.isCancelled, !(didShowProgress && settings.messages[.status] == nil) else { return }
-            showDetail(message)
-            didShowProgress = true
-        }
-    }
-
-    /// Shows what happens behind the scenes. In standard mode the home screen's "Updating…" is enough.
+    /// Shows what happens behind the scenes. In standard mode the home screen says enough.
     private func showDetail(_ message: LocalizedStringResource) {
         if settings.configuration.interfaceSettings.isAdvanced { settings.messages[.status] = String(localized: message) }
     }

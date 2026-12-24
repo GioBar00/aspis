@@ -70,7 +70,7 @@ final class DNSShieldService {
         settings.messages[.error] = nil
         guard await settings.save({ $0.dnsShieldSettings.isEnabled = isOn }) else { return }
         if isOn {
-            if settings.configuration.dnsBlocklistHash == nil { await rules.compile() }
+            if settings.configuration.dnsBlocklistHash == nil { await rules.build() }
             await start()
         } else {
             await coordinator.stop()
@@ -180,7 +180,7 @@ final class DNSShieldService {
         }
         guard await settings.save({ change(&$0.dnsShieldSettings) }) else { return true }
         if before.customBlockedDomains != after.customBlockedDomains || before.customAllowedDomains != after.customAllowedDomains {
-            await rules.compile() // The names to block are part of the compiled rules.
+            await rules.build(tellsExtensions: true) // The names to block are part of the compiled rules.
         } else {
             await coordinator.reloadRulesIfRunning()
         }

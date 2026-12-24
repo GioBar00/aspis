@@ -49,7 +49,20 @@ final class ProtectionViewModel {
     func update(reduceMotion: Bool) async {
         // Nothing would bounce off a shield that is down.
         guard isBlockingOn else { return _ = await services.rules.updateNow() }
-        await shield.update(reduceMotion: reduceMotion) { await self.services.rules.updateNow() }
+        await shield.update(reduceMotion: reduceMotion) {
+            if case .failed = await self.services.rules.updateNow() { false } else { true }
+        }
+    }
+
+    /// Not at once, or a second tap on the button would stop what the first one started.
+    var canCancelUpdate: Bool { (services.rules.download?.pace ?? .usual) != .usual }
+
+    func cancelUpdate() { services.rules.cancelDownload() }
+
+    /// Says how far a slow download is.
+    var slowDownload: LocalizedStringResource? {
+        guard let download = services.rules.download, download.pace == .slow else { return nil }
+        return .updateSlow(download.finishedLists, download.listCount)
     }
 
     // MARK: - The shield

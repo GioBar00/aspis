@@ -16,7 +16,6 @@ final class SafariService {
     let monitor: SafariSwitchMonitor
 
     @ObservationIgnored private let coordinator: any SafariBlockerCoordinating
-    @ObservationIgnored private let store: AspisStore
     @ObservationIgnored private let settings: LiveSettings
     /// Read at the start, because the shield replaces it with what Safari says first. A device restored from a backup has it
     /// too, but no compiled rules, and it really has to be set up again.
@@ -25,8 +24,7 @@ final class SafariService {
     @ObservationIgnored private var menuBarWatch: [Task<Void, Never>] = []
     #endif
 
-    init(store: AspisStore, settings: LiveSettings, coordinator: any SafariBlockerCoordinating, memory: UserDefaults) {
-        self.store = store
+    init(settings: LiveSettings, coordinator: any SafariBlockerCoordinating, memory: UserDefaults) {
         self.settings = settings
         self.coordinator = coordinator
         // A restored device remembers Safari's last answer too, but there the switches have to be set up again.
@@ -112,21 +110,6 @@ final class SafariService {
         #else
         settings.messages[.status] = String(localized: .safariOpenSettingsMac)
         #endif
-    }
-
-    // MARK: - Rules
-
-    /// Lets Safari load the rules of these content blockers again.
-    func reload(_ slots: [ContentBlockerSlot]) async {
-        guard !slots.isEmpty else { return }
-        let failures = await coordinator.reload(slots, recordingIn: store)
-        await settings.reload()
-        // Safari does not load rules for a switch that is off, which the home screen already shows.
-        guard !failures.isEmpty else { return }
-        await checkSwitches()
-        if failures.keys.contains(where: { monitor.switches?.states[SafariSwitch($0)] == .enabled }) {
-            settings.messages[.error] = String(localized: .safariKeptOldRules)
-        }
     }
 
     /// Tells Aspis: Extra that its rules or settings changed. It learns of it at once on the Mac, and with the next page on

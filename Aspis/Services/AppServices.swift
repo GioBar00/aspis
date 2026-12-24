@@ -36,17 +36,18 @@ final class AppServices {
         store = dependencies.store
         memory = dependencies.memory
         hasSharedFolder = !store.container.isUsingFallbackStorage
-        let updater = SmartListUpdater(store: store, httpClient: dependencies.http)
-        background = BackgroundRefreshCoordinator(
-            store: store, updater: updater, safariCoordinator: dependencies.safari, dnsTunnelCoordinator: dependencies.dnsTunnel
+        let jobs = RuleJobs(
+            store: store, updater: SmartListUpdater(store: store, httpClient: dependencies.http),
+            safari: dependencies.safari, dnsTunnel: dependencies.dnsTunnel
         )
+        background = BackgroundRefreshCoordinator(store: store, jobs: jobs)
         // `start()` loads them properly, but only after the first screen is drawn.
         settings = LiveSettings(store: store, stored: store.configurationForFirstScreen()) { recovery in
             let lost = recovery.lostItems.map(\.localizedName).formatted(.list(type: .and))
             return lost.isEmpty ? String(localized: .repairComplete) : String(localized: .repairPartial(lost))
         }
-        safari = SafariService(store: store, settings: settings, coordinator: dependencies.safari, memory: memory)
-        rules = RuleService(settings: settings, updater: updater, safari: safari, dnsTunnel: dependencies.dnsTunnel)
+        safari = SafariService(settings: settings, coordinator: dependencies.safari, memory: memory)
+        rules = RuleService(jobs: jobs, settings: settings, safari: safari)
         dnsShield = DNSShieldService(
             settings: settings, rules: rules, isIncluded: features.contains(.dnsShield), dependencies: dependencies
         )
@@ -54,7 +55,7 @@ final class AppServices {
         #if os(macOS)
         loginItem = LoginItemService(settings: settings, coordinator: dependencies.loginItem)
         #endif
-        rules.didSync = { [dnsShield] in await dnsShield.refresh() }
+        rules.didUpdate = { [dnsShield] in await dnsShield.refresh() }
     }
 
     /// Once, before the app has finished launching.
@@ -72,7 +73,7 @@ final class AppServices {
             try await settings.load()
             settings.messages[.error] = nil
         } catch {
-            // Unreadable for now, for example before the first unlock. Compiling or scheduling from
+            // Unreadable for now, for example before the first unlock. Building or scheduling from
             // defaults would be wrong, so leave everything alone until the app is next activated.
             settings.messages[.error] = error.localizedDescription
             didStart = false
@@ -88,7 +89,7 @@ final class AppServices {
         await matchIconToTheme() // The Dock starts with the app's own icon each time.
         #endif
         applyUpdatePolicy()
-        didStart = await rules.compileIfNeeded()
+        await rules.catchUp()
         await refreshSystemStates()
         dnsShield.observeStatus()
         Task { [weak self] in
@@ -104,7 +105,7 @@ final class AppServices {
     /// The pages that show Safari's switches ask for them themselves (`SafariService.watchSwitches`).
     func comeBack() async {
         settings.messages.forgetOldNews()
-        await start() // Does nothing unless reading or compiling failed at launch.
+        await start() // Does nothing unless the settings could not be read at launch.
         do {
             try await settings.load()
         } catch {
@@ -114,9 +115,8 @@ final class AppServices {
         await refreshSystemStates()
         await matchIconToTheme()
         // A change made while the app was away (in the popup of Aspis: Extra) or cut off when it was closed.
-        if !rules.isWorking { _ = await rules.compileIfNeeded() }
+        await rules.catchUp()
         Task { await rules.updateIfDue() }
-        await safari.reload(settings.configuration.slotsPendingSafariReload)
         if !isSwitchingBlocking { await dnsShield.followBlocking() }
     }
 
@@ -149,7 +149,7 @@ final class AppServices {
         repeat {
             applied = blockingChanges
             await safari.notifyExtra()
-            await safari.reload(settings.configuration.slotsPendingSafariReload)
+            await rules.catchUp()
             await dnsShield.followBlocking()
         } while applied != blockingChanges
     }
@@ -173,21 +173,19 @@ final class AppServices {
         try await settings.restore(data)
         applyUpdatePolicy()
         await matchIconToTheme()
-        await rules.compile(forceReloadAll: true)
+        await rules.build(tellsExtensions: true)
     }
 
     /// Runs a change for Siri or Shortcuts, where nobody sees the app's messages: returns when Safari has the new
     /// rules, and throws what went wrong.
-    func runForShortcut(_ change: () async -> Void) async throws {
+    /// - Parameter change: Returns what went wrong, or nothing.
+    func runForShortcut(_ change: () async -> String?) async throws {
         await start()
-        try await rules.waitUntilDone()
+        await rules.waitUntilDone()
         try await settings.load()
         await safari.checkSwitches()
         await refreshSystemStates()
-        settings.messages[.error] = nil
-        await change()
-        try await rules.waitUntilDone()
-        if let error = settings.messages[.error] { throw ShortcutError(message: error) }
+        if let problem = await change() { throw ShortcutError(message: problem) }
     }
 }
 

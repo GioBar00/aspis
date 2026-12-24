@@ -30,8 +30,8 @@ struct PauseWebsiteIntent: AppIntent {
         let domain = try websiteDomain(from: website)
         let services = AppServices.shared
         try await services.runForShortcut {
-            guard !services.settings.configuration.allowlistedDomains.contains(domain) else { return }
-            await PausedWebsites(settings: services.settings, rules: services.rules).pause(domain)
+            guard !services.settings.configuration.allowlistedDomains.contains(domain) else { return nil }
+            return await PausedWebsites(settings: services.settings, rules: services.rules).pause(domain)
         }
         return .result(dialog: IntentDialog(.intentPauseDone(domain)))
     }
@@ -75,7 +75,11 @@ struct UpdateRulesIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let services = AppServices.shared
         var isComplete = false
-        try await services.runForShortcut { isComplete = await services.rules.updateNow() }
+        try await services.runForShortcut {
+            let outcome = await services.rules.updateNow()
+            isComplete = outcome == .done
+            return if case .failed(let problem) = outcome { problem } else { nil }
+        }
         return .result(dialog: IntentDialog(isComplete ? .intentUpdateDone : .intentUpdatePartly))
     }
 }

@@ -121,12 +121,12 @@ final class SafariDetailsViewModel {
     /// Both say with a message what goes on.
     func downloadAll() {
         guard !services.rules.isWorking else { return }
-        Task { await services.rules.sync(forceNetworkCheck: true) }
+        Task { await services.rules.update(.fromScratch) }
     }
 
     func rebuild() {
         guard !services.rules.isWorking else { return }
-        Task { await services.rules.compile(forceReloadAll: true) }
+        Task { await services.rules.build(fromScratch: true) }
     }
 
     func watchSafari() async {

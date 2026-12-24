@@ -69,10 +69,10 @@ struct ListDownloadTests {
         StubWebServer.serve(rules(30, prefix: "mirror"), etag: "\"m1\"", at: mirror)
         let (updater, store) = try await makeUpdater([makeList("stable", urls: [primary, mirror])])
 
-        _ = try await updater.syncAndCompile(checksEveryList: true, now: start)
+        _ = try await updater.syncAndCompile(.everyList, now: start)
         for check in 1...4 {
             let summary = try await updater.syncAndCompile(
-                checksEveryList: true,
+                .everyList,
                 now: start.addingTimeInterval(Double(check) * hour)
             )
             #expect(summary.outcomes["stable"] == .notModified304)
@@ -91,13 +91,13 @@ struct ListDownloadTests {
         try await store.saveRawFilterList(rules(20, prefix: "broken"), listID: "damaged")
         _ = try await updater.compileLocal(now: start) // Safari has the damaged rules.
 
-        let summary = try await updater.syncAndCompile(forceNetworkCheck: true, now: start.addingTimeInterval(hour))
+        let summary = try await updater.syncAndCompile(.fromScratch, now: start.addingTimeInterval(hour))
         #expect(summary.outcomes["damaged"] == .updated(bytes: rules(30).utf8.count))
         #expect(await store.loadRawFilterList(listID: "damaged") == rules(30))
         #expect(!summary.changedSlots.isEmpty)
 
         // With a good copy, downloading it again changes nothing.
-        let again = try await updater.syncAndCompile(forceNetworkCheck: true, now: start.addingTimeInterval(2 * hour))
+        let again = try await updater.syncAndCompile(.fromScratch, now: start.addingTimeInterval(2 * hour))
         #expect(again.outcomes["damaged"] == .unchangedContent)
         #expect(again.changedSlots.isEmpty)
     }
@@ -189,10 +189,10 @@ struct ListDownloadTests {
         let url = "https://\(host)/list.txt"
         StubWebServer.serve(rules(500), etag: "\"good\"", at: url)
         let (updater, store) = try await makeUpdater([makeList("bad", urls: [url])])
-        _ = try await updater.syncAndCompile(forceNetworkCheck: true, now: start)
+        _ = try await updater.syncAndCompile(.fromScratch, now: start)
 
         StubWebServer.serve(body, etag: "\"bad\"", at: url)
-        let summary = try await updater.syncAndCompile(forceNetworkCheck: true, now: start.addingTimeInterval(hour))
+        let summary = try await updater.syncAndCompile(.fromScratch, now: start.addingTimeInterval(hour))
 
         #expect(summary.outcomes["bad"] == .failed(expected.localizedDescription))
         #expect(await store.loadRawFilterList(listID: "bad") == rules(500))
@@ -218,16 +218,16 @@ struct ListDownloadTests {
         let url = "https://shrunk.example/list.txt"
         StubWebServer.serve(rules(500), at: url)
         let (updater, _) = try await makeUpdater([makeList("shrunk", urls: [url])])
-        _ = try await updater.syncAndCompile(forceNetworkCheck: true, now: start)
+        _ = try await updater.syncAndCompile(.fromScratch, now: start)
 
         StubWebServer.serve(rules(5), at: url)
         for attempt in 1...5 {
             let summary = try await updater.syncAndCompile(
-                forceNetworkCheck: true, now: start.addingTimeInterval(Double(attempt) * hour)
+                .fromScratch, now: start.addingTimeInterval(Double(attempt) * hour)
             )
             #expect(summary.failedCount == 1)
         }
-        let accepted = try await updater.syncAndCompile(forceNetworkCheck: true, now: start.addingTimeInterval(6 * hour))
+        let accepted = try await updater.syncAndCompile(.fromScratch, now: start.addingTimeInterval(6 * hour))
         #expect(accepted.updatedCount == 1)
     }
 
@@ -236,16 +236,16 @@ struct ListDownloadTests {
         let url = "https://outage.example/list.txt"
         StubWebServer.serve(rules(500), at: url)
         let (updater, store) = try await makeUpdater([makeList("outage", urls: [url])])
-        _ = try await updater.syncAndCompile(forceNetworkCheck: true, now: start)
+        _ = try await updater.syncAndCompile(.fromScratch, now: start)
 
         StubWebServer.serve("", status: 503, at: url)
         for attempt in 1...6 {
             _ = try await updater.syncAndCompile(
-                forceNetworkCheck: true, now: start.addingTimeInterval(Double(attempt) * hour)
+                .fromScratch, now: start.addingTimeInterval(Double(attempt) * hour)
             )
         }
         StubWebServer.serve("service unavailable\n", at: url)
-        let summary = try await updater.syncAndCompile(forceNetworkCheck: true, now: start.addingTimeInterval(7 * hour))
+        let summary = try await updater.syncAndCompile(.fromScratch, now: start.addingTimeInterval(7 * hour))
         #expect(summary.failedCount == 1)
         #expect(await store.loadRawFilterList(listID: "outage") == rules(500))
     }
@@ -351,7 +351,7 @@ struct ListDownloadTests {
         #expect(try await updater.syncAndCompile(now: soon).outcomes == ["patched": .skippedFresh, "plain": .skippedFresh])
         #expect(StubWebServer.takeRequests(host: host).isEmpty)
 
-        let asked = try await updater.syncAndCompile(checksEveryList: true, now: soon)
+        let asked = try await updater.syncAndCompile(.everyList, now: soon)
         #expect(asked.differentialPatchCount == 1)
         #expect(asked.updatedCount == 2)
         #expect(await store.loadRawFilterList(listID: "patched") == version(2, host: host))
@@ -359,7 +359,7 @@ struct ListDownloadTests {
 
         // Nothing new: small answers only, and no list is downloaded again.
         _ = StubWebServer.takeRequests(host: host)
-        let again = try await updater.syncAndCompile(checksEveryList: true, now: soon.addingTimeInterval(60))
+        let again = try await updater.syncAndCompile(.everyList, now: soon.addingTimeInterval(60))
         #expect(again.outcomes == ["patched": .unchangedContent, "plain": .notModified304])
         #expect(Set(StubWebServer.takeRequests(host: host).map(\.url)) == ["https://\(host)/patches/2.patch", plain])
     }
@@ -373,10 +373,10 @@ struct ListDownloadTests {
 
         let soon = start.addingTimeInterval(60)
         #expect(try await updater.syncAndCompile(now: soon).outcomes["failed"] == .skippedBackoff)
-        #expect(try await updater.syncAndCompile(checksEveryList: true, now: soon).failedCount == 1)
+        #expect(try await updater.syncAndCompile(.everyList, now: soon).failedCount == 1)
 
         StubWebServer.serve(rules(3), at: url)
-        #expect(try await updater.syncAndCompile(checksEveryList: true, now: soon).updatedCount == 1)
+        #expect(try await updater.syncAndCompile(.everyList, now: soon).updatedCount == 1)
         #expect(await store.loadRawFilterList(listID: "failed") == rules(3))
     }
 
@@ -393,7 +393,7 @@ struct ListDownloadTests {
         // The list moved on and the patch that would lead there is already deleted.
         StubWebServer.serve(version(50, host: host), at: url)
         let expired = start.addingTimeInterval(5 * 24 * hour)
-        let background = try await updater.syncAndCompile(differentialOnly: true, now: expired)
+        let background = try await updater.syncAndCompile(.patchesOnly, now: expired)
         #expect(background.outcomes["bg"] == .skippedDeferredFullDownload)
 
         let foreground = try await updater.syncAndCompile(now: expired.addingTimeInterval(60))
@@ -424,7 +424,7 @@ struct ListDownloadTests {
 
         publishPatch(from: 1, host: host)
         let summary = try await updater.syncAndCompile(
-            differentialOnly: true, now: start.addingTimeInterval(5 * 24 * hour)
+            .patchesOnly, now: start.addingTimeInterval(5 * 24 * hour)
         )
         #expect(summary.differentialPatchCount == 1)
         #expect(summary.outcomes["plain"] == .skippedDeferredFullDownload)
@@ -462,7 +462,7 @@ struct ListDownloadTests {
         ]
         for list in catalog { StubWebServer.serve(rules(3), at: list.urls[0].absoluteString) }
         let (updater, store) = try await makeUpdater(catalog)
-        _ = try await updater.syncAndCompile(forceNetworkCheck: true, now: start)
+        _ = try await updater.syncAndCompile(.fromScratch, now: start)
         #expect(try await !updater.needsLocalCompile())
 
         StubWebServer.serve(rules(4), at: catalog[0].urls[0].absoluteString)
@@ -472,7 +472,7 @@ struct ListDownloadTests {
             catalog: catalog
         )
         await #expect(throws: CancellationError.self) {
-            try await interrupted.syncAndCompile(forceNetworkCheck: true, now: start.addingTimeInterval(hour))
+            try await interrupted.syncAndCompile(.fromScratch, now: start.addingTimeInterval(hour))
         }
 
         #expect(await store.loadRawFilterList(listID: "a") == rules(4))

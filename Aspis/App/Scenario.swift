@@ -11,7 +11,7 @@ import Foundation
 /// switch is on, and nobody can make a download fail when they want to. Only in Debug builds (`scripts/check-build.sh`
 /// checks that). `scripts/try-scenario.sh` starts one:
 ///
-///     -AspisScenario allOn|setupNeeded|safariSilent|updateFails
+///     -AspisScenario allOn|setupNeeded|safariSilent|updateFails|updateSlow
 ///     -AspisPage websites -AspisAdvanced YES      (both optional)
 ///
 /// It starts from the same state each time, in a folder of its own, and never touches the real settings or the network.
@@ -24,6 +24,8 @@ enum Scenario: String, CaseIterable {
     case safariSilent
     /// Everything works, but there is no connection.
     case updateFails
+    /// Everything works, but the connection is slow.
+    case updateSlow
 
     static let current = UserDefaults.standard.string(forKey: "AspisScenario").map { name in
         guard let scenario = Scenario(rawValue: name) else {
@@ -50,7 +52,7 @@ enum Scenario: String, CaseIterable {
         return AppDependencies(
             store: store,
             memory: memory,
-            http: SimulatedServer(isReachable: self != .updateFails),
+            http: SimulatedServer(isReachable: self != .updateFails, delay: self == .updateSlow ? .seconds(6) : .milliseconds(200)),
             safari: SimulatedSafari(store: store, answers: self != .safariSilent, turnedOn: self == .setupNeeded ? [] : SafariSwitch.allCases),
             dnsTunnel: SimulatedDNSTunnel(store: store),
             loginItem: SimulatedLoginItem(),
@@ -96,9 +98,10 @@ enum Scenario: String, CaseIterable {
 /// Answers with the short lists that come with the app.
 private struct SimulatedServer: HTTPFetching {
     let isReachable: Bool
+    let delay: Duration
 
     func fetch(url: URL, etag: String?, lastModified: String?, networks: AllowedNetworks) async throws -> HTTPFetchResult {
-        try await Task.sleep(for: .milliseconds(200))
+        try await Task.sleep(for: delay)
         guard isReachable else { throw HTTPClientError.transportFailure(URLError(.notConnectedToInternet).localizedDescription) }
         let list = FilterListCatalog.all.first { $0.urls.contains(url) }
         let text = list?.bundledFallbackName.flatMap(BundledStarterLists.load(named:)) ?? "! Title: Simulated\n||ads.example^\n"

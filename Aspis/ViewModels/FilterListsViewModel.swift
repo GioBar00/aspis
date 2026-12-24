@@ -26,7 +26,6 @@ final class FilterListsViewModel {
         .filter { !$0.lists.isEmpty }
 
     var ownLists: [CustomSubscription] { configuration.customSubscriptions }
-    var isUpdating: Bool { services.rules.isSyncing }
 
     func enabledCount(in group: Group) -> Int { group.lists.count { configuration.enabledListIDs.contains($0.id) } }
 
@@ -47,11 +46,6 @@ final class FilterListsViewModel {
                 settings.customSubscriptions[index].isEnabled = newValue
             }
         }
-    }
-
-    func updateAll() {
-        guard !isUpdating else { return }
-        Task { await services.rules.sync(checksEveryList: true) }
     }
 
     // MARK: - The state of a list
@@ -107,7 +101,7 @@ final class FilterListsViewModel {
 
         let list = CustomSubscription(name: name, urlString: address, slot: slot, isEnabled: true)
         guard await services.settings.save({ $0.customSubscriptions.append(list) }) else { return services.settings.messages[.error] }
-        Task { await services.rules.sync() } // The list is in the settings already and says there how its download goes.
+        Task { await services.rules.update(.missing) } // The list is in the settings already and says there how its download goes.
         return nil
     }
 }

@@ -33,7 +33,7 @@ public enum ListFetchOutcome: Equatable, Sendable {
 public struct SyncSummary: Equatable, Sendable {
     public let outcomes: [String: ListFetchOutcome]
     public let changedSlots: [ContentBlockerSlot]
-    public let compilationReport: CompilationReport
+    public let compilationReport: CompilationReport?
 
     public var updatedCount: Int { outcomes.values.count(where: \.isUpdate) }
     public var failedCount: Int { outcomes.values.count(where: \.isFailure) }
@@ -110,30 +110,34 @@ public actor SmartListUpdater {
         return (record.report, record.changedSlots)
     }
 
-    /// Performs a smart conditional sync of enabled filter lists, then recompiles only when
-    /// upstream bytes changed or compiled slots are missing.
+    /// The same, but only if the rules do not fit the settings and the lists. Otherwise `nil`.
+    public func compileIfNeeded() async throws -> (report: CompilationReport, changedSlots: [ContentBlockerSlot])? {
+        try await needsLocalCompile() ? await compileLocal() : nil
+    }
+
+    /// Updates the lists and compiles them. For Aspis: Extra, which runs beside the app. The app itself uses `RuleJobs`.
+    public func syncAndCompile(_ kind: ListUpdate = .missing, now: Date = .now) async throws -> SyncSummary {
+        let outcomes = try await download(kind, now: now)
+        try Task.checkCancellation()
+        let compiled = try await compileIfNeeded()
+        let report = try await store.loadConfigurationStrictly().lastCompilationReport
+        return SyncSummary(outcomes: outcomes, changedSlots: compiled?.changedSlots ?? [], compilationReport: report)
+    }
+
+    /// Brings the lists on this device up to date and stores what is known about them. A list that changed makes
+    /// `needsLocalCompile` true. If this is cancelled, the lists that had arrived stay.
     ///
-    /// - Parameters:
-    ///   - forceNetworkCheck: Download every enabled list in full, whatever this device has. It replaces damaged copies.
-    ///   - checksEveryList: Ask the servers about every enabled list now, also about those that are still fresh or
-    ///     that failed a moment ago. For updates someone asks for.
-    ///   - isBackground: An update nobody asked for. It respects Low Data Mode and uses cellular data only if the user
-    ///     allows it. All others use any connection, so that they never wait for one without saying so.
-    ///   - differentialOnly: When `true` (used inside iOS's 30s `BGAppRefreshTask`), only runs low-bandwidth
-    ///     `! Diff-Path:` patches and defers full multi-MB downloads to `BGProcessingTask` / foreground sync.
-    public func syncAndCompile(
-        forceNetworkCheck: Bool = false,
-        checksEveryList: Bool = false,
-        isBackground: Bool = false,
-        differentialOnly: Bool = false,
-        now: Date = .now
-    ) async throws -> SyncSummary {
+    /// - Parameter progress: Called after each list with how many are done, and of how many.
+    public func download(
+        _ kind: ListUpdate,
+        now: Date = .now,
+        progress: @escaping @Sendable (_ finished: Int, _ count: Int) async -> Void = { _, _ in }
+    ) async throws -> [String: ListFetchOutcome] {
         let initialConfig = try await store.loadConfigurationStrictly()
 
-        let networks = isBackground ? initialConfig.updatePolicy.networks : .all
+        let networks = kind <= .automatic ? initialConfig.updatePolicy.networks : .all
         var outcomes: [String: ListFetchOutcome] = [:]
         var updatedListStates: [String: ListSyncState] = [:]
-        var anyContentChanged = false
 
         let targets = catalog.filter { initialConfig.enabledListIDs.contains($0.id) }.map {
             FetchTarget(
@@ -155,12 +159,13 @@ public actor SmartListUpdater {
 
         let check = ListCheck(
             now: now,
-            forcesFullCheck: forceNetworkCheck,
-            skipsRecentlyChecked: !forceNetworkCheck && !checksEveryList,
-            differentialOnly: differentialOnly,
+            forcesFullCheck: kind == .fromScratch,
+            skipsRecentlyChecked: kind < .everyList,
+            differentialOnly: kind == .patchesOnly,
             networks: networks,
             patchBundles: PatchBundles(client: httpClient, networks: networks)
         )
+        await progress(0, targets.count)
         try await withThrowingTaskGroup(of: (outcome: ListFetchOutcome, state: ListSyncState).self) { group in
             var waiting = targets.makeIterator()
             func startNext() {
@@ -177,57 +182,32 @@ public actor SmartListUpdater {
             while let (outcome, state) = try await group.next() {
                 outcomes[state.listID] = outcome
                 if !outcome.isSkippedUnchecked { updatedListStates[state.listID] = state }
-                if outcome.isUpdate { anyContentChanged = true }
+                await progress(outcomes.count, targets.count)
                 startNext()
             }
         }
 
         try Task.checkCancellation()
 
-        // Re-read the latest config right before compiling so any user rule/allowlist edits made
-        // during the network phase are included in compilation and never overwritten.
-        let freshConfig = try await store.loadConfigurationStrictly()
-        let report: CompilationReport
-        let compiledRecord: CompileRecord?
-        if let existing = freshConfig.lastCompilationReport,
-           !anyContentChanged,
-           await !needsCompile(freshConfig)
-        {
-            compiledRecord = nil
-            report = existing
-        } else {
-            let record = try await compileAndPersist(
-                config: freshConfig,
-                forceReloadAll: false,
-                now: Date()
-            )
-            compiledRecord = record
-            report = record.report
-        }
-        let summary = SyncSummary(
-            outcomes: outcomes, changedSlots: compiledRecord?.changedSlots ?? [], compilationReport: report
-        )
+        let failedCount = outcomes.values.count(where: \.isFailure)
         let frozenStates = updatedListStates
-
         // Atomic cross-process merge: update ONLY updater-owned metadata while preserving
         // user edits (`enabledListIDs`, `customRulesText`, `allowlistedDomains`, settings).
-        _ = try await store.mutateConfiguration { latest in
+        try await store.mutateConfiguration { latest in
             latest.updatePolicy.lastSyncAttemptAt = now
             // Only when no list failed (not when 8 of 9 worked!).
-            if summary.failedCount == 0 {
+            if failedCount == 0 {
                 latest.updatePolicy.lastSuccessfulSyncAt = Date()
             }
             for (id, state) in frozenStates {
                 latest.listStates[id] = state
             }
-            compiledRecord?.apply(to: &latest)
         }
 
         #if canImport(OSLog)
-        AspisLog.updater.info("Sync complete: updated=\(summary.updatedCount, privacy: .public) failed=\(summary.failedCount, privacy: .public)")
+        AspisLog.updater.info("Lists checked: updated=\(outcomes.values.count(where: \.isUpdate), privacy: .public) failed=\(failedCount, privacy: .public)")
         #endif
-
-        return summary
+        return outcomes
     }
 
     // MARK: - Private Helpers
@@ -332,6 +312,8 @@ public actor SmartListUpdater {
         let webExtensionBundleHash: String
         let dnsBlocklistHash: String
         let choices: String
+        /// The copies of the lists that were compiled.
+        let lists: [String: String]
 
         func apply(to config: inout AspisConfiguration) {
             for (slot, hash) in slotHashes {
@@ -343,7 +325,8 @@ public actor SmartListUpdater {
             config.webExtensionBundleHash = webExtensionBundleHash
             config.dnsBlocklistHash = dnsBlocklistHash
             config.lastCompilationReport = report
-            config.compilerRevision = RuleCompilerRevision.current
+            // A list that arrived meanwhile is not in these rules.
+            config.compilerRevision = lists == config.listContents ? RuleCompilerRevision.current : nil
             config.compiledChoices = choices
         }
     }
@@ -658,9 +641,15 @@ public actor SmartListUpdater {
             slotHashes: newSlotHashes,
             webExtensionBundleHash: webExtBundle.sha256,
             dnsBlocklistHash: binaryTable.sha256Hex,
-            choices: config.ruleChoicesFingerprint
+            choices: config.ruleChoicesFingerprint,
+            lists: config.listContents
         )
     }
+}
+
+private extension AspisConfiguration {
+    /// Names the copy of each list that is on this device.
+    var listContents: [String: String] { listStates.compactMapValues(\.contentSHA256) }
 }
 
 private extension ListSyncState {

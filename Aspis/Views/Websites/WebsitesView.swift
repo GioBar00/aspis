@@ -53,7 +53,6 @@ struct WebsitesView: View {
                         DetailRow(title: Text(part.website), detail: Text(part.selector).monospaced(), systemImage: "eye.slash") {
                             Button(.websitesShowAgain) { model.showAgain(part) }
                                 .buttonStyle(.row)
-                                .disabled(model.isCompiling)
                         }
                         .lineLimit(2)
                     }

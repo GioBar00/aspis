@@ -78,13 +78,13 @@ struct AspisUpdaterTests {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
 
         // 1. Initial sync downloads, compiles, and marks all slots changed (first compile)
-        let first = try await updater.syncAndCompile(forceNetworkCheck: false, now: t0)
+        let first = try await updater.syncAndCompile(now: t0)
         #expect(first.updatedCount == 1)
         #expect(first.changedSlots.contains(.ads))
 
         // 2. Sync 1 hour later skips fresh list without touching network
         let t1 = t0.addingTimeInterval(3_600)
-        let fresh = try await updater.syncAndCompile(forceNetworkCheck: false, now: t1)
+        let fresh = try await updater.syncAndCompile(now: t1)
         #expect(fresh.outcomes == ["test-ads": .skippedFresh])
         #expect(fresh.changedSlots.isEmpty)
         #expect(await http.requestedURLs.count == 1)
@@ -94,7 +94,7 @@ struct AspisUpdaterTests {
             .success(HTTPFetchResult(statusCode: 304, data: Data(), etag: "\"v1\"", lastModified: nil)),
             for: primaryURL
         )
-        let notMod = try await updater.syncAndCompile(checksEveryList: true, now: t1)
+        let notMod = try await updater.syncAndCompile(.everyList, now: t1)
         #expect(notMod.outcomes["test-ads"] == .notModified304)
         #expect(notMod.changedSlots.isEmpty)
         #expect(await http.receivedETags[primaryURL] == "\"v1\"")
@@ -127,12 +127,12 @@ struct AspisUpdaterTests {
         )
 
         let updater = SmartListUpdater(store: store, httpClient: http, catalog: catalog)
-        let summary = try await updater.syncAndCompile(forceNetworkCheck: true)
+        let summary = try await updater.syncAndCompile(.fromScratch)
 
         #expect(summary.updatedCount == 1)
         #expect(summary.failedCount == 0)
         #expect(await http.requestedURLs == [primaryURL, mirrorURL])
-        #expect(summary.compilationReport.totalNativeRules == 1)
+        #expect(summary.compilationReport?.totalNativeRules == 1)
     }
 
     @Test("Backup export and import preserves user subscriptions, custom rules, and allowlist")
@@ -243,7 +243,7 @@ struct AspisUpdaterTests {
 
         // 1. Foreground sync allows cellular even when preferUnmeteredNetwork == true, preserves mid-sync edit,
         //    and does NOT advance lastSuccessfulSyncAt while list-b failed.
-        let s1 = try await updater.syncAndCompile(forceNetworkCheck: false, isBackground: false, now: t0)
+        let s1 = try await updater.syncAndCompile(now: t0)
         #expect(s1.updatedCount == 1)
         #expect(s1.failedCount == 1)
         #expect(await http.receivedNetworks[primaryURL] == .all)
@@ -260,7 +260,7 @@ struct AspisUpdaterTests {
         // 2. Immediate background sync respects failure backoff for list-b AND preferUnmeteredNetwork == true
         await http.setOnFetch(nil)
         let t1 = t0.addingTimeInterval(60)
-        let s2 = try await updater.syncAndCompile(forceNetworkCheck: false, isBackground: true, now: t1)
+        let s2 = try await updater.syncAndCompile(.automatic, now: t1)
         #expect(s2.outcomes["list-a"] == .skippedFresh)
         #expect(s2.outcomes["list-b"] == .skippedBackoff)
 
@@ -274,7 +274,7 @@ struct AspisUpdaterTests {
             .success(HTTPFetchResult(statusCode: 200, data: Data("||track.example.com^\n".utf8))),
             for: failingURL
         )
-        let s3 = try await updater.syncAndCompile(forceNetworkCheck: true, isBackground: true, now: t1)
+        let s3 = try await updater.syncAndCompile(.automatic, now: t0.addingTimeInterval(3 * 86_400))
         #expect(s3.failedCount == 0)
         #expect(await http.receivedETags[mirrorURL] == Optional<String>.none)
         #expect(await http.receivedNetworks[mirrorURL] == .unmetered)
@@ -300,7 +300,7 @@ struct AspisUpdaterTests {
         let updater = SmartListUpdater(store: store, httpClient: http, catalog: catalog)
         var didThrowCancellation = false
         do {
-            _ = try await updater.syncAndCompile(forceNetworkCheck: true)
+            _ = try await updater.syncAndCompile(.fromScratch)
         } catch is CancellationError {
             didThrowCancellation = true
         }

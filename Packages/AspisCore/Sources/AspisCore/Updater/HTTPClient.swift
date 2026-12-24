@@ -138,8 +138,8 @@ public final class EphemeralHTTPSClient: HTTPFetching, @unchecked Sendable {
         config.httpCookieAcceptPolicy = .never
         config.urlCache = nil
         config.waitsForConnectivity = false
-        config.timeoutIntervalForRequest = 20
-        config.timeoutIntervalForResource = 45
+        config.timeoutIntervalForRequest = 20 // Without a single byte. As long as something arrives, a slow line may take its time.
+        config.timeoutIntervalForResource = 300
         self.delegate = delegate
         self.session = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
     }

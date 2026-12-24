@@ -19,7 +19,6 @@ final class WebsitesViewModel {
     var isAdvanced: Bool { configuration.interfaceSettings.isAdvanced }
     var paused: [String] { configuration.allowlistedDomains }
     var hiddenParts: [HiddenPart] { configuration.hiddenParts }
-    var isCompiling: Bool { services.rules.isCompiling }
     var isDNSShieldOn: Bool { services.dnsShield.status.isActive }
 
     /// Returns what is wrong with the text, or nothing.

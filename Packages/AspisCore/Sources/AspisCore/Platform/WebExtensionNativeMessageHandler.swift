@@ -138,7 +138,7 @@ public actor WebExtensionNativeMessageHandler {
     /// same time is harmless: every file is replaced as a whole.
     private func handleUpdateLists() async throws -> [String: Any] {
         guard updatesLists, await updater.listsAreDue() else { return ["ok": true, "updated": false] }
-        let summary = try await updater.syncAndCompile(isBackground: true)
+        let summary = try await updater.syncAndCompile(.automatic)
         let config = await store.loadConfiguration()
         await safariCoordinator.reload(config.slotsToReload(changed: summary.changedSlots), recordingIn: store)
         return ["ok": true, "updated": summary.updatedCount > 0]
