@@ -28,6 +28,7 @@ case "$PLATFORM" in
   ios) DESTINATION="generic/platform=iOS Simulator" APP="$PRODUCTS-iphonesimulator/Aspis.app" CONTENTS="$APP" ;;
   *) usage ;;
 esac
+scripts/check-version.sh >/dev/null
 
 xcodebuild -project Aspis.xcodeproj -scheme "$SCHEME" -configuration "$CONFIGURATION" \
   -destination "$DESTINATION" -derivedDataPath "$DERIVED_DATA" CODE_SIGNING_ALLOWED=NO build

@@ -19,23 +19,7 @@ NOTARIZE_PROFILE=""
 # Lets Xcode make missing profiles at Apple, and add missing capabilities to the App IDs.
 PROVISIONING_FLAGS=()
 
-VERSION="$(grep -E '^ASPIS_MARKETING_VERSION[[:space:]]*=' "${ROOT_DIR}/Config/Version.xcconfig" | head -n1 | awk -F'=' '{print $2}' | tr -d '[:space:]')"
-if [[ -z "${VERSION}" ]]; then
-  echo "Could not read ASPIS_MARKETING_VERSION from Config/Version.xcconfig" >&2
-  exit 1
-fi
-
-# macOS keeps the old DNS extension running after an update unless its build number changed.
-build_number() { sed -nE 's/^ASPIS_BUILD_NUMBER[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p'; }
-BUILD_NUMBER="$(build_number < "${ROOT_DIR}/Config/Version.xcconfig")"
-PREVIOUS_TAG="$(git -C "${ROOT_DIR}" tag --list 'v*' --sort=-creatordate --no-contains HEAD --merged HEAD | head -n1)"
-if [[ -n "${PREVIOUS_TAG}" ]]; then
-  PREVIOUS_BUILD="$(git -C "${ROOT_DIR}" show "${PREVIOUS_TAG}:Config/Version.xcconfig" | build_number)"
-  if (( BUILD_NUMBER <= PREVIOUS_BUILD )); then
-    echo "ASPIS_BUILD_NUMBER is ${BUILD_NUMBER}, but ${PREVIOUS_TAG} already had ${PREVIOUS_BUILD}. Raise it in Config/Version.xcconfig." >&2
-    exit 1
-  fi
-fi
+VERSION="$("${ROOT_DIR}/scripts/check-version.sh")"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -80,6 +64,11 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+# Only what people install needs a new build number. Unsigned files are also built to try something between two releases.
+if [[ "${UNSIGNED}" != "true" ]]; then
+  "${ROOT_DIR}/scripts/check-version.sh" --new-build >/dev/null
+fi
 
 case "${FLAVOR}" in
   personal)
