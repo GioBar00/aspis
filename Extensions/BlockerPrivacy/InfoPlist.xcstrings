@@ -16,6 +16,12 @@
             "value" : "Blocks companies that follow you from site to site."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocks companies that follow you from site to site."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",

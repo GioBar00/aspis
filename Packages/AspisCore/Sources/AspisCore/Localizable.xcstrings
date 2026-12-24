@@ -16,6 +16,12 @@
             "value" : "Apple Intelligence needs iOS 26 or macOS 26. The built-in patterns work without it."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence needs iOS 26 or macOS 26. The built-in patterns work without it."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -58,6 +64,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is not available right now."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence is not available right now."
@@ -110,6 +122,12 @@
             "value" : "Apple Intelligence is off in the settings of this device. The built-in patterns work without it."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is off in the settings of this device. The built-in patterns work without it."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -152,6 +170,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is still getting ready on this device. Try again later."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence is still getting ready on this device. Try again later."
@@ -204,6 +228,12 @@
             "value" : "Runs on this device only. Aspis sends nothing to a server."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs on this device only. Aspis sends nothing to a server."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -246,6 +276,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device does not support Apple Intelligence. The built-in patterns work without it."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This device does not support Apple Intelligence. The built-in patterns work without it."
@@ -298,6 +334,12 @@
             "value" : "This file is not a valid backup: %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is not a valid backup: %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -340,6 +382,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This backup comes from another version of Aspis."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This backup comes from another version of Aspis."
@@ -392,6 +440,12 @@
             "value" : "The backup is larger than 2 MB."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup is larger than 2 MB."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -434,6 +488,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It has too many rules."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "It has too many rules."
@@ -486,6 +546,12 @@
             "value" : "It has too many paused websites."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It has too many paused websites."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -528,6 +594,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The DNS Shield also blocked %@. To allow it, open the DNS Shield page, then Always Block or Allow."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The DNS Shield also blocked %@. To allow it, open the DNS Shield page, then Always Block or Allow."
@@ -580,6 +652,12 @@
             "value" : "A hidden pop-up may still lock the page"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A hidden pop-up may still lock the page"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -622,6 +700,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a pop-up is hidden, the page behind it sometimes stays locked."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "When a pop-up is hidden, the page behind it sometimes stays locked."
@@ -674,6 +758,12 @@
             "value" : "Part of the video player may be blocked"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part of the video player may be blocked"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -716,6 +806,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Players often do not start when something they load is blocked."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Players often do not start when something they load is blocked."
@@ -768,6 +864,12 @@
             "value" : "No suggestion"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No suggestion"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -810,6 +912,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website missing"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Website missing"
@@ -862,6 +970,12 @@
             "value" : "Enter the address of the website, such as shop.example.com."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the address of the website, such as shop.example.com."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -904,6 +1018,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rule may be too strict for this website"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A rule may be too strict for this website"
@@ -956,6 +1076,12 @@
             "value" : "It often helps to allow what the website loads from its own address. Ads from other companies stay blocked."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It often helps to allow what the website loads from its own address. Ads from other companies stay blocked."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -998,6 +1124,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You also have rules of your own for this website: %@"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You also have rules of your own for this website: %@"
@@ -1050,6 +1182,12 @@
             "value" : "A payment service may be blocked"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A payment service may be blocked"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1092,6 +1230,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shops load payment services from other websites, and the filter lists sometimes take them for trackers."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shops load payment services from other websites, and the filter lists sometimes take them for trackers."
@@ -1144,6 +1288,12 @@
             "value" : "A sign-in check may be blocked"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sign-in check may be blocked"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1186,6 +1336,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Many websites use another service to sign you in or to check that you are human."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Many websites use another service to sign you in or to check that you are human."
@@ -1238,6 +1394,12 @@
             "value" : "Allow Aspis in System Settings → General → Login Items & Extensions, then turn on blocking in other apps again."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Aspis in System Settings → General → Login Items & Extensions, then turn on blocking in other apps again."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1280,6 +1442,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of Aspis cannot block ads in other apps."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This version of Aspis cannot block ads in other apps."
@@ -1332,6 +1500,12 @@
             "value" : "Restart your Mac to finish updating the blocking in other apps."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart your Mac to finish updating the blocking in other apps."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1374,6 +1548,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocking in other apps is on but did not load its rules, so it blocks nothing yet. Turn it off and on again."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blocking in other apps is on but did not load its rules, so it blocks nothing yet. Turn it off and on again."
@@ -1426,6 +1606,12 @@
             "value" : "Blocking in other apps could not start: %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocking in other apps could not start: %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1468,6 +1654,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocking in other apps does not work on this device."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blocking in other apps does not work on this device."
@@ -1520,6 +1712,12 @@
             "value" : "Active"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1562,6 +1760,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approval Needed"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Approval Needed"
@@ -1614,6 +1818,12 @@
             "value" : "On, but Not Working"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On, but Not Working"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1656,6 +1866,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Set Up"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not Set Up"
@@ -1708,6 +1924,12 @@
             "value" : "Not in This Version"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in This Version"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1750,6 +1972,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnecting…"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reconnecting…"
@@ -1802,6 +2030,12 @@
             "value" : "Starting…"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1844,6 +2078,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stopped"
@@ -1896,6 +2136,12 @@
             "value" : "Stopping…"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopping…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1938,6 +2184,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unavailable"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unavailable"
@@ -1990,6 +2242,12 @@
             "value" : "The server sent only a part of the list."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server sent only a part of the list."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2032,6 +2290,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This address is on a local network: %@"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This address is on a local network: %@"
@@ -2084,6 +2348,12 @@
             "value" : "The server sent a list without rules."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server sent a list without rules."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2126,6 +2396,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server gave no valid answer."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The server gave no valid answer."
@@ -2178,6 +2454,12 @@
             "value" : "The address has to start with https://."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The address has to start with https://."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2220,6 +2502,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server redirects too often."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The server redirects too often."
@@ -2272,6 +2560,12 @@
             "value" : "The server answered with error %@."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server answered with error %@."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2314,6 +2608,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list is larger than 25 MB."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The list is larger than 25 MB."
@@ -2366,6 +2666,12 @@
             "value" : "The server sent only %1$lld lines. The stored list has %2$lld."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server sent only %1$lld lines. The stored list has %2$lld."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2408,6 +2714,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server sent a web page instead of a list."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The server sent a web page instead of a list."
@@ -2460,6 +2772,12 @@
             "value" : "Apple Intelligence read your request on this device, and Aspis wrote the rules."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence read your request on this device, and Aspis wrote the rules."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2502,6 +2820,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in Patterns"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Built-in Patterns"
@@ -2554,6 +2878,12 @@
             "value" : "Apple Intelligence did not answer. Try again later."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence did not answer. Try again later."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2596,6 +2926,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No rule fits. Name the website, or describe what to hide in other words."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No rule fits. Name the website, or describe what to hide in other words."
@@ -2648,6 +2984,12 @@
             "value" : "The Rule Helper is off. You can switch it on in Settings."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Rule Helper is off. You can switch it on in Settings."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2690,6 +3032,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence found no rule. These come from the built-in patterns."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence found no rule. These come from the built-in patterns."
@@ -2742,6 +3090,12 @@
             "value" : "Apple Intelligence is not available. Switch on “Use Built-in Patterns” in Settings."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is not available. Switch on “Use Built-in Patterns” in Settings."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2784,6 +3138,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ads in apps and on websites made for phones."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ads in apps and on websites made for phones."
@@ -2836,6 +3196,12 @@
             "value" : "A large list against ads, kept up to date by volunteers."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A large list against ads, kept up to date by volunteers."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2878,6 +3244,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A large list against trackers and statistics services."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A large list against trackers and statistics services."
@@ -2930,6 +3302,12 @@
             "value" : "Many more ad and tracking servers, also of apps and devices. Can block pages for advertisers."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Many more ad and tracking servers, also of apps and devices. Can block pages for advertisers."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2972,6 +3350,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A short list of ad and tracking servers."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A short list of ad and tracking servers."
@@ -3024,6 +3408,12 @@
             "value" : "uBlock Origin's main list against ads."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "uBlock Origin's main list against ads."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3066,6 +3456,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newsletter pop-ups, app banners and chat windows."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Newsletter pop-ups, app banners and chat windows."
@@ -3118,6 +3514,12 @@
             "value" : "Websites with malware and scams."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Websites with malware and scams."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3160,6 +3562,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides cookie banners."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hides cookie banners."
@@ -3212,6 +3620,12 @@
             "value" : "uBlock Origin's list against trackers."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "uBlock Origin's list against trackers."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3254,6 +3668,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick repairs for websites that change often."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quick repairs for websites that change often."
@@ -3306,6 +3726,12 @@
             "value" : "Exceptions that keep websites working."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exceptions that keep websites working."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3348,6 +3774,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Websites that spread malware. It changes all the time."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Websites that spread malware. It changes all the time."
@@ -3400,6 +3832,12 @@
             "value" : "Allows %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allows %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3442,6 +3880,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allows Adyen on %@"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allows Adyen on %@"
@@ -3494,6 +3938,12 @@
             "value" : "Allows Cloudflare’s check on %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allows Cloudflare’s check on %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3536,6 +3986,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allows signing in with Google on %@"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allows signing in with Google on %@"
@@ -3588,6 +4044,12 @@
             "value" : "Allows hCaptcha on %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allows hCaptcha on %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3630,6 +4092,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allows %@ in Safari"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allows %@ in Safari"
@@ -3682,6 +4150,12 @@
             "value" : "Allows videos and data from %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allows videos and data from %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3724,6 +4198,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allows %1$@ on %2$@"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allows %1$@ on %2$@"
@@ -3776,6 +4256,12 @@
             "value" : "Allows scripts and data from %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allows scripts and data from %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3818,6 +4304,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allows PayPal on %@"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allows PayPal on %@"
@@ -3870,6 +4362,12 @@
             "value" : "Allows Stripe on %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allows Stripe on %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3912,6 +4410,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocks %@"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blocks %@"
@@ -3964,6 +4468,12 @@
             "value" : "Blocks %1$@ on %2$@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocks %1$@ on %2$@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4006,6 +4516,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides bars that stay on the screen"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hides bars that stay on the screen"
@@ -4058,6 +4574,12 @@
             "value" : "Hides cookie banners"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides cookie banners"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4100,6 +4622,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides newsletter boxes"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hides newsletter boxes"
@@ -4152,6 +4680,12 @@
             "value" : "Hides %1$@ on %2$@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides %1$@ on %2$@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4194,6 +4728,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides pop-ups over the page"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hides pop-ups over the page"
@@ -4246,6 +4786,12 @@
             "value" : "Hides the cookie banners many websites share"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides the cookie banners many websites share"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4288,6 +4834,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removes articles that contain “%@”"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Removes articles that contain “%@”"
@@ -4340,6 +4892,12 @@
             "value" : "Removes boxes labelled “%@”"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removes boxes labeled “%@”"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4382,6 +4940,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removes boxes that contain “%@”"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Removes boxes that contain “%@”"
@@ -4434,6 +4998,12 @@
             "value" : "Removes boxes whose text asks you to subscribe"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removes boxes whose text asks you to subscribe"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4476,6 +5046,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makes the page scroll again if the banner stopped it"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Makes the page scroll again if the banner stopped it"
@@ -4528,6 +5104,12 @@
             "value" : "Makes %@ scroll again"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makes %@ scroll again"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4570,6 +5152,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows pop-ups on %@"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shows pop-ups on %@"
@@ -4622,6 +5210,12 @@
             "value" : "Undoes your own rule on %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undoes your own rule on %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4664,6 +5258,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ad"
@@ -4716,6 +5316,12 @@
             "value" : "It is labelled as an ad."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is labeled as an ad."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4758,6 +5364,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The page calls it an ad."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The page calls it an ad."
@@ -4810,6 +5422,12 @@
             "value" : "Ad Blocker Notice"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad Blocker Notice"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4852,6 +5470,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks you to turn off your ad blocker."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Asks you to turn off your ad blocker."
@@ -4904,6 +5528,12 @@
             "value" : "Cookie Banner"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookie Banner"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4946,6 +5576,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looks like a cookie banner that many websites use."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Looks like a cookie banner that many websites use."
@@ -4998,6 +5634,12 @@
             "value" : "Covers the Page"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Covers the Page"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5040,6 +5682,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stays on the screen and covers part of the page."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stays on the screen and covers part of the page."
@@ -5092,6 +5740,12 @@
             "value" : "Newsletter Pop-up"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newsletter Pop-up"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5134,6 +5788,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks you to subscribe."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Asks you to subscribe."
@@ -5186,6 +5846,12 @@
             "value" : "Aspis could not read its settings: %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis could not read its settings: %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5228,6 +5894,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ads"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ads"
@@ -5280,6 +5952,12 @@
             "value" : "Annoyances"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annoyances"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5322,6 +6000,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website Fixes and Own Rules"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Website Fixes and Own Rules"
@@ -5374,6 +6058,12 @@
             "value" : "Privacy"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5416,6 +6106,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Security"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Security"

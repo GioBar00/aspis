@@ -16,6 +16,12 @@
             "value" : "Keeps websites working and applies your own rules and pauses."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps websites working and applies your own rules and pauses."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",

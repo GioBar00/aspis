@@ -9,7 +9,7 @@ import Testing
 /// Every text has an ID in a catalogue, and the same places for values in every language.
 @Suite("Translations")
 struct LocalizationTests {
-    static let languages: Set = ["de", "en", "es", "fr", "it", "ja", "pt-BR"]
+    static let languages: Set = ["de", "en", "en-US", "es", "fr", "it", "ja", "pt-BR"]
     static let root = (0..<6).reduce(URL(filePath: #filePath)) { url, _ in url.deletingLastPathComponent() }
     static let appCatalogue = "Aspis/Localizable.xcstrings"
     static let packageCatalogue = "Packages/AspisCore/Sources/AspisCore/Localizable.xcstrings"
@@ -45,13 +45,33 @@ struct LocalizationTests {
         text.matches(of: /%(?:\d+\$)?(@|lld)|\$\{[a-zA-Z]+\}/).map { $0.1.map(String.init) ?? String($0.0) }
     }
 
-    @Test("Every catalogue has every language, with the same values", arguments: [
+    static let catalogues = [
         appCatalogue, packageCatalogue, "Aspis/AppShortcuts.xcstrings",
         "Extensions/BlockerAds/InfoPlist.xcstrings", "Extensions/BlockerPrivacy/InfoPlist.xcstrings",
         "Extensions/BlockerSecurity/InfoPlist.xcstrings", "Extensions/BlockerAnnoyances/InfoPlist.xcstrings",
         "Extensions/BlockerCustom/InfoPlist.xcstrings", "Extensions/WebExtension/InfoPlist.xcstrings",
         "Extensions/DNSProxy/InfoPlist.xcstrings",
-    ])
+    ]
+
+    /// British spellings, which "en" has, and their American ones, which "en-US" has. A new text may need another pair here.
+    static let americanSpellings = [
+        "Colour": "Color", "colour": "color", "Licence": "License", "Cancelled": "Canceled", "labelled": "labeled",
+    ]
+
+    @Test("The two kinds of English differ only in spelling", arguments: catalogues)
+    func american(catalogue: String) throws {
+        for (id, translations) in try Self.texts(catalogue) {
+            let expected = translations["en"]?.mapValues { text in
+                Self.americanSpellings.reduce(text) { $0.replacing($1.key, with: $1.value) }
+            }
+            #expect(translations["en-US"] == expected, "\(id)")
+            for text in translations["en-US"]?.values ?? [:].values {
+                #expect(!text.contains(/(?i)colour|favour|behaviour|centre|licence|grey|celled\b|labelled|(?:organ|recogn|synchron|custom)is/), "\(id)")
+            }
+        }
+    }
+
+    @Test("Every catalogue has every language, with the same values", arguments: catalogues)
     func everyLanguage(catalogue: String) throws {
         let texts = try Self.texts(catalogue)
         #expect(!texts.isEmpty)

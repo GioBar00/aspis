@@ -16,6 +16,12 @@
             "value" : "Blocks websites with scams and malware."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocks websites with scams and malware."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",

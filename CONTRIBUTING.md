@@ -32,7 +32,7 @@ connection. `scripts/try-scenario.sh` starts one and takes a picture. A new stat
 - **Nothing leaves the device** except into the user's own iCloud, if they turn sync on: no telemetry, no statistics, no crash reports, no server of ours.
 - **Never run code from a filter list.** Lists choose a scriptlet by name and give it values; the code ships with Aspis.
 - **Two variants**: `Config/Personal.xcconfig` and `Config/AppStore.xcconfig` say what each includes.
-- **Texts are in seven languages.** Give a new one an ID and add it to the catalogue in every language you can write, and say in the pull request which are
+- **Texts are in seven languages**, and English in two spellings: `en` is British, `en-US` American. Give a new one an ID and add it to the catalogue in every language you can write, and say in the pull request which are
   missing.
 - **Corners, distances and colours have names** in `Aspis/Shared/Design.swift`. Use the name, not the number.
 - **When the compiled rules change**, a test fails. If you meant to change them, raise `RuleCompilerRevision.current` and copy the new fingerprint

@@ -16,6 +16,12 @@
             "value" : "Copied."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -58,6 +64,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Technical Details"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copy Technical Details"
@@ -110,6 +122,12 @@
             "value" : "For reporting a fault. It names no websites and none of your own rules or lists."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For reporting a fault. It names no websites and none of your own rules or lists."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -152,6 +170,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your advanced changes still apply."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your advanced changes still apply."
@@ -204,6 +228,12 @@
             "value" : "Reset Advanced Settings…"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset Advanced Settings…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -246,6 +276,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset the advanced settings?"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reset the advanced settings?"
@@ -298,6 +334,12 @@
             "value" : "This also applies to your other devices."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This also applies to your other devices."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -340,6 +382,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own rules and lists are removed. Paused websites and hidden parts stay."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your own rules and lists are removed. Paused websites and hidden parts stay."
@@ -392,6 +440,12 @@
             "value" : "Earlier Settings"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earlier Settings"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -434,6 +488,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis keeps a copy on this device before it changes many settings at once."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aspis keeps a copy on this device before it changes many settings at once."
@@ -486,6 +546,12 @@
             "value" : "Go back to the settings from before this change?"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go back to the settings from before this change?"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -528,6 +594,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your earlier settings are back."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your earlier settings are back."
@@ -580,6 +652,12 @@
             "value" : "iCloud and Backup"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud and Backup"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -622,6 +700,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue"
@@ -674,6 +758,12 @@
             "value" : "Copy"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -716,6 +806,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear the list of lookups?"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear the list of lookups?"
@@ -768,6 +864,12 @@
             "value" : "Found on This Network"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found on This Network"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -810,6 +912,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This network uses the domain %@. Add it if you cannot reach devices or websites there while the DNS Shield is on."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This network uses the domain %@. Add it if you cannot reach devices or websites there while the DNS Shield is on."
@@ -862,6 +970,12 @@
             "value" : "Ignore"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignore"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -904,6 +1018,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another VPN seems to be on. Turning this on may turn it off."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Another VPN seems to be on. Turning this on may turn it off."
@@ -956,6 +1076,12 @@
             "value" : "Safari keeps blocking meanwhile."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari keeps blocking meanwhile."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -998,6 +1124,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updating Protection…"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Updating Protection…"
@@ -1050,6 +1182,12 @@
             "value" : "Turns off everything Aspis blocks, until you turn it on again."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turns off everything Aspis blocks, until you turn it on again."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1092,6 +1230,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis is off."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aspis is off."
@@ -1144,6 +1288,12 @@
             "value" : "Turn Off Blocking"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Off Blocking"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1186,6 +1336,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turns on everything Aspis blocks."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turns on everything Aspis blocks."
@@ -1238,6 +1394,12 @@
             "value" : "Aspis is on."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis is on."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1280,6 +1442,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On Blocking"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn On Blocking"
@@ -1332,6 +1500,12 @@
             "value" : "If you like, Aspis tells you when Safari has turned part of it off. It sends no other notifications."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you like, Aspis tells you when Safari has turned part of it off. It sends no other notifications."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1374,6 +1548,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Know When Protection Stops"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Know When Protection Stops"
@@ -1426,6 +1606,12 @@
             "value" : "What Is New"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Is New"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1468,6 +1654,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say “Turn off Aspis”, or use it in the Shortcuts app."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Say “Turn off Aspis”, or use it in the Shortcuts app."
@@ -1520,6 +1712,12 @@
             "value" : "Turn Aspis On and Off with Siri"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Aspis On and Off with Siri"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1562,6 +1760,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync your settings, lists and rules through your own iCloud. It is off until you turn it on in the settings."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sync your settings, lists and rules through your own iCloud. It is off until you turn it on in the settings."
@@ -1614,6 +1818,12 @@
             "value" : "The Same on All Your Devices"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Same on All Your Devices"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1656,6 +1866,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New in Aspis %@"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "New in Aspis %@"
@@ -1708,6 +1924,12 @@
             "value" : "You can cancel an update, and slow connections get the time they need."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can cancel an update, and slow connections get the time they need."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1750,6 +1972,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calmer Updates"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calmer Updates"
@@ -1802,6 +2030,12 @@
             "value" : "Allow notifications for Aspis in this device's settings, then turn this on again."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow notifications for Aspis in this device's settings, then turn this on again."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1844,6 +2078,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something that was on is now off. Open Aspis to turn it on again."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Something that was on is now off. Open Aspis to turn it on again."
@@ -1896,6 +2136,12 @@
             "value" : "Aspis Is Partly Off in Safari"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis Is Partly Off in Safari"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1938,6 +2184,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notify Me When Protection Stops"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notify Me When Protection Stops"
@@ -1991,6 +2243,12 @@
             "value" : "Pause Aspis on ${website}"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause Aspis on ${website}"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2033,6 +2291,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync puts your settings, lists and rules into your own iCloud, encrypted, and paused websites only if you choose that. The developer cannot see them. With Advanced Data Protection, Apple cannot either. Apple shows the developer when a device synced, but not whose it is."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sync puts your settings, lists and rules into your own iCloud, encrypted, and paused websites only if you choose that. The developer cannot see them. With Advanced Data Protection, Apple cannot either. Apple shows the developer when a device synced, but not whose it is."
@@ -2085,6 +2349,12 @@
             "value" : "Reset"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2127,6 +2397,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset All Settings…"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reset All Settings…"
@@ -2179,6 +2455,12 @@
             "value" : "Your settings are reset."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your settings are reset."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2221,6 +2503,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset all settings?"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reset all settings?"
@@ -2273,6 +2561,12 @@
             "value" : "Sync turns off on this device. iCloud and your other devices keep their settings."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync turns off on this device. iCloud and your other devices keep their settings."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2315,6 +2609,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your rules, lists and paused websites are removed too."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your rules, lists and paused websites are removed too."
@@ -2368,6 +2668,12 @@
             "value" : "Resume Aspis on ${website}"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume Aspis on ${website}"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2410,6 +2716,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Group"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "App Group"
@@ -2462,6 +2774,12 @@
             "value" : "Last Build of the Rules"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Build of the Rules"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2504,6 +2822,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Built"
@@ -2556,6 +2880,12 @@
             "value" : "Not yet"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not yet"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2598,6 +2928,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edition"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edition"
@@ -2650,6 +2986,12 @@
             "value" : "Personal"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personal"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2692,6 +3034,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Technical Details"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Technical Details"
@@ -2744,6 +3092,12 @@
             "value" : "This copy is not signed, so Safari cannot see its rules."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy is not signed, so Safari cannot see its rules."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2786,6 +3140,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version"
@@ -2838,6 +3198,12 @@
             "value" : "Extras for single websites in Safari. They need Aspis: Extra, and each page says which server it asks."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extras for single websites in Safari. They need Aspis: Extra, and each page says which server it asks."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2885,6 +3251,12 @@
             "value" : "Add-ons"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add-ons"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2920,16 +3292,22 @@
     "advanced.gives" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das kommt dazu"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "What You Get"
           }
         },
-        "de" : {
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das kommt dazu"
+            "value" : "What You Get"
           }
         },
         "es" : {
@@ -2967,16 +3345,22 @@
     "advanced.gives.details" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Technische Details zu Safari und den Regeln"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Technical details about Safari and the rules"
           }
         },
-        "de" : {
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Technische Details zu Safari und den Regeln"
+            "value" : "Technical details about Safari and the rules"
           }
         },
         "es" : {
@@ -3014,16 +3398,22 @@
     "advanced.gives.dns" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen des DNS-Schutzes und welche Server Apps abfragen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The DNS Shield's settings, and which servers apps look up"
           }
         },
-        "de" : {
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Einstellungen des DNS-Schutzes und welche Server Apps abfragen"
+            "value" : "The DNS Shield's settings, and which servers apps look up"
           }
         },
         "es" : {
@@ -3061,16 +3451,22 @@
     "advanced.gives.lists" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Filterlisten zur Auswahl und eigene Regeln"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "All filter lists to choose from, and rules of your own"
           }
         },
-        "de" : {
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Filterlisten zur Auswahl und eigene Regeln"
+            "value" : "All filter lists to choose from, and rules of your own"
           }
         },
         "es" : {
@@ -3108,16 +3504,22 @@
     "advanced.intro" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für alle, die gern selbst über die Details entscheiden. Durch das Einschalten ändert sich nichts daran, was blockiert wird."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "For people who like to decide the details themselves. Turning it on changes nothing about what is blocked."
           }
         },
-        "de" : {
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für alle, die gern selbst über die Details entscheiden. Durch das Einschalten ändert sich nichts daran, was blockiert wird."
+            "value" : "For people who like to decide the details themselves. Turning it on changes nothing about what is blocked."
           }
         },
         "es" : {
@@ -3155,16 +3557,22 @@
     "advanced.leave" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst ihn jederzeit ausschalten. Was du geändert hast, bleibt so."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You can turn it off at any time. What you changed stays as you set it."
           }
         },
-        "de" : {
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du kannst ihn jederzeit ausschalten. Was du geändert hast, bleibt so."
+            "value" : "You can turn it off at any time. What you changed stays as you set it."
           }
         },
         "es" : {
@@ -3202,16 +3610,22 @@
     "advanced.risks" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was schiefgehen kann"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "What Can Go Wrong"
           }
         },
-        "de" : {
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was schiefgehen kann"
+            "value" : "What Can Go Wrong"
           }
         },
         "es" : {
@@ -3249,16 +3663,22 @@
     "advanced.risks.dns" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falsche DNS-Einstellungen können Apps daran hindern, sich zu verbinden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wrong DNS settings can keep apps from connecting."
           }
         },
-        "de" : {
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Falsche DNS-Einstellungen können Apps daran hindern, sich zu verbinden."
+            "value" : "Wrong DNS settings can keep apps from connecting."
           }
         },
         "es" : {
@@ -3296,16 +3716,22 @@
     "advanced.risks.lists" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du Listen ausschaltest, kommen mehr Werbung und Tracker durch."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Switching lists off lets more ads and trackers through."
           }
         },
-        "de" : {
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du Listen ausschaltest, kommen mehr Werbung und Tracker durch."
+            "value" : "Switching lists off lets more ads and trackers through."
           }
         },
         "es" : {
@@ -3343,16 +3769,22 @@
     "advanced.risks.rules" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusätzliche Listen und eigene Regeln können Websites stören."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Extra lists and rules of your own can break websites."
           }
         },
-        "de" : {
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zusätzliche Listen und eigene Regeln können Websites stören."
+            "value" : "Extra lists and rules of your own can break websites."
           }
         },
         "es" : {
@@ -3390,16 +3822,22 @@
     "advanced.summary" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen, Regeln und Details selbst bestimmen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your own choice of lists, rules and details"
           }
         },
-        "de" : {
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listen, Regeln und Details selbst bestimmen"
+            "value" : "Your own choice of lists, rules and details"
           }
         },
         "es" : {
@@ -3444,6 +3882,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Advanced"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Advanced"
@@ -3496,6 +3940,12 @@
             "value" : "Advanced Mode"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Advanced Mode"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3531,16 +3981,22 @@
     "advanced.turn_on" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einschalten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn On"
           }
         },
-        "de" : {
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einschalten"
+            "value" : "Turn On"
           }
         },
         "es" : {
@@ -3585,6 +4041,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ready"
@@ -3637,6 +4099,12 @@
             "value" : "Status"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3679,6 +4147,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence"
@@ -3731,6 +4205,12 @@
             "value" : "Not available"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3773,6 +4253,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis Backup"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aspis Backup"
@@ -3825,6 +4311,12 @@
             "value" : "A file with your settings, rules and paused websites. Aspis never uploads it."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A file with your settings, rules and paused websites. Aspis never uploads it."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3867,6 +4359,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replace"
@@ -3919,6 +4417,12 @@
             "value" : "Replace your settings with this backup?"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace your settings with this backup?"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3961,6 +4465,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your rules, lists and paused websites are replaced too."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your rules, lists and paused websites are replaced too."
@@ -4013,6 +4523,12 @@
             "value" : "Restore a Backup…"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore a Backup…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4055,6 +4571,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not restore the backup: %@"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not restore the backup: %@"
@@ -4107,6 +4629,12 @@
             "value" : "Your backup is restored."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your backup is restored."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4149,6 +4677,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save a Backup…"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save a Backup…"
@@ -4201,6 +4735,12 @@
             "value" : "Could not save the backup: %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not save the backup: %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4243,6 +4783,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send to Another Device"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send to Another Device"
@@ -4295,6 +4841,12 @@
             "value" : "Backup"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4337,6 +4889,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss error"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dismiss error"
@@ -4389,6 +4947,12 @@
             "value" : "Dismiss repair notice"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss repair notice"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4431,6 +4995,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss status message"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dismiss status message"
@@ -4483,6 +5053,12 @@
             "value" : "Tip: close your iPhone a little and open it again at once to turn blocking on or off."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tip: close your iPhone a little and open it again at once to turn blocking on or off."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4525,6 +5101,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Off"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn Off"
@@ -4577,6 +5159,12 @@
             "value" : "Turn On"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4619,6 +5207,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggests a small exception, so you do not have to pause Aspis there."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suggests a small exception, so you do not have to pause Aspis there."
@@ -4671,6 +5265,12 @@
             "value" : "Login captcha won't load"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login captcha won't load"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4713,6 +5313,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkout payment button fails"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Checkout payment button fails"
@@ -4765,6 +5371,12 @@
             "value" : "Page scroll is locked after cookie popup"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page scroll is locked after cookie popup"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4812,6 +5424,12 @@
             "value" : "Video player stays blank"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video player stays blank"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4854,6 +5472,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Is Wrong"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "What Is Wrong"
@@ -4913,6 +5537,24 @@
           }
         },
         "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Also looks at %lld lookup the DNS Shield blocked recently."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Also looks at %lld lookups the DNS Shield blocked recently."
+                }
+              }
+            }
+          }
+        },
+        "en-US" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -5031,6 +5673,12 @@
             "value" : "Suggested Fix"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested Fix"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5073,6 +5721,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggest a Fix"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suggest a Fix"
@@ -5125,6 +5779,12 @@
             "value" : "What does not work"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does not work"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5167,6 +5827,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. the checkout button does nothing"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "e.g. the checkout button does nothing"
@@ -5219,6 +5885,12 @@
             "value" : "Fix a Website"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fix a Website"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5261,6 +5933,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Website"
@@ -5313,6 +5991,12 @@
             "value" : "Looking…"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5355,6 +6039,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ads"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ads"
@@ -5407,6 +6097,12 @@
             "value" : "On websites and in videos"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On websites and in videos"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5449,6 +6145,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookie Banners"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cookie Banners"
@@ -5501,6 +6203,12 @@
             "value" : "Requests to accept cookies"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requests to accept cookies"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5543,6 +6251,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dangerous Websites"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dangerous Websites"
@@ -5595,6 +6309,12 @@
             "value" : "Known scams and malware"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Known scams and malware"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5637,6 +6357,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pop-ups"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pop-ups"
@@ -5689,6 +6415,12 @@
             "value" : "Newsletters, app banners and chat bubbles"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newsletters, app banners and chat bubbles"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5731,6 +6463,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackers"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trackers"
@@ -5783,6 +6521,12 @@
             "value" : "Companies that follow you from site to site"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Companies that follow you from site to site"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5825,6 +6569,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add"
@@ -5877,6 +6627,12 @@
             "value" : "Aspis"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5919,6 +6675,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
@@ -5971,6 +6733,12 @@
             "value" : "Aspis: Extra"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis: Extra"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6013,6 +6781,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Off"
@@ -6065,6 +6839,12 @@
             "value" : "On"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6107,6 +6887,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save"
@@ -6159,6 +6945,12 @@
             "value" : "%1$lld of %2$lld"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6201,6 +6993,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unknown"
@@ -6253,6 +7051,12 @@
             "value" : "Ads in apps and on websites made for phones"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ads in apps and on websites made for phones"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6295,6 +7099,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Better titles for videos. Its data may not be used to make money"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Better titles for videos. Its data may not be used to make money"
@@ -6347,6 +7157,12 @@
             "value" : "Estimated numbers of dislikes"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated numbers of dislikes"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6389,6 +7205,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter lists for ads and trackers"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filter lists for ads and trackers"
@@ -6441,6 +7263,12 @@
             "value" : "Aspis is free software. You may share and change it under the GNU General Public License, version 3 or later. Its name, icons and artwork are not included. It comes without any warranty."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis is free software. You may share and change it under the GNU General Public License, version 3 or later. Its name, icons and artwork are not included. It comes without any warranty."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6483,6 +7311,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad and tracking servers, also of apps"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ad and tracking servers, also of apps"
@@ -6535,6 +7369,12 @@
             "value" : "Licence"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "License"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6582,6 +7422,12 @@
             "value" : "Licence Text"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "License Text"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6624,6 +7470,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad and tracking servers"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ad and tracking servers"
@@ -6676,6 +7528,12 @@
             "value" : "Source Code"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source Code"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6718,6 +7576,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where sponsored parts of videos are. Its data may not be used to make money"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Where sponsored parts of videos are. Its data may not be used to make money"
@@ -6770,6 +7634,12 @@
             "value" : "Aspis would not work without the people who keep these lists up to date."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis would not work without the people who keep these lists up to date."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6812,6 +7682,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acknowledgements"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acknowledgements"
@@ -6864,6 +7740,12 @@
             "value" : "Filter lists, and part of the code of Aspis: Extra. © Raymond Hill and contributors"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter lists, and part of the code of Aspis: Extra. © Raymond Hill and contributors"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6906,6 +7788,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dangerous websites"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dangerous websites"
@@ -6958,6 +7846,12 @@
             "value" : "Website"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7000,6 +7894,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows how many people disliked a YouTube video. YouTube hides the number, so it is an estimate by Return YouTube Dislike."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shows how many people disliked a YouTube video. YouTube hides the number, so it is an estimate by Return YouTube Dislike."
@@ -7052,6 +7952,12 @@
             "value" : "Aspis asks Return YouTube Dislike (returnyoutubedislikeapi.com) about each video you open. It sees your IP address and which video it is."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis asks Return YouTube Dislike (returnyoutubedislikeapi.com) about each video you open. It sees your IP address and which video it is."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7094,6 +8000,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Using Return YouTube Dislike"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Using Return YouTube Dislike"
@@ -7146,6 +8058,12 @@
             "value" : "Show Dislikes"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Dislikes"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7188,6 +8106,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stops known ad and tracking servers when an app looks them up. Apps with a DNS server of their own and iCloud Private Relay can bypass it."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stops known ad and tracking servers when an app looks them up. Apps with a DNS server of their own and iCloud Private Relay can bypass it."
@@ -7240,6 +8164,12 @@
             "value" : "A system extension checks every server name this Mac looks up. Lookups for a VPN's own DNS server still go there."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A system extension checks every server name this Mac looks up. Lookups for a VPN's own DNS server still go there."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7282,6 +8212,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocked Lookups"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blocked Lookups"
@@ -7334,6 +8270,12 @@
             "value" : "Servers on the Block List"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servers on the Block List"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7376,6 +8318,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activity"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activity"
@@ -7428,6 +8376,12 @@
             "value" : "Allow"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7470,6 +8424,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow %@"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allow %@"
@@ -7522,6 +8482,12 @@
             "value" : "Always Allowed"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always Allowed"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7564,6 +8530,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always Blocked"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Always Blocked"
@@ -7616,6 +8588,12 @@
             "value" : "Answer"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7658,6 +8636,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty Address (0.0.0.0)"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empty Address (0.0.0.0)"
@@ -7710,6 +8694,12 @@
             "value" : "What apps hear about a blocked name. An empty address works best. After Refused, some ask another server."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What apps hear about a blocked name. An empty address works best. After Refused, some ask another server."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7752,6 +8742,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Does Not Exist (NXDOMAIN)"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Does Not Exist (NXDOMAIN)"
@@ -7804,6 +8800,12 @@
             "value" : "Refused (REFUSED)"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refused (REFUSED)"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7846,6 +8848,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocked Names"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blocked Names"
@@ -7898,6 +8906,12 @@
             "value" : "Block"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7940,6 +8954,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block %@"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Block %@"
@@ -7992,6 +9012,12 @@
             "value" : "The second service is Cloudflare or Quad9. The network's own DNS is unencrypted, but helps where encrypted DNS is blocked, as in hotels."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The second service is Cloudflare or Quad9. The network's own DNS is unencrypted, but helps where encrypted DNS is blocked, as in hotels."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8034,6 +9060,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the Network's Own DNS"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use the Network's Own DNS"
@@ -8086,6 +9118,12 @@
             "value" : "Use a Second Service"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a Second Service"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8128,6 +9166,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If It Does Not Answer"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "If It Does Not Answer"
@@ -8180,6 +9224,12 @@
             "value" : "All"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8222,6 +9272,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allowed"
@@ -8274,6 +9330,12 @@
             "value" : "Blocked"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocked"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8316,6 +9378,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear the List"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear the List"
@@ -8368,6 +9436,12 @@
             "value" : "No lookups yet."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No lookups yet."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8410,6 +9484,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Error"
@@ -8462,6 +9542,12 @@
             "value" : "Only the latest, and only in memory. They are gone when the DNS Shield stops."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the latest, and only in memory. They are gone when the DNS Shield stops."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8504,6 +9590,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep a List of Lookups"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keep a List of Lookups"
@@ -8556,6 +9648,12 @@
             "value" : "Local DNS"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local DNS"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8598,6 +9696,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing found."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing found."
@@ -8650,6 +9754,12 @@
             "value" : "Refresh"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8692,6 +9802,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show"
@@ -8744,6 +9860,12 @@
             "value" : "Recent Lookups"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent Lookups"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8786,6 +9908,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unencrypted"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unencrypted"
@@ -8838,6 +9966,12 @@
             "value" : "For names that only your network's own DNS server knows, with all names below them. They go there unencrypted, and ads stay blocked. A * stands for any characters, as in nas*.example.com."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For names that only your network's own DNS server knows, with all names below them. They go there unencrypted, and ads stay blocked. A * stands for any characters, as in nas*.example.com."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8880,6 +10014,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Domains"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your Domains"
@@ -8932,6 +10072,12 @@
             "value" : "Home and Company Domains"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home and Company Domains"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8974,6 +10120,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your DNS service does not answer. %@ is filling in."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your DNS service does not answer. %@ is filling in."
@@ -9026,6 +10178,12 @@
             "value" : "Blocking in other apps is on but does not have the current rules. Turn it off and on again."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocking in other apps is on but does not have the current rules. Turn it off and on again."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9068,6 +10226,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocking in other apps is on but does not respond. Turn it off and on again."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blocking in other apps is on but does not respond. Turn it off and on again."
@@ -9120,6 +10284,12 @@
             "value" : "This network blocks encrypted DNS. Lookups that are not blocked go to its own server (%@), unencrypted."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This network blocks encrypted DNS. Lookups that are not blocked go to its own server (%@), unencrypted."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9162,6 +10332,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No DNS server answers. Check your connection."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No DNS server answers. Check your connection."
@@ -9214,6 +10390,12 @@
             "value" : "Your VPN has its own DNS server (%@). Lookups that are not blocked go there and not to your DNS service."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your VPN has its own DNS server (%@). Lookups that are not blocked go there and not to your DNS service."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9256,6 +10438,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also counts for the names below it: example.com includes ads.example.com. A * stands for any characters, as in ads*.example.com."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Also counts for the names below it: example.com includes ads.example.com. A * stands for any characters, as in ads*.example.com."
@@ -9308,6 +10496,12 @@
             "value" : "None"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9350,6 +10544,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always Block or Allow"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Always Block or Allow"
@@ -9402,6 +10602,12 @@
             "value" : "Paused while blocking is off"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused while blocking is off"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9444,6 +10650,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Address"
@@ -9496,6 +10708,12 @@
             "value" : "Enter the address of the service, such as https://dns.example.com/dns-query."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the address of the service, such as https://dns.example.com/dns-query."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9538,6 +10756,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis now uses %@."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aspis now uses %@."
@@ -9590,6 +10814,12 @@
             "value" : "Checking that it answers…"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking that it answers…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9632,6 +10862,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encrypted. Known for its speed."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encrypted. Known for its speed."
@@ -9684,6 +10920,12 @@
             "value" : "It has to support DNS over HTTPS."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It has to support DNS over HTTPS."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9726,6 +10968,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IP Address (Optional)"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "IP Address (Optional)"
@@ -9778,6 +11026,12 @@
             "value" : "Enter a public IP address, or leave it empty."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a public IP address, or leave it empty."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9820,6 +11074,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IP address (optional)"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "IP address (optional)"
@@ -9872,6 +11132,12 @@
             "value" : "%1$@ did not answer, so Aspis keeps using %2$@. Check the address and your connection."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ did not answer, so Aspis keeps using %2$@. Check the address and your connection."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9914,6 +11180,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in use yet. Aspis checks the address when you save it."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not in use yet. Aspis checks the address when you save it."
@@ -9966,6 +11238,12 @@
             "value" : "Another Service"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another Service"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10008,6 +11286,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Service"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your Service"
@@ -10060,6 +11344,12 @@
             "value" : "Encrypted. Based in Switzerland, and also refuses known dangerous websites."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encrypted. Based in Switzerland, and also refuses known dangerous websites."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10102,6 +11392,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This service did not answer, so it was not saved."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This service did not answer, so it was not saved."
@@ -10154,6 +11450,12 @@
             "value" : "DNS Service"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DNS Service"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10196,6 +11498,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
@@ -10248,6 +11556,12 @@
             "value" : "Starting…"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10290,6 +11604,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tailscale is on. Turning this on will probably turn it off, because iOS usually runs only one such VPN."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tailscale is on. Turning this on will probably turn it off, because iOS usually runs only one such VPN."
@@ -10342,6 +11662,12 @@
             "value" : "Block Ads in Other Apps"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block Ads in Other Apps"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10384,6 +11710,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Undo"
@@ -10436,6 +11768,12 @@
             "value" : "Undo for %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo for %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10478,6 +11816,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Website"
@@ -10530,6 +11874,12 @@
             "value" : "Enter a website, such as example.com."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a website, such as example.com."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10572,6 +11922,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid domain such as home.example.com."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter a valid domain such as home.example.com."
@@ -10624,6 +11980,12 @@
             "value" : "Enter a valid domain such as tracker.example.com."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid domain such as tracker.example.com."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10666,6 +12028,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove"
@@ -10718,6 +12086,12 @@
             "value" : "Remove %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10760,6 +12134,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show a Count on the Button"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show a Count on the Button"
@@ -10812,6 +12192,12 @@
             "value" : "Scriptlets are small scripts for ads that rules cannot reach, as in videos. They all come with Aspis."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scriptlets are small scripts for ads that rules cannot reach, as in videos. They all come with Aspis."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10854,6 +12240,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procedural Filters"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Procedural Filters"
@@ -10906,6 +12298,12 @@
             "value" : "Remove Tracking from Links"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Tracking from Links"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10948,6 +12346,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To remove what is left, open the Aspis button in Safari and choose Hide Part of This Page."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "To remove what is left, open the Aspis button in Safari and choose Hide Part of This Page."
@@ -11000,6 +12404,12 @@
             "value" : "On the first screen, check that every Aspis switch is on in Safari and that nothing is left to set up."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the first screen, check that every Aspis switch is on in Safari and that nothing is left to set up."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11042,6 +12452,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To bring back something you hid, open the Aspis button on that website, or look under Websites in Aspis."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "To bring back something you hid, open the Aspis button on that website, or look under Websites in Aspis."
@@ -11094,6 +12510,12 @@
             "value" : "An Ad Still Shows"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An Ad Still Shows"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11136,6 +12558,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis downloads new rules by itself. To get them at once, press Update Now on the first screen and reload the page."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aspis downloads new rules by itself. To get them at once, press Update Now on the first screen and reload the page."
@@ -11188,6 +12616,12 @@
             "value" : "If an app stops working, turn it off again. In advanced mode, you can allow a single server instead."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If an app stops working, turn it off again. In advanced mode, you can allow a single server instead."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11230,6 +12664,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To block ads there too, turn on Block Ads in Other Apps on the first screen. Ads that come from the app's own servers, as in YouTube, stay."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "To block ads there too, turn on Block Ads in Other Apps on the first screen. Ads that come from the app's own servers, as in YouTube, stay."
@@ -11282,6 +12722,12 @@
             "value" : "Safari's blockers work in Safari and in pages that apps open with it. They cannot change what an app shows by itself."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari's blockers work in Safari and in pages that apps open with it. They cannot change what an app shows by itself."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11324,6 +12770,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ads in Apps"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ads in Apps"
@@ -11376,6 +12828,12 @@
             "value" : "Open a website, tap the symbol to the left of the address, scroll down in the menu and tap Aspis: Extra."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a website, tap the symbol to the left of the address, scroll down in the menu and tap Aspis: Extra."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11418,6 +12876,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The button is in Safari's toolbar."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The button is in Safari's toolbar."
@@ -11470,6 +12934,12 @@
             "value" : "The Aspis Button in Safari"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Aspis Button in Safari"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11512,6 +12982,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the icon is missing there, open Aspis from the Applications folder."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "If the icon is missing there, open Aspis from the Applications folder."
@@ -11564,6 +13040,12 @@
             "value" : "Aspis stays in the menu bar at the top of the screen. It is in the Dock only while its window is open."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis stays in the menu bar at the top of the screen. It is in the Dock only while its window is open."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11606,6 +13088,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis in the Menu Bar"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aspis in the Menu Bar"
@@ -11658,6 +13146,12 @@
             "value" : "Help and Privacy"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help and Privacy"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11700,6 +13194,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say “Pause Aspis on a website”, or find Aspis in the Shortcuts app."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Say “Pause Aspis on a website”, or find Aspis in the Shortcuts app."
@@ -11752,6 +13252,12 @@
             "value" : "Siri and Shortcuts"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siri and Shortcuts"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11794,6 +13300,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Help"
@@ -11846,6 +13358,12 @@
             "value" : "These need Aspis: Extra, with permission for every website. In a private window, it has to be allowed separately."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These need Aspis: Extra, with permission for every website. In a private window, it has to be allowed separately."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11888,6 +13406,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ads in Videos"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ads in Videos"
@@ -11940,6 +13464,12 @@
             "value" : "Open the Aspis button in Safari on that website and turn off Block ads here. The page reloads without Aspis."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the Aspis button in Safari on that website and turn off Block ads here. The page reloads without Aspis."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11982,6 +13512,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Website Does Not Work"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A Website Does Not Work"
@@ -12034,6 +13570,12 @@
             "value" : "Aspis Help"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis Help"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12076,6 +13618,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add All"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add All"
@@ -12128,6 +13676,12 @@
             "value" : "Added"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12170,6 +13724,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Apple Intelligence"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use Apple Intelligence"
@@ -12222,6 +13782,12 @@
             "value" : "Suggestions From"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggestions From"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12264,6 +13830,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide cookie banner"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hide cookie banner"
@@ -12316,6 +13888,12 @@
             "value" : "Remove newsletter signup modal"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove newsletter signup modal"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12358,6 +13936,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fix anti-adblock scroll lock"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fix anti-adblock scroll lock"
@@ -12410,6 +13994,12 @@
             "value" : "Hide sponsored articles"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide sponsored articles"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12452,6 +14042,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works on this device only. Aspis checks every rule before you can add it."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Works on this device only. Aspis checks every rule before you can add it."
@@ -12504,6 +14100,12 @@
             "value" : "In English, French, German, Italian, Japanese, Portuguese or Spanish."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In English, French, German, Italian, Japanese, Portuguese or Spanish."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12546,6 +14148,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Built-in Patterns"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use Built-in Patterns"
@@ -12598,6 +14206,12 @@
             "value" : "Works on this device only. Aspis checks every rule before you can add it."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works on this device only. Aspis checks every rule before you can add it."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12640,6 +14254,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe What Bothers You"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Describe What Bothers You"
@@ -12692,6 +14312,12 @@
             "value" : "What to block"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What to block"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12734,6 +14360,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. the newsletter pop-up"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "e.g. the newsletter pop-up"
@@ -12786,6 +14418,12 @@
             "value" : "Suggested Rules"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested Rules"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12828,6 +14466,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that the website still works after adding a rule."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check that the website still works after adding a rule."
@@ -12887,6 +14531,24 @@
           }
         },
         "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld unsafe suggestion was left out."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld unsafe suggestions were left out."
+                }
+              }
+            }
+          }
+        },
+        "en-US" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -13005,6 +14667,12 @@
             "value" : "Look for Distractions in Safari"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look for Distractions in Safari"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13047,6 +14715,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggest Rules"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suggest Rules"
@@ -13099,6 +14773,12 @@
             "value" : "Rule Helper"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rule Helper"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13141,6 +14821,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On the Rule Helper"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn On the Rule Helper"
@@ -13193,6 +14879,12 @@
             "value" : "Website (optional)"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website (optional)"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13235,6 +14927,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writing Rules…"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Writing Rules…"
@@ -13287,6 +14985,12 @@
             "value" : "What Aspis Blocks"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Aspis Blocks"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13329,6 +15033,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This takes a moment."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This takes a moment."
@@ -13381,6 +15091,12 @@
             "value" : "Checking Safari…"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking Safari…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13423,6 +15139,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stops known ad and tracking servers in other apps. iOS shows it as a VPN, and only one can be on at a time."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stops known ad and tracking servers in other apps. iOS shows it as a VPN, and only one can be on at a time."
@@ -13475,6 +15197,12 @@
             "value" : "Stops known ad and tracking servers in other apps, right on this Mac."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stops known ad and tracking servers in other apps, right on this Mac."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13517,6 +15245,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On before, off now: %@. This can happen after an update of Aspis."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "On before, off now: %@. This can happen after an update of Aspis."
@@ -13569,6 +15303,12 @@
             "value" : "Partly Off in Safari"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partly Off in Safari"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13611,6 +15351,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three short steps turn it on."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Three short steps turn it on."
@@ -13663,6 +15409,12 @@
             "value" : "Aspis Is Off in Safari"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis Is Off in Safari"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13701,43 +15453,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari blockiert, was du hier auswählst."
+            "value" : "Safari blockiert, was du unten auswählst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari blocks what you choose here."
+            "value" : "Safari blocks what you choose below."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari blocks what you choose below."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari bloquea lo que elijas aquí."
+            "value" : "Safari bloquea lo que elijas abajo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari bloque ce que vous choisissez ici."
+            "value" : "Safari bloque ce que vous choisissez ci-dessous."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari blocca ciò che scegli qui."
+            "value" : "Safari blocca ciò che scegli qui sotto."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ここで選んだものをSafariがブロックします。"
+            "value" : "下で選んだものをSafariがブロックします。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Safari bloqueia o que você escolher aqui."
+            "value" : "O Safari bloqueia o que você escolher abaixo."
           }
         }
       }
@@ -13752,6 +15510,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari's blockers are on. Aspis cannot see here whether Aspis: Extra is on too."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Safari's blockers are on. Aspis cannot see here whether Aspis: Extra is on too."
@@ -13804,6 +15568,12 @@
             "value" : "You're Protected"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're Protected"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13846,6 +15616,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld Aspis switches are on in Safari."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld of %2$lld Aspis switches are on in Safari."
@@ -13898,6 +15674,12 @@
             "value" : "Almost There"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almost There"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13940,6 +15722,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partly on. Tap to turn all of it on."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partly on. Tap to turn all of it on."
@@ -13992,6 +15780,12 @@
             "value" : "Nothing is blocked until you turn it on again."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is blocked until you turn it on again."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14034,6 +15828,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is blocked until you turn it on again. Your add-ons keep working."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing is blocked until you turn it on again. Your add-ons keep working."
@@ -14086,6 +15886,12 @@
             "value" : "Blocking Is Off"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocking Is Off"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14128,6 +15934,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis cannot see its switches. Check in Safari's extension settings that they are on."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aspis cannot see its switches. Check in Safari's extension settings that they are on."
@@ -14180,6 +15992,12 @@
             "value" : "Safari Doesn't Answer"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari Doesn't Answer"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14222,6 +16040,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stops Aspis from blocking anything on a website, for example because it does not work."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stops Aspis from blocking anything on a website, for example because it does not work."
@@ -14274,6 +16098,12 @@
             "value" : "Aspis is paused on %@."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis is paused on %@."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14316,6 +16146,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause on a Website"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pause on a Website"
@@ -14368,6 +16204,12 @@
             "value" : "Lets Aspis block ads and trackers on a website again."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lets Aspis block ads and trackers on a website again."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14410,6 +16252,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis is on again for %@."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aspis is on again for %@."
@@ -14462,6 +16310,12 @@
             "value" : "Resume on a Website"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume on a Website"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14504,6 +16358,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads newer filter lists, if there are any."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Downloads newer filter lists, if there are any."
@@ -14556,6 +16416,12 @@
             "value" : "Aspis has the newest rules."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis has the newest rules."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14598,6 +16464,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some filter lists could not be updated. Aspis keeps using the copies it has."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Some filter lists could not be updated. Aspis keeps using the copies it has."
@@ -14650,6 +16522,12 @@
             "value" : "Update Rules"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update Rules"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14692,6 +16570,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Website"
@@ -14744,6 +16628,12 @@
             "value" : "An address such as example.com"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An address such as example.com"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14786,6 +16676,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On which website?"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "On which website?"
@@ -14838,6 +16734,12 @@
             "value" : "Add List"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add List"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14880,6 +16782,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web Address"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Web Address"
@@ -14932,6 +16840,12 @@
             "value" : "Enter the public web address of a list. It starts with https://."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the public web address of a list. It starts with https://."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14974,6 +16888,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Category"
@@ -15026,6 +16946,12 @@
             "value" : "Name"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15068,6 +16994,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regional Filters"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regional Filters"
@@ -15120,6 +17052,12 @@
             "value" : "Add Filter List"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Filter List"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15162,6 +17100,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A list with this address is there already."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A list with this address is there already."
@@ -15214,6 +17158,12 @@
             "value" : "Uses a built-in short version until the first update"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses a built-in short version until the first update"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15256,6 +17206,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
@@ -15308,6 +17264,12 @@
             "value" : "Delete “%@”?"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete “%@”?"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15350,6 +17312,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not update: %@"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not update: %@"
@@ -15402,6 +17370,12 @@
             "value" : "Not downloaded yet"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not downloaded yet"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15444,6 +17418,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Lists"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your Lists"
@@ -15496,6 +17476,12 @@
             "value" : "Add any uBlock Origin, Adblock Plus or hosts list by its web address."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add any uBlock Origin, Adblock Plus or hosts list by its web address."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15538,6 +17524,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated %@"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Updated %@"
@@ -15590,6 +17582,12 @@
             "value" : "Allow in System Settings → Login Items"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow in System Settings → Login Items"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15632,6 +17630,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not change whether Aspis opens at login: %@"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not change whether Aspis opens at login: %@"
@@ -15684,6 +17688,12 @@
             "value" : "Open Aspis at Login"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Aspis at Login"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15726,6 +17736,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Off Blocking"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn Off Blocking"
@@ -15778,6 +17794,12 @@
             "value" : "Turn On Blocking"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On Blocking"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15820,6 +17842,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "More"
@@ -15872,6 +17900,12 @@
             "value" : "Open Aspis"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Aspis"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15914,6 +17948,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Aspis"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit Aspis"
@@ -15966,6 +18006,12 @@
             "value" : "Safari's Extension Settings…"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari's Extension Settings…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16008,6 +18054,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings…"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings…"
@@ -16060,6 +18112,12 @@
             "value" : "Show Dislikes asks the server of Return YouTube Dislike about each YouTube video you open. It sees your IP address and which video it is."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Dislikes asks the server of Return YouTube Dislike about each YouTube video you open. It sees your IP address and which video it is."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16102,6 +18160,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block Ads in Other Apps sends address lookups it does not block, encrypted, to a DNS service: Cloudflare, unless you choose another. If it does not answer, Quad9 or Cloudflare fills in."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Block Ads in Other Apps sends address lookups it does not block, encrypted, to a DNS service: Cloudflare, unless you choose another. If it does not answer, Quad9 or Cloudflare fills in."
@@ -16154,6 +18218,12 @@
             "value" : "Filter lists come from the websites that publish them. Those see your IP address, but not what you visit."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter lists come from the websites that publish them. Those see your IP address, but not what you visit."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16196,6 +18266,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On networks that block encrypted DNS, lookups go to the network's own server, unless you turn that off too."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "On networks that block encrypted DNS, lookups go to the network's own server, unless you turn that off too."
@@ -16248,6 +18324,12 @@
             "value" : "If you add a list of your own, Aspis downloads it from the address you gave."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you add a list of your own, Aspis downloads it from the address you gave."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16290,6 +18372,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip Sponsors asks SponsorBlock's server about each YouTube video you play. It sees your IP address and a code that many videos share, not the video itself."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skip Sponsors asks SponsorBlock's server about each YouTube video you play. It sees your IP address and a code that many videos share, not the video itself."
@@ -16342,6 +18430,12 @@
             "value" : "When Aspis Uses the Internet"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When Aspis Uses the Internet"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16384,6 +18478,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Better Titles asks DeArrow's server about YouTube videos on or near your screen. It sees your IP address and codes that many videos share. From many codes it could guess what you look at."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Better Titles asks DeArrow's server about YouTube videos on or near your screen. It sees your IP address and codes that many videos share. From many codes it could guess what you look at."
@@ -16436,6 +18536,12 @@
             "value" : "Aspis collects nothing. It has no accounts, no statistics and no server of its own."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis collects nothing. It has no accounts, no statistics and no server of its own."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16478,6 +18584,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari's blockers get a list of rules and never tell Aspis what they blocked."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Safari's blockers get a list of rules and never tell Aspis what they blocked."
@@ -16530,6 +18642,12 @@
             "value" : "Aspis: Extra can read and change websites, to remove ads inside the page. It sends nothing to anyone, unless you turn on an add-on."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis: Extra can read and change websites, to remove ads inside the page. It sends nothing to anyone, unless you turn on an add-on."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16572,6 +18690,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Safari"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "In Safari"
@@ -16624,6 +18748,12 @@
             "value" : "Privacy"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16666,6 +18796,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis repaired a damaged settings file. Nothing was lost."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aspis repaired a damaged settings file. Nothing was lost."
@@ -16718,6 +18854,12 @@
             "value" : "all settings"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "all settings"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16760,6 +18902,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "some enabled filter lists"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "some enabled filter lists"
@@ -16812,6 +18960,12 @@
             "value" : "some preferences"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "some preferences"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16854,6 +19008,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "custom rules"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "custom rules"
@@ -16906,6 +19066,12 @@
             "value" : "some list subscriptions"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "some list subscriptions"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16948,6 +19114,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "some paused sites"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "some paused sites"
@@ -17000,6 +19172,12 @@
             "value" : "Aspis repaired a damaged settings file. Could not recover: %@. A copy of the original file was kept."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis repaired a damaged settings file. Could not recover: %@. A copy of the original file was kept."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17042,6 +19220,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to your rules."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Added to your rules."
@@ -17094,6 +19278,12 @@
             "value" : "Your rules already include this."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your rules already include this."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17139,6 +19329,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rules Cancelled by $badfilter"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rules Canceled by $badfilter"
           }
         },
         "es" : {
@@ -17195,6 +19391,24 @@
           }
         },
         "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rule"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rules"
+                }
+              }
+            }
+          }
+        },
+        "en-US" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -17313,6 +19527,12 @@
             "value" : "Discard Changes"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Changes"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17355,6 +19575,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go back to your saved rules?"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Go back to your saved rules?"
@@ -17407,6 +19633,12 @@
             "value" : "DNS Shield Domains"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DNS Shield Domains"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17449,6 +19681,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One rule per line, written as in uBlock Origin: `||ads.example^$3p` blocks, `@@||ok.example^` allows, `example.com##.promo` hides."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "One rule per line, written as in uBlock Origin: `||ads.example^$3p` blocks, `@@||ok.example^` allows, `example.com##.promo` hides."
@@ -17501,6 +19739,12 @@
             "value" : "Your filter rules"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your filter rules"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17543,6 +19787,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Your Rules"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "All Your Rules"
@@ -17595,6 +19845,12 @@
             "value" : "Server or Address"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server or Address"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17637,6 +19893,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lets through what a list blocks, for example when a website does not work."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lets through what a list blocks, for example when a website does not work."
@@ -17689,6 +19951,12 @@
             "value" : "Blocks a server and everything below it, or a single address."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocks a server and everything below it, or a single address."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17731,6 +19999,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hide"
@@ -17783,6 +20057,12 @@
             "value" : "Easier in Safari: open the website, tap Aspis: Extra and choose the part there."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Easier in Safari: open the website, tap Aspis: Extra and choose the part there."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17825,6 +20105,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This does not make a rule that works. Check what you entered."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This does not make a rule that works. Check what you entered."
@@ -17877,6 +20163,12 @@
             "value" : "Only on This Website (Optional)"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only on This Website (Optional)"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17919,6 +20211,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSS Selector"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "CSS Selector"
@@ -17971,6 +20269,12 @@
             "value" : "Add a Rule"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a Rule"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18013,6 +20317,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari's version (JSON)"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Safari's version (JSON)"
@@ -18065,6 +20375,12 @@
             "value" : "No Safari Rules Yet"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Safari Rules Yet"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18112,6 +20428,12 @@
             "value" : "Rule %lld"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rule %lld"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18154,6 +20476,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tracking Parameters"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tracking Parameters"
@@ -18213,6 +20541,24 @@
           }
         },
         "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tracking parameter"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tracking parameters"
+                }
+              }
+            }
+          }
+        },
+        "en-US" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -18331,6 +20677,12 @@
             "value" : "What They Become"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What They Become"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18378,6 +20730,12 @@
             "value" : "Line %1$lld: %2$@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line %1$lld: %2$@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18420,6 +20778,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procedural Rules"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Procedural Rules"
@@ -18479,6 +20843,24 @@
           }
         },
         "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld procedural rule"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld procedural rules"
+                }
+              }
+            }
+          }
+        },
+        "en-US" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -18597,6 +20979,12 @@
             "value" : "Safari Rules"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari Rules"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18639,6 +21027,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scriptlets"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scriptlets"
@@ -18698,6 +21092,24 @@
           }
         },
         "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld scriptlet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld scriptlets"
+                }
+              }
+            }
+          }
+        },
+        "en-US" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -18816,6 +21228,12 @@
             "value" : "Your Rules"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Rules"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18870,6 +21288,24 @@
           }
         },
         "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rule is not supported and has no effect."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rules are not supported and have no effect."
+                }
+              }
+            }
+          }
+        },
+        "en-US" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -18988,6 +21424,12 @@
             "value" : "Use My Own Rules and Lists"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use My Own Rules and Lists"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19030,6 +21472,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn this off to see whether one of them breaks a website. Nothing is deleted."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn this off to see whether one of them breaks a website. Nothing is deleted."
@@ -19082,6 +21530,12 @@
             "value" : "Checking…"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19124,6 +21578,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Safari's Extension Settings"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Safari's Extension Settings"
@@ -19176,6 +21636,12 @@
             "value" : "Safari could not load the new rules and still uses the old ones. Aspis tries again when you next open it."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari could not load the new rules and still uses the old ones. Aspis tries again when you next open it."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19218,6 +21684,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings → Apps → Safari → Extensions and turn on every Aspis switch."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Settings → Apps → Safari → Extensions and turn on every Aspis switch."
@@ -19270,6 +21742,12 @@
             "value" : "Open Safari → Settings → Extensions and turn on every Aspis switch."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Safari → Settings → Extensions and turn on every Aspis switch."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19317,6 +21795,12 @@
             "value" : "Switches in Safari"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switches in Safari"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19352,16 +21836,22 @@
     "settings.automatic" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automatic"
           }
         },
-        "de" : {
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisch"
+            "value" : "Automatic"
           }
         },
         "es" : {
@@ -19406,6 +21896,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "General"
@@ -19458,6 +21954,12 @@
             "value" : "Allow Aspis: Extra on every website"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Aspis: Extra on every website"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19500,6 +22002,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Aspis: Extra, then set All Websites to Allow. Aspis needs this for ads in videos and for stubborn pop-ups."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap Aspis: Extra, then set All Websites to Allow. Aspis needs this for ads in videos and for stubborn pop-ups."
@@ -19552,6 +22060,12 @@
             "value" : "Select Aspis: Extra, then choose Always Allow on Every Website. Aspis needs this for ads in videos and for stubborn pop-ups."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select Aspis: Extra, then choose Always Allow on Every Website. Aspis needs this for ads in videos and for stubborn pop-ups."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19594,6 +22108,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done"
@@ -19646,6 +22166,12 @@
             "value" : "Then open any website in Safari. Aspis notices it, and this step disappears."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Then open any website in Safari. Aspis notices it, and this step disappears."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19688,6 +22214,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Safari's extension settings"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Safari's extension settings"
@@ -19740,6 +22272,12 @@
             "value" : "Open Settings"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19782,6 +22320,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Safari's Settings"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Safari's Settings"
@@ -19834,6 +22378,12 @@
             "value" : "In Safari, they are under Settings → Extensions."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Safari, they are under Settings → Extensions."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19876,6 +22426,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They are under Settings → Apps → Safari → Extensions."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "They are under Settings → Apps → Safari → Extensions."
@@ -19928,6 +22484,12 @@
             "value" : "Step %lld"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step %lld"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19970,6 +22532,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on every Aspis switch"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn on every Aspis switch"
@@ -20022,6 +22590,12 @@
             "value" : "Turn on all %lld."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on all %lld."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20064,6 +22638,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still off: %@."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Still off: %@."
@@ -20116,6 +22696,12 @@
             "value" : "Safari does not say which ones are on. Look for yourself in its settings."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari does not say which ones are on. Look for yourself in its settings."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20158,6 +22744,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Up Safari"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set Up Safari"
@@ -20210,6 +22802,12 @@
             "value" : "Also Skip"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also Skip"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20257,6 +22855,12 @@
             "value" : "The bar of the video shows each part in the colour next to its name."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bar of the video shows each part in the color next to its name."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20299,6 +22903,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skips paid promotions in YouTube videos. Volunteers at SponsorBlock mark them, so new videos may have none."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skips paid promotions in YouTube videos. Volunteers at SponsorBlock mark them, so new videos may have none."
@@ -20351,6 +22961,12 @@
             "value" : "Intros"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intros"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20393,6 +23009,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outros"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Outros"
@@ -20445,6 +23067,12 @@
             "value" : "Aspis asks SponsorBlock's server (api.sponsor.ajay.app) about each video you play. It sees your IP address and a code that many videos share, not the video itself."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis asks SponsorBlock's server (api.sponsor.ajay.app) about each video you play. It sees your IP address and a code that many videos share, not the video itself."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20487,6 +23115,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders to Like and Subscribe"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminders to Like and Subscribe"
@@ -20539,6 +23173,12 @@
             "value" : "Self-promotion"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Self-promotion"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20581,6 +23221,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Using SponsorBlock"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Using SponsorBlock"
@@ -20633,6 +23279,12 @@
             "value" : "Skip Sponsors"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip Sponsors"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20675,6 +23327,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete from iCloud…"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete from iCloud…"
@@ -20727,6 +23385,12 @@
             "value" : "Delete your settings from iCloud?"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete your settings from iCloud?"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20769,6 +23433,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync turns off on all your devices. Each of them keeps the settings it has."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sync turns off on all your devices. Each of them keeps the settings it has."
@@ -20821,6 +23491,12 @@
             "value" : "Keeps your devices the same through your own iCloud, whenever Aspis opens or updates."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps your devices the same through your own iCloud, whenever Aspis opens or updates."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20863,6 +23539,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just now"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Just now"
@@ -20915,6 +23597,12 @@
             "value" : "Last Synced"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Synced"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20957,6 +23645,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not yet"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not yet"
@@ -21009,6 +23703,12 @@
             "value" : "Sync Now"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync Now"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21051,6 +23751,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iCloud storage is full."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your iCloud storage is full."
@@ -21103,6 +23809,12 @@
             "value" : "Your rules and lists are too large to sync."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your rules and lists are too large to sync."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21145,6 +23857,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device has a newer version of Aspis. Update Aspis here to sync again."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Another device has a newer version of Aspis. Update Aspis here to sync again."
@@ -21197,6 +23915,12 @@
             "value" : "Could not sync: %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not sync: %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21239,6 +23963,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to iCloud in this device's settings to sync."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign in to iCloud in this device's settings to sync."
@@ -21291,6 +24021,12 @@
             "value" : "Sync is off now, because your settings are no longer in this iCloud account. They stay on this device."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync is off now, because your settings are no longer in this iCloud account. They stay on this device."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21333,6 +24069,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud does not answer. Aspis tries again later."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "iCloud does not answer. Aspis tries again later."
@@ -21385,6 +24127,12 @@
             "value" : "iCloud"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21427,6 +24175,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync Settings"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sync Settings"
@@ -21479,6 +24233,12 @@
             "value" : "Also Paused Websites"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also Paused Websites"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21521,6 +24281,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused websites show what you visit. Your own rules always sync and can name websites too."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paused websites show what you visit. Your own rules always sync and can name websites too."
@@ -21573,6 +24339,12 @@
             "value" : "DNS Shield"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DNS Shield"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21615,6 +24387,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filters"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filters"
@@ -21667,6 +24445,12 @@
             "value" : "Settings"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21709,6 +24493,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shield"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shield"
@@ -21761,6 +24551,12 @@
             "value" : "Websites"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Websites"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21803,6 +24599,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bronze"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bronze"
@@ -21855,6 +24657,12 @@
             "value" : "Crimson"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crimson"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21897,6 +24705,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also changes the app icon, unless the icons on your Home Screen are tinted or clear."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Also changes the app icon, unless the icons on your Home Screen are tinted or clear."
@@ -21949,6 +24763,12 @@
             "value" : "Also changes the icon in the Dock while Aspis is open."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also changes the icon in the Dock while Aspis is open."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21991,6 +24811,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indigo"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indigo"
@@ -22043,6 +24869,12 @@
             "value" : "Teal"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teal"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22090,6 +24922,12 @@
             "value" : "Colour"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22132,6 +24970,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replaces YouTube titles that promise too much with ones written by volunteers at DeArrow. On a Mac, hold the pointer over a title to see the original."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replaces YouTube titles that promise too much with ones written by volunteers at DeArrow. On a Mac, hold the pointer over a title to see the original."
@@ -22184,6 +25028,12 @@
             "value" : "Aspis asks DeArrow's server (api.sponsor.ajay.app) about videos on or near your screen. It sees your IP address and codes that many videos share. From many codes it could guess what you look at."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis asks DeArrow's server (api.sponsor.ajay.app) about videos on or near your screen. It sees your IP address and codes that many videos share. From many codes it could guess what you look at."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22226,6 +25076,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Using DeArrow"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Using DeArrow"
@@ -22278,6 +25134,12 @@
             "value" : "Better Titles"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Better Titles"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22320,6 +25182,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update Automatically"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Update Automatically"
@@ -22372,6 +25240,12 @@
             "value" : "Cancel Update"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel Update"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22419,6 +25293,12 @@
             "value" : "Use Cellular Data"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Cellular Data"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22461,6 +25341,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When this is off, automatic updates wait for Wi-Fi. Update Now always works."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "When this is off, automatic updates wait for Wi-Fi. Update Now always works."
@@ -22520,6 +25406,24 @@
           }
         },
         "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Up to date: %lld rule."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Up to date: %lld rules."
+                }
+              }
+            }
+          }
+        },
+        "en-US" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -22638,6 +25542,12 @@
             "value" : "Download All Lists Again"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download All Lists Again"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22685,6 +25595,12 @@
             "value" : "Downloading all filter lists…"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading all filter lists…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22727,6 +25643,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last update did not finish."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The last update did not finish."
@@ -22786,6 +25708,24 @@
           }
         },
         "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld filter list could not be updated. Aspis keeps using the copy it has."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld filter lists could not be updated. Aspis keeps using the copies it has."
+                }
+              }
+            }
+          }
+        },
+        "en-US" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -22904,6 +25844,12 @@
             "value" : "Some rules could not be updated. Aspis keeps using the ones it has."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some rules could not be updated. Aspis keeps using the ones it has."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22951,6 +25897,12 @@
             "value" : "Downloads only what changed."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads only what changed."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22993,6 +25945,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check"
@@ -23052,6 +26010,24 @@
           }
         },
         "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Every %lld hours"
+                }
+              }
+            }
+          }
+        },
+        "en-US" : {
           "variations" : {
             "plural" : {
               "one" : {
@@ -23170,6 +26146,12 @@
             "value" : "Updated just now"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated just now"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23212,6 +26194,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not updated yet"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not updated yet"
@@ -23264,6 +26252,12 @@
             "value" : "Update Now"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update Now"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23306,6 +26300,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rebuild the Rules"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rebuild the Rules"
@@ -23358,6 +26358,12 @@
             "value" : "Updating…"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updating…"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23400,6 +26406,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connection is slow: %1$lld of %2$lld lists so far."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The connection is slow: %1$lld of %2$lld lists so far."
@@ -23452,6 +26464,12 @@
             "value" : "Updated %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23494,6 +26512,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Updates"
@@ -23546,6 +26570,12 @@
             "value" : "Aspis is already paused on this website."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis is already paused on this website."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23588,6 +26618,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocking in other apps goes on, also for the servers they share with a paused website."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blocking in other apps goes on, also for the servers they share with a paused website."
@@ -23640,6 +26676,12 @@
             "value" : "Hidden by You"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden by You"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23682,6 +26724,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parts of pages you hid with the Aspis button in Safari. Reload the page after showing one again."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parts of pages you hid with the Aspis button in Safari. Reload the page after showing one again."
@@ -23734,6 +26782,12 @@
             "value" : "Hidden part %lld"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden part %lld"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23776,6 +26830,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None. Aspis works on every website."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "None. Aspis works on every website."
@@ -23828,6 +26888,12 @@
             "value" : "Pause"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23870,6 +26936,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis blocks nothing on this website until you resume it. The Aspis button in Safari can do the same."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aspis blocks nothing on this website until you resume it. The Aspis button in Safari can do the same."
@@ -23922,6 +26994,12 @@
             "value" : "Website Not Working?"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website Not Working?"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23964,6 +27042,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused Websites"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paused Websites"
@@ -24016,6 +27100,12 @@
             "value" : "Resume"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24063,6 +27153,12 @@
             "value" : "Resume Aspis on %@"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume Aspis on %@"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24105,6 +27201,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Again"
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show Again"
@@ -24158,6 +27260,12 @@
             "value" : "Language"
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24206,6 +27314,12 @@
             "value" : "You choose the language of Aspis in Settings → Apps → Aspis."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You choose the language of Aspis in Settings → Apps → Aspis."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24249,6 +27363,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You choose the language of Aspis in System Settings → General → Language & Region, under Applications."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You choose the language of Aspis in System Settings → General → Language & Region, under Applications."

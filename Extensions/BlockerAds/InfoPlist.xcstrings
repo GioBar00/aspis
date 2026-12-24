@@ -16,6 +16,12 @@
             "value" : "Blocks ads on websites."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocks ads on websites."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",

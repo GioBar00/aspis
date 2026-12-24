@@ -18,7 +18,8 @@ struct ThreatDrawing {
         let place = threat.placement(edge: size.width / 2 / radius)
         let position = CGPoint(x: middle.x + place.position.x * radius, y: middle.y + place.position.y * radius)
         // It fades towards the edge of the picture instead of being cut off there.
-        let room = min(size.width - position.x, position.y, size.height - position.y) / (radius * 0.3)
+        let half = radius * 0.27 // Of the largest icon, which is the one that flies in from the right.
+        let room = min(size.width - half - position.x, position.y, size.height - position.y) / (radius * 0.3)
         let opacity = place.opacity * min(1, max(0, room))
         if opacity > 0 {
             var layer = context
