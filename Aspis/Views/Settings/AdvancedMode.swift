@@ -9,7 +9,7 @@ import SwiftUI
 /// what can go wrong with it.
 struct AdvancedModeSection: View {
     static let id = "advancedMode"
-    static let symbol = "gearshape.2"
+    nonisolated static let symbol = "gearshape.2"
     @Bindable var model: SettingsViewModel
     /// Someone came here from Safari to switch it on.
     var isPointedAt = false
@@ -51,12 +51,12 @@ private struct AdvancedModeStyle: ToggleStyle {
         private var color: Color { theme.color }
 
         var body: some View {
-            Button { configuration.isOn.toggle() } label: {
-                HStack(spacing: Space.l) {
+            CardToggle(configuration: configuration) {
+                CardToggleLayout {} texts: {
                     TitleAndDetail(label: configuration.label, spacing: 3) { isTitle in
                         isOn && isDark ? AnyShapeStyle(.white.opacity(isTitle ? 1 : 0.9)) : AnyShapeStyle(isTitle ? .primary : .secondary)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                } state: {
                     knob
                 }
                 .padding(Space.l)
@@ -68,11 +68,9 @@ private struct AdvancedModeStyle: ToggleStyle {
                 .clipShape(.card)
                 .overlay { RoundedRectangle.card.strokeBorder(color, lineWidth: 3).opacity(isPointedAt ? 1 : 0) }
             }
-            .buttonStyle(.plain)
             .animation(reduceMotion ? .easeInOut : .spring(duration: 0.55, bounce: 0.3), value: isOn)
             .onChange(of: isOn) { if isOn { timesTurnedOn += 1 } }
             .sensoryFeedback(.success, trigger: timesTurnedOn)
-            .accessibilityRepresentation { Toggle(configuration) }
         }
 
         /// The card's colours while it is on, with a ray of light passing once as it goes on.
@@ -124,25 +122,29 @@ private struct AdvancedModeIntroduction: View {
     let hasDNSShield: Bool
     let turnOn: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         #if os(iOS)
-        // In the middle of the screen, and scrolling if it does not fit. The buttons come after the text, so nobody turns it on
+        // In the middle of the screen, and scrolling if it does not fit. The button comes after the text, so nobody turns it on
         // without having had the risks on the screen.
-        GeometryReader { screen in
-            ScrollView {
-                VStack(spacing: 0) {
-                    Spacer(minLength: Space.xxl)
-                    texts
-                    Spacer(minLength: Space.xl)
-                    buttons
+        NavigationStack {
+            GeometryReader { screen in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        texts
+                        Spacer(minLength: Space.xl)
+                        buttons
+                    }
+                    .padding(.horizontal, Space.xxl)
+                    .padding(.bottom, Space.l)
+                    .frame(maxWidth: 520)
+                    .frame(maxWidth: .infinity, minHeight: screen.size.height)
                 }
-                .padding(.horizontal, Space.xxl)
-                .padding(.bottom, Space.l)
-                .frame(maxWidth: 520)
-                .frame(maxWidth: .infinity, minHeight: screen.size.height)
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .toolbar { CloseButton { dismiss() } }
         }
         .presentationDragIndicator(.visible)
         #else
@@ -197,11 +199,13 @@ private struct AdvancedModeIntroduction: View {
     }
 
     private func point(_ text: LocalizedStringResource, _ systemImage: String) -> some View {
-        HStack(spacing: Space.l) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.l))
+        return layout {
             Image(systemName: systemImage)
                 .font(.title2)
                 .foregroundStyle(.tint)
-                .frame(width: 34)
+                .frame(minWidth: 34)
                 .accessibilityHidden(true)
             Text(text)
                 .font(.callout)
@@ -220,10 +224,9 @@ private struct AdvancedModeIntroduction: View {
                 .padding(.bottom, Space.xs)
             #if os(iOS)
             turnOnButton
-            cancelButton.buttonStyle(.borderless)
             #else
             HStack(spacing: Space.m) {
-                cancelButton.buttonStyle(.bordered)
+                cancelButton
                 turnOnButton
             }
             #endif
@@ -239,10 +242,13 @@ private struct AdvancedModeIntroduction: View {
         .keyboardShortcut(.defaultAction)
     }
 
+    #if os(macOS)
     private var cancelButton: some View {
         Button(role: .cancel) { dismiss() } label: {
             Text(.commonCancel).frame(maxWidth: .infinity)
         }
+        .buttonStyle(.bordered)
         .keyboardShortcut(.cancelAction)
     }
+    #endif
 }

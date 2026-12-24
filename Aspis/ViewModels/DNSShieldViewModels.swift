@@ -41,6 +41,7 @@ final class DNSShieldViewModel {
         switch shield.status {
         case .notFiltering(.notAnswering): return String(localized: .dnsNoticeSilent)
         case .notFiltering(.rulesNotLoaded): return String(localized: .dnsNoticeOldRules)
+        case .awaitingSystemApproval: return DNSTunnelError.awaitingSystemApproval.localizedDescription
         case .connected: break
         default: return nil
         }
@@ -53,6 +54,12 @@ final class DNSShieldViewModel {
         case .unreachable: String(localized: .dnsNoticeUnreachable)
         }
     }
+
+    #if os(macOS)
+    /// macOS asks once and then waits, so the way to its settings stays here.
+    var needsApproval: Bool { shield.status == .awaitingSystemApproval }
+    func openSystemSettings() { services.loginItem.openSystemSettings() }
+    #endif
 
     /// A VPN with a DNS server of its own, such as Tailscale, is worth knowing but nothing to fix.
     var isNoticeAProblem: Bool { !(shield.status == .connected && shield.snapshot?.upstreamState == .vpnDNS) }

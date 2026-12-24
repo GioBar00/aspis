@@ -33,6 +33,7 @@ struct ShieldView: View {
             }
         }
         #endif
+        .accessibilityIgnoresInvertColors()
         .accessibilityHidden(true)
     }
 }

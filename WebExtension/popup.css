@@ -32,6 +32,13 @@ body {
   color: CanvasText;
 }
 
+@media (prefers-contrast: more) {
+  :root {
+    --border: CanvasText;
+    --muted: CanvasText;
+  }
+}
+
 /* iPhone and iPad only: Safari shows the popup in a sheet with a width of its own. */
 @supports (-webkit-touch-callout: none) {
   :root { --radius-card: 26px; }
@@ -40,6 +47,8 @@ body {
     width: auto;
     font: -apple-system-body;
   }
+
+  .small { min-height: 44px; }
 }
 
 main {
@@ -117,7 +126,7 @@ button:focus-visible {
   width: 46px;
   height: 28px;
   border-radius: var(--radius-capsule);
-  background: color-mix(in srgb, CanvasText 25%, Canvas);
+  background: color-mix(in srgb, CanvasText 45%, Canvas); /* Easy to see on its row: 3 to 1. */
   transition: background 0.2s;
 }
 
@@ -220,6 +229,7 @@ code {
 
 .small {
   flex-shrink: 0;
+  min-height: 32px;
   padding: var(--space-xs) var(--space-m);
   border: 0;
   border-radius: var(--radius-capsule);

@@ -46,6 +46,7 @@
 
   /// Runs a step that asks the background script, and shows what went wrong if it fails.
   async function run(button, message, onSuccess) {
+    const hadFocus = document.activeElement === button;
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
     try {
@@ -63,6 +64,7 @@
     } finally {
       button.disabled = false;
       button.removeAttribute("aria-busy");
+      if (hadFocus && document.activeElement === document.body) button.focus(); // A disabled button loses it.
     }
   }
 

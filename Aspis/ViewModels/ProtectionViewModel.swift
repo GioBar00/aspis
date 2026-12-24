@@ -5,6 +5,7 @@
 import AspisCore
 import Foundation
 import Observation
+import SwiftUI
 
 /// Whether Aspis works, in words and with the shield, and the two buttons below it. The home screen, the Mac's menu bar panel
 /// and its menus share one.
@@ -48,10 +49,19 @@ final class ProtectionViewModel {
 
     func update(reduceMotion: Bool) async {
         // Nothing would bounce off a shield that is down.
-        guard isBlockingOn else { return _ = await services.rules.updateNow() }
+        guard isBlockingOn else { return _ = await updateNow() }
         await shield.update(reduceMotion: reduceMotion) {
-            if case .failed = await self.services.rules.updateNow() { false } else { true }
+            if case .failed = await self.updateNow() { false } else { true }
         }
+    }
+
+    /// The shield shows that it is done, which VoiceOver does not see. Everything else comes as a message, and those are read out.
+    private func updateNow() async -> RuleService.Outcome {
+        let outcome = await services.rules.updateNow()
+        if outcome == .done, !configuration.interfaceSettings.isAdvanced {
+            AccessibilityNotification.Announcement(String(localized: .updateJustNow)).post()
+        }
+        return outcome
     }
 
     /// Not at once, or a second tap on the button would stop what the first one started.

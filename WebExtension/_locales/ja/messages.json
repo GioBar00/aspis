@@ -77,6 +77,9 @@
   "picker_choose": {
     "message": "隠すものを選んでください。"
   },
+  "picker_keys": {
+    "message": "矢印キーでも選べます。"
+  },
   "picker_adjust": {
     "message": "正しい部分が選ばれていますか？"
   },

@@ -125,8 +125,10 @@ private struct SetupSection: View {
                     SetupStep(number: 2, title: .setupSwitches) {
                         if model.protection == .unknown {
                             Text(.setupSwitchesUnknown)
+                        } else if model.enabledSwitchCount == 0 {
+                            Text(.setupSwitchesAll(model.switchCount))
                         } else {
-                            Text(.setupSwitchesCount(model.enabledSwitchCount, model.switchCount))
+                            Text(.setupSwitchesMissing(model.switchesOff.map(\.name).formatted(.list(type: .and))))
                         }
                     }
                     SetupStep(number: 3, title: .setupEveryWebsite) { allowEverywhereText }
@@ -226,7 +228,6 @@ private struct SafariDetailsView: View {
             Section {
                 ButtonBar {
                     Button(.safariExtensionSettings, systemImage: "safari") { model.openSafariSettings() }
-                    Button(.safariCheckAgain, systemImage: "arrow.triangle.2.circlepath") { model.checkAgain() }
                 }
             }
             Section {
@@ -243,7 +244,7 @@ private struct SafariDetailsView: View {
     }
 
     private func row(_ safariSwitch: SafariSwitch, detail: Text) -> some View {
-        DetailRow(title: Text(verbatim: safariSwitch.name), detail: detail, systemImage: safariSwitch.systemImage) {
+        DetailRow(title: Text(verbatim: safariSwitch.name), detail: detail, image: safariSwitch.image) {
             switch model.state(of: safariSwitch) {
             case .on: state(.commonOn, "checkmark.circle.fill", .good)
             case .off: state(.commonOff, "xmark.circle.fill", .warning)
@@ -259,7 +260,7 @@ private func state(_ text: LocalizedStringResource, _ systemImage: String, _ col
 }
 
 private extension SafariSwitch {
-    var systemImage: String {
-        ContentBlockerSlot.allCases.first { SafariSwitch($0) == self }?.systemImage ?? "puzzlepiece.extension"
+    var image: Image {
+        ContentBlockerSlot.allCases.first { SafariSwitch($0) == self }.map { Image(systemName: $0.systemImage) } ?? .aspis
     }
 }

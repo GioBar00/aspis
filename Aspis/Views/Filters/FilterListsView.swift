@@ -70,14 +70,6 @@ struct FilterListsView: View {
             #endif
         }
         .sheet(isPresented: $isAdding) { AddListSheet(model: model) }
-        .confirmationDialog(
-            Text(.listsDeleteQuestion(model.listToDelete?.name ?? "")),
-            isPresented: $model.isAskingToDelete,
-            titleVisibility: .visible,
-            presenting: model.listToDelete
-        ) { list in
-            Button(.listsDelete, role: .destructive) { model.delete(list) }
-        }
     }
 }
 
@@ -133,6 +125,12 @@ private struct OwnListRow: View {
         }
         .swipeActions(edge: .trailing) { deleteButton }
         .contextMenu { deleteButton }
+        // At the row it is about, where an iPad points to it.
+        .confirmationDialog(
+            .listsDeleteQuestion(list.name), isPresented: $model[isAskingToDelete: list], titleVisibility: .visible
+        ) {
+            Button(.listsDelete, role: .destructive) { model.delete(list) }
+        }
     }
 
     private var deleteButton: some View {
@@ -209,6 +207,7 @@ private struct AddListSheet: View {
                 }
             }
         }
+        .interactiveDismissDisabled(!(name + address).isEmpty) // Nothing that was typed goes with a swipe.
         #if os(macOS)
         .frame(minWidth: 520, minHeight: 280)
         #endif

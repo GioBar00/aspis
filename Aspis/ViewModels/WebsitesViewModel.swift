@@ -19,6 +19,13 @@ final class WebsitesViewModel {
     var isAdvanced: Bool { configuration.interfaceSettings.isAdvanced }
     var paused: [String] { configuration.allowlistedDomains }
     var hiddenParts: [HiddenPart] { configuration.hiddenParts }
+
+    /// Counts the parts of one website, the first that was hidden as 1. Its rule says something only to people who write rules.
+    func number(of part: HiddenPart) -> Int {
+        let parts = hiddenParts.filter { $0.website == part.website }
+        return parts.count - (parts.firstIndex(of: part) ?? 0)
+    }
+
     var isDNSShieldOn: Bool { services.dnsShield.status.isActive }
 
     /// Returns what is wrong with the text, or nothing.

@@ -68,6 +68,7 @@ final class SettingsViewModel {
     }
 
     var version: String { isAdvanced ? Bundle.main.versionAndBuild : Bundle.main.version }
+    let copyright = Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String
 }
 
 /// When Aspis looks for newer lists, and whether the Mac opens it at login.

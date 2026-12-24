@@ -10,6 +10,7 @@ other pictures in their place.
 | `Aspis/AppIcon.icon/`, `Aspis/AppIcon-Bronze.icon/`, `Aspis/AppIcon-Indigo.icon/`, `Aspis/AppIcon-Crimson.icon/` | The app icon in four colours |
 | `Aspis/Assets.xcassets/IconPreview-Teal.imageset/`, `IconPreview-Bronze.imageset/`, `IconPreview-Indigo.imageset/`, `IconPreview-Crimson.imageset/` (same folder) | The icons in the settings |
 | `Aspis/Assets.xcassets/DockIcon-Bronze-Light.imageset/`, `DockIcon-Bronze-Dark.imageset/`, `DockIcon-Indigo-Light.imageset/`, `DockIcon-Indigo-Dark.imageset/`, `DockIcon-Crimson-Light.imageset/`, `DockIcon-Crimson-Dark.imageset/` (same folder) | The icons in the Mac's Dock |
+| `Aspis/Assets.xcassets/aspis.symbolset/` | The logo as a symbol |
 | `WebExtension/icons/` | The icons of Aspis: Extra |
 | `scripts/dmg/background.tiff` | The picture in the Mac installer's window |
 | `scripts/generate-app-icon.swift` | The script that contains the drawing of the icon |

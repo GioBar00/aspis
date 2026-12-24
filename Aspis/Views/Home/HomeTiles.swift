@@ -24,30 +24,6 @@ struct HomeSection<Content: View>: View {
     }
 }
 
-private struct SwitchIcon: View {
-    let systemImage: String
-    let isOn: Bool
-    let size: CGFloat
-    @ScaledMetric(relativeTo: .body) private var scale = 1
-
-    var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: size * 0.45 * min(scale, 1.6), weight: .semibold))
-            .foregroundStyle(isOn ? AnyShapeStyle(.onTheme) : AnyShapeStyle(.secondary))
-            .frame(width: size * min(scale, 1.6), height: size * min(scale, 1.6))
-            .background(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.quaternary), in: .circle)
-            .accessibilityHidden(true)
-    }
-}
-
-struct PressedStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
-    }
-}
-
 // MARK: - DNS Shield
 
 /// The DNS Shield's switch, large and right below the shield: it is the only thing that blocks ads in other apps, and it
@@ -101,58 +77,28 @@ struct DNSShieldNotes: View {
     }
 }
 
-/// A card that is one large button, with a switch that shows what it does.
+/// With a switch at the end that shows what a tap does.
 private struct CardToggleStyle: ToggleStyle {
     let systemImage: String
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     func makeBody(configuration: Configuration) -> some View {
-        Button { configuration.isOn.toggle() } label: {
-            Group {
-                if typeSize.isAccessibilitySize {
-                    // Beside each other, very large text would get only a few letters in a line.
-                    VStack(alignment: .leading, spacing: Space.m) {
-                        HStack {
-                            icon(configuration)
-                            Spacer()
-                            knob(configuration)
-                        }
-                        texts(configuration)
-                    }
-                } else {
-                    HStack(spacing: Space.l) {
-                        icon(configuration)
-                        texts(configuration)
-                        Spacer(minLength: Space.xs)
-                        knob(configuration)
-                    }
-                }
+        CardToggle(configuration: configuration) {
+            CardToggleLayout {
+                SwitchIcon(systemImage: systemImage, isOn: configuration.isOn, size: 44)
+            } texts: {
+                TitleAndDetail(label: configuration.label) { AnyShapeStyle($0 ? .primary : .secondary) }
+            } state: {
+                Toggle(isOn: configuration.$isOn) { EmptyView() }
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    #if os(macOS)
+                    .controlSize(.large)
+                    #endif
+                    .allowsHitTesting(false)
             }
             .padding(Space.l)
             .card(fill: configuration.isOn ? AnyShapeStyle(.themedSurface) : nil)
         }
-        .buttonStyle(PressedStyle())
-        .opacity(isEnabled ? 1 : 0.55)
-        .accessibilityRepresentation { Toggle(configuration) }
-    }
-
-    private func icon(_ configuration: Configuration) -> some View {
-        SwitchIcon(systemImage: systemImage, isOn: configuration.isOn, size: 44)
-    }
-
-    private func texts(_ configuration: Configuration) -> some View {
-        TitleAndDetail(label: configuration.label) { AnyShapeStyle($0 ? .primary : .secondary) }
-    }
-
-    private func knob(_ configuration: Configuration) -> some View {
-        Toggle(isOn: configuration.$isOn) { EmptyView() }
-            .labelsHidden()
-            .toggleStyle(.switch)
-            #if os(macOS)
-            .controlSize(.large)
-            #endif
-            .allowsHitTesting(false)
     }
 }
 
@@ -162,13 +108,14 @@ private struct CardToggleStyle: ToggleStyle {
 struct CategoryTiles: View {
     @Bindable var model: HomeViewModel
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var width: CGFloat = 0
+    /// A phone's until it is known, so that nothing jumps when the page opens.
+    @State private var width: CGFloat = 360
 
     var body: some View {
         VStack(spacing: Space.m) {
             ForEach(rows, id: \.self) { row in
                 HStack(spacing: Space.m) {
-                    ForEach(row) { tile($0) }
+                    ForEach(row) { tile($0, isWide: (width + Space.m) / CGFloat(row.count) >= 300) }
                 }
                 .fixedSize(horizontal: false, vertical: true) // All tiles of a row as high as the highest.
             }
@@ -188,44 +135,40 @@ struct CategoryTiles: View {
         }
     }
 
-    private func tile(_ category: ProtectionCategory) -> some View {
+    private func tile(_ category: ProtectionCategory, isWide: Bool) -> some View {
         let isPartlyOn = model.isPartlyOn(category)
         return Toggle(isOn: $model[blocks: category]) {
             Text(category.title)
             Text(isPartlyOn ? .homePartlyOn : category.detail)
         }
-        .toggleStyle(TileToggleStyle(systemImage: category.systemImage, isPartlyOn: isPartlyOn))
+        .toggleStyle(TileToggleStyle(systemImage: category.systemImage, isPartlyOn: isPartlyOn, isWide: isWide))
     }
 }
 
 private struct TileToggleStyle: ToggleStyle {
     let systemImage: String
     let isPartlyOn: Bool
-    @Environment(\.isEnabled) private var isEnabled
+    let isWide: Bool
 
     func makeBody(configuration: Configuration) -> some View {
         let isOn = configuration.isOn || isPartlyOn
-        Button { configuration.isOn.toggle() } label: {
-            VStack(alignment: .leading, spacing: Space.m) {
-                HStack(alignment: .top) {
-                    SwitchIcon(systemImage: systemImage, isOn: isOn, size: 36)
-                    Spacer()
-                    Image(systemName: isPartlyOn ? "minus.circle.fill" : isOn ? "checkmark.circle.fill" : "circle")
-                        .font(.title3)
-                        .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
-                        .contentTransition(.symbolEffect(.replace))
-                }
+        CardToggle(configuration: configuration) {
+            CardToggleLayout(isStacked: !isWide, spacing: Space.m) {
+                SwitchIcon(systemImage: systemImage, isOn: isOn, size: 36)
+            } texts: {
                 TitleAndDetail(label: configuration.label, titleFont: .subheadline.weight(.semibold), detailFont: .caption) {
                     AnyShapeStyle($0 && isOn ? .primary : .secondary)
                 }
+            } state: {
+                Image(systemName: isPartlyOn ? "minus.circle.fill" : isOn ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    .contentTransition(.symbolEffect(.replace))
             }
             .padding(Space.m)
             .card()
             .animation(.snappy(duration: 0.25), value: isOn)
         }
-        .buttonStyle(PressedStyle())
-        .opacity(isEnabled ? 1 : 0.55)
-        .accessibilityRepresentation { Toggle(configuration) }
     }
 }
 
@@ -242,9 +185,10 @@ struct SetupStep<Content: View>: View {
             Image(systemName: "\(number).circle.fill")
                 .font(.title3)
                 .foregroundStyle(.tint)
-                .accessibilityLabel(.setupStep(number))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.xs) {
                 Text(title)
+                    .accessibilityLabel(Text(verbatim: "\(String(localized: .setupStep(number))): \(String(localized: title))"))
                 VStack(alignment: .leading, spacing: Space.xs) { content }
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

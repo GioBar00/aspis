@@ -63,6 +63,7 @@ private struct MessageRow: View {
     @State private var isHeld = false
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
+    @Environment(\.accessibilitySwitchControlEnabled) private var isSwitchControlOn
     #if os(iOS)
     @Environment(\.scenePhase) private var scenePhase
     #endif
@@ -97,6 +98,8 @@ private struct MessageRow: View {
         .accessibilityElement(children: .contain)
         #if os(macOS)
         .onHover { isHeld = $0 } // Someone is reading it.
+        #else
+        .onLongPressGesture(minimumDuration: .infinity) {} onPressingChanged: { isHeld = $0 }
         #endif
         .task(id: message.id) { AccessibilityNotification.Announcement(message.text).post() }
         .task(id: Turn(id: message.id, runs: runs)) {
@@ -112,7 +115,7 @@ private struct MessageRow: View {
                 .scaleEffect(x: message.shareLeft(), anchor: .leading)
         }
         .frame(height: 3)
-        .opacity(model.isWorking || isVoiceOverOn ? 0 : 0.8)
+        .opacity(model.isWorking || needsTime ? 0 : 0.8)
         .accessibilityHidden(true)
     }
 
@@ -121,12 +124,14 @@ private struct MessageRow: View {
         let runs: Bool
     }
 
-    /// Finding it with VoiceOver takes longer than reading it, so it then waits for its button.
+    /// Finding it with VoiceOver or Switch Control takes longer than reading it, so it then waits for its button.
+    private var needsTime: Bool { isVoiceOverOn || isSwitchControlOn }
+
     private var runs: Bool {
         #if os(iOS)
         guard scenePhase == .active else { return false }
         #endif
-        return !model.isWorking && !isHeld && !isVoiceOverOn
+        return !model.isWorking && !isHeld && !needsTime
     }
 
     private var systemImage: String {

@@ -465,6 +465,48 @@ for size in [48, 96, 128, 256, 512] {
     try write(png(logo, size: size), icons.appendingPathComponent("icon-\(size).png"))
 }
 
+// The logo as a symbol for the app's rows, in the format of Apple's SF Symbols. It has one colour, so only the rim and the centre.
+/// - Parameter radius: Half as wide as the symbol, on the template's canvas.
+func symbol(x: Double, y: Double, radius: Double) -> String {
+    /// Holes run the other way round.
+    func ring(_ share: Double, isHole: Bool = false) -> String {
+        let r = radius * share, sweep = isHole ? 0 : 1
+        return "M\(x) \(y - r)A\(r) \(r) 0 0 \(sweep) \(x) \(y + r)A\(r) \(r) 0 0 \(sweep) \(x) \(y - r)Z"
+    }
+    let half = radius * 0.24, r = radius * 0.095
+    let bar = "M\(x - half) \(y - r)A\(r) \(r) 0 0 0 \(x - half) \(y + r)L\(x + half) \(y + r)A\(r) \(r) 0 0 0 \(x + half) \(y - r)Z"
+    return ring(1) + ring(0.84, isHole: true) + ring(0.5) + bar
+}
+
+/// Small, medium and large, with the baseline of each on the template and the radius of Apple's own round symbols.
+let symbolSizes = [("S", 696.0, 40.0), ("M", 1126.0, 50.5), ("L", 1556.0, 64.5)]
+let capHeight = 70.459, symbolCenter = 1450.0
+var guides = "", symbols = ""
+for (name, baseline, radius) in symbolSizes {
+    func line(_ id: String, _ x1: Double, _ y1: Double, _ x2: Double, _ y2: Double) -> String {
+        "<line id=\"\(id)\" style=\"fill:none;stroke:#27AAE1;stroke-width:0.5;\" x1=\"\(x1)\" y1=\"\(y1)\" x2=\"\(x2)\" y2=\"\(y2)\"/>\n"
+    }
+    let left = symbolCenter - radius - 9, right = symbolCenter + radius + 9
+    guides += line("Baseline-\(name)", 263, baseline, 3036, baseline) + line("Capline-\(name)", 263, baseline - capHeight, 3036, baseline - capHeight)
+        + line("left-margin-Regular-\(name)", left, baseline - 95, left, baseline + 24)
+        + line("right-margin-Regular-\(name)", right, baseline - 95, right, baseline + 24)
+    symbols += "<g id=\"Regular-\(name)\"><path d=\"\(symbol(x: symbolCenter, y: baseline - capHeight / 2, radius: radius))\"/></g>\n"
+}
+let symbolSet = root.appendingPathComponent("Aspis/Assets.xcassets/aspis.symbolset", isDirectory: true)
+try write(Data("""
+    <?xml version="1.0" encoding="UTF-8"?>
+    <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">
+    <g id="Notes"><text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1933)">Template v.3.0</text></g>
+    <g id="Guides">
+    \(guides)</g>
+    <g id="Symbols">
+    \(symbols)</g>
+    </svg>
+
+    """.utf8), symbolSet.appendingPathComponent("aspis.svg"))
+try write(json(["symbols": [["filename": "aspis.svg", "idiom": "universal"]], "info": ["author": "xcode", "version": 1]]),
+          symbolSet.appendingPathComponent("Contents.json"))
+
 // The app draws the shield itself, so that it can tilt it. At that size a third of the points is enough.
 func outline(_ shapes: [Polygon], every step: Int = 3) -> String {
     shapes.map { shape in

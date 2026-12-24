@@ -77,6 +77,9 @@
   "picker_choose": {
     "message": "Wähle, was ausgeblendet werden soll."
   },
+  "picker_keys": {
+    "message": "Oder nimm die Pfeiltasten."
+  },
   "picker_adjust": {
     "message": "Ist der richtige Teil markiert?"
   },

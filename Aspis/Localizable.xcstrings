@@ -573,43 +573,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zusätzliche Funktionen für einzelne Websites in Safari. Jede ist aus, bis du sie einschaltest, und auf ihrer Seite steht, welchen Server sie fragt. Sie brauchen Aspis: Extra."
+            "value" : "Zusätzliche Funktionen für einzelne Websites in Safari. Jede ist aus, bis du sie einschaltest, und auf ihrer Seite steht, welchen Server sie fragt. Sie funktionieren nur, solange „Aspis: Extra“ in Safari an ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extra features for single websites in Safari. Each one is off until you turn it on, and its page says which server it asks. They need Aspis: Extra."
+            "value" : "Extra features for single websites in Safari. Each one is off until you turn it on, and its page says which server it asks. They work only while Aspis: Extra is on in Safari."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Funciones adicionales para sitios web concretos en Safari. Cada una está desactivada hasta que la actives, y su página indica a qué servidor consulta. Necesitan Aspis: Extra."
+            "value" : "Funciones adicionales para sitios web concretos en Safari. Cada una está desactivada hasta que la actives, y su página indica a qué servidor consulta. Solo funcionan mientras Aspis: Extra está activado en Safari."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des fonctions supplémentaires pour certains sites web dans Safari. Chacune est désactivée tant que vous ne l’activez pas, et sa page indique quel serveur elle interroge. Elles ont besoin d’Aspis: Extra."
+            "value" : "Des fonctions supplémentaires pour certains sites web dans Safari. Chacune est désactivée tant que vous ne l’activez pas, et sa page indique quel serveur elle interroge. Elles ne fonctionnent que si Aspis: Extra est activé dans Safari."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Funzioni aggiuntive per singoli siti web in Safari. Ognuna è disattivata finché non la attivi, e la sua pagina indica quale server interroga. Richiedono Aspis: Extra."
+            "value" : "Funzioni aggiuntive per singoli siti web in Safari. Ognuna è disattivata finché non la attivi, e la sua pagina indica quale server interroga. Funzionano solo se Aspis: Extra è attivo in Safari."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safariで特定のWebサイトに使える追加機能です。どれもオンにするまではオフで、問い合わせ先のサーバーはそれぞれのページに書かれています。Aspis: Extraが必要です。"
+            "value" : "Safariで特定のWebサイトに使える追加機能です。どれもオンにするまではオフで、問い合わせ先のサーバーはそれぞれのページに書かれています。SafariでAspis: Extraがオンのときだけ動きます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recursos extras para sites específicos no Safari. Cada um fica desativado até você ativá-lo, e a página dele informa qual servidor é consultado. Eles precisam do Aspis: Extra."
+            "value" : "Recursos extras para sites específicos no Safari. Cada um fica desativado até você ativá-lo, e a página dele informa qual servidor é consultado. Eles só funcionam enquanto o Aspis: Extra está ativado no Safari."
           }
         }
       }
@@ -3377,43 +3377,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Newsletter- und App-Pop-ups"
+            "value" : "Pop-ups"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Newsletter and App Pop-ups"
+            "value" : "Pop-ups"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ventanas de boletines y apps"
+            "value" : "Ventanas emergentes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fenêtres de newsletters et d’apps"
+            "value" : "Fenêtres pop-up"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pop-up di newsletter e app"
+            "value" : "Pop-up"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ニュースレターとアプリのポップアップ"
+            "value" : "ポップアップ"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Janelas de newsletters e apps"
+            "value" : "Pop-ups"
           }
         }
       }
@@ -3424,43 +3424,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auch Chat-Fenster und andere Ablenkungen"
+            "value" : "Newsletter, App-Banner und Chat-Fenster"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Also chat bubbles and other distractions"
+            "value" : "Newsletters, app banners and chat bubbles"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "También burbujas de chat y otras distracciones"
+            "value" : "Boletines, avisos de apps y burbujas de chat"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Et aussi les bulles de discussion et autres distractions"
+            "value" : "Newsletters, bannières d’apps et bulles de discussion"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anche le finestre di chat e altre distrazioni"
+            "value" : "Newsletter, banner di app e finestre di chat"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "チャットの吹き出しなど、気が散るものも"
+            "value" : "ニュースレター、アプリのバナー、チャットの吹き出し"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Também balões de chat e outras distrações"
+            "value" : "Newsletters, banners de apps e balões de chat"
           }
         }
       }
@@ -6761,43 +6761,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der DNS-Schutz ist an, hat aber nicht die aktuellen Regeln. Schalte ihn aus und wieder ein."
+            "value" : "Das Blockieren in anderen Apps ist an, hat aber nicht die aktuellen Regeln. Schalte es aus und wieder ein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The DNS Shield is on but does not have the current rules. Turn it off and on again."
+            "value" : "Blocking in other apps is on but does not have the current rules. Turn it off and on again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Escudo DNS está activado pero no tiene las reglas actuales. Desactívalo y vuelve a activarlo."
+            "value" : "El bloqueo en otras apps está activado pero no tiene las reglas actuales. Desactívalo y vuelve a activarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le Bouclier DNS est activé mais n’a pas les règles actuelles. Désactivez-le puis réactivez-le."
+            "value" : "Le blocage dans les autres apps est activé mais n’a pas les règles actuelles. Désactivez-le puis réactivez-le."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo Scudo DNS è attivo ma non ha le regole aggiornate. Spegnilo e riaccendilo."
+            "value" : "Il blocco nelle altre app è attivo ma non ha le regole aggiornate. Disattivalo e riattivalo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DNSシールドはオンですが、最新のルールを読み込んでいません。一度オフにして、もう一度オンにしてください。"
+            "value" : "ほかのアプリでのブロックはオンですが、最新のルールを読み込んでいません。一度オフにして、もう一度オンにしてください。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Escudo DNS está ativado, mas não tem as regras atuais. Desative-o e ative-o de novo."
+            "value" : "O bloqueio em outros apps está ativado, mas não tem as regras atuais. Desative-o e ative-o de novo."
           }
         }
       }
@@ -6808,43 +6808,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der DNS-Schutz ist an, antwortet aber nicht. Aspis weiß deshalb nicht, ob er etwas blockiert. Schalte ihn aus und wieder ein."
+            "value" : "Das Blockieren in anderen Apps ist an, antwortet aber nicht. Schalte es aus und wieder ein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The DNS Shield is on but does not respond, so Aspis cannot tell whether it blocks anything. Turn it off and on again."
+            "value" : "Blocking in other apps is on but does not respond. Turn it off and on again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Escudo DNS está activado pero no responde, así que Aspis no puede saber si bloquea algo. Desactívalo y vuelve a activarlo."
+            "value" : "El bloqueo en otras apps está activado pero no responde. Desactívalo y vuelve a activarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le Bouclier DNS est activé mais ne répond pas. Aspis ne peut donc pas savoir s’il bloque quelque chose. Désactivez-le puis réactivez-le."
+            "value" : "Le blocage dans les autres apps est activé mais ne répond pas. Désactivez-le puis réactivez-le."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo Scudo DNS è attivo ma non risponde, quindi Aspis non sa se blocca qualcosa. Spegnilo e riaccendilo."
+            "value" : "Il blocco nelle altre app è attivo ma non risponde. Disattivalo e riattivalo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DNSシールドはオンですが応答がないため、ブロックできているかどうか分かりません。一度オフにして、もう一度オンにしてください。"
+            "value" : "ほかのアプリでのブロックはオンですが、応答がありません。一度オフにして、もう一度オンにしてください。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Escudo DNS está ativado, mas não responde, então o Aspis não sabe se ele bloqueia algo. Desative-o e ative-o de novo."
+            "value" : "O bloqueio em outros apps está ativado, mas não responde. Desative-o e ative-o de novo."
           }
         }
       }
@@ -8218,43 +8218,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domain"
+            "value" : "Website"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domain"
+            "value" : "Website"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dominio"
+            "value" : "Sitio web"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domaine"
+            "value" : "Site web"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dominio"
+            "value" : "Sito web"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ドメイン"
+            "value" : "Webサイト"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domínio"
+            "value" : "Site"
           }
         }
       }
@@ -8265,43 +8265,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib eine gültige Domain ein, zum Beispiel beispiel.de."
+            "value" : "Gib eine Website ein, zum Beispiel example.com."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter a valid domain such as example.com."
+            "value" : "Enter a website, such as example.com."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escribe un dominio válido, como ejemplo.es."
+            "value" : "Escribe un sitio web, como example.com."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saisissez un domaine valide comme exemple.fr."
+            "value" : "Saisissez un site web, par exemple example.com."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inserisci un dominio valido come esempio.it."
+            "value" : "Inserisci un sito web, ad esempio example.com."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "example.comのような有効なドメインを入力してください。"
+            "value" : "example.com のようなWebサイトを入力してください。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Digite um domínio válido, como exemplo.com.br."
+            "value" : "Digite um site, como example.com."
           }
         }
       }
@@ -10740,43 +10740,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intelligente Suche in Safari"
+            "value" : "In Safari nach Störendem suchen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Smart Scan in Safari"
+            "value" : "Look for Distractions in Safari"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Búsqueda inteligente en Safari"
+            "value" : "Buscar distracciones en Safari"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analyse intelligente dans Safari"
+            "value" : "Chercher les éléments gênants dans Safari"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scansione smart in Safari"
+            "value" : "Cerca distrazioni in Safari"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safariでスマートスキャン"
+            "value" : "Safariで邪魔なものを探す"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Busca inteligente no Safari"
+            "value" : "Procurar distrações no Safari"
           }
         }
       }
@@ -11163,43 +11163,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stoppt bekannte Werbe- und Tracking-Server in anderen Apps, direkt auf diesem Gerät. iOS zeigt das als VPN an."
+            "value" : "Stoppt bekannte Werbe- und Tracking-Server in anderen Apps, direkt auf diesem Gerät. iOS zeigt das als VPN an, und es kann immer nur eines an sein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stops known ad and tracking servers in other apps, right on this device. iOS shows it as a VPN."
+            "value" : "Stops known ad and tracking servers in other apps, right on this device. iOS shows it as a VPN, and only one can be on at a time."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detiene los servidores de anuncios y de rastreo conocidos en otras apps, en este mismo dispositivo. iOS lo muestra como una VPN."
+            "value" : "Detiene los servidores de anuncios y de rastreo conocidos en otras apps, en este mismo dispositivo. iOS lo muestra como una VPN, y solo puede haber una activada a la vez."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrête les serveurs publicitaires et de pistage connus dans les autres apps, directement sur cet appareil. iOS l’affiche comme un VPN."
+            "value" : "Arrête les serveurs publicitaires et de pistage connus dans les autres apps, directement sur cet appareil. iOS l’affiche comme un VPN, et un seul peut être activé à la fois."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ferma i server noti di pubblicità e tracciamento nelle altre app, direttamente su questo dispositivo. iOS lo mostra come VPN."
+            "value" : "Ferma i server noti di pubblicità e tracciamento nelle altre app, direttamente su questo dispositivo. iOS lo mostra come VPN, e può essercene solo una attiva alla volta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ほかのアプリで、広告やトラッキングで知られているサーバをこのデバイス上で止めます。iOSではVPNとして表示されます。"
+            "value" : "ほかのアプリで、広告やトラッキングで知られているサーバをこのデバイス上で止めます。iOSではVPNとして表示され、同時にオンにできるVPNは1つだけです。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impede servidores de anúncios e de rastreamento conhecidos em outros apps, direto neste dispositivo. O iOS mostra isso como uma VPN."
+            "value" : "Impede servidores de anúncios e de rastreamento conhecidos em outros apps, direto neste dispositivo. O iOS mostra isso como uma VPN, e só uma pode estar ativada por vez."
           }
         }
       }
@@ -11445,43 +11445,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari blockiert alles, was du unten einschaltest."
+            "value" : "Safari blockiert, was du hier auswählst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari blocks everything you switch on below."
+            "value" : "Safari blocks what you choose here."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari bloquea todo lo que actives aquí abajo."
+            "value" : "Safari bloquea lo que elijas aquí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari bloque tout ce que vous activez ci-dessous."
+            "value" : "Safari bloque ce que vous choisissez ici."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari blocca tutto ciò che attivi qui sotto."
+            "value" : "Safari blocca ciò che scegli qui."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下でオンにしたものをSafariがすべてブロックします。"
+            "value" : "ここで選んだものをSafariがブロックします。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Safari bloqueia tudo o que você ativar abaixo."
+            "value" : "O Safari bloqueia o que você escolher aqui."
           }
         }
       }
@@ -11868,43 +11868,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis kann nicht sehen, ob seine Schalter an sind."
+            "value" : "Aspis kann seine Schalter nicht sehen. Prüfe in Safaris Einstellungen für Erweiterungen, ob sie an sind."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis cannot see whether its switches are on."
+            "value" : "Aspis cannot see its switches. Check in Safari's extension settings that they are on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis no puede ver si sus interruptores están activados."
+            "value" : "Aspis no puede ver sus interruptores. Comprueba en los ajustes de extensiones de Safari que estén activados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis ne peut pas voir si ses interrupteurs sont activés."
+            "value" : "Aspis ne peut pas voir ses interrupteurs. Vérifiez dans les réglages des extensions de Safari qu’ils sont activés."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis non può vedere se i suoi interruttori sono attivi."
+            "value" : "Aspis non riesce a vedere i suoi interruttori. Controlla nelle impostazioni delle estensioni di Safari che siano attivi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スイッチがオンかどうかを確認できません。"
+            "value" : "スイッチの状態を確認できません。Safariの機能拡張の設定で、オンになっているか確かめてください。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Aspis não consegue ver se os botões dele estão ativados."
+            "value" : "O Aspis não consegue ver os botões dele. Confira nos ajustes de extensões do Safari se estão ativados."
           }
         }
       }
@@ -12667,43 +12667,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur öffentliche Adressen mit https:// sind erlaubt."
+            "value" : "Gib die öffentliche Webadresse einer Liste ein. Sie beginnt mit https://."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only public HTTPS filter list URLs are allowed."
+            "value" : "Enter the public web address of a list. It starts with https://."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo se permiten direcciones públicas con https://."
+            "value" : "Escribe la dirección web pública de una lista. Empieza por https://."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seules les adresses publiques en https:// sont autorisées."
+            "value" : "Saisissez l’adresse web publique d’une liste. Elle commence par https://."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sono consentiti solo URL pubblici HTTPS per le liste filtri."
+            "value" : "Inserisci l'indirizzo web pubblico di una lista. Inizia con https://."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "https://で始まる公開アドレスだけを使えます。"
+            "value" : "公開されているリストのWebアドレスを入力してください。https:// で始まります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Só são permitidos endereços públicos com https://."
+            "value" : "Digite o endereço web público de uma lista. Ele começa com https://."
           }
         }
       }
@@ -12845,53 +12845,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filtros regionais"
-          }
-        }
-      }
-    },
-    "lists.add.name_missing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gib einen Namen für die Liste ein."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Please enter a name for the list."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribe un nombre para la lista."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saisissez un nom pour la liste."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inserisci un nome per la lista."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リストの名前を入力してください。"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Digite um nome para a lista."
           }
         }
       }
@@ -13889,43 +13842,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solange der DNS-Schutz an ist, gehen Abfragen, die er nicht blockiert, verschlüsselt an den gewählten DNS-Dienst. Das ist Quad9, wenn du nichts änderst. Antwortet er nicht, gehen sie an einen zweiten, Cloudflare oder Quad9. Das kannst du im erweiterten Modus unter „DNS-Dienst“ ausschalten."
+            "value" : "Solange „Werbung in anderen Apps blockieren“ an ist, gehen nicht blockierte Adressabfragen verschlüsselt an einen DNS-Dienst: Quad9, wenn du keinen anderen wählst. Antwortet er nicht, gehen sie an einen zweiten, Cloudflare oder Quad9. Das kannst du im erweiterten Modus unter „DNS-Dienst“ ausschalten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "While the DNS Shield is on, lookups it does not block go encrypted to the DNS service you chose, Quad9 unless you change it. If that does not answer, they go to a second one, Cloudflare or Quad9. You can turn this off in advanced mode, under DNS Service."
+            "value" : "While Block Ads in Other Apps is on, address lookups that are not blocked go encrypted to a DNS service: Quad9, unless you choose another. If it does not answer, they go to a second one, Cloudflare or Quad9. You can turn this off in advanced mode, under DNS Service."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mientras el Escudo DNS está activado, las consultas que no bloquea van cifradas al servicio DNS que hayas elegido: Quad9, si no lo cambias. Si no responde, van a un segundo servicio, Cloudflare o Quad9. Puedes desactivarlo en el modo avanzado, en «Servicio DNS»."
+            "value" : "Mientras «Bloquear anuncios en otras apps» está activado, las consultas de direcciones que no se bloquean van cifradas a un servicio DNS: Quad9, si no eliges otro. Si no responde, van a un segundo servicio, Cloudflare o Quad9. Puedes desactivarlo en el modo avanzado, en «Servicio DNS»."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quand le Bouclier DNS est activé, les requêtes qu’il ne bloque pas vont, chiffrées, au service DNS que vous avez choisi : Quad9, sauf si vous le changez. S’il ne répond pas, elles vont à un second service, Cloudflare ou Quad9. Vous pouvez désactiver cela en mode avancé, dans « Service DNS »."
+            "value" : "Quand « Bloquer les pubs dans les autres apps » est activé, les recherches d’adresses qui ne sont pas bloquées vont, chiffrées, à un service DNS : Quad9, sauf si vous en choisissez un autre. S’il ne répond pas, elles vont à un second service, Cloudflare ou Quad9. Vous pouvez désactiver cela en mode avancé, dans « Service DNS »."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando lo Scudo DNS è attivo, le ricerche che non blocca vanno, cifrate, al servizio DNS che hai scelto: Quad9, se non lo cambi. Se non risponde, vanno a un secondo servizio, Cloudflare o Quad9. Puoi disattivarlo in modalità avanzata, in Servizio DNS."
+            "value" : "Quando “Blocca la pubblicità nelle altre app” è attivo, le ricerche di indirizzi non bloccate vanno, cifrate, a un servizio DNS: Quad9, se non ne scegli un altro. Se non risponde, vanno a un secondo servizio, Cloudflare o Quad9. Puoi disattivarlo in modalità avanzata, in Servizio DNS."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DNSシールドがオンの間、ブロックされない問い合わせは、選んだDNSサービスに暗号化して送られます。変更しなければQuad9です。応答がなければ、2つ目のサービス（CloudflareまたはQuad9）に送られます。これは詳細モードの「DNSサービス」でオフにできます。"
+            "value" : "「ほかのアプリの広告をブロック」がオンの間、ブロックされないアドレスの問い合わせは、暗号化してDNSサービスに送られます。別のものを選ばなければQuad9です。応答がなければ、2つ目のサービス（CloudflareまたはQuad9）に送られます。これは詳細モードの「DNSサービス」でオフにできます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enquanto o Escudo DNS está ativado, as consultas que ele não bloqueia vão criptografadas para o serviço DNS que você escolheu: o Quad9, se você não mudar. Se ele não responder, elas vão para um segundo, a Cloudflare ou o Quad9. Você pode desativar isso no modo avançado, em “Serviço DNS”."
+            "value" : "Enquanto “Bloquear anúncios em outros apps” está ativado, as consultas de endereços que não são bloqueadas vão criptografadas para um serviço DNS: o Quad9, se você não escolher outro. Se ele não responder, elas vão para um segundo, a Cloudflare ou o Quad9. Você pode desativar isso no modo avançado, em “Serviço DNS”."
           }
         }
       }
@@ -15089,6 +15042,100 @@
         }
       }
     },
+    "rules.discard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen verwerfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Changes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar cambios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler les modifications"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla modifiche"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更を破棄"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar alterações"
+          }
+        }
+      }
+    },
+    "rules.discard.question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu deinen gesicherten Regeln zurückkehren?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go back to your saved rules?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Volver a tus reglas guardadas?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir à vos règles enregistrées ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tornare alle regole salvate?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存済みのルールに戻しますか？"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar às regras salvas?"
+          }
+        }
+      }
+    },
     "rules.dns" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16059,53 +16106,6 @@
         }
       }
     },
-    "safari.check_again" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Safari erneut prüfen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check Safari Again"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Volver a comprobar Safari"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vérifier Safari à nouveau"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ricontrolla Safari"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Safariをもう一度確認"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verificar o Safari de novo"
-          }
-        }
-      }
-    },
     "safari.checking" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16535,43 +16535,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe auf „Aspis: Extra“ und stelle „Alle Websites“ auf „Erlauben“. Das entfernt Werbung in Videos und Pop-ups, für die einfaches Blockieren nicht reicht."
+            "value" : "Tippe auf „Aspis: Extra“ und stelle „Alle Websites“ auf „Erlauben“. Aspis braucht das gegen Werbung in Videos und hartnäckige Pop-ups."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap Aspis: Extra, then set All Websites to Allow. This removes ads inside videos and pop-ups that need more than a simple block."
+            "value" : "Tap Aspis: Extra, then set All Websites to Allow. Aspis needs this for ads in videos and for stubborn pop-ups."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca Aspis: Extra y pon «Todos los sitios web» en «Permitir». Así se quitan los anuncios de los vídeos y las ventanas que un simple bloqueo no detiene."
+            "value" : "Toca Aspis: Extra y pon «Todos los sitios web» en «Permitir». Aspis lo necesita contra los anuncios de los vídeos y las ventanas más insistentes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez Aspis: Extra, puis réglez « Tous les sites web » sur « Autoriser ». Cela retire les publicités dans les vidéos et les fenêtres qu’un simple blocage n’arrête pas."
+            "value" : "Touchez Aspis: Extra, puis réglez « Tous les sites web » sur « Autoriser ». Aspis en a besoin contre les publicités dans les vidéos et les fenêtres tenaces."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca Aspis: Extra, poi imposta Tutti i siti web su Consenti. Così rimuove la pubblicità nei video e i pop-up che un semplice blocco non ferma."
+            "value" : "Tocca Aspis: Extra, poi imposta Tutti i siti web su Consenti. Serve ad Aspis contro la pubblicità nei video e i pop-up più ostinati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「Aspis: Extra」をタップし、「すべてのWebサイト」を「許可」にします。単純なブロックでは止められない、動画内の広告やポップアップを取り除きます。"
+            "value" : "「Aspis: Extra」をタップし、「すべてのWebサイト」を「許可」にします。動画内の広告やしつこいポップアップを止めるために必要です。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque em Aspis: Extra e defina “Todos os Sites” como “Permitir”. Isso remove anúncios em vídeos e janelas que um simples bloqueio não impede."
+            "value" : "Toque em Aspis: Extra e defina “Todos os Sites” como “Permitir”. O Aspis precisa disso contra anúncios em vídeos e janelas insistentes."
           }
         }
       }
@@ -16582,43 +16582,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle „Aspis: Extra“ und dann „Auf jeder Website immer erlauben“. Das entfernt Werbung in Videos und Pop-ups, für die einfaches Blockieren nicht reicht."
+            "value" : "Wähle „Aspis: Extra“ und dann „Auf jeder Website immer erlauben“. Aspis braucht das gegen Werbung in Videos und hartnäckige Pop-ups."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select Aspis: Extra, then choose Always Allow on Every Website. This removes ads inside videos and pop-ups that need more than a simple block."
+            "value" : "Select Aspis: Extra, then choose Always Allow on Every Website. Aspis needs this for ads in videos and for stubborn pop-ups."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selecciona Aspis: Extra y elige «Permitir siempre en todos los sitios web». Así se quitan los anuncios de los vídeos y las ventanas que un simple bloqueo no detiene."
+            "value" : "Selecciona Aspis: Extra y elige «Permitir siempre en todos los sitios web». Aspis lo necesita contra los anuncios de los vídeos y las ventanas más insistentes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sélectionnez Aspis: Extra, puis choisissez « Toujours autoriser sur chaque site web ». Cela retire les publicités dans les vidéos et les fenêtres qu’un simple blocage n’arrête pas."
+            "value" : "Sélectionnez Aspis: Extra, puis choisissez « Toujours autoriser sur chaque site web ». Aspis en a besoin contre les publicités dans les vidéos et les fenêtres tenaces."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seleziona Aspis: Extra, poi scegli Consenti sempre su tutti i siti web. Così rimuove la pubblicità nei video e i pop-up che un semplice blocco non ferma."
+            "value" : "Seleziona Aspis: Extra, poi scegli Consenti sempre su tutti i siti web. Serve ad Aspis contro la pubblicità nei video e i pop-up più ostinati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「Aspis: Extra」を選び、「すべてのWebサイトで常に許可」を選びます。単純なブロックでは止められない、動画内の広告やポップアップを取り除きます。"
+            "value" : "「Aspis: Extra」を選び、「すべてのWebサイトで常に許可」を選びます。動画内の広告やしつこいポップアップを止めるために必要です。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selecione Aspis: Extra e escolha “Sempre Permitir em Todos os Sites”. Isso remove anúncios em vídeos e janelas que um simples bloqueio não impede."
+            "value" : "Selecione Aspis: Extra e escolha “Sempre Permitir em Todos os Sites”. O Aspis precisa disso contra anúncios em vídeos e janelas insistentes."
           }
         }
       }
@@ -16629,43 +16629,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausblenden"
+            "value" : "Fertig"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hide This"
+            "value" : "Done"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocultar esto"
+            "value" : "Hecho"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masquer"
+            "value" : "Terminé"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nascondi"
+            "value" : "Fatto"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "隠す"
+            "value" : "完了"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocultar isto"
+            "value" : "Concluído"
           }
         }
       }
@@ -17046,49 +17046,96 @@
         }
       }
     },
-    "setup.switches.count" : {
+    "setup.switches.all" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld von %2$lld sind an."
+            "value" : "Schalte alle %lld ein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld of %2$lld are on."
+            "value" : "Turn on all %lld."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld están activados."
+            "value" : "Activa los %lld."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld sur %2$lld sont activés."
+            "value" : "Activez les %lld."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attivi: %1$lld su %2$lld."
+            "value" : "Attivali tutti e %lld."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%2$lld個中%1$lld個がオンです。"
+            "value" : "%lld 個すべてをオンにしてください。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld estão ativados."
+            "value" : "Ative todos os %lld."
+          }
+        }
+      }
+    },
+    "setup.switches.missing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch aus: %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still off: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún desactivados: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore désactivés : %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora disattivati: %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだオフ: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda desativados: %@."
           }
         }
       }
@@ -18988,6 +19035,53 @@
         }
       }
     },
+    "update.failed_rules" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Regeln konnten nicht aktualisiert werden. Aspis verwendet die vorhandenen weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some rules could not be updated. Aspis keeps using the ones it has."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido actualizar algunas reglas. Aspis sigue usando las que tiene."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certaines règles n’ont pas pu être mises à jour. Aspis continue d’utiliser celles qu’il a."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile aggiornare alcune regole. Aspis continua a usare quelle che ha."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一部のルールをアップデートできませんでした。今あるルールを引き続き使います。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível atualizar algumas regras. O Aspis continua usando as que tem."
+          }
+        }
+      }
+    },
     "update.help" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19636,43 +19730,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der DNS-Schutz blockiert Werbeserver auch auf pausierten Websites, weil er nicht erkennt, welche Website sie abfragt."
+            "value" : "Das Blockieren in anderen Apps läuft weiter, auch bei Servern, die sie mit einer pausierten Website teilen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The DNS Shield keeps blocking ad servers on paused websites, because it cannot tell which website asks for them."
+            "value" : "Blocking in other apps goes on, also for the servers they share with a paused website."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Escudo DNS sigue bloqueando servidores de anuncios en los sitios web en pausa, porque no puede saber qué sitio los pide."
+            "value" : "El bloqueo en otras apps continúa, también para los servidores que comparten con un sitio web en pausa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le Bouclier DNS continue de bloquer les serveurs publicitaires sur les sites web suspendus, car il ne peut pas savoir quel site les demande."
+            "value" : "Le blocage dans les autres apps continue, y compris pour les serveurs qu’elles partagent avec un site web suspendu."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo Scudo DNS continua a bloccare i server pubblicitari anche sui siti in pausa, perché non può sapere quale sito li richiede."
+            "value" : "Il blocco nelle altre app continua, anche per i server che condividono con un sito in pausa."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DNSシールドは、どのWebサイトからの問い合わせか区別できないため、一時停止中のサイトでも広告サーバをブロックします。"
+            "value" : "ほかのアプリでのブロックは続きます。一時停止中のサイトと共通のサーバも対象です。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Escudo DNS continua bloqueando servidores de anúncios nos sites pausados, porque não consegue saber qual site os pede."
+            "value" : "O bloqueio em outros apps continua, também nos servidores que eles compartilham com um site pausado."
           }
         }
       }
@@ -19767,6 +19861,53 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partes de páginas que você ocultou com o botão do Aspis no Safari. Recarregue a página depois de mostrar uma de novo."
+          }
+        }
+      }
+    },
+    "websites.hidden.part" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeblendeter Teil %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden part %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte oculta %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partie masquée %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte nascosta %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非表示の部分 %lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte oculta %lld"
           }
         }
       }
@@ -19871,43 +20012,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausiere Aspis dort. In Safari kannst du auch die Aspis-Taste auf der Website selbst öffnen."
+            "value" : "Aspis blockiert dann auf dieser Website nichts, bis du es dort fortsetzt. In Safari kannst du auch die Aspis-Taste auf der Website selbst nehmen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pause Aspis on it. In Safari, you can also open the Aspis button on the website itself."
+            "value" : "Aspis then blocks nothing on this website until you resume it. In Safari, you can also use the Aspis button on the website itself."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausa Aspis en él. En Safari también puedes abrir el botón de Aspis en el propio sitio web."
+            "value" : "Aspis no bloqueará nada en ese sitio web hasta que lo reanudes. En Safari también puedes usar el botón de Aspis en el propio sitio web."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suspendez Aspis sur ce site. Dans Safari, vous pouvez aussi ouvrir le bouton Aspis sur le site web lui-même."
+            "value" : "Aspis ne bloque alors plus rien sur ce site web jusqu’à ce que vous le repreniez. Dans Safari, vous pouvez aussi utiliser le bouton Aspis sur le site web lui-même."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Metti in pausa Aspis su quel sito. In Safari puoi anche aprire il pulsante di Aspis direttamente sul sito."
+            "value" : "Aspis non blocca più nulla su quel sito finché non lo riprendi. In Safari puoi anche usare il pulsante di Aspis direttamente sul sito."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "そのサイトでAspisを一時停止します。Safariでは、Webサイト上でAspisボタンを開いて止めることもできます。"
+            "value" : "再開するまで、そのサイトでは何もブロックしません。Safariでは、Webサイト上のAspisボタンも使えます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pause o Aspis nele. No Safari, você também pode abrir o botão do Aspis no próprio site."
+            "value" : "O Aspis não bloqueia nada nesse site até você retomar. No Safari, você também pode usar o botão do Aspis no próprio site."
           }
         }
       }

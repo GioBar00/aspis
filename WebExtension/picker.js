@@ -57,7 +57,7 @@
       box-sizing: border-box;
     }
     .hud {
-      font-family: -apple-system, system-ui, sans-serif;
+      font: 14px/1.35 -apple-system, system-ui, sans-serif;
       box-sizing: border-box;
       position: fixed;
       bottom: calc(16px + env(safe-area-inset-bottom, 0px));
@@ -73,13 +73,21 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
     }
+    .hud:focus { outline: none; }
+    /* iPhone and iPad: as large as the text size someone chose. */
+    @supports (-webkit-touch-callout: none) { .hud { font: -apple-system-body; } }
+    @media (prefers-contrast: more) { .hint, .status, summary { opacity: 1 !important; } .hud, button { border-color: CanvasText !important; } }
     .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .title { font-weight: 700; font-size: 15px; margin: 0; }
-    .hint { font-size: 14px; opacity: 0.72; margin: 0; }
+    .title { font-weight: 700; font-size: 1.07em; margin: 0; }
+    .hint { opacity: 0.8; margin: 0; }
+    .keys { display: none; }
+    @media (hover: hover) { .keys { display: block; } }
     .rule-box {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
+      font-size: 0.8em;
       padding: 8px 12px;
       border-radius: var(--radius-small);
       background: color-mix(in srgb, CanvasText 7%, transparent);
@@ -89,9 +97,8 @@
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     button {
       font: inherit;
-      font-size: 14px;
       font-weight: 600;
-      min-height: 36px;
+      min-height: 44px;
       padding: 8px 16px;
       border-radius: var(--radius-capsule);
       border: 1px solid color-mix(in srgb, CanvasText 18%, transparent);
@@ -99,14 +106,15 @@
       color: CanvasText;
       cursor: pointer;
     }
+    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     button:disabled { opacity: 0.4; cursor: default; }
     button.primary {
       background: var(--accent);
       color: Canvas;
       border-color: var(--accent);
     }
-    summary { font-size: 12px; opacity: 0.72; cursor: pointer; }
-    .status { font-size: 12px; opacity: 0.8; min-height: 14px; }
+    summary { font-size: 0.86em; opacity: 0.8; cursor: pointer; }
+    .status { font-size: 0.86em; opacity: 0.85; min-height: 1.2em; }
   `;
 
   // The same colours as in `popup.css`.
@@ -145,6 +153,9 @@
     element("p", { text: t("picker_title"), className: "title" }), closeBtn);
   const hint = element("p", { text: t("picker_choose"), className: "hint" });
 
+  hint.setAttribute("aria-live", "polite");
+  const keys = element("p", { text: t("picker_keys"), className: "hint keys" });
+
   const widerBtn = button("picker_larger");
   const narrowerBtn = button("picker_smaller");
   const createBtn = button("hide", { className: "primary" });
@@ -157,11 +168,14 @@
   const status = element("div", { className: "status" });
   status.setAttribute("aria-live", "polite");
 
-  const hud = element("div", { className: "hud" }, header, hint, actions, ruleDetails, status);
+  const hud = element("div", { className: "hud" }, header, hint, keys, actions, ruleDetails, status);
   hud.setAttribute("role", "dialog");
   hud.setAttribute("aria-label", t("picker_title"));
+  hud.tabIndex = -1;
   shadow.append(style, accentStyle, highlight, hud);
   document.documentElement.append(host);
+  const focusedBefore = document.activeElement;
+  hud.focus({ preventScroll: true }); // For the arrow keys, and so that VoiceOver finds the panel.
 
   /**
    * Backslash-safe CSS quoted attribute string escaping (prevents `x\"]:upward(99):remove()` breakouts).
@@ -317,11 +331,39 @@
     ev.stopImmediatePropagation();
     const target = deepElementFromPoint(x, y);
     // An empty spot of the page keeps what was chosen before.
-    if (!target || [host, document.body, document.documentElement].includes(target)) return;
+    if (isPart(target)) lock(target);
+  }
+
+  const isPart = (el) => Boolean(el) && ![host, document.body, document.documentElement].includes(el);
+
+  function lock(target, history = []) {
     lockedElement = target;
-    childHistory = [];
+    childHistory = history;
     updateOverlay(lockedElement, true);
     hint.textContent = t(lockedRuleText ? "picker_adjust" : "picker_choose");
+  }
+
+  /// The parts beside or inside another one that take up room on the page.
+  const visible = (elements) => Array.from(elements).filter((el) => isPart(el) && el.getClientRects().length > 0);
+
+  /// The arrow keys, for whoever has no pointer: up to what is around a part, down into it, and to its neighbours.
+  function move(key) {
+    if (!lockedElement) {
+      const middle = deepElementFromPoint(innerWidth / 2, innerHeight / 3);
+      const first = [currentElement, middle, ...visible(document.body?.children ?? [])].find(isPart);
+      if (first) lock(first);
+    } else if (key === "ArrowUp") {
+      widerBtn.click();
+    } else if (key === "ArrowDown") {
+      const inside = childHistory.length > 0 ? null : visible(lockedElement.children)[0];
+      if (inside) lock(inside); else narrowerBtn.click();
+    } else {
+      const beside = visible(lockedElement.parentElement?.children ?? []);
+      const next = beside[beside.indexOf(lockedElement) + (key === "ArrowRight" ? 1 : -1)];
+      if (next) lock(next);
+    }
+    lockedElement?.scrollIntoView({ block: "nearest" });
+    positionHighlight(lockedElement);
   }
 
   /// Keeps the page from reacting to the press itself, as pop-up ads do.
@@ -340,6 +382,10 @@
     if (ev.key === "Escape") {
       ev.preventDefault();
       cleanup();
+    } else if (ev.composedPath().includes(host) && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(ev.key)) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      move(ev.key);
     }
   }
 
@@ -347,6 +393,7 @@
     listening.abort();
     for (const root of roots) root.adoptedStyleSheets = root.adoptedStyleSheets.filter((sheet) => sheet !== frameSheet);
     host.remove();
+    focusedBefore?.focus?.({ preventScroll: true });
     delete globalThis[PICKER_ACTIVE_KEY];
   }
 

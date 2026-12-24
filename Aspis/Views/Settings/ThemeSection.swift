@@ -63,6 +63,7 @@ private struct ThemeButton: View {
                             .offset(x: 5, y: 5)
                             .opacity(isSelected ? 1 : 0)
                     }
+                    .accessibilityIgnoresInvertColors()
                     .accessibilityHidden(true)
                 Text(theme.title)
                     .font(.footnote)

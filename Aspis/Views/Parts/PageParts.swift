@@ -18,6 +18,11 @@ extension LabelStyle where Self == ThemedLabelStyle {
     static var themed: ThemedLabelStyle { ThemedLabelStyle() }
 }
 
+extension Image {
+    /// Our logo as a symbol: it follows the size and colour of the text beside it. `scripts/generate-app-icon.swift` draws it.
+    static let aspis = Image("aspis")
+}
+
 /// A link to a website in the theme's colour, which the Mac's links ignore.
 struct WebLink: View {
     let title: LocalizedStringResource
@@ -34,18 +39,30 @@ struct WebLink: View {
 struct DetailRow<Value: View>: View {
     let title: Text
     let detail: Text
-    let systemImage: String
+    let image: Image
     /// Instead of the theme's colour.
-    var color: Color?
-    @ViewBuilder let value: Value
+    let color: Color?
+    let value: Value
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(title: Text, detail: Text, image: Image, color: Color? = nil, @ViewBuilder value: () -> Value) {
+        self.title = title
+        self.detail = detail
+        self.image = image
+        self.color = color
+        self.value = value()
+    }
+
+    init(title: Text, detail: Text, systemImage: String, color: Color? = nil, @ViewBuilder value: () -> Value) {
+        self.init(title: title, detail: detail, image: Image(systemName: systemImage), color: color, value: value)
+    }
 
     var body: some View {
         // Beside each other, very large text would get only a few letters in a line.
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.m))
         layout {
-            Image(systemName: systemImage)
+            image
                 .imageScale(.large)
                 .foregroundStyle(color.map(AnyShapeStyle.init) ?? AnyShapeStyle(.tint))
                 .frame(minWidth: 26)
@@ -66,9 +83,11 @@ struct DetailRow<Value: View>: View {
 /// A button at the end of a row, in the theme's colour also on the Mac, and as easy to hit as the row is high.
 struct RowButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityShowButtonShapes) private var showsButtonShapes
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .underline(showsButtonShapes)
             .foregroundStyle(isEnabled ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
             .opacity(configuration.isPressed ? 0.4 : 1)
             .contentShape(.rect.inset(by: -12))
@@ -172,6 +191,21 @@ struct ButtonBar<Content: View>: View {
         #else
         content
         #endif
+    }
+}
+
+/// The way out of a sheet that has nothing to lose, always top leading. Where something would be lost it says "Cancel" instead.
+struct CloseButton: ToolbarContent {
+    let action: () -> Void
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            if #available(iOS 26, macOS 26, *) {
+                Button(role: .close, action: action)
+            } else {
+                Button(.commonCancel, role: .cancel, action: action)
+            }
+        }
     }
 }
 
