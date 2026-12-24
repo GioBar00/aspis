@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+import AspisCore
 import Foundation
 import Testing
 
@@ -56,5 +57,33 @@ struct DesignRulesTests {
             line.matches(of: /border-radius: *([^;]+)/).contains { !$0.1.contains(/^(var\(--radius-|0$|50%$)/) }
         }
         #expect(own.isEmpty, "Use --radius-…")
+    }
+
+    @Test("The themes have the same colours in the app and in Safari", arguments: AppTheme.allCases)
+    func themes(theme: AppTheme) throws {
+        struct ColorSet: Decodable {
+            struct Entry: Decodable {
+                struct Color: Decodable { let components: [String: String] }
+                struct Appearance: Decodable { let value: String }
+                let color: Color
+                let appearances: [Appearance]?
+            }
+            let colors: [Entry]
+
+            /// As in CSS. Without more contrast, which only the app has.
+            func hex(isDark: Bool) -> String? {
+                let entry = colors.first { ($0.appearances ?? []).map(\.value) == (isDark ? ["dark"] : []) }
+                return entry.map { entry in "#" + ["red", "green", "blue"].map { entry.color.components[$0]?.dropFirst(2) ?? "" }.joined() }
+            }
+        }
+        let root = LocalizationTests.root
+        let file = root.appending(path: "Aspis/Assets.xcassets/Theme-\(theme.rawValue.capitalized).colorset/Contents.json")
+        let set = try JSONDecoder().decode(ColorSet.self, from: Data(contentsOf: file))
+        let color = try "light-dark(\(#require(set.hex(isDark: false))), \(#require(set.hex(isDark: true))))"
+
+        let popup = try String(contentsOf: root.appending(path: "WebExtension/popup.css"), encoding: .utf8)
+        let picker = try String(contentsOf: root.appending(path: "WebExtension/picker.js"), encoding: .utf8)
+        #expect(popup.contains(theme == .teal ? "  --accent: \(color);" : "[data-theme=\"\(theme.rawValue)\"] { --accent: \(color); }"))
+        #expect(picker.contains("\(theme.rawValue): \"\(color)\""))
     }
 }

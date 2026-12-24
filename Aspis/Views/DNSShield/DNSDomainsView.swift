@@ -56,6 +56,7 @@ struct NetworkDomainsView: View {
                                 }
                             }
                             .buttonStyle(.row)
+                            .accessibilityLabel(Text(verbatim: "\(String(localized: .commonAdd)), \(domain)"))
                         } label: {
                             Label(domain, systemImage: "wifi").labelStyle(.themed)
                         }
