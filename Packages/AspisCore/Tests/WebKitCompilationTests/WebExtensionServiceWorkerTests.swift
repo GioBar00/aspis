@@ -836,6 +836,8 @@ struct WebExtensionServiceWorkerTests {
             #expect(used.subtracting(messages.keys) == [])
             let rules = try #require((messages["rules"] as? [String: String])?["message"])
             #expect(rules.contains("$1") && rules.contains("$2"))
+            let description = try #require((messages["extension_description"] as? [String: String])?["message"])
+            #expect(description.count <= 112, "App Store Connect refuses a longer one")
             #expect(messages.keys.filter { !sources.contains("\"\($0)\"") }.sorted() == ["extension_description", "extension_name"])
         }
     }

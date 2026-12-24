@@ -3,7 +3,7 @@
     "message": "Aspis: Extra"
   },
   "extension_description": {
-    "message": "Stoppt Werbung, für die einfaches Blockieren nicht reicht, zum Beispiel in Videos, entfernt Tracking aus Links und lässt dich Aspis auf einer Website pausieren oder Teile einer Seite ausblenden."
+    "message": "Stoppt Werbung in Videos und Tracking in Links. Hält Aspis auf einer Website an oder blendet Seitenteile aus."
   },
   "block_here": {
     "message": "Werbung hier blockieren"
