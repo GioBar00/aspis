@@ -5,6 +5,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 ## [Unreleased]
 
 - **Aspis on GitHub**: GitHub's logo in the settings opens the page of the project.
+- **iPhone Duo**: when it is open and wider than high, the shield and the buttons lie on the crease.
+- Fixed: small flaws in the shield's animation, such as marks beside the shield and letters that were not in the middle.
 
 ## [1.2.0] - 2026-12-24
 
