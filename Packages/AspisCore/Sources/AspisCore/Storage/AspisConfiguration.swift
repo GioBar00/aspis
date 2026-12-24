@@ -126,6 +126,10 @@ public struct UpdatePolicy: Codable, Equatable, Sendable {
     /// What automatic updates may use. Low Data Mode is the user's word for the whole device, so it always counts.
     var networks: AllowedNetworks { usesCellularData ? .allButLowData : .unmetered }
 
+    func hasSameSchedule(as other: UpdatePolicy) -> Bool {
+        backgroundRefreshEnabled == other.backgroundRefreshEnabled && intervalSeconds == other.intervalSeconds
+    }
+
     public static let minRefreshHours = 1
     public static let maxRefreshHours = 720 // 30 days
 

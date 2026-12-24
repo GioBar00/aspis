@@ -59,6 +59,13 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
         #endif
     }
 
+    /// What is wanted after `willUpdate`, which may bring another choice from iCloud. iOS gives an update in the background
+    /// half a minute, and iCloud may answer slowly.
+    private func newestPolicy() async -> UpdatePolicy {
+        await waiting(atMost: .seconds(8), for: willUpdate)
+        return await store.loadConfiguration().updatePolicy
+    }
+
     /// Schedules or cancels background refreshes according to the user's `UpdatePolicy`.
     public func applyPolicy(_ policy: UpdatePolicy) {
         #if os(iOS)
@@ -118,7 +125,12 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
                     completion(.deferred)
                     return
                 }
-                await self.willUpdate()
+                let newest = await self.newestPolicy()
+                defer { if !newest.hasSameSchedule(as: policy) { self.applyPolicy(newest) } }
+                guard newest.backgroundRefreshEnabled else {
+                    completion(.finished)
+                    return
+                }
                 let update = await self.jobs.update(.automatic)
                 if let error = update.error ?? update.build.error {
                     AspisLog.background.error("macOS background refresh deferred after error: \(error, privacy: .public)")
@@ -154,7 +166,10 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
     private func handleIOSBackgroundTask(_ task: BGTask, isProcessing: Bool) {
         let lockedTask = LockedBGTask(task)
         Task {
-            await willUpdate()
+            guard await newestPolicy().backgroundRefreshEnabled else {
+                lockedTask.complete(success: true)
+                return
+            }
             let update = await jobs.update(isProcessing ? .automatic : .patchesOnly)
             if let error = update.error ?? update.build.error {
                 AspisLog.background.error("iOS background task failed: \(error, privacy: .public)")

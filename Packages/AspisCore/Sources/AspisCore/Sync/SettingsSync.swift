@@ -36,7 +36,8 @@ public actor SettingsSync {
     private let store: AspisStore
     private let cloud: any SettingsCloud
     private var state: State
-    private var running: Task<Bool, any Error>?
+    /// The last work that was asked for. Each waits for the one before.
+    private var newest: Task<Bool, any Error>?
 
     public init(store: AspisStore, cloud: any SettingsCloud) {
         self.store = store
@@ -69,9 +70,11 @@ public actor SettingsSync {
 
     /// Deletes the copy in iCloud. The other devices turn sync off when they notice, and every device keeps its settings.
     public func deleteFromCloud() async throws {
-        _ = try? await running?.value
-        try await cloud.deleteEverything()
-        try leave()
+        _ = try await inTurn { sync in
+            try await sync.cloud.deleteEverything()
+            try sync.leave()
+            return false
+        }
     }
 
     /// Turns sync off and forgets what this device had. iCloud and the other devices keep theirs, and if someone turns it on
@@ -79,8 +82,8 @@ public actor SettingsSync {
     public func forget() async throws {
         state = State()
         try saveState()
-        running?.cancel()
-        _ = try? await running?.value
+        newest?.cancel()
+        _ = try? await newest?.value
         state = State() // A sync that was already saving may have written into it.
         try saveState()
     }
@@ -98,10 +101,18 @@ public actor SettingsSync {
     /// - Returns: Whether the settings of this device changed. Then the rules have to be built again.
     @discardableResult
     public func sync() async throws -> Bool {
-        while let running { _ = try? await running.value }
-        let task = Task { try await syncOnce() }
-        running = task
-        defer { running = nil }
+        try await inTurn { try await $0.syncOnce() }
+    }
+
+    /// After everything that was asked for before. Cancelling it cancels that too.
+    private func inTurn(_ work: @escaping @Sendable (isolated SettingsSync) async throws -> Bool) async throws -> Bool {
+        let before = newest
+        let task = Task {
+            await withTaskCancellationHandler { _ = try? await before?.value } onCancel: { before?.cancel() }
+            try Task.checkCancellation()
+            return try await work(self)
+        }
+        newest = task
         return try await task.value
     }
 

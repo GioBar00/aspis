@@ -68,6 +68,18 @@ struct SettingsResetTests {
         if settings.customRulesText == rules { #expect(after.customRulesText == rules) }
     }
 
+    @Test("Own rules are added once each, and work again")
+    func addingRules() {
+        var settings = AspisConfiguration()
+        settings.customRulesText = "||a.example^"
+        settings.usesOwnRules = false
+        var isNew = settings.addOwnRules(["||a.example^", "||b.example^", "||b.example^"])
+        #expect(isNew)
+        #expect(settings.customRulesText == "||a.example^\n||b.example^" && settings.usesOwnRules)
+        isNew = settings.addOwnRules(["||b.example^"])
+        #expect(!isNew)
+    }
+
     @Test("Hidden parts stay when the other own rules go")
     func hiddenParts() {
         var settings = AspisConfiguration()

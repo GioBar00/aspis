@@ -29,7 +29,10 @@ final class CustomRulesViewModel {
         let rules = draft.rules(saved: saved)
         Task {
             services.settings.rulesDraft = nil
-            if await services.settings.save({ $0.customRulesText = rules }) {
+            if await services.settings.save({
+                $0.customRulesText = rules
+                $0.usesOwnRules = true // Whoever writes rules wants them to work.
+            }) {
                 await services.rules.build()
             } else {
                 text = rules // Nothing that was typed may be lost.

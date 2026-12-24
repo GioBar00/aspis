@@ -217,6 +217,18 @@ struct RuleJobsTests {
         #expect(await gate.arrivals == 2)
     }
 
+    @Test("A list that is missing comes even if Aspis does not update by itself, and only once")
+    func missingLists() async throws {
+        let gate = Gate(isOpen: true)
+        let jobs = try await makeJobs(lists: ["one"], server: Server(gate: gate))
+        try await store.mutateConfiguration { $0.updatePolicy.backgroundRefreshEnabled = false }
+        #expect(await jobs.updateIfDue() == nil)
+        #expect(await jobs.updateMissing()?.updatedLists == 1)
+        #expect(rules(for: .ads).contains("one"))
+        #expect(await jobs.updateMissing() == nil)
+        #expect(await gate.arrivals == 1)
+    }
+
     @Test("Someone who cancels gets the lists that had arrived, and no error")
     func cancel() async throws {
         let jobs = try await makeJobs(

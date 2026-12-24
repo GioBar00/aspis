@@ -44,6 +44,7 @@ final class FilterListsViewModel {
             services.rules.setLists(isOn: newValue) { settings in
                 guard let index = settings.customSubscriptions.firstIndex(where: { $0.id == list.id }) else { return }
                 settings.customSubscriptions[index].isEnabled = newValue
+                if newValue { settings.usesOwnRules = true }
             }
         }
     }
@@ -110,7 +111,10 @@ final class FilterListsViewModel {
         guard !ownLists.contains(where: { $0.urlString == address }) else { return String(localized: .listsAddTwice) }
 
         let list = CustomSubscription(name: name.isEmpty ? host : name, urlString: address, slot: slot, isEnabled: true)
-        guard await services.settings.save({ $0.customSubscriptions.append(list) }) else { return services.settings.messages[.error] }
+        guard await services.settings.save({
+            $0.customSubscriptions.append(list)
+            $0.usesOwnRules = true
+        }) else { return services.settings.messages[.error] }
         Task { await services.rules.update(.missing) } // The list is in the settings already and says there how its download goes.
         return nil
     }

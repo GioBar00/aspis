@@ -5,7 +5,7 @@
 import Foundation
 import notify
 
-/// Tells a running app that Aspis: Extra switched blocking, so that the app shows it and starts the DNS Shield again.
+/// Tells a running app that Aspis: Extra switched blocking, an add-on or the own rules, so that the app shows it and does the rest.
 /// It says only that something changed. What, is in the settings.
 public enum BlockingSwitchNotice {
     private static let name = "dev.barbiero.aspis.blocking-switched"

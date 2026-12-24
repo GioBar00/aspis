@@ -219,7 +219,6 @@ final class BackupViewModel {
         do {
             try await services.restoreBackup(backup())
             services.settings.messages[.status] = String(localized: done)
-            await services.rules.updateIfDue()
         } catch {
             showFailure(error)
         }

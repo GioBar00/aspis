@@ -22,7 +22,7 @@ final class ProtectionNoticeService {
     @ObservationIgnored private let settings: LiveSettings
     @ObservationIgnored private let notifier: any Notifying
     @ObservationIgnored private let memory: UserDefaults
-    @ObservationIgnored private var isLooking = false
+    @ObservationIgnored private var looking: Task<Void, Never>?
 
     init(safari: SafariService, settings: LiveSettings, notifier: any Notifying, memory: UserDefaults) {
         self.safari = safari
@@ -44,8 +44,8 @@ final class ProtectionNoticeService {
     }
 
     /// After each time Safari was asked. The system shows no notification while Aspis is in front, where the main page says it.
-    func look() async {
-        guard !isLooking else { return }
+    func look() {
+        guard looking == nil else { return }
         guard !safari.switchesGoneOff.isEmpty else {
             if memory.bool(forKey: Self.toldKey) {
                 memory.set(false, forKey: Self.toldKey)
@@ -54,9 +54,17 @@ final class ProtectionNoticeService {
             return
         }
         guard isOn, !memory.bool(forKey: Self.toldKey) else { return }
-        isLooking = true
-        defer { isLooking = false }
-        // Right after an update of Aspis, Safari may say "off" for a moment.
+        looking = Task {
+            await lookAgain()
+            looking = nil
+        }
+    }
+
+    /// For the background, where the system stops Aspis as soon as it says that it is done.
+    func finish() async { await looking?.value }
+
+    /// Right after an update of Aspis, Safari may say "off" for a moment.
+    private func lookAgain() async {
         try? await Task.sleep(for: .seconds(5))
         _ = await safari.monitor.check()
         guard !safari.switchesGoneOff.isEmpty else { return }

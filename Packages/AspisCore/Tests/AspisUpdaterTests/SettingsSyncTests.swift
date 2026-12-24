@@ -162,6 +162,18 @@ struct SettingsSyncTests {
         #expect(await a.settings.allowlistedDomains == ["a.example", "b.example"])
     }
 
+    @Test("Syncs that are asked for while one runs come after it", .timeLimit(.minutes(1)))
+    func atOnce() async throws {
+        let (a, _) = try await twoDevices()
+        try await a.change { $0.interfaceSettings.theme = .bronze }
+        await cloud.beforeNextSave { try? await Task.sleep(for: .milliseconds(200)) }
+        try await withThrowingTaskGroup(of: Bool.self) { group in
+            for _ in 0..<4 { group.addTask { try await a.sync.sync() } }
+            try await group.waitForAll()
+        }
+        #expect(await cloud.value(of: .choices)?["interfaceSettings"]?["theme"] == .string("bronze"))
+    }
+
     @Test("A change made while iCloud answers stays, and goes out next time")
     func changeMeanwhile() async throws {
         let (a, b) = try await twoDevices()

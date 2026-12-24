@@ -45,6 +45,7 @@ final class SyncService {
     }
 
     func deleteFromCloud() {
+        problem = nil
         run { try await $0.deleteFromCloud() }
     }
 
@@ -95,6 +96,7 @@ final class SyncService {
 
     private func show(_ error: any Error) async {
         status = await sync.status
+        guard !(error is CancellationError) else { return } // It went off meanwhile.
         problem = error as? SyncProblem ?? .other(error.localizedDescription)
         // Nobody may be looking at the page of sync when it goes off by itself.
         if problem == .turnedOff { settings.messages[.status] = problem?.text }

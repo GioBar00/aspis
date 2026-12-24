@@ -52,24 +52,13 @@ final class RuleHelperService {
     func add(_ suggestions: [ValidatedRuleSuggestion]) async {
         let new = suggestions.filter(\.isValid).map { $0.rule.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         guard !new.isEmpty else { return }
-        let before = settings.configuration.customRulesText
-        guard await settings.save({ $0.addRules(new) }) else { return }
-        guard settings.configuration.customRulesText != before else {
+        let before = settings.configuration
+        guard await settings.save({ $0.addOwnRules(new) }) else { return }
+        guard settings.configuration != before else {
             settings.messages[.status] = String(localized: .rulesAlreadyThere)
             return
         }
         await rules.build()
         settings.messages[.status] = String(localized: .rulesAdded)
-    }
-}
-
-private extension AspisConfiguration {
-    mutating func addRules(_ rules: [String]) {
-        var known = Set(customRulesText.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) })
-        let added = rules.filter { known.insert($0).inserted }
-        guard !added.isEmpty else { return }
-        usesOwnRules = true // Whoever adds a rule wants it to work.
-        if !customRulesText.isEmpty, !customRulesText.hasSuffix("\n") { customRulesText += "\n" }
-        customRulesText += added.joined(separator: "\n")
     }
 }

@@ -364,26 +364,14 @@ public actor WebExtensionNativeMessageHandler {
             return ["ok": false, "refused": true, "error": reason]
         }
 
-        let usedOwnRules = try await store.mutateConfiguration { config -> Bool in
-            let usedOwnRules = config.usesOwnRules
-            config.usesOwnRules = true // Whoever hides a part wants it gone.
-            let existingLines = Set(
-                config.customRulesText
-                    .split(whereSeparator: \.isNewline)
-                    .map { $0.trimmingCharacters(in: .whitespaces) }
-            )
-            if !existingLines.contains(trimmed) {
-                if !config.customRulesText.isEmpty, !config.customRulesText.hasSuffix("\n") {
-                    config.customRulesText += "\n"
-                }
-                config.customRulesText += trimmed
-            }
-            return usedOwnRules
+        // If the own rules were off, this adds only the new one: compiling all lists needs more memory than iOS gives an
+        // extension. The app adds the others, at once if it runs, or when it next does.
+        let ownRulesWereOff = try await store.mutateConfiguration { settings in
+            defer { settings.addOwnRules([trimmed]) }
+            return !settings.usesOwnRules
         }
-
-        let changedSlots = usedOwnRules
-            ? try await patchCustomRuleIncrementallyOrCompile(ruleText: trimmed)
-            : try await updater.compileLocal().changedSlots
+        let changedSlots = try await patchCustomRuleIncrementallyOrCompile(ruleText: trimmed)
+        if ownRulesWereOff { BlockingSwitchNotice.post() }
         return ["ok": true, "reloadFailed": await reloadInSafari(changedSlots) == false, "rule": trimmed]
     }
 

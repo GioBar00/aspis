@@ -57,8 +57,8 @@ struct CloudKitSettingsCloud: SettingsCloud {
             do {
                 _ = try await database.save(record)
                 return true
-            } catch let error as CKError where error.code == .serverRecordChanged {
-                return false
+            } catch let error as CKError where error.code == .serverRecordChanged || Self.isPlaceMissing(error) {
+                return false // Another device saved or deleted something.
             }
         }
     }

@@ -55,13 +55,16 @@ final class AppServices {
             return lost.isEmpty ? String(localized: .repairComplete) : String(localized: .repairPartial(lost))
         }
         safari = SafariService(settings: settings, coordinator: dependencies.safari, memory: memory)
+        notice = ProtectionNoticeService(safari: safari, settings: settings, notifier: notifier, memory: memory)
+        safari.didCheck = { [notice] in notice.look() }
         background = BackgroundRefreshCoordinator(
             store: store, jobs: jobs,
             willUpdate: { if canSync { _ = try? await settingsSync.sync() } },
-            didUpdate: { [safari] in await safari.checkSwitches() }
+            didUpdate: { [safari, notice] in
+                await safari.checkSwitches()
+                await notice.finish()
+            }
         )
-        notice = ProtectionNoticeService(safari: safari, settings: settings, notifier: notifier, memory: memory)
-        safari.didCheck = { [notice] in await notice.look() }
         rules = RuleService(jobs: jobs, settings: settings, safari: safari)
         dnsShield = DNSShieldService(
             settings: settings, rules: rules, isIncluded: features.contains(.dnsShield), dependencies: dependencies
@@ -212,14 +215,12 @@ final class AppServices {
         }
         try await settings.reset(reset)
         await useNewSettings()
-        await rules.updateIfDue()
     }
 
     /// They came from another device and are stored already.
     private func takeOverSettings() async {
         await settings.reload()
         await useNewSettings()
-        await rules.updateIfDue() // Another device may have turned on a list that is not here yet.
     }
 
     private func useNewSettings() async {
@@ -227,6 +228,7 @@ final class AppServices {
         await matchIconToTheme()
         await rules.build(tellsExtensions: true)
         await dnsShield.stopIfUnwanted()
+        Task { await rules.getMissingLists() } // Not waited for: a download can take long.
     }
 
     /// Runs a change for Siri or Shortcuts, where nobody sees the app's messages: returns when Safari has the new
