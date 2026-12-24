@@ -23317,6 +23317,59 @@
         }
       }
     },
+    "sync.always" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siempre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toujours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sempre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "常に"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sempre"
+          }
+        }
+      }
+    },
     "sync.delete" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24112,55 +24165,161 @@
         }
       }
     },
-    "sync.title" : {
+    "sync.settings" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud"
+            "value" : "Einstellungen, Listen und Regeln"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud"
+            "value" : "Settings, Lists and Rules"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud"
+            "value" : "Settings, Lists and Rules"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud"
+            "value" : "Ajustes, listas y reglas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud"
+            "value" : "Réglages, listes et règles"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud"
+            "value" : "Impostazioni, liste e regole"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud"
+            "value" : "設定、リスト、ルール"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud"
+            "value" : "Ajustes, listas e regras"
+          }
+        }
+      }
+    },
+    "sync.settings.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine eigenen Regeln können auch Websites nennen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own rules can name websites too."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own rules can name websites too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus reglas propias también pueden nombrar sitios web."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos propres règles peuvent aussi nommer des sites."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue regole possono contenere anche siti web."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のルールには、Webサイト名が含まれることがあります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas próprias regras também podem citar sites."
+          }
+        }
+      }
+    },
+    "sync.theme.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleich auf jedem Gerät, auf dem dieser Schalter an ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same on every device where this is on."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same on every device where this is on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mismo en todos los dispositivos con esta opción activada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La même sur chaque appareil où cette option est activée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo stesso su ogni dispositivo in cui questa opzione è attiva."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これがオンのデバイスはすべて同じカラーになります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mesma em todos os dispositivos com esta opção ativada."
           }
         }
       }
@@ -24171,49 +24330,102 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einstellungen synchronisieren"
+            "value" : "Mit iCloud synchronisieren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync Settings"
+            "value" : "Sync with iCloud"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync Settings"
+            "value" : "Sync with iCloud"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronizar ajustes"
+            "value" : "Sincronizar con iCloud"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synchroniser les réglages"
+            "value" : "Synchroniser avec iCloud"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronizza le impostazioni"
+            "value" : "Sincronizza con iCloud"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定を同期"
+            "value" : "iCloudで同期"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronizar ajustes"
+            "value" : "Sincronizar com o iCloud"
+          }
+        }
+      }
+    },
+    "sync.what" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was synchronisiert wird"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What to Sync"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What to Sync"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué se sincroniza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éléments à synchroniser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Che cosa sincronizzare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期する項目"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que sincronizar"
           }
         }
       }
@@ -24224,49 +24436,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auch pausierte Websites"
+            "value" : "Pausierte Websites"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Also Paused Websites"
+            "value" : "Paused Websites"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Also Paused Websites"
+            "value" : "Paused Websites"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "También los sitios web en pausa"
+            "value" : "Sitios web en pausa"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aussi les sites web suspendus"
+            "value" : "Sites web en pause"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anche i siti in pausa"
+            "value" : "Siti in pausa"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一時停止中のWebサイトも含める"
+            "value" : "一時停止中のWebサイト"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Também os sites pausados"
+            "value" : "Sites pausados"
           }
         }
       }
@@ -24277,49 +24489,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausierte Websites verraten, was du besuchst. Deine eigenen Regeln werden immer synchronisiert und können auch Websites nennen."
+            "value" : "Sie verraten, was du besuchst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paused websites show what you visit. Your own rules always sync and can name websites too."
+            "value" : "They show what you visit."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paused websites show what you visit. Your own rules always sync and can name websites too."
+            "value" : "They show what you visit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los sitios en pausa revelan lo que visitas. Tus reglas propias se sincronizan siempre y también pueden nombrar sitios web."
+            "value" : "Revelan lo que visitas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les sites en pause révèlent ce que vous visitez. Vos propres règles sont toujours synchronisées et peuvent aussi nommer des sites."
+            "value" : "Ils révèlent ce que vous visitez."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I siti in pausa rivelano che cosa visiti. Le tue regole si sincronizzano sempre e possono contenere anche siti web."
+            "value" : "Rivelano che cosa visiti."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一時停止中のWebサイトから、閲覧先がわかります。自分のルールは常に同期され、Webサイト名を含むことがあります。"
+            "value" : "どのサイトを見ているかがわかります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os sites pausados revelam o que você visita. Suas próprias regras sempre são sincronizadas e também podem citar sites."
+            "value" : "Eles revelam o que você visita."
           }
         }
       }

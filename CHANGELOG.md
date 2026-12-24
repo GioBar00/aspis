@@ -2,14 +2,14 @@
 
 What changed for people who use Aspis. Version numbers follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-24
 
 - **The source code is public**, under the GPL as before. The name, the icons and the artwork are not included, and versions of Aspis may be in
   app stores only if they make no money: see `COPYRIGHT.md` and `ARTWORK.md`.
 - **Better Titles is off in every build** until DeArrow's author has allowed it for browser extensions.
 - Fixed: the privacy page in the app says that Aspis: Extra sends something for each add-on that is on, not only for Skip Sponsors.
 - Fixed: the connections Aspis shows to Little Snitch name HaGeZi's list.
-- **Sync your settings with iCloud**, if you turn it on. Paused websites have a switch of their own, and earlier settings can be brought back.
+- **Sync your settings with iCloud**, if you turn it on. Paused websites and the colour have switches of their own, and earlier settings can be brought back.
 - **Reset all settings**, or only those of Advanced Mode. A short line below the switch says when changes from Advanced Mode still apply while it is off.
 - **A notification when protection stops**, if you turn it on: when Safari has switched off a part of Aspis. There are no others.
 - **Turn Aspis on and off** with Siri and in the Shortcuts app. **What Is New** is shown once after an update, and stays in the settings.

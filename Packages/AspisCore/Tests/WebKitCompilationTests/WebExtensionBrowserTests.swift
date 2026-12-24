@@ -59,6 +59,8 @@ struct WebExtensionBrowserTests {
         )
         _ = try await browser.eventually("the extension's rules") {
             _ = try await browser.load("http://static.test/")
+            // On a busy computer, a page may be read before the script has run in it.
+            try await Task.sleep(for: .milliseconds(300))
             return try await browser.js("String(window.gate)") == "1" ? true : nil
         }
         #expect(await browser.store.loadConfiguration().extraRunsOnEveryWebsite == false)

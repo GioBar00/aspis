@@ -264,6 +264,7 @@ private actor SimulatedCloud: SettingsCloud {
         let sync = SettingsSync(store: store, cloud: self)
         try await sync.setOn(true)
         try await sync.setIncludesWebsites(true)
+        try await sync.setIncludesTheme(true)
         try await sync.sync()
     }
 

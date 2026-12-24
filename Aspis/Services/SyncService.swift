@@ -44,6 +44,11 @@ final class SyncService {
         run { try await $0.setIncludesWebsites(includes) }
     }
 
+    func setIncludesTheme(_ includes: Bool) {
+        status.includesTheme = includes
+        run { try await $0.setIncludesTheme(includes) }
+    }
+
     func deleteFromCloud() {
         problem = nil
         run { try await $0.deleteFromCloud() }

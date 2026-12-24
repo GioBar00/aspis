@@ -6,10 +6,12 @@ import Foundation
 
 /// What lies in iCloud, each part in a record of its own. The names are for ever: records of released versions have them.
 public enum SyncedPart: String, CaseIterable, Codable, Sendable {
-    /// Lists, own rules, add-ons, the colour and so on.
+    /// Lists, own rules, add-ons and so on.
     case choices
     /// They say something about what someone visits, so they have a switch of their own.
     case websites
+    /// Many like to tell their devices apart by the colour, so it has a switch of its own too.
+    case theme
 
     private static let websitesKey = "allowlistedDomains"
     private static let rulesKey = "customRulesText"
@@ -17,16 +19,23 @@ public enum SyncedPart: String, CaseIterable, Codable, Sendable {
     /// A backup, without what belongs to one device: whether the DNS Shield is on (the system asks on each device), the domains
     /// of its network, its mode, and when it updated last.
     func value(of configuration: AspisConfiguration) -> SyncedValue {
-        var value = Self.backup(of: configuration)
+        ownFields(of: Self.backup(of: configuration))
+    }
+
+    /// Without what belongs to another part or to one device, also when an earlier version put it into the record.
+    private func ownFields(of whole: SyncedValue) -> SyncedValue {
+        var value = whole
         switch self {
         case .websites:
             return .object([Self.websitesKey: value[Self.websitesKey] ?? .array([])])
+        case .theme:
+            return .object(["interfaceSettings": .object((value["interfaceSettings"]?["theme"]).map { ["theme": $0] } ?? [:])])
         case .choices:
             for key in ["schemaVersion", "exportedAt", Self.websitesKey] { value[key] = nil }
             for (group, keys) in [
                 "updatePolicy": ["lastSyncAttemptAt", "lastSuccessfulSyncAt"],
                 "dnsShieldSettings": ["isEnabled", "networkDNSDomains"],
-                "interfaceSettings": ["isAdvanced"],
+                "interfaceSettings": ["isAdvanced", "theme"],
             ] {
                 for key in keys { value[group]?[key] = nil }
             }
@@ -63,7 +72,7 @@ public enum SyncedPart: String, CaseIterable, Codable, Sendable {
 
     /// The settings with these parts in place of their own, checked like a backup that someone restores.
     static func adopt(_ parts: [SyncedPart: SyncedValue], in configuration: AspisConfiguration) throws -> AspisConfiguration {
-        let whole = parts.values.reduce(backup(of: configuration)) { $0.overlaid(by: $1) }
+        let whole = parts.reduce(backup(of: configuration)) { $0.overlaid(by: $1.key.ownFields(of: $1.value)) }
         let backup = try decoder.decode(AspisBackup.self, from: encoder.encode(whole))
         var result = configuration
         try AspisStore.changes(of: backup)(&result)

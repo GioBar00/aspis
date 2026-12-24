@@ -34,6 +34,7 @@ struct SettingsSyncTests {
         for device in [a, b] {
             try await device.sync.setOn(true)
             try await device.sync.setIncludesWebsites(true)
+            try await device.sync.setIncludesTheme(true)
             try await device.sync.sync()
         }
         return (a, b)
@@ -52,7 +53,6 @@ struct SettingsSyncTests {
     func joining() async throws {
         let a = Device(cloud, copyInterval: 0), b = Device(cloud, copyInterval: 0)
         try await a.change {
-            $0.interfaceSettings.theme = .bronze
             $0.customRulesText = "||a.example^"
             $0.enabledListIDs.remove("easylist")
         }
@@ -65,7 +65,6 @@ struct SettingsSyncTests {
 
         for device in [a, b] {
             let settings = await device.settings
-            #expect(settings.interfaceSettings.theme == .bronze)
             #expect(settings.customRulesText == "||a.example^\n||b.example^")
             #expect(settings.addOns.skipsSponsors)
             #expect(!settings.enabledListIDs.contains("easylist"))
@@ -104,6 +103,53 @@ struct SettingsSyncTests {
         try await device.sync.setIncludesWebsites(true)
         try await device.sync.sync()
         #expect(await cloud.value(of: .websites)?["allowlistedDomains"] == .array([.string("private.example")]))
+    }
+
+    @Test("The theme goes only between devices that have its switch on")
+    func theme() async throws {
+        let a = Device(cloud, copyInterval: 0), b = Device(cloud, copyInterval: 0)
+        try await a.change { $0.interfaceSettings.theme = .bronze }
+        for device in [a, b] {
+            try await device.sync.setOn(true)
+            #expect(await !device.sync.status.includesTheme)
+            try await device.sync.sync()
+        }
+        #expect(await cloud.value(of: .theme) == nil)
+        #expect(await cloud.value(of: .choices)?["interfaceSettings"]?["theme"] == nil)
+
+        try await a.sync.setIncludesTheme(true)
+        try await a.sync.sync()
+        try await b.sync.sync()
+        #expect(await b.settings.interfaceSettings.theme == .teal)
+
+        try await b.sync.setIncludesTheme(true)
+        #expect(try await b.sync.sync())
+        #expect(await b.settings.interfaceSettings.theme == .bronze)
+
+        // Off again: each device has its own from now on.
+        try await b.sync.setIncludesTheme(false)
+        try await b.change { $0.interfaceSettings.theme = .indigo }
+        try await b.sync.sync()
+        try await a.sync.sync()
+        #expect(await a.settings.interfaceSettings.theme == .bronze)
+    }
+
+    @Test("A theme that a test version put among the other settings is not taken over, and sync stays on")
+    func themeFromBefore() async throws {
+        let device = Device(cloud, copyInterval: 0)
+        try await device.sync.setOn(true)
+        try await device.sync.sync()
+        await cloud.edit(.choices) { $0["interfaceSettings"]?["theme"] = .string("crimson") }
+        try await device.sync.sync()
+        #expect(await device.settings.interfaceSettings.theme == .teal)
+
+        // Its file does not know the switch.
+        let file = device.store.container.baseURL.appending(path: "icloud.json")
+        var state = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        state["includesTheme"] = nil
+        try JSONSerialization.data(withJSONObject: state).write(to: file)
+        let status = SettingsSync.storedStatus(in: device.store.container)
+        #expect(status.isOn && !status.includesTheme && status.lastSyncedAt != nil)
     }
 
     // MARK: Changes on several devices
@@ -173,7 +219,7 @@ struct SettingsSyncTests {
             for _ in 0..<4 { group.addTask { try await a.sync.sync() } }
             try await group.waitForAll()
         }
-        #expect(await cloud.value(of: .choices)?["interfaceSettings"]?["theme"] == .string("bronze"))
+        #expect(await cloud.value(of: .theme)?["interfaceSettings"]?["theme"] == .string("bronze"))
     }
 
     @Test("A change made while iCloud answers stays, and goes out next time")
@@ -194,16 +240,14 @@ struct SettingsSyncTests {
     @Test("What a newer version added survives this one")
     func unknownFields() async throws {
         let (a, _) = try await twoDevices()
-        await cloud.edit(.choices) {
-            $0["newThing"] = .string("kept")
-            $0["interfaceSettings"]?["theme"] = .string("gold")
-        }
+        await cloud.edit(.choices) { $0["newThing"] = .string("kept") }
+        await cloud.edit(.theme) { $0["interfaceSettings"]?["theme"] = .string("gold") }
         try await a.sync.sync()
         try await a.change { $0.addOns.showsDislikes = true }
         try await a.sync.sync()
         let saved = try #require(await cloud.value(of: .choices))
         #expect(saved["newThing"] == .string("kept"))
-        #expect(saved["interfaceSettings"]?["theme"] == .string("gold"))
+        #expect(await cloud.value(of: .theme)?["interfaceSettings"]?["theme"] == .string("gold"))
         #expect(saved["addOns"]?["showsDislikes"] == .bool(true))
     }
 
@@ -314,7 +358,7 @@ struct SettingsSyncTests {
         await #expect(throws: SyncProblem.unreachable) { try await a.sync.sync() }
         await cloud.setReachable(true)
         try await a.sync.sync()
-        #expect(await cloud.value(of: .choices)?["interfaceSettings"]?["theme"] == .string("bronze"))
+        #expect(await cloud.value(of: .theme)?["interfaceSettings"]?["theme"] == .string("bronze"))
     }
 }
 

@@ -49,7 +49,7 @@ struct SettingsView: View {
                     }
                     NavigationLink {
                         page(model.backupTitle) {
-                            if model.hasSync { SyncSection(services: services) }
+                            if model.hasSync { SyncSections(services: services) }
                             BackupSection(services: services)
                         }
                     } label: {

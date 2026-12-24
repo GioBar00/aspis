@@ -12,6 +12,7 @@ public actor SettingsSync {
     public struct Status: Equatable, Sendable {
         public var isOn = false
         public var includesWebsites = false
+        public var includesTheme = false
         public var lastSyncedAt: Date?
 
         public init() {}
@@ -20,6 +21,8 @@ public actor SettingsSync {
     private struct State: Codable {
         var isOn = false
         var includesWebsites = false
+        /// Optional, because files from before do not have it.
+        var includesTheme: Bool?
         var lastSyncedAt: Date?
         var account: String?
         /// Turned on, and not synced since. Only then a missing place in iCloud is made.
@@ -29,7 +32,12 @@ public actor SettingsSync {
         var status: Status {
             var status = Status()
             (status.isOn, status.includesWebsites, status.lastSyncedAt) = (isOn, includesWebsites, lastSyncedAt)
+            status.includesTheme = includesTheme ?? false
             return status
+        }
+
+        var parts: [SyncedPart] {
+            [.choices] + (includesWebsites ? [.websites] : []) + (includesTheme == true ? [.theme] : [])
         }
     }
 
@@ -72,6 +80,11 @@ public actor SettingsSync {
         try saveState()
     }
 
+    public func setIncludesTheme(_ includes: Bool) throws {
+        state.includesTheme = includes
+        try saveState()
+    }
+
     /// Deletes the copy in iCloud. The other devices turn sync off when they notice, and every device keeps its settings.
     public func deleteFromCloud() async throws {
         _ = try await inTurn { sync in
@@ -93,9 +106,9 @@ public actor SettingsSync {
     }
 
     private func leave() throws {
-        let includesWebsites = state.includesWebsites
+        let before = state
         state = State()
-        state.includesWebsites = includesWebsites
+        (state.includesWebsites, state.includesTheme) = (before.includesWebsites, before.includesTheme)
         try saveState()
     }
 
@@ -129,7 +142,7 @@ public actor SettingsSync {
         }
         // Another device may save at the same moment. Then this one starts again from what that one saved.
         for _ in 0..<4 {
-            let parts: [SyncedPart] = state.includesWebsites ? [.choices, .websites] : [.choices]
+            let parts = state.parts
             var copies = try await cloud.load(parts)
             if copies == nil {
                 guard state.isJoining else { return try turnOff() }
