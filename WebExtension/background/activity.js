@@ -52,7 +52,7 @@ async function recordTabActivities(tabId, entries, fallbackHostname = "") {
     if (settings.showBadgeCounts === false) return;
     try {
       await api.action.setBadgeText({ tabId, text: String(list.length) });
-      await api.action.setBadgeBackgroundColor({ tabId, color: "#1D6F63" });
+      await api.action.setBadgeBackgroundColor({ tabId, color: THEME_COLORS[settings.theme] ?? THEME_COLORS.teal });
     } catch {}
   });
 }

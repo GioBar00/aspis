@@ -11,13 +11,6 @@ struct PausedWebsites {
     let settings: LiveSettings
     let rules: RuleService
 
-    /// The domain in what someone typed, said or shared: "https://www.example.com/news" is "example.com".
-    static func domain(from text: String) -> String? {
-        guard let domain = DomainNormalizer.normalizeDomain(text, stripSchemeAndPath: true, allowIPv4: true) else { return nil }
-        let withoutWWW = domain.hasPrefix("www.") ? String(domain.dropFirst(4)) : domain
-        return withoutWWW.contains(".") ? withoutWWW : domain
-    }
-
     /// Returns what went wrong, or nothing.
     @discardableResult
     func pause(_ domain: String) async -> String? {

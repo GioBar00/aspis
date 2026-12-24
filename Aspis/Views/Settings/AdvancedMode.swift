@@ -12,7 +12,7 @@ struct AdvancedModeSection: View {
     nonisolated static let symbol = "gearshape.2"
     @Bindable var model: SettingsViewModel
     /// Someone came here from Safari to switch it on.
-    var isPointedAt = false
+    @Binding var isPointedAt: Bool
 
     var body: some View {
         CardSection {
@@ -20,7 +20,7 @@ struct AdvancedModeSection: View {
                 Text(.advancedToggle)
                 Text(.advancedSummary)
             }
-            .toggleStyle(AdvancedModeStyle(isPointedAt: isPointedAt))
+            .toggleStyle(AdvancedModeStyle(isPointedAt: $isPointedAt))
             .id(Self.id)
             // The card lights up when the page is gone, so that it can be seen.
             .sheet(isPresented: $model.isIntroducingAdvanced, onDismiss: model.introductionClosed) {
@@ -44,15 +44,15 @@ struct AdvancedModeSection: View {
 }
 
 private struct AdvancedModeStyle: ToggleStyle {
-    let isPointedAt: Bool
+    @Binding var isPointedAt: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        Card(configuration: configuration, isPointedAt: isPointedAt)
+        Card(configuration: configuration, isPointedAt: $isPointedAt)
     }
 
     private struct Card: View {
         let configuration: Configuration
-        let isPointedAt: Bool
+        @Binding var isPointedAt: Bool
         /// Counted up when it goes on, not when a page with it on appears.
         @State private var timesTurnedOn = 0
         @Environment(\.theme) private var theme
@@ -79,7 +79,7 @@ private struct AdvancedModeStyle: ToggleStyle {
                 #endif
                 .card()
                 .clipShape(.card)
-                .overlay { RoundedRectangle.card.strokeBorder(color, lineWidth: 3).opacity(isPointedAt ? 1 : 0) }
+                .pointedOut($isPointedAt)
             }
             .animation(reduceMotion ? .easeInOut : .spring(duration: 0.55, bounce: 0.3), value: isOn)
             .onChange(of: isOn) { if isOn { timesTurnedOn += 1 } }
@@ -93,22 +93,7 @@ private struct AdvancedModeStyle: ToggleStyle {
                 colors: isDark ? [color.mix(with: .black, by: 0.3), color.mix(with: .black, by: 0.55)] : [color.opacity(0.12), color.opacity(0.26)],
                 startPoint: .topLeading, endPoint: .bottomTrailing
             )
-            .overlay {
-                GeometryReader { card in
-                    let width = card.size.width
-                    LinearGradient(colors: [.clear, .white.opacity(isDark ? 0.35 : 0.8), .clear], startPoint: .leading, endPoint: .trailing)
-                        .frame(width: width * 0.5, height: card.size.height * 2)
-                        .rotationEffect(.degrees(18))
-                        .offset(y: -card.size.height / 2)
-                        .keyframeAnimator(initialValue: -1.0, trigger: reduceMotion ? 0 : timesTurnedOn) { ray, position in
-                            ray.offset(x: position * width)
-                        } keyframes: { _ in
-                            MoveKeyframe(-0.8)
-                            CubicKeyframe(1.4, duration: 0.9)
-                            MoveKeyframe(-1)
-                        }
-                }
-            }
+            .rayOfLight(timesTurnedOn, opacity: isDark ? 0.35 : 0.8)
             .opacity(isOn ? 1 : 0)
         }
 

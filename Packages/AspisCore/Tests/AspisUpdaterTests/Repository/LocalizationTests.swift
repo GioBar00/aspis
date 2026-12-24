@@ -10,7 +10,7 @@ import Testing
 @Suite("Translations")
 struct LocalizationTests {
     static let languages: Set = ["de", "en", "es", "fr", "it", "ja", "pt-BR"]
-    static let root = (0..<5).reduce(URL(filePath: #filePath)) { url, _ in url.deletingLastPathComponent() }
+    static let root = (0..<6).reduce(URL(filePath: #filePath)) { url, _ in url.deletingLastPathComponent() }
     static let appCatalogue = "Aspis/Localizable.xcstrings"
     static let packageCatalogue = "Packages/AspisCore/Sources/AspisCore/Localizable.xcstrings"
 

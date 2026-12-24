@@ -85,5 +85,7 @@ struct DesignRulesTests {
         let picker = try String(contentsOf: root.appending(path: "WebExtension/picker.js"), encoding: .utf8)
         #expect(popup.contains(theme == .teal ? "  --accent: \(color);" : "[data-theme=\"\(theme.rawValue)\"] { --accent: \(color); }"))
         #expect(picker.contains("\(theme.rawValue): \"\(color)\""))
+        let badge = try String(contentsOf: root.appending(path: "WebExtension/background/sync.js"), encoding: .utf8)
+        #expect(try badge.contains("\(theme.rawValue): \"\(#require(set.hex(isDark: false)))\""))
     }
 }

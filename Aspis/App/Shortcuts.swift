@@ -3,6 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 import AppIntents
+import AspisCore
 
 /// What Siri and the Shortcuts app can do with Aspis. It all runs in the app itself, without opening it.
 ///
@@ -158,7 +159,7 @@ struct ShortcutError: Error, CustomLocalizedStringResourceConvertible {
 
 @MainActor
 private func websiteDomain(from text: String) throws -> String {
-    guard let domain = PausedWebsites.domain(from: text) else {
+    guard let domain = DomainNormalizer.website(from: text) else {
         throw ShortcutError(.domainInvalid)
     }
     return domain

@@ -154,9 +154,7 @@ final class DNSServiceViewModel {
     private func saveOwnService() async -> String? {
         let address = address.trimmingCharacters(in: .whitespacesAndNewlines)
         let ipAddress = ipAddress.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let url = URL(string: address), url.scheme?.lowercased() == "https",
-              let host = url.host, !host.isEmpty, !EphemeralHTTPSClient.isDisallowedHost(host)
-        else { return String(localized: .dnsServiceAddressInvalid) }
+        guard let host = EphemeralHTTPSClient.publicURL(from: address)?.host else { return String(localized: .dnsServiceAddressInvalid) }
         if !ipAddress.isEmpty {
             guard IPv4Address(ipAddress) != nil || IPv6Address(ipAddress) != nil, !EphemeralHTTPSClient.isDisallowedHost(ipAddress)
             else { return String(localized: .dnsServiceIpInvalid) }

@@ -144,7 +144,7 @@ public struct HeuristicLocalAIEngine: Sendable {
         _ candidates: [DOMElementCandidate],
         hostname rawHost: String
     ) -> DOMClassificationBatchResponse {
-        let host = Self.cleanDomain(rawHost)
+        let host = DomainNormalizer.website(from: rawHost) ?? ""
         return DOMClassificationBatchResponse(results: candidates.map { classifySingle($0, hostname: host) })
     }
 
@@ -263,7 +263,7 @@ public struct HeuristicLocalAIEngine: Sendable {
     }
 
     func diagnoseBreakage(_ request: BreakageDiagnosisRequest, kind: BreakageKind) -> BreakageDiagnosisResponse {
-        let domain = Self.cleanDomain(request.domain)
+        let domain = DomainNormalizer.website(from: request.domain) ?? ""
         guard !domain.isEmpty else {
             return BreakageDiagnosisResponse(
                 likelyCause: String(localized: "breakage.no_website", defaultValue: "Website missing", bundle: .module),
@@ -323,7 +323,7 @@ public struct HeuristicLocalAIEngine: Sendable {
         // and explicitly tell the user to add Layer 3 DNS Shield Allow overrides because Safari `@@` cannot bypass DNS.
         var matchedDNSDomains: [String] = []
         for blocked in request.recentBlockedDNSDomains {
-            let cleanBlocked = Self.cleanDomain(blocked)
+            let cleanBlocked = DomainNormalizer.website(from: blocked) ?? ""
             guard !cleanBlocked.isEmpty else { continue }
             if DomainNormalizer.domain(cleanBlocked, matchesScope: domain) {
                 if !matchedDNSDomains.contains(cleanBlocked) {
@@ -416,7 +416,7 @@ public struct HeuristicLocalAIEngine: Sendable {
             }
         }
         if found.isEmpty, let fb = fallback {
-            let clean = Self.cleanDomain(fb)
+            let clean = DomainNormalizer.website(from: fb) ?? ""
             if !clean.isEmpty { found.append(clean) }
         }
         return found
@@ -444,17 +444,6 @@ public struct HeuristicLocalAIEngine: Sendable {
             }
         }
         return phrases
-    }
-
-    static func cleanDomain(_ raw: String) -> String {
-        guard var cleaned = DomainNormalizer.normalizeDomain(raw, stripSchemeAndPath: true) else {
-            return ""
-        }
-        if cleaned.hasPrefix("www.") {
-            let stripped = String(cleaned.dropFirst(4))
-            if stripped.contains(".") { cleaned = stripped }
-        }
-        return cleaned
     }
 
     private func containsAny(_ haystack: String, _ needles: [String]) -> Bool {

@@ -79,12 +79,7 @@ private final class HardenedRedirectDelegate: NSObject, URLSessionTaskDelegate, 
         newRequest request: URLRequest,
         completionHandler: @escaping (URLRequest?) -> Void
     ) {
-        guard let nextURL = request.url,
-              nextURL.scheme?.lowercased() == "https",
-              let nextHost = nextURL.host?.lowercased(),
-              !nextHost.isEmpty,
-              !EphemeralHTTPSClient.isDisallowedHost(nextHost)
-        else {
+        guard let nextURL = request.url, EphemeralHTTPSClient.isPublic(nextURL) else {
             completionHandler(nil)
             return
         }
@@ -102,7 +97,7 @@ private final class HardenedRedirectDelegate: NSObject, URLSessionTaskDelegate, 
         var sanitized = request
         // Strip conditional headers on cross-origin redirects so ETag/IMS never leak across hosts
         let originalHost = task.originalRequest?.url?.host?.lowercased()
-        if originalHost != nextHost {
+        if originalHost != nextURL.host?.lowercased() {
             sanitized.setValue(nil, forHTTPHeaderField: "If-None-Match")
             sanitized.setValue(nil, forHTTPHeaderField: "If-Modified-Since")
         }
@@ -240,6 +235,15 @@ public final class EphemeralHTTPSClient: HTTPFetching, @unchecked Sendable {
             etag: http.value(forHTTPHeaderField: "ETag"),
             lastModified: http.value(forHTTPHeaderField: "Last-Modified")
         )
+    }
+
+    /// The address of a server outside the local network in what someone typed, or nothing if it is none.
+    public static func publicURL(from text: String) -> URL? {
+        URL(string: text.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { isPublic($0) ? $0 : nil }
+    }
+
+    static func isPublic(_ url: URL) -> Bool {
+        url.scheme?.lowercased() == "https" && !isDisallowedHost(url.host ?? "")
     }
 
     /// Rejects loopback, RFC 1918, RFC 6598 CGNAT, link-local, ULA IPv6, and local mDNS hostnames

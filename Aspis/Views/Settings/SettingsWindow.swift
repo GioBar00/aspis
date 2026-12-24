@@ -116,7 +116,7 @@ struct SettingsWindow: View {
                     if model.hasSync { SyncSection(services: services) }
                     BackupSection(services: services)
                 case .advanced:
-                    AdvancedModeSection(model: model)
+                    AdvancedModeSection(model: model, isPointedAt: Bindable(AppNavigation.shared).pointsAtAdvancedMode)
                     if model.isAdvanced {
                         WebExtensionSection(services: services)
                         RuleHelperSettingsSections(services: services)

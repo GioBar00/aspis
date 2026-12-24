@@ -9,7 +9,10 @@ in a real WebKit view:
 
 ```bash
 swift test --package-path Packages/AspisCore
+xcodebuild test -project Aspis.xcodeproj -scheme Aspis-Personal -destination 'platform=macOS'
 ```
+
+The second line tests the app's services and view models, in `AspisTests`. It needs no signing either and starts no app.
 
 `scripts/check-build.sh macos|ios personal|appStore` builds one variant without signing and checks it. GitHub runs the tests and all four builds for every
 pull request, with Xcode 27. `scripts/launch-test.sh` starts an iPhone build in a simulator, which GitHub does not do: run it if you changed what happens at launch.

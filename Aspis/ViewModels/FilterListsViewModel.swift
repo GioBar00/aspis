@@ -105,9 +105,7 @@ final class FilterListsViewModel {
     func add(name: String, address: String, slot: ContentBlockerSlot) async -> String? {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let address = address.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let url = URL(string: address), url.scheme?.lowercased() == "https",
-              let host = url.host, !host.isEmpty, !EphemeralHTTPSClient.isDisallowedHost(host)
-        else { return String(localized: .listsAddAddressInvalid) }
+        guard let host = EphemeralHTTPSClient.publicURL(from: address)?.host else { return String(localized: .listsAddAddressInvalid) }
         guard !ownLists.contains(where: { $0.urlString == address }) else { return String(localized: .listsAddTwice) }
 
         let list = CustomSubscription(name: name.isEmpty ? host : name, urlString: address, slot: slot, isEnabled: true)

@@ -30,7 +30,7 @@ final class WebsitesViewModel {
 
     /// Returns what is wrong with the text, or nothing.
     func pause(_ text: String) async -> String? {
-        guard let domain = PausedWebsites.domain(from: text) else { return String(localized: .domainInvalid) }
+        guard let domain = DomainNormalizer.website(from: text) else { return String(localized: .domainInvalid) }
         guard !paused.contains(domain) else { return String(localized: .websitesAlreadyPaused) }
         await websites.pause(domain)
         return nil

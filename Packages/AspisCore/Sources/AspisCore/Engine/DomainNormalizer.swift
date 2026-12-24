@@ -22,6 +22,13 @@ public enum DomainNormalizer {
         "wasm", "zip", "gz", "tar", "rar", "7z", "exe", "dmg", "apk", "dll", "bin"
     ]
 
+    /// The website in what someone typed, said or shared: "https://www.example.com/news" is "example.com".
+    public static func website(from text: String) -> String? {
+        guard let domain = normalizeDomain(text, stripSchemeAndPath: true, allowIPv4: true) else { return nil }
+        let withoutWWW = domain.hasPrefix("www.") ? String(domain.dropFirst(4)) : domain
+        return withoutWWW.contains(".") ? withoutWWW : domain
+    }
+
     /// Normalizes and validates a hostname/domain into lowercase ASCII (with RFC 3492 Punycode
     /// encoding for non-ASCII IDN labels).
     ///

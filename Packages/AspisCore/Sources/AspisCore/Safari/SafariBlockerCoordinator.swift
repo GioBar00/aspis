@@ -106,7 +106,7 @@ public struct SafariServicesBlockerCoordinator: SafariBlockerCoordinating {
 
     @MainActor
     private func queryState(for slot: ContentBlockerSlot) async -> SlotExtensionState {
-        await Self.answer(within: Self.answerLimit) { answer in
+        await Self.answer { answer in
             SFContentBlockerManager.getStateOfContentBlocker(
                 withIdentifier: slot.extensionBundleIdentifier
             ) { @Sendable state, error in
@@ -115,24 +115,12 @@ public struct SafariServicesBlockerCoordinator: SafariBlockerCoordinating {
         }
     }
 
-    /// What `ask` passes to its handler, or `unknown` if that takes longer than `limit`. A question without an answer
-    /// would otherwise keep the last state on the screen for ever.
+    /// A question without an answer would otherwise keep the last state on the screen for ever.
     @MainActor
-    static func answer(
-        within limit: Duration,
-        _ ask: @MainActor (_ answer: @escaping @Sendable (SlotExtensionState) -> Void) -> Void
+    private static func answer(
+        _ ask: (_ answer: @escaping @Sendable (SlotExtensionState) -> Void) -> Void
     ) async -> SlotExtensionState {
-        await withCheckedContinuation { continuation in
-            let first = OneShotContinuation(continuation)
-            let timeout = Task {
-                try await Task.sleep(for: limit)
-                first.resume(returning: .unknown("Safari did not answer in time."))
-            }
-            ask { state in
-                timeout.cancel()
-                first.resume(returning: state)
-            }
-        }
+        await firstAnswer(within: answerLimit, otherwise: .unknown("Safari did not answer in time."), ask)
     }
 
     public func allStates() async -> [ContentBlockerSlot: SlotExtensionState] {
@@ -184,7 +172,7 @@ public struct SafariServicesBlockerCoordinator: SafariBlockerCoordinating {
         #if os(macOS)
         // The SDK marks this completion handler as main-actor, but Safari calls it on a background XPC
         // queue, so a closure passed here traps in Swift 6. The async form resumes without that check.
-        return await Self.answer(within: Self.answerLimit) { answer in
+        return await Self.answer { answer in
             Task {
                 do {
                     let state = try await SFSafariExtensionManager.stateOfSafariExtension(withIdentifier: id)
@@ -197,7 +185,7 @@ public struct SafariServicesBlockerCoordinator: SafariBlockerCoordinating {
         #else
         #if compiler(>=6.2)
         if #available(iOS 26.2, visionOS 26.2, *) {
-            return await Self.answer(within: Self.answerLimit) { answer in
+            return await Self.answer { answer in
                 SFSafariExtensionManager.getStateOfExtension(withIdentifier: id) { @Sendable state, error in
                     answer(SlotExtensionState(isEnabled: state?.isEnabled, error: error))
                 }
@@ -254,22 +242,17 @@ public struct SafariServicesBlockerCoordinator: SafariBlockerCoordinating {
     /// Safari needs seconds for a large slot on an old iPhone, but when its helper hangs it never answers, and the update
     /// would never end. An answer after the limit is ignored, and the slot is loaded again the next time.
     private func reloadWithinLimit(_ slot: ContentBlockerSlot) async throws {
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
-            let first = OneShotContinuation(continuation)
-            let timeout = Task {
-                try await Task.sleep(for: reloadLimit)
-                first.resume(with: .failure(SafariDidNotAnswer()))
-            }
+        let silence = Result<Void, any Error>.failure(SafariDidNotAnswer())
+        try await firstAnswer(within: reloadLimit, otherwise: silence) { answer in
             Task {
                 do {
                     try await reloadInSafari(slot)
-                    first.resume(returning: ())
+                    answer(.success(()))
                 } catch {
-                    first.resume(with: .failure(error))
+                    answer(.failure(error))
                 }
-                timeout.cancel()
             }
-        }
+        }.get()
     }
 
     private struct SafariDidNotAnswer: LocalizedError {

@@ -4,11 +4,6 @@
 
 import AspisModel
 import Foundation
-#if canImport(Darwin)
-import Darwin
-#elseif canImport(Glibc)
-import Glibc
-#endif
 
 public enum AspisStoreError: Error, LocalizedError, Equatable, Sendable {
     case readFailed(String)
@@ -484,10 +479,7 @@ public actor AspisStore: AspisStoring {
             let address = sub.urlString.trimmingCharacters(in: .whitespacesAndNewlines)
             let id = sub.id.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !name.isEmpty,
-                  let url = URL(string: address),
-                  url.scheme?.lowercased() == "https",
-                  let host = url.host,
-                  !EphemeralHTTPSClient.isDisallowedHost(host),
+                  EphemeralHTTPSClient.publicURL(from: address) != nil,
                   !id.isEmpty, seenIDs.insert(id).inserted
             else { return nil }
             return CustomSubscription(

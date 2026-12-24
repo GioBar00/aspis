@@ -82,11 +82,8 @@ public enum DifferentialPatcher {
 
         guard !pathPart.isEmpty,
               let resolved = URL(string: pathPart, relativeTo: sourceURL)?.absoluteURL,
-              resolved.scheme?.lowercased() == "https",
-              let resolvedHost = resolved.host?.lowercased(),
-              let sourceHost = sourceURL.host?.lowercased(),
-              resolvedHost == sourceHost,
-              !EphemeralHTTPSClient.isDisallowedHost(resolvedHost)
+              EphemeralHTTPSClient.isPublic(resolved),
+              resolved.host?.lowercased() == sourceURL.host?.lowercased()
         else {
             return nil
         }

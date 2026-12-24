@@ -52,7 +52,7 @@ struct SettingsView: View {
                     // iOS does not always go to the page of the app that asks for it.
                     Text(.settingsLanguageWhereIos)
                 }
-                AdvancedModeSection(model: model, isPointedAt: navigation.pointsAtAdvancedMode)
+                AdvancedModeSection(model: model, isPointedAt: Bindable(navigation).pointsAtAdvancedMode)
                 if model.isAdvanced {
                     Section {
                         NavigationLink { page(.commonExtra) { WebExtensionSection(services: services) } } label: {
@@ -82,10 +82,7 @@ struct SettingsView: View {
             }
             .animation(.default, value: model.isAdvanced)
             .task {
-                guard navigation.pointsAtAdvancedMode else { return }
-                proxy.scrollTo(AdvancedModeSection.id, anchor: .center)
-                try? await Task.sleep(for: .seconds(2))
-                withAnimation(.easeOut(duration: 0.6)) { navigation.pointsAtAdvancedMode = false }
+                if navigation.pointsAtAdvancedMode { proxy.scrollTo(AdvancedModeSection.id, anchor: .center) }
             }
         }
         .navigationTitle(.tabSettings)

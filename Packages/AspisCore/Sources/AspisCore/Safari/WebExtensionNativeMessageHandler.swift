@@ -102,7 +102,7 @@ public actor WebExtensionNativeMessageHandler {
             return try await handleAddCustomRule(rawRule: field("rule"), hostname: field("hostname"))
 
         case "hiddenParts":
-            let parts = await store.loadConfiguration().hiddenParts(on: Self.normalizeDomain(field("hostname")))
+            let parts = await store.loadConfiguration().hiddenParts(on: DomainNormalizer.website(from: field("hostname")) ?? "")
             return ["ok": true, "parts": parts.map { ["rule": $0.rule, "selector": $0.selector] }]
 
         case "showHiddenPart":
@@ -291,7 +291,7 @@ public actor WebExtensionNativeMessageHandler {
     }
 
     private func handleToggleAllowlist(rawDomain: String) async throws -> [String: Any] {
-        let normalized = Self.normalizeDomain(rawDomain)
+        let normalized = DomainNormalizer.website(from: rawDomain) ?? ""
         guard !normalized.isEmpty else {
             return ["ok": false, "error": "Invalid domain."]
         }
@@ -346,7 +346,7 @@ public actor WebExtensionNativeMessageHandler {
         // - Forbid scriptlets from extension messages (never let picker/web context inject scriptlets)
         // - Enforce cosmetic-only + hostname scoping when `hostname` is supplied
         // - Always ban wildcards (`*`, `@@*`, `##*`), TLD-only blocks, bare HTML tags, invalid CSS
-        let host = Self.normalizeDomain(hostname)
+        let host = DomainNormalizer.website(from: hostname) ?? ""
         guard hostname.isEmpty || !host.isEmpty else {
             return ["ok": false, "error": "Invalid tab hostname."]
         }
@@ -376,7 +376,7 @@ public actor WebExtensionNativeMessageHandler {
     }
 
     private func handleShowHiddenPart(rule: String, hostname: String) async throws -> [String: Any] {
-        let host = Self.normalizeDomain(hostname)
+        let host = DomainNormalizer.website(from: hostname) ?? ""
         let part = try await store.mutateConfiguration { config -> HiddenPart? in
             let part = config.hiddenParts(on: host).first { $0.rule == rule }
             if let part { config.showAgain(part) }
@@ -409,7 +409,7 @@ public actor WebExtensionNativeMessageHandler {
             ]
         }
 
-        let normalizedHost = Self.normalizeDomain(hostname)
+        let normalizedHost = DomainNormalizer.website(from: hostname) ?? ""
         guard !normalizedHost.isEmpty else {
             return ["ok": false, "error": "Invalid hostname."]
         }
@@ -658,17 +658,6 @@ public actor WebExtensionNativeMessageHandler {
         _ = try await store.saveCompiledSlot(payload)
         try await store.mutateConfiguration { $0.compiledSlotHashes[.custom] = payload.sha256 }
         return [.custom]
-    }
-
-    private static func normalizeDomain(_ raw: String) -> String {
-        guard var cleaned = DomainNormalizer.normalizeDomain(raw, stripSchemeAndPath: true, allowIPv4: true) else {
-            return ""
-        }
-        if cleaned.hasPrefix("www.") {
-            let stripped = String(cleaned.dropFirst(4))
-            if stripped.contains(".") { cleaned = stripped }
-        }
-        return cleaned
     }
 }
 

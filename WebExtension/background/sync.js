@@ -72,9 +72,12 @@ function startSync(force, refreshScripts) {
   return run;
 }
 
+/// As in the app in light mode: white has to be readable on them.
+const THEME_COLORS = { teal: "#1D6F63", bronze: "#8A4F17", indigo: "#3F48BF", crimson: "#A02327" };
+
 /// The button in Safari has the colour of the theme, and is grey while blocking is off.
 function showThemeInButton({ theme, isBlockingOn } = {}) {
-  if (!["teal", "bronze", "indigo", "crimson"].includes(theme)) return;
+  if (!Object.hasOwn(THEME_COLORS, theme)) return;
   const name = isBlockingOn === false ? "icon" : theme;
   api.action?.setIcon?.({ path: { 48: `icons/${name}-48.png`, 96: `icons/${name}-96.png` } })?.catch?.(() => {});
 }
