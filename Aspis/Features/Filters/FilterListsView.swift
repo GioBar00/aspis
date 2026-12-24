@@ -45,7 +45,6 @@ struct FilterListsView: View {
                     NavigationLink(value: FilterPage.ownLists) { Label(.listsOwn, systemImage: "person").badge(model.ownLists.count) }
                 }
             }
-            .toolbar { addButton }
         } detail: { page in
             switch page {
             case .rules: CustomRulesView(services: services)
@@ -59,11 +58,8 @@ struct FilterListsView: View {
                     Section { ownRows }
                 }
                 .pageTitle(.listsOwn, isInline: true)
+                .toolbar { addButton }
             }
-        }
-        // To where the new list is.
-        .onChange(of: model.ownLists.count) { old, new in
-            if new > old { page = .ownLists }
         }
     }
     #else
