@@ -15,6 +15,7 @@ struct ProtectionStatus: View {
     /// How far the middle of the screen is from the middle of the page, if it is wider than high. A folding iPhone has its crease there.
     var middleOfScreen: Double?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.theme) private var theme
     #if os(iOS)
     @State private var hinge = HingeSwitch.Position()
     private var crease: Double? { hinge.canFold ? middleOfScreen : nil }
@@ -116,13 +117,22 @@ struct ProtectionStatus: View {
     }
 
     private var switchButton: some View {
-        let isOn = model.isBlockingOn
-        return Button { model.switchBlocking() } label: {
-            Label(isOn ? .blockingTurnOff : .blockingTurnOn, systemImage: "power")
+        Group {
+            if model.isBlockingOn {
+                Button { model.switchBlocking() } label: { Label(.blockingTurnOff, systemImage: "power").foregroundStyle(readableTint) }
+                    .accessibilityLabel(.menuBlockingOff)
+                    .secondaryButton()
+            } else {
+                Button { model.switchBlocking() } label: { Label(.blockingTurnOn, systemImage: "power").foregroundStyle(.onTheme) }
+                    .accessibilityLabel(.menuBlockingOn)
+                    .primaryButton()
+            }
         }
-        .accessibilityLabel(isOn ? .menuBlockingOff : .menuBlockingOn)
-        .buttonStyle(CapsuleButtonStyle(isFilled: !isOn, isCompact: isCompact))
+        .labelStyle(.titleAndIcon)
     }
+
+    /// The light of the shield lies behind the buttons, so their text needs a little more of its own to be easy to read.
+    private var readableTint: Color { theme.color.mix(with: .primary, by: 0.25) }
 
     private var updateButton: some View {
         let isUpdating = model.shield.isShowingUpdate, canCancel = isUpdating && model.canCancelUpdate
@@ -141,10 +151,12 @@ struct ProtectionStatus: View {
                         Image(systemName: "arrow.clockwise")
                     }
                 }
+                .foregroundStyle(model.isBlockingOn ? readableTint : .secondary)
             }
         }
         .accessibilityLabel(canCancel ? .updateCancel : isUpdating ? .updateRunning : .updateNow)
-        .buttonStyle(CapsuleButtonStyle(isCompact: isCompact))
+        .labelStyle(.titleAndIcon)
+        .secondaryButton()
         .disabled(!model.isBlockingOn) // It stays, so that the button beside it does not move away under the finger.
         .allowsHitTesting(!isUpdating || canCancel) // Not disabled, which would take the colour from the spinner.
         #if os(iOS)
@@ -206,33 +218,6 @@ private struct CaptionLayout: Layout {
             caption.place(at: CGPoint(x: bounds.midX, y: y), anchor: .top, proposal: proposal)
             y += caption.sizeThatFits(proposal).height
         }
-    }
-}
-
-/// A capsule that can change between filled and not without becoming another button, so quick taps all reach it.
-private struct CapsuleButtonStyle: ButtonStyle {
-    var isFilled = false
-    let isCompact: Bool
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.theme) private var theme
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .labelStyle(.titleAndIcon)
-            .fontWeight(.medium)
-            // The surface below has the same colour, so the text needs a little more of its own to be easy to read.
-            .foregroundStyle(isFilled ? AnyShapeStyle(.onTheme) : AnyShapeStyle(theme.color.mix(with: .primary, by: 0.2)))
-            .padding(.horizontal, isCompact ? Space.l : Space.xl)
-            #if os(iOS)
-            .frame(minHeight: 50)
-            #else
-            .frame(minHeight: isCompact ? 28 : 34)
-            #endif
-            .background(isFilled ? AnyShapeStyle(.tint) : AnyShapeStyle(.themedSurface), in: .capsule)
-            .contentShape(.capsule)
-            .opacity(isEnabled ? configuration.isPressed ? 0.6 : 1 : 0.4)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
-            .animation(.easeOut(duration: 0.2), value: isFilled)
     }
 }
 

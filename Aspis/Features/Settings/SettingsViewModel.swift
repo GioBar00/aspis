@@ -74,15 +74,6 @@ final class SettingsViewModel {
     }
 
     var hasSync: Bool { services.sync.isAvailable }
-    var syncsSettings: Bool { services.sync.status.isOn }
-
-    var updatesAutomatically: Bool { configuration.updatePolicy.backgroundRefreshEnabled }
-
-    /// How many add-ons are on.
-    var addOnsSummary: String {
-        let count = AddOn.included().count { configuration.addOns[$0] }
-        return count == 0 ? String(localized: .commonOff) : count.formatted()
-    }
 
     var version: String { isAdvanced ? Bundle.main.versionAndBuild : Bundle.main.version }
     let copyright = Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String

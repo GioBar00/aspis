@@ -5,11 +5,9 @@
 import AspisCore
 import SwiftUI
 
-/// The pages in the sidebar of the settings, on the Mac, on iPad and on an open iPhone Duo.
+/// The pages of the settings, the same on every device.
 enum SettingsPane: String, Identifiable {
     case general, addOns, backup, advanced
-    // In the list on iPhone, which has the rest of "General" and "Advanced" itself.
-    case updates, extra, ruleHelper, diagnostics
     // On the Mac in the Help menu.
     case help, news, privacy, credits
 
@@ -29,25 +27,12 @@ enum SettingsPane: String, Identifiable {
 
     var id: String { rawValue }
 
-    /// The page of the sidebar that has what this one shows on iPhone.
-    var inSidebar: SettingsPane {
-        switch self {
-        case .updates: .general
-        case .extra, .ruleHelper, .diagnostics: .advanced
-        default: self
-        }
-    }
-
     var title: LocalizedStringResource {
         switch self {
         case .general: .settingsGeneral
         case .addOns: .addOnsTitle
         case .backup: BuildFeature.included.contains(.iCloudSync) ? .backupPage : .backupTitle
         case .advanced: .advancedTitle
-        case .updates: .updateTitle
-        case .extra: .commonExtra
-        case .ruleHelper: .helperTitle
-        case .diagnostics: .aboutTitle
         case .help: .helpTitle
         case .news: .newsRow
         case .privacy: .privacyTitle
@@ -55,26 +40,20 @@ enum SettingsPane: String, Identifiable {
         }
     }
 
-    var image: Image {
+    var systemImage: String {
         switch self {
-        case .general: Image(systemName: "gearshape")
-        case .addOns: Image(systemName: "puzzlepiece")
-        case .backup: Image(systemName: BuildFeature.included.contains(.iCloudSync) ? "icloud" : "externaldrive")
-        case .advanced: Image(systemName: AdvancedModeSection.symbol)
-        case .updates: Image(systemName: "arrow.triangle.2.circlepath")
-        case .extra: .aspis
-        case .ruleHelper: Image(systemName: "wand.and.stars")
-        case .diagnostics: Image(systemName: "info.circle")
-        case .help: Image(systemName: "questionmark.circle")
-        case .news: Image(systemName: "sparkles")
-        case .privacy: Image(systemName: "hand.raised")
-        case .credits: Image(systemName: "heart")
+        case .general: "gearshape"
+        case .addOns: "puzzlepiece"
+        case .backup: BuildFeature.included.contains(.iCloudSync) ? "icloud" : "externaldrive"
+        case .advanced: AdvancedModeSection.symbol
+        case .help: "questionmark.circle"
+        case .news: "sparkles"
+        case .privacy: "hand.raised"
+        case .credits: "heart"
         }
     }
 
-    var label: some View {
-        Label { Text(title) } icon: { image }
-    }
+    var label: some View { Label(title, systemImage: systemImage) }
 }
 
 /// What a page of the settings shows.
@@ -98,16 +77,12 @@ struct SettingsPage: View {
                 if model.hasSync { SyncSections(services: services) }
                 BackupSection(services: services)
             case .advanced:
-                AdvancedModeSection(model: model, isPointedAt: Bindable(AppNavigation.shared).pointsAtAdvancedMode)
+                AdvancedModeSection(model: model)
                 if model.isAdvanced {
                     WebExtensionSection(services: services)
                     RuleHelperSettingsSections(services: services)
                     DiagnosticsSections(services: services)
                 }
-            case .updates: UpdatesSection(services: services)
-            case .extra: WebExtensionSection(services: services)
-            case .ruleHelper: RuleHelperSettingsSections(services: services)
-            case .diagnostics: DiagnosticsSections(services: services)
             default:
                 ThemeSection(model: model)
                 UpdatesSection(services: services)

@@ -17,7 +17,7 @@ struct DNSShieldView: View {
 
     var body: some View {
         Form {
-            CardSection {
+            Section {
                 DNSShieldSwitch(model: model)
             } footer: {
                 VStack(alignment: .leading, spacing: Space.s) {
@@ -42,15 +42,9 @@ struct DNSShieldView: View {
             }
 
             if let snapshot = model.snapshot {
-                Section {
-                    NumberTiles(numbers: [
-                        .init(title: .dnsActivityBlocked, value: String(localized: .commonSomeOf(snapshot.blockedQueries, snapshot.totalQueries))),
-                        .init(title: .dnsActivityServers, value: snapshot.activeDomainCount.formatted()),
-                    ])
-                } header: {
-                    TitleBelowCard(title: .dnsActivityTitle)
-                }
-                Section {
+                Section(.dnsActivityTitle) {
+                    LabeledContent(.dnsActivityBlocked) { Text(.commonSomeOf(snapshot.blockedQueries, snapshot.totalQueries)).monospacedDigit() }
+                    LabeledContent(.dnsActivityServers) { Text(snapshot.activeDomainCount, format: .number).monospacedDigit() }
                     NavigationLink { DNSLookupsView(services: services) } label: {
                         Label(.dnsLookupsTitle, systemImage: "clock").labelStyle(.themed)
                     }
@@ -80,7 +74,7 @@ struct DNSShieldView: View {
                     }
                 }
             } header: {
-                TitleBelowCard(title: .dnsSettings)
+                Text(.dnsSettings)
             }
             .labelStyle(.themed)
         }

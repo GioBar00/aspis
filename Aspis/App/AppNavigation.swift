@@ -34,10 +34,10 @@ final class AppNavigation {
     /// so it may only ever show a page and never change anything.
     func open(_ url: URL) {
         guard url == AspisLink.advancedMode else { return }
-        pointsAtAdvancedMode = true
         #if os(macOS)
         SettingsPane.current = .advanced
         #else
+        pointsAtAdvancedMode = true
         section = .settings
         #endif
         settingsRequests += 1

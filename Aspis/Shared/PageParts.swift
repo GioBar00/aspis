@@ -69,30 +69,6 @@ struct DetailRow<Value: View>: View {
     }
 }
 
-/// The two texts of a switch that is drawn as a card.
-struct TitleAndDetail<Label: View>: View {
-    let label: Label
-    var titleFont = Font.headline
-    var detailFont = Font.subheadline
-    var spacing: CGFloat = 2
-    let style: (_ isTitle: Bool) -> AnyShapeStyle
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: spacing) {
-            Group(subviews: label) { texts in
-                ForEach(texts) { text in
-                    let isTitle = text.id == texts.first?.id
-                    text
-                        .font(isTitle ? titleFont : detailFont)
-                        .foregroundStyle(style(isTitle))
-                }
-            }
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
 /// Something that is wrong, or worth knowing. Only the symbol has a colour, so that the text stays easy to read.
 /// The colours are fixed, because `.secondary` fades again in a footer, which is grey already.
 struct Notice: View {
@@ -128,71 +104,6 @@ struct Spinner: View {
             .foregroundStyle(.tint)
         #else
         ProgressView().controlSize(.small)
-        #endif
-    }
-}
-
-/// Large numbers with what they count below.
-struct NumberTiles: View {
-    struct Number: Identifiable {
-        let title: LocalizedStringResource
-        let value: String
-        var id: String { title.key }
-    }
-
-    let numbers: [Number]
-
-    var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: Space.m, alignment: .top)], spacing: Space.m) {
-            ForEach(numbers) { number in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: number.value)
-                        .font(.system(.title2, design: .rounded, weight: .semibold))
-                        .monospacedDigit()
-                        .contentTransition(.numericText())
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    Text(number.title)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(Space.m)
-                .card()
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .animation(.default, value: numbers.map(\.value))
-        .withoutBox()
-    }
-}
-
-/// A card in a form with nothing around it. The Mac draws a box around every row, but not around a header.
-struct CardSection<Card: View, Footer: View>: View {
-    @ViewBuilder let card: Card
-    @ViewBuilder let footer: Footer
-    #if os(macOS)
-    /// The Mac moves a header in by this much. Without it, the card is as wide as the groups.
-    private let inset: CGFloat = 10
-    #endif
-
-    var body: some View {
-        #if os(macOS)
-        Section {} header: {
-            VStack(alignment: .leading, spacing: Space.s) {
-                card
-                    .environment(\.isInForm, true)
-                    .padding(.horizontal, -inset)
-                footer
-                    .font(.footnote)
-                    .fontWeight(.regular)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, Space.l)
-        }
-        #else
-        Section { card.withoutBox() } footer: { footer }
         #endif
     }
 }
@@ -252,31 +163,32 @@ struct CenteredPage<Content: View, Buttons: View>: View {
     }
 }
 
-/// The title of the section below a `CardSection`. The Mac makes the title after a section without rows small.
-struct TitleBelowCard: View {
-    let title: LocalizedStringResource
-
-    var body: some View {
-        Text(title)
-            #if os(macOS)
-            .font(.headline)
-            .foregroundStyle(.primary)
-            #endif
-    }
-}
-
 extension View {
     /// For every page, instead of `navigationTitle`. On iOS, it also keeps the page's last lines at a distance from the tab bar.
     /// Here and not once for all: a navigation stack does not hand safe areas to its pages, and lists on iOS 18 put
     /// `contentMargins` above their last footer.
     /// - Parameter isInline: A small title on iOS, for pages that open from another page: a large one cuts off longer titles.
     func pageTitle(_ title: LocalizedStringResource, isInline: Bool = false) -> some View {
+        pageTitle(Text(title), isInline: isInline)
+    }
+
+    /// For a title from the package, which is translated already.
+    func pageTitle(_ title: Text, isInline: Bool = false) -> some View {
         navigationTitle(title)
             #if os(iOS)
             .navigationBarTitleDisplayMode(isInline ? .inline : .automatic)
             .safeAreaPadding(.bottom, Space.xxl)
             #endif
     }
+
+    #if os(iOS)
+    /// For a list of pages. In a sidebar, iOS would put a small title in the middle, or to the left when there are two buttons beside it.
+    func pageListTitle(_ title: LocalizedStringResource, isSidebar: Bool) -> some View {
+        navigationTitle(Text(title))
+            .toolbarTitleDisplayMode(isSidebar ? .inlineLarge : .automatic)
+            .safeAreaPadding(.bottom, Space.xxl)
+    }
+    #endif
 
     /// The title of a page that opens from another one in a tab. On the Mac, the tabs take the place of the window's title,
     /// so it goes next to the back button.

@@ -76,7 +76,10 @@ struct CustomRulesView: View {
             }
 
             Section(.rulesPreview) {
-                NumberTiles(numbers: numbers)
+                number(model.preview.nativeRules, .rulesSafari)
+                number(model.preview.scriptletRules, .rulesScriptlets)
+                number(model.preview.proceduralRules, .rulesProcedural)
+                if model.hasDNSShield { number(model.preview.dnsDomains, .rulesDns) }
             }
             Section {
                 NavigationLink {
@@ -100,15 +103,8 @@ struct CustomRulesView: View {
         .task(id: model.text) { await model.updatePreview() }
     }
 
-    private var numbers: [NumberTiles.Number] {
-        let preview = model.preview
-        var numbers: [NumberTiles.Number] = [
-            .init(title: .rulesSafari, value: preview.nativeRules.formatted()),
-            .init(title: .rulesScriptlets, value: preview.scriptletRules.formatted()),
-            .init(title: .rulesProcedural, value: preview.proceduralRules.formatted()),
-        ]
-        if model.hasDNSShield { numbers.append(.init(title: .rulesDns, value: preview.dnsDomains.formatted())) }
-        return numbers
+    private func number(_ number: Int, _ title: LocalizedStringResource) -> some View {
+        LabeledContent(title) { Text(number, format: .number).monospacedDigit() }
     }
 }
 

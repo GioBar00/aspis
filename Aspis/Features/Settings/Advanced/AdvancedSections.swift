@@ -5,7 +5,7 @@
 import AspisCore
 import SwiftUI
 
-// Pages on iPhone and iPad, one pane on the Mac.
+// All in the page "Advanced".
 
 struct WebExtensionSection: View {
     @State private var model: AdvancedSettingsViewModel
@@ -19,9 +19,7 @@ struct WebExtensionSection: View {
             Toggle(.extraTracking, isOn: $model[extra: \.enableTrackingParamStripping])
             Toggle(.extraBadge, isOn: $model[extra: \.showBadgeCounts])
         } header: {
-            #if os(macOS)
-            TitleBelowCard(title: .commonExtra)
-            #endif
+            Text(.commonExtra)
         } footer: {
             Text(.extraHelp)
         }
