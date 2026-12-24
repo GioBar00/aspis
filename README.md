@@ -24,10 +24,10 @@
 </p>
 
 <p align="center">
-  <img src=".github/images/iphone-2-switches.webp" alt="Five pests. Five switches. Ads, trackers, dangerous websites, cookie banners and pop-ups." width="24%">
-  <img src=".github/images/iphone-3-websites.webp" alt="Site acting up? One tap in Safari turns Aspis off for that website." width="24%">
-  <img src=".github/images/iphone-4-privacy.webp" alt="We know nothing about you. The app's page about privacy." width="24%">
-  <img src=".github/images/iphone-5-colors.webp" alt="Pick your shield. Four colours, with matching app icons." width="24%">
+  <img src=".github/images/iphone-2-switches.webp" alt="Five pests. Five switches. Ads, trackers, dangerous websites, cookie banners and pop-ups." width="23%">
+  <img src=".github/images/iphone-3-websites.webp" alt="Site acting up? One tap in Safari turns Aspis off for that website." width="23%">
+  <img src=".github/images/iphone-4-privacy.webp" alt="We know nothing about you. The app's page about privacy." width="23%">
+  <img src=".github/images/iphone-5-colors.webp" alt="Pick your shield. Four colours, with matching app icons." width="23%">
 </p>
 
 ## What it does
