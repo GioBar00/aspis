@@ -75,10 +75,13 @@ struct SettingsWindow: View {
             .focused($isSidebarFocused)
             .onMoveCommand(perform: move)
             .overlay(alignment: .bottom) {
-                VersionText(model: model)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .padding(Space.l)
+                VStack(spacing: Space.m) {
+                    GitHubLink()
+                    VersionText(model: model)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(Space.l)
             }
             .toolbar(removing: .sidebarToggle)
             .navigationSplitViewColumnWidth(Self.sidebarWidth) // Last: inside another modifier, macOS does not see it.

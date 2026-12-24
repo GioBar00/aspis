@@ -2,6 +2,10 @@
 
 What changed for people who use Aspis. Version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- **Aspis on GitHub**: GitHub's logo in the settings opens the page of the project.
+
 ## [1.2.0] - 2026-12-24
 
 - **The source code is public**, under the GPL as before. The name, the icons and the artwork are not included, and versions of Aspis may be in

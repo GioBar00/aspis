@@ -34,11 +34,15 @@ struct BuildFlavorTests {
         let root = (0..<5).reduce(URL(filePath: #filePath)) { url, _ in url.deletingLastPathComponent() }
         func text(_ path: String) throws -> String { try String(contentsOf: root.appending(path: path), encoding: .utf8) }
         let lines = try text("Config/\(build).xcconfig").split(separator: "\n").filter { $0.hasPrefix("ASPIS_FEATURES") }
-        #expect(lines.count == 1)
-        let names = try #require(lines.first?.split(separator: "=").last).split(separator: " ").map(String.init)
-        #expect(names.filter { BuildFeature(rawValue: $0) == nil } == [])
-        #expect(Set(names).count == names.count)
-        #expect(names.contains("dnsShield") == (build == "Personal"), "only the app target `Aspis` embeds its extension")
+        // The App Store build has a second line for the Mac.
+        let everywhere = "ASPIS_FEATURES = ", mac = "ASPIS_FEATURES[sdk=macosx*] = "
+        #expect(lines.count == (build == "Personal" ? 1 : 2) && lines.allSatisfy { $0.hasPrefix(everywhere) || $0.hasPrefix(mac) })
+        for line in lines {
+            let names = try #require(line.components(separatedBy: " = ").last).split(separator: " ").map(String.init)
+            #expect(names.filter { BuildFeature(rawValue: $0) == nil } == [])
+            #expect(Set(names).count == names.count)
+            #expect(names.contains("dnsShield") == (build == "Personal" || line.hasPrefix(mac)), "on the iPhone it is a VPN that filters")
+        }
         for plist in ["Aspis/Info.plist", "Extensions/WebExtension/Info.plist"] {
             #expect(try text(plist).contains("<key>AspisFeatures</key>\n\t<string>$(ASPIS_FEATURES)</string>"))
         }
@@ -63,7 +67,7 @@ struct BuildFlavorTests {
     @Test("Without the feature, the DNS Shield's coordinator does nothing")
     func dnsCoordinatorAppStoreGate() async {
         let coordinator = LiveDNSTunnelCoordinator(features: [])
-        #expect(await coordinator.status() == .unavailableInAppStoreBuild)
+        #expect(await coordinator.status() == .notInThisBuild)
         await #expect(throws: DNSTunnelError.self) {
             try await coordinator.start()
         }
