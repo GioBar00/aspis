@@ -5,7 +5,6 @@
 import AspisCore
 import AspisDNS
 import Foundation
-import Network
 import Observation
 
 /// The names that are always blocked or allowed, and those that only the network's own DNS server knows.

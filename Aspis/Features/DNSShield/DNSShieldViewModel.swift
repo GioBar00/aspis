@@ -5,7 +5,6 @@
 import AspisCore
 import AspisDNS
 import Foundation
-import Network
 import Observation
 
 /// The DNS Shield's switch with what is said around it, on the main page, in the menu bar panel and on its own page.

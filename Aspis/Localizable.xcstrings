@@ -10568,43 +10568,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scriptlets sind kleine Skripte gegen Werbung, die andere Regeln nicht erreichen, etwa in Videos. Alle gehören zu Aspis; Filterlisten können keine hinzufügen."
+            "value" : "Scriptlets sind kleine Skripte gegen Werbung, die Regeln nicht erreichen, etwa in Videos. Alle kommen mit Aspis."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scriptlets are small scripts that stop ads other rules cannot reach, as in videos. All come with Aspis; filter lists cannot add any."
+            "value" : "Scriptlets are small scripts for ads that rules cannot reach, as in videos. They all come with Aspis."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los scriptlets son pequeños scripts contra anuncios que otras reglas no alcanzan, como en los vídeos. Todos vienen con Aspis; las listas no pueden añadir ninguno."
+            "value" : "Los scriptlets son pequeños scripts para anuncios que las reglas no alcanzan, como en los vídeos. Todos vienen con Aspis."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les scriptlets sont de petits scripts contre les pubs que les autres règles n’atteignent pas, comme dans les vidéos. Tous sont fournis avec Aspis ; les listes ne peuvent pas en ajouter."
+            "value" : "Les scriptlets sont de petits scripts contre les pubs que les règles n’atteignent pas, comme dans les vidéos. Tous sont fournis avec Aspis."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gli scriptlet sono piccoli script contro gli annunci che le altre regole non raggiungono, come nei video. Fanno tutti parte di Aspis; le liste non possono aggiungerne."
+            "value" : "Gli scriptlet sono piccoli script contro la pubblicità che le regole non raggiungono, come nei video. Sono tutti inclusi in Aspis."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スクリプトレットは、動画内など、ほかのルールが届かない広告を止める小さなスクリプトです。すべてAspisに付属し、フィルタリストが追加することはできません。"
+            "value" : "スクリプトレットは、動画内など、ルールでは止められない広告を止める小さなスクリプトです。すべてAspisに付属しています。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scriptlets são pequenos scripts contra anúncios que outras regras não alcançam, como em vídeos. Todos vêm com o Aspis; as listas não podem adicionar nenhum."
+            "value" : "Scriptlets são pequenos scripts contra anúncios que as regras não alcançam, como em vídeos. Todos vêm com o Aspis."
           }
         }
       }
@@ -19966,43 +19966,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hält deine Geräte über deine eigene iCloud gleich. Jedes bekommt Änderungen, wenn Aspis dort geöffnet wird oder im Hintergrund aktualisiert."
+            "value" : "Hält deine Geräte über deine eigene iCloud gleich, sobald Aspis geöffnet wird oder aktualisiert."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keeps your devices the same through your own iCloud. Each one gets changes when Aspis opens there or updates in the background."
+            "value" : "Keeps your devices the same through your own iCloud, whenever Aspis opens or updates."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantiene iguales tus dispositivos con tu propio iCloud. Cada uno recibe los cambios cuando Aspis se abre en él o se actualiza en segundo plano."
+            "value" : "Mantiene iguales tus dispositivos con tu propio iCloud, cada vez que Aspis se abre o se actualiza."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garde vos appareils identiques via votre propre iCloud. Chacun reçoit les changements quand Aspis s’y ouvre ou se met à jour en arrière-plan."
+            "value" : "Garde vos appareils identiques via votre propre iCloud, dès qu’Aspis s’ouvre ou se met à jour."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantiene uguali i tuoi dispositivi tramite il tuo iCloud. Ognuno riceve le modifiche quando vi si apre Aspis o quando si aggiorna in background."
+            "value" : "Mantiene uguali i tuoi dispositivi tramite il tuo iCloud, ogni volta che Aspis si apre o si aggiorna."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自分のiCloudで、すべてのデバイスを同じ設定に保ちます。変更は、そのデバイスでAspisを開いたとき、またはバックグラウンドで更新したときに届きます。"
+            "value" : "自分のiCloudで、すべてのデバイスを同じ設定に保ちます。Aspisを開いたときや更新したときに同期します。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantém seus dispositivos iguais pelo seu próprio iCloud. Cada um recebe as mudanças quando o Aspis é aberto nele ou atualiza em segundo plano."
+            "value" : "Mantém seus dispositivos iguais pelo seu próprio iCloud, sempre que o Aspis abre ou atualiza."
           }
         }
       }
@@ -20671,43 +20671,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausierte Websites verraten etwas darüber, was du besuchst, daher entscheidest du. Auch deine Regeln können Websites nennen."
+            "value" : "Pausierte Websites verraten, was du besuchst. Deine eigenen Regeln werden immer synchronisiert und können auch Websites nennen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paused websites say something about what you visit, so this is up to you. Your own rules can also name websites."
+            "value" : "Paused websites show what you visit. Your own rules always sync and can name websites too."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los sitios en pausa dicen algo sobre lo que visitas, así que tú decides. Tus reglas también pueden nombrar sitios web."
+            "value" : "Los sitios en pausa revelan lo que visitas. Tus reglas propias se sincronizan siempre y también pueden nombrar sitios web."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les sites en pause disent quelque chose de ce que vous visitez : c’est donc à vous de choisir. Vos règles peuvent aussi nommer des sites."
+            "value" : "Les sites en pause révèlent ce que vous visitez. Vos propres règles sont toujours synchronisées et peuvent aussi nommer des sites."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I siti in pausa dicono qualcosa su ciò che visiti, quindi scegli tu. Anche le tue regole possono nominare siti web."
+            "value" : "I siti in pausa rivelano che cosa visiti. Le tue regole si sincronizzano sempre e possono contenere anche siti web."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一時停止中のWebサイトからは閲覧先の一部がわかるため、自分で選べます。自分のルールにもWebサイト名が含まれることがあります。"
+            "value" : "一時停止中のWebサイトから、閲覧先がわかります。自分のルールは常に同期され、Webサイト名を含むことがあります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os sites pausados dizem algo sobre o que você visita, então a escolha é sua. Suas regras também podem citar sites."
+            "value" : "Os sites pausados revelam o que você visita. Suas próprias regras sempre são sincronizadas e também podem citar sites."
           }
         }
       }

@@ -5,7 +5,6 @@
 import AspisCore
 import AspisDNS
 import Foundation
-import Network
 import Observation
 
 /// The names apps looked up last, with a button to decide otherwise about each.

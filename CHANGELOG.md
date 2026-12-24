@@ -10,6 +10,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - Fixed: the privacy page in the app says that Aspis: Extra sends something for each add-on that is on, not only for Skip Sponsors.
 - Fixed: the connections Aspis shows to Little Snitch name HaGeZi's list.
 - **Sync your settings with iCloud**, if you turn it on. Paused websites have a switch of their own, and earlier settings can be brought back.
+- **Reset all settings**, or only those of Advanced Mode. A short line below the switch says when changes from Advanced Mode still apply while it is off.
 - **A notification when protection stops**, if you turn it on: when Safari has switched off a part of Aspis. There are no others.
 - **Turn Aspis on and off** with Siri and in the Shortcuts app. **What Is New** is shown once after an update, and stays in the settings.
 - In Advanced Mode, **Use My Own Rules and Lists** shows quickly whether one of them breaks a website, technical details can be copied for a message
@@ -25,6 +26,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - Fixed: a change made during an update or while other rules were being prepared could get lost until Aspis was opened again.
 - Fixed: a tap on a tile that is partly on turns all of it on, not off.
 - Fixed: Aspis no longer calls every other VPN Tailscale.
+- Fixed: a rule or list you add counts at once, even if you had turned off your own rules.
+- The number on the button in Safari has the colour you chose for Aspis.
 
 ## [1.1.0] - 2026-12-23
 
