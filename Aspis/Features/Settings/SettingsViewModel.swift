@@ -75,7 +75,6 @@ final class SettingsViewModel {
 
     var hasSync: Bool { services.sync.isAvailable }
     var syncsSettings: Bool { services.sync.status.isOn }
-    var backupTitle: LocalizedStringResource { hasSync ? .backupPage : .backupTitle }
 
     var updatesAutomatically: Bool { configuration.updatePolicy.backgroundRefreshEnabled }
 

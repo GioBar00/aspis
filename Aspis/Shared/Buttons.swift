@@ -83,9 +83,22 @@ struct WebLink: View {
 
 /// The project's page, behind GitHub's logo. GitHub allows it for that, but only unchanged and in black or white, so not in the theme's colour.
 struct GitHubLink: View {
+    /// With the arrow of the other rows that leave Aspis.
+    var isRow = false
+
     var body: some View {
         Link(destination: URL(string: PublicLinks.repository)!) {
-            Label { Text(.helpGithub) } icon: { Image(.gitHub).resizable().scaledToFit().frame(width: Space.xl, height: Space.xl) }
+            Label {
+                HStack {
+                    Text(.helpGithub)
+                    if isRow {
+                        Spacer()
+                        Image(systemName: "arrow.up.forward").imageScale(.small).foregroundStyle(Color.secondary).accessibilityHidden(true)
+                    }
+                }
+            } icon: {
+                Image(.gitHub).resizable().scaledToFit().frame(width: Space.xl, height: Space.xl)
+            }
         }
         .foregroundStyle(Color.primary)
         .tint(.primary)

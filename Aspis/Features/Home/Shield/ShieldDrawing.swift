@@ -47,7 +47,7 @@ struct ShieldDrawing {
         drawBody()
         if frame.classic < 0.45 { drawLaurel(opacity: 1 - frame.classic * 2.2) }
         drawImpacts()
-        if depth > 0.02 { drawCenter() }
+        drawFadingCenter()
         if frame.signOpacity > 0.01 { drawSign() }
     }
 
@@ -146,19 +146,32 @@ struct ShieldDrawing {
         layer.fill(onFace(Self.laurel.tieShade), with: shading(ink, 0.24))
     }
 
-    /// A ring where something hit, on the curve of the face.
+    /// A ring where something hit, on the curve of the face. The rim cuts it off.
     private func drawImpacts() {
+        var context = context
+        context.clip(to: outline(ShieldArt.faceRadius, 0))
         for threat in threats where threat.age >= 0 && threat.age < 0.45 {
             let progress = threat.age / 0.45, size = 0.06 + 0.26 * (1 - pow(1 - progress, 3))
             let ring = (0..<40).map { step in
                 let angle = Double(step) / 40 * 2 * .pi
-                var p = threat.target + SIMD2(cos(angle), sin(angle)) * size
-                let distance = (p.x * p.x + p.y * p.y).squareRoot()
-                if distance > 0.86 { p *= 0.86 / distance }
-                return p
+                return threat.target + SIMD2(cos(angle), sin(angle)) * size
             }
             context.stroke(onFace([ring], lift: 0.02), with: .color(.white.opacity((1 - progress) * 0.85)),
                            lineWidth: radius * 0.05 * (1 - progress) + 0.5)
+        }
+    }
+
+    /// The centre shrinks when the classic shield comes. It also fades, or a last speck of it shows behind the tick.
+    private func drawFadingCenter() {
+        let opacity = depth * 2.5 - 0.75
+        if opacity >= 1 { return drawCenter() }
+        guard opacity > 0 else { return }
+        var faded = context
+        faded.opacity = opacity
+        faded.drawLayer { layer in
+            var drawing = self
+            drawing.context = layer
+            drawing.drawCenter()
         }
     }
 
@@ -230,9 +243,12 @@ struct ShieldDrawing {
     /// Strokes with round ends, laid over the curve of the centre.
     private func strokes(_ ends: [SIMD2<Double>], _ width: Double) -> Path {
         let bossSize = ShieldArt.bossRadius * depth
+        let first = ends[1] - ends[0], second = ends[3] - ends[2]
+        // The bar and the slash are one straight line. As two strokes, a small one is thicker where they meet.
+        let isStraight = ends[1] == ends[2] && abs(first.x * second.y - first.y * second.x) < 1e-9
         return Path { path in
-            for (start, end) in [(ends[0], ends[1]), (ends[2], ends[3])] {
-                let angle = atan2(end.y - start.y, end.x - start.x), steps = 12
+            for (start, end) in isStraight ? [(ends[0], ends[3])] : [(ends[0], ends[1]), (ends[2], ends[3])] {
+                let angle = atan2(end.y - start.y, end.x - start.x), steps = 24
                 var points: [SIMD2<Double>] = []
                 for (from, to, turn) in [(start, end, -Double.pi / 2), (end, start, Double.pi / 2)] {
                     let across = SIMD2(cos(angle + turn), sin(angle + turn)) * width

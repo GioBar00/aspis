@@ -27,7 +27,7 @@ struct HomeView: View {
         GeometryReader { page in
             ScrollView {
                 VStack(spacing: Space.xxl) {
-                    ProtectionStatus(model: protection, shieldRadius: shieldRadius(on: page.size))
+                    ProtectionStatus(model: protection, shieldRadius: shieldRadius(on: page.size), middleOfScreen: middleOfScreen(from: page))
                     if !model.switchesGoneOff.isEmpty {
                         GoneOffSection(model: model)
                     } else if model.needsSetup {
@@ -81,6 +81,11 @@ struct HomeView: View {
     /// With very large text, the words need the room.
     private func shieldRadius(on page: CGSize) -> Double {
         typeSize.isAccessibilitySize ? ShieldView.smallRadius : ShieldView.radius(on: page)
+    }
+
+    /// The crease of an iPhone Duo is in the middle of its screen. Upright, it lies across the page instead.
+    private func middleOfScreen(from page: GeometryProxy) -> Double? {
+        page.size.width > page.size.height ? (page.safeAreaInsets.trailing - page.safeAreaInsets.leading) / 2 : nil
     }
 
     private func showShield() {

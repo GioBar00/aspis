@@ -176,7 +176,9 @@ struct RuleJobsTests {
         let jobs = try await makeJobs(lists: ["one"], server: Server(gate: gate), safari: safari)
         async let update = jobs.update(.everyList)
         try await wait { await gate.arrivals == 1 }
-        #expect(jobs.download == .init(finishedLists: 0, listCount: 1))
+        // The count comes a moment after the request, and on a busy machine the download already counts as long.
+        try await wait { jobs.download?.listCount == 1 }
+        #expect(jobs.download?.finishedLists == 0)
 
         try await block("mine.example")
         #expect(await jobs.build().error == nil)

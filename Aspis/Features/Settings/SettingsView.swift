@@ -20,11 +20,14 @@ struct VersionText: View {
 }
 
 #if os(iOS)
-/// On the Mac, `SettingsWindow` shows the same sections.
+/// The settings on iPhone and iPad. On the Mac, `SettingsWindow` shows the same pages.
 struct SettingsView: View {
     let services: AppServices
     let navigation: AppNavigation
     @State private var model: SettingsViewModel
+    @State private var pane: SettingsPane?
+    @State private var column = NavigationSplitViewColumn.sidebar
+    @Environment(\.horizontalSizeClass) private var width
 
     init(services: AppServices, navigation: AppNavigation) {
         self.services = services
@@ -32,31 +35,47 @@ struct SettingsView: View {
         _model = State(initialValue: SettingsViewModel(services))
     }
 
+    private var hasColumns: Bool { width == .regular }
+
+    /// On iPad and an open iPhone Duo as in the system's settings: pages on the left, switches on the right. iPhone has one list with the
+    /// most used switches in it, and the split view becomes that list by itself.
     var body: some View {
+        NavigationSplitView(preferredCompactColumn: $column) {
+            Group {
+                if hasColumns { sidebar } else { list }
+            }
+            .pageTitle(.tabSettings)
+        } detail: {
+            NavigationStack {
+                SettingsPage(pane: pane ?? .general, model: model, services: services)
+            }
+            .id(pane)
+        }
+        .ignoresSafeArea(.container, edges: .top) // In a tab, the columns would end below the status bar.
+        .onChange(of: hasColumns, initial: true) {
+            guard hasColumns else { return }
+            pane = navigation.pointsAtAdvancedMode ? .advanced : (pane ?? .general).inSidebar
+        }
+    }
+
+    private var sidebar: some View {
+        List(selection: $pane) {
+            ForEach(SettingsPane.main(hasAddOns: model.hasAddOns)) { page in
+                NavigationLink(value: page) { page.label }
+            }
+            HelpSection()
+            version
+        }
+    }
+
+    private var list: some View {
         ScrollViewReader { proxy in
-            Form {
+            List(selection: $pane) {
                 ThemeSection(model: model)
                 Section {
-                    if model.hasAddOns {
-                        NavigationLink { AddOnsView(services: services) } label: {
-                            LabeledContent { Text(verbatim: model.addOnsSummary) } label: { Label(.addOnsTitle, systemImage: "puzzlepiece") }
-                        }
-                    }
-                    NavigationLink { page(.updateTitle) { UpdatesSection(services: services) } } label: {
-                        LabeledContent {
-                            Text(model.updatesAutomatically ? .settingsAutomatic : .commonOff)
-                        } label: { Label(.updateTitle, systemImage: "arrow.triangle.2.circlepath") }
-                    }
-                    NavigationLink {
-                        page(model.backupTitle) {
-                            if model.hasSync { SyncSections(services: services) }
-                            BackupSection(services: services)
-                        }
-                    } label: {
-                        LabeledContent {
-                            if model.hasSync { Text(model.syncsSettings ? .commonOn : .commonOff) }
-                        } label: { Label(model.backupTitle, systemImage: model.hasSync ? "icloud" : "externaldrive") }
-                    }
+                    if model.hasAddOns { row(.addOns, value: Text(verbatim: model.addOnsSummary)) }
+                    row(.updates, value: Text(model.updatesAutomatically ? .settingsAutomatic : .commonOff))
+                    row(.backup, value: model.hasSync ? Text(model.syncsSettings ? .commonOn : .commonOff) : nil)
                     Toggle(isOn: $model.tellsWhenProtectionStops) { Label(.noticeToggle, systemImage: "bell") }
                     LanguageRow(language: model.language)
                 } header: {
@@ -68,38 +87,34 @@ struct SettingsView: View {
                 AdvancedModeSection(model: model, isPointedAt: Bindable(navigation).pointsAtAdvancedMode)
                 if model.isAdvanced {
                     Section {
-                        NavigationLink { page(.commonExtra) { WebExtensionSection(services: services) } } label: {
-                            Label { Text(.commonExtra) } icon: { Image.aspis }
-                        }
-                        NavigationLink { page(.helperTitle) { RuleHelperSettingsSections(services: services) } } label: {
-                            Label(.helperTitle, systemImage: "wand.and.stars")
-                        }
-                        NavigationLink { page(.aboutTitle) { DiagnosticsSections(services: services) } } label: {
-                            Label(.aboutTitle, systemImage: "info.circle")
-                        }
+                        row(.extra)
+                        row(.ruleHelper)
+                        row(.diagnostics)
                     } header: {
                         Text(.advancedTitle)
                     }
                 }
-                HelpSection(features: services.features)
-                Section {} footer: {
-                    VersionText(model: model).frame(maxWidth: .infinity)
-                }
+                HelpSection()
+                version
             }
+            .listStyle(.insetGrouped)
             .animation(.default, value: model.isAdvanced)
             .task {
                 if navigation.pointsAtAdvancedMode { proxy.scrollTo(AdvancedModeSection.id, anchor: .center) }
             }
         }
-        .pageTitle(.tabSettings)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) { GitHubLink().labelStyle(.iconOnly) }
+    }
+
+    private func row(_ page: SettingsPane, value: Text? = nil) -> some View {
+        NavigationLink(value: page) {
+            LabeledContent { value } label: { page.label }
         }
     }
 
-    private func page(_ title: LocalizedStringResource, @ViewBuilder content: () -> some View) -> some View {
-        Form(content: content)
-            .pageTitle(title, isInline: true)
+    private var version: some View {
+        Section {} footer: {
+            VersionText(model: model).frame(maxWidth: .infinity)
+        }
     }
 }
 #endif

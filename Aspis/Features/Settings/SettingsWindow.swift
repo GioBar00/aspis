@@ -6,38 +6,6 @@
 import AspisCore
 import SwiftUI
 
-/// The pages in the sidebar of the settings window. The window opens with the one used last.
-enum SettingsPane: String, Identifiable {
-    case general, addOns, backup, advanced
-
-    static let key = "aspis.settingsPane"
-
-    static var current: SettingsPane {
-        get { UserDefaults.standard.string(forKey: key).flatMap(SettingsPane.init) ?? .general }
-        set { UserDefaults.standard.set(newValue.rawValue, forKey: key) }
-    }
-
-    var id: String { rawValue }
-
-    var title: LocalizedStringResource {
-        switch self {
-        case .general: .settingsGeneral
-        case .addOns: .addOnsTitle
-        case .backup: BuildFeature.included.contains(.iCloudSync) ? .backupPage : .backupTitle
-        case .advanced: .advancedTitle
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .general: "gearshape"
-        case .addOns: "puzzlepiece"
-        case .backup: BuildFeature.included.contains(.iCloudSync) ? "icloud" : "externaldrive"
-        case .advanced: AdvancedModeSection.symbol
-        }
-    }
-}
-
 /// The Mac's settings (⌘,), with a sidebar like System Settings. Not with panes in the toolbar: a page that opens from
 /// another needs the system's back button there, and that moved the panes' buttons, so macOS 27 opened the wrong pane.
 struct SettingsWindow: View {
@@ -57,7 +25,7 @@ struct SettingsWindow: View {
     }
 
     private var panes: [SettingsPane] {
-        !model.hasAddOns ? [.general, .backup, .advanced] : [.general, .addOns, .backup, .advanced]
+        SettingsPane.main(hasAddOns: model.hasAddOns)
     }
 
     var body: some View {
@@ -113,31 +81,8 @@ struct SettingsWindow: View {
         if #available(macOS 26, *) { nothing.sharedBackgroundVisibility(.hidden) } else { nothing }
     }
 
-    @ViewBuilder private var page: some View {
-        if pane == .addOns, model.hasAddOns {
-            AddOnsView(services: services)
-        } else {
-            Form {
-                switch pane {
-                case .general, .addOns:
-                    ThemeSection(model: model)
-                    UpdatesSection(services: services)
-                    Section { Toggle(.noticeToggle, isOn: $model.tellsWhenProtectionStops) }
-                    Section { LanguageRow(language: model.language) } footer: { Text(.settingsLanguageWhereMac) }
-                case .backup:
-                    if model.hasSync { SyncSections(services: services) }
-                    BackupSection(services: services)
-                case .advanced:
-                    AdvancedModeSection(model: model, isPointedAt: Bindable(AppNavigation.shared).pointsAtAdvancedMode)
-                    if model.isAdvanced {
-                        WebExtensionSection(services: services)
-                        RuleHelperSettingsSections(services: services)
-                        DiagnosticsSections(services: services)
-                    }
-                }
-            }
-            .navigationTitle(pane.title)
-        }
+    private var page: some View {
+        SettingsPage(pane: pane, model: model, services: services)
     }
 }
 
@@ -148,7 +93,7 @@ private struct SidebarRow: View {
 
     var body: some View {
         Button(action: choose) {
-            Label(pane.title, systemImage: pane.systemImage)
+            pane.label
                 .labelStyle(.themed)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Space.s)
@@ -175,8 +120,9 @@ struct HelpWindow: View {
 
     var body: some View {
         NavigationStack {
-            Form { HelpSection(features: features) }
+            Form { HelpSection() }
                 .navigationTitle(.helpWindow)
+                .navigationDestination(for: SettingsPane.self) { HelpPage(pane: $0, features: features) }
         }
     }
 }

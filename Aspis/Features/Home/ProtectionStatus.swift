@@ -12,9 +12,14 @@ struct ProtectionStatus: View {
     /// For the menu bar panel.
     var isCompact = false
     var shieldRadius = ShieldView.smallRadius
+    /// How far the middle of the screen is from the middle of the page, if it is wider than high. A folding iPhone has its crease there.
+    var middleOfScreen: Double?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     #if os(iOS)
     @State private var hinge = HingeSwitch.Position()
+    private var crease: Double? { hinge.canFold ? middleOfScreen : nil }
+    #else
+    private let crease: Double? = nil
     #endif
 
     var body: some View {
@@ -65,7 +70,15 @@ struct ProtectionStatus: View {
             }
             VStack(spacing: Space.s) {
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: Space.m) { buttons }.fixedSize(horizontal: true, vertical: false)
+                    if crease != nil, model.canSwitchBlocking {
+                        // One on each side of the crease, whatever their widths.
+                        HStack(alignment: .top, spacing: Space.m) {
+                            switchButton.frame(maxWidth: .infinity, alignment: .trailing)
+                            updateColumn.frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    } else {
+                        HStack(alignment: .top, spacing: Space.m) { buttons }.fixedSize(horizontal: true, vertical: false)
+                    }
                     VStack(spacing: Space.m) { buttons }
                 }
                 updateProblem
@@ -82,6 +95,8 @@ struct ProtectionStatus: View {
         .onChange(of: model.isWorkingOnRules) { model.followWork(reduceMotion: reduceMotion) }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
+        // The bar at the side of an open iPhone Duo moves the page away from the crease. The shield folds with the phone, so it lies on it.
+        .offset(x: crease ?? 0)
         // Short, because two texts lie over each other meanwhile.
         .animation(.easeOut(duration: 0.18), value: model.state)
         .animation(.easeOut(duration: 0.18), value: model.isOff)
@@ -90,6 +105,10 @@ struct ProtectionStatus: View {
 
     @ViewBuilder private var buttons: some View {
         if model.canSwitchBlocking { switchButton }
+        updateColumn
+    }
+
+    private var updateColumn: some View {
         CaptionLayout {
             updateButton
             if model.slowDownload == nil { lastUpdated }
