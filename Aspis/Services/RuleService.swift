@@ -134,7 +134,11 @@ final class RuleService {
         if isAskedFor { settings.messages[.status] = nil }
         if update.isCancelled, problem == nil { return .cancelled }
         guard update.isComplete, problem == nil else {
-            if problem == nil, isAskedFor { settings.messages[.status] = String(localized: .updateFailedLists(update.failedLists)) }
+            if problem == nil, isAskedFor {
+                // Only Advanced Mode knows filter lists.
+                let isAdvanced = settings.configuration.interfaceSettings.isAdvanced
+                settings.messages[.status] = String(localized: isAdvanced ? .updateFailedLists(update.failedLists) : .updateFailedRules)
+            }
             return .failed(problem: problem)
         }
         lastUpdateFailed = false

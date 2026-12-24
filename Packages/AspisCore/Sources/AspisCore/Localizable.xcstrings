@@ -1229,43 +1229,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erlaube Aspis unter Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen und schalte den DNS-Schutz dann wieder ein."
+            "value" : "Erlaube Aspis unter Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen und schalte das Blockieren in anderen Apps dann wieder ein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow Aspis in System Settings → General → Login Items & Extensions, then turn the DNS Shield on again."
+            "value" : "Allow Aspis in System Settings → General → Login Items & Extensions, then turn on blocking in other apps again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite Aspis en Ajustes del Sistema → General → Ítems de inicio y extensiones y vuelve a activar el Escudo DNS."
+            "value" : "Permite Aspis en Ajustes del Sistema → General → Ítems de inicio y extensiones y vuelve a activar el bloqueo en otras apps."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autorisez Aspis dans Réglages Système → Général → Ouverture et extensions, puis réactivez le Bouclier DNS."
+            "value" : "Autorisez Aspis dans Réglages Système → Général → Ouverture et extensions, puis réactivez le blocage dans les autres apps."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consenti Aspis in Impostazioni di Sistema → Generali → Elementi login ed estensioni, poi riattiva lo Scudo DNS."
+            "value" : "Consenti Aspis in Impostazioni di Sistema → Generali → Elementi login ed estensioni, poi riattiva il blocco nelle altre app."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "システム設定 → 一般 → ログイン項目と機能拡張でAspisを許可し、もう一度DNSシールドをオンにしてください。"
+            "value" : "システム設定 → 一般 → ログイン項目と機能拡張でAspisを許可し、もう一度ほかのアプリでのブロックをオンにしてください。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permita o Aspis em Ajustes do Sistema → Geral → Itens de Início de Sessão e Extensões e ative o Escudo DNS de novo."
+            "value" : "Permita o Aspis em Ajustes do Sistema → Geral → Itens de Início de Sessão e Extensões e ative de novo o bloqueio em outros apps."
           }
         }
       }
@@ -1276,43 +1276,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Version von Aspis enthält den DNS-Schutz nicht."
+            "value" : "Diese Version von Aspis kann Werbung in anderen Apps nicht blockieren."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This version of Aspis does not include the DNS Shield."
+            "value" : "This version of Aspis cannot block ads in other apps."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versión de Aspis no incluye el Escudo DNS."
+            "value" : "Esta versión de Aspis no puede bloquear anuncios en otras apps."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette version d’Aspis ne comprend pas le Bouclier DNS."
+            "value" : "Cette version d’Aspis ne peut pas bloquer les pubs dans les autres apps."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questa versione di Aspis non include lo Scudo DNS."
+            "value" : "Questa versione di Aspis non può bloccare la pubblicità nelle altre app."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このバージョンのAspisにはDNSシールドが含まれていません。"
+            "value" : "このバージョンのAspisでは、ほかのアプリの広告をブロックできません。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versão do Aspis não inclui o Escudo DNS."
+            "value" : "Esta versão do Aspis não pode bloquear anúncios em outros apps."
           }
         }
       }
@@ -1323,43 +1323,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starte deinen Mac neu, um die Aktualisierung des DNS-Schutzes abzuschließen."
+            "value" : "Starte deinen Mac neu, um die Aktualisierung für das Blockieren in anderen Apps abzuschließen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restart your Mac to finish updating the DNS Shield."
+            "value" : "Restart your Mac to finish updating the blocking in other apps."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reinicia tu Mac para terminar de actualizar el Escudo DNS."
+            "value" : "Reinicia tu Mac para terminar de actualizar el bloqueo en otras apps."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Redémarrez votre Mac pour terminer la mise à jour du Bouclier DNS."
+            "value" : "Redémarrez votre Mac pour terminer la mise à jour du blocage dans les autres apps."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riavvia il Mac per completare l'aggiornamento dello Scudo DNS."
+            "value" : "Riavvia il Mac per completare l'aggiornamento del blocco nelle altre app."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DNSシールドのアップデートを完了するには、Macを再起動してください。"
+            "value" : "ほかのアプリでのブロックのアップデートを完了するには、Macを再起動してください。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reinicie seu Mac para concluir a atualização do Escudo DNS."
+            "value" : "Reinicie seu Mac para concluir a atualização do bloqueio em outros apps."
           }
         }
       }
@@ -1370,43 +1370,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der DNS-Schutz ist an, hat seine Regeln aber nicht geladen und blockiert deshalb noch nichts. Schalte ihn aus und wieder ein."
+            "value" : "Das Blockieren in anderen Apps ist an, hat seine Regeln aber nicht geladen und blockiert deshalb noch nichts. Schalte es aus und wieder ein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The DNS Shield is on but did not load its rules, so it blocks nothing yet. Turn it off and on again."
+            "value" : "Blocking in other apps is on but did not load its rules, so it blocks nothing yet. Turn it off and on again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Escudo DNS está activado pero no ha cargado sus reglas, así que todavía no bloquea nada. Desactívalo y vuelve a activarlo."
+            "value" : "El bloqueo en otras apps está activado pero no ha cargado sus reglas, así que todavía no bloquea nada. Desactívalo y vuelve a activarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le Bouclier DNS est activé mais n’a pas chargé ses règles, il ne bloque donc encore rien. Désactivez-le puis réactivez-le."
+            "value" : "Le blocage dans les autres apps est activé mais n’a pas chargé ses règles, il ne bloque donc encore rien. Désactivez-le puis réactivez-le."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo scudo DNS è attivo ma non ha caricato le regole, quindi non blocca ancora nulla. Disattivalo e riattivalo."
+            "value" : "Il blocco nelle altre app è attivo ma non ha caricato le regole, quindi non blocca ancora nulla. Disattivalo e riattivalo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DNSシールドはオンですが、ルールを読み込めなかったため、まだ何もブロックしていません。一度オフにして、もう一度オンにしてください。"
+            "value" : "ほかのアプリでのブロックはオンですが、ルールを読み込めなかったため、まだ何もブロックしていません。一度オフにして、もう一度オンにしてください。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Escudo DNS está ativado, mas não carregou as regras, então ainda não bloqueia nada. Desative-o e ative-o de novo."
+            "value" : "O bloqueio em outros apps está ativado, mas não carregou as regras, então ainda não bloqueia nada. Desative-o e ative-o de novo."
           }
         }
       }
@@ -1417,43 +1417,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der DNS-Schutz konnte nicht starten: %@"
+            "value" : "Das Blockieren in anderen Apps konnte nicht starten: %@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The DNS Shield could not start: %@"
+            "value" : "Blocking in other apps could not start: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se ha podido iniciar el Escudo DNS: %@"
+            "value" : "No se ha podido iniciar el bloqueo en otras apps: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le Bouclier DNS n’a pas pu démarrer : %@"
+            "value" : "Le blocage dans les autres apps n’a pas pu démarrer : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile avviare lo Scudo DNS: %@"
+            "value" : "Impossibile avviare il blocco nelle altre app: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DNSシールドを開始できませんでした：%@"
+            "value" : "ほかのアプリでのブロックを開始できませんでした：%@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível iniciar o Escudo DNS: %@"
+            "value" : "Não foi possível iniciar o bloqueio em outros apps: %@"
           }
         }
       }
@@ -1464,43 +1464,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der DNS-Schutz funktioniert auf diesem Gerät nicht."
+            "value" : "Das Blockieren in anderen Apps funktioniert auf diesem Gerät nicht."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The DNS Shield does not work on this device."
+            "value" : "Blocking in other apps does not work on this device."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Escudo DNS no funciona en este dispositivo."
+            "value" : "El bloqueo en otras apps no funciona en este dispositivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le Bouclier DNS ne fonctionne pas sur cet appareil."
+            "value" : "Le blocage dans les autres apps ne fonctionne pas sur cet appareil."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo Scudo DNS non funziona su questo dispositivo."
+            "value" : "Il blocco nelle altre app non funziona su questo dispositivo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DNSシールドはこのデバイスでは動きません。"
+            "value" : "ほかのアプリでのブロックは、このデバイスでは動きません。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Escudo DNS não funciona neste dispositivo."
+            "value" : "O bloqueio em outros apps não funciona neste dispositivo."
           }
         }
       }
@@ -1605,43 +1605,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An, filtert nicht"
+            "value" : "An, funktioniert aber nicht"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On, Not Filtering"
+            "value" : "On, but Not Working"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activado, no filtra"
+            "value" : "Activado, pero no funciona"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activé, ne filtre pas"
+            "value" : "Activé, mais ne fonctionne pas"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attivo, ma non filtra"
+            "value" : "Attivo, ma non funziona"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "オンですがフィルタなし"
+            "value" : "オンですが動いていません"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ativado, não filtra"
+            "value" : "Ativado, mas não funciona"
           }
         }
       }
@@ -1699,43 +1699,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur in der persönlichen Ausgabe"
+            "value" : "Nicht in dieser Version"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personal Build Only"
+            "value" : "Not in This Version"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo en la edición personal"
+            "value" : "No está en esta versión"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Édition personnelle uniquement"
+            "value" : "Absent de cette version"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo versione Personal"
+            "value" : "Non in questa versione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "個人用エディションのみ"
+            "value" : "このバージョンにはありません"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Só na edição pessoal"
+            "value" : "Não está nesta versão"
           }
         }
       }

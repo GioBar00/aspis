@@ -55,14 +55,14 @@ public enum DNSTunnelStatus: Equatable, Sendable {
     public var label: String {
         switch self {
         case .connected: String(localized: "dns.status.active", defaultValue: "Active", bundle: .module)
-        case .notFiltering: String(localized: "dns.status.not_filtering", defaultValue: "On, Not Filtering", bundle: .module)
+        case .notFiltering: String(localized: "dns.status.not_filtering", defaultValue: "On, but Not Working", bundle: .module)
         case .connecting: String(localized: "dns.status.starting", defaultValue: "Starting…", bundle: .module)
         case .disconnecting: String(localized: "dns.status.stopping", defaultValue: "Stopping…", bundle: .module)
         case .reasserting: String(localized: "dns.status.reconnecting", defaultValue: "Reconnecting…", bundle: .module)
         case .awaitingSystemApproval: String(localized: "dns.status.needs_approval", defaultValue: "Approval Needed", bundle: .module)
         case .disconnected: String(localized: "dns.status.stopped", defaultValue: "Stopped", bundle: .module)
         case .notConfigured: String(localized: "dns.status.not_set_up", defaultValue: "Not Set Up", bundle: .module)
-        case .unavailableInAppStoreBuild: String(localized: "dns.status.personal_only", defaultValue: "Personal Build Only", bundle: .module)
+        case .unavailableInAppStoreBuild: String(localized: "dns.status.personal_only", defaultValue: "Not in This Version", bundle: .module)
         case .invalid: String(localized: "dns.status.unavailable", defaultValue: "Unavailable", bundle: .module)
         }
     }
@@ -129,17 +129,17 @@ public enum DNSTunnelError: Error, LocalizedError, Equatable, Sendable {
     public var errorDescription: String? {
         switch self {
         case .unavailableInAppStoreBuild:
-            String(localized: "dns.error.not_included", defaultValue: "This version of Aspis does not include the DNS Shield.", bundle: .module)
+            String(localized: "dns.error.not_included", defaultValue: "This version of Aspis cannot block ads in other apps.", bundle: .module)
         case .missingNetworkExtensionFramework:
-            String(localized: "dns.error.unsupported", defaultValue: "The DNS Shield does not work on this device.", bundle: .module)
+            String(localized: "dns.error.unsupported", defaultValue: "Blocking in other apps does not work on this device.", bundle: .module)
         case .awaitingSystemApproval:
-            String(localized: "dns.error.needs_approval", defaultValue: "Allow Aspis in System Settings → General → Login Items & Extensions, then turn the DNS Shield on again.", bundle: .module)
+            String(localized: "dns.error.needs_approval", defaultValue: "Allow Aspis in System Settings → General → Login Items & Extensions, then turn on blocking in other apps again.", bundle: .module)
         case .rebootRequired:
-            String(localized: "dns.error.restart", defaultValue: "Restart your Mac to finish updating the DNS Shield.", bundle: .module)
+            String(localized: "dns.error.restart", defaultValue: "Restart your Mac to finish updating the blocking in other apps.", bundle: .module)
         case .startedWithoutRules:
-            String(localized: "dns.error.rules_not_loaded", defaultValue: "The DNS Shield is on but did not load its rules, so it blocks nothing yet. Turn it off and on again.", bundle: .module)
+            String(localized: "dns.error.rules_not_loaded", defaultValue: "Blocking in other apps is on but did not load its rules, so it blocks nothing yet. Turn it off and on again.", bundle: .module)
         case .startFailed(let detail):
-            String(localized: "dns.error.start_failed", defaultValue: "The DNS Shield could not start: \(detail)", bundle: .module)
+            String(localized: "dns.error.start_failed", defaultValue: "Blocking in other apps could not start: \(detail)", bundle: .module)
         }
     }
 }
