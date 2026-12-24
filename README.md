@@ -17,7 +17,10 @@ The app lists every connection it makes under Settings → Privacy.
 
 ## Status
 
-Version 1.2.0, a hobby project. It is not in the App Store, and there are no finished downloads yet: build it yourself.
+Version 1.2.0, a hobby project. It is not in the App Store.
+
+- **Mac**: the image under [Releases](https://github.com/GioBar00/aspis/releases/latest) is signed and notarised. Drag Aspis into Applications and open it.
+- **iPhone and iPad**: the file there is not signed, so it does not install as it is. Build Aspis with your own team, as below.
 
 ## Build it
 
