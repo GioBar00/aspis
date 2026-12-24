@@ -79,7 +79,7 @@ struct SettingsSyncTests {
             $0.isBlockingOn = false
             $0.dnsShieldSettings.isEnabled = true
             $0.dnsShieldSettings.networkDNSDomains = ["home.example"]
-            $0.dnsShieldSettings.upstreamPreset = .cloudflareDoH
+            $0.dnsShieldSettings.upstreamPreset = .quad9DoH
             $0.interfaceSettings.isAdvanced = true
             $0.updatePolicy.lastSuccessfulSyncAt = .now
         }
@@ -88,7 +88,7 @@ struct SettingsSyncTests {
         let settings = await b.settings
         #expect(settings.isBlockingOn && !settings.dnsShieldSettings.isEnabled && !settings.interfaceSettings.isAdvanced)
         #expect(settings.dnsShieldSettings.networkDNSDomains.isEmpty && settings.updatePolicy.lastSuccessfulSyncAt == nil)
-        #expect(settings.dnsShieldSettings.upstreamPreset == .cloudflareDoH)
+        #expect(settings.dnsShieldSettings.upstreamPreset == .quad9DoH)
     }
 
     @Test("Paused websites go only with their own switch")

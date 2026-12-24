@@ -266,20 +266,22 @@ struct TitleBelowCard: View {
 }
 
 extension View {
-    /// A small title on iOS, for pages that open from another page: a large one cuts off longer titles.
-    func inlineTitle() -> some View {
-        #if os(iOS)
-        navigationBarTitleDisplayMode(.inline)
-        #else
-        self
-        #endif
+    /// For every page, instead of `navigationTitle`. On iOS, it also keeps the page's last lines at a distance from the tab bar.
+    /// Here and not once for all: a navigation stack does not hand safe areas to its pages, and lists on iOS 18 put
+    /// `contentMargins` above their last footer.
+    /// - Parameter isInline: A small title on iOS, for pages that open from another page: a large one cuts off longer titles.
+    func pageTitle(_ title: LocalizedStringResource, isInline: Bool = false) -> some View {
+        navigationTitle(title)
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(isInline ? .inline : .automatic)
+            .safeAreaPadding(.bottom, Space.xxl)
+            #endif
     }
 
     /// The title of a page that opens from another one in a tab. On the Mac, the tabs take the place of the window's title,
     /// so it goes next to the back button.
     func subpageTitle(_ title: LocalizedStringResource) -> some View {
-        navigationTitle(title)
-            .inlineTitle()
+        pageTitle(title, isInline: true)
             #if os(macOS)
             .toolbar {
                 if #available(macOS 26, *) {

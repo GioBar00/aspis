@@ -57,7 +57,7 @@ struct AspisApp: App {
             SettingsWindow(services: model.services)
                 .theme(model.theme)
         }
-        .defaultSize(width: 740, height: 540)
+        .defaultSize(width: SettingsWindow.width, height: 540)
         .windowResizability(.contentSize)
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)

@@ -20,6 +20,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **Add a rule without knowing how rules are written**: Your Rules has a form to block, allow or hide something. It also names the lines that have no effect,
   and shows Safari's version of your rules in full, like code.
 - In the DNS Shield, a `*` in a domain stands for any characters, as in `ads*.example.com`. Its page says when your network uses a domain of its own.
+- Cloudflare is now the DNS Shield's default service, and Quad9 fills in for it. If you already use Aspis, your service stays as it is.
+- Mac: the settings window is wide enough for the titles in its sidebar and shows the version there, and buttons that delete something are red.
 - **Tidier pages**: the Ads tile uses its whole row, setup names the switches that are still off, and Your Rules can discard changes.
 - **Clearer texts**: warnings now call blocking in other apps by the name of its switch, and less is written in technical words.
 - **Easier to use** with VoiceOver, Switch Control, very large text and the keyboard, also when hiding part of a page.

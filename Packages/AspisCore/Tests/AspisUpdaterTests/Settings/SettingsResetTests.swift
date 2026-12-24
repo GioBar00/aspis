@@ -37,7 +37,7 @@ struct SettingsResetTests {
         { $0.usesOwnRules = false },
         { $0.updatePolicy.minimumRefreshIntervalHours = 48 },
         { $0.webExtensionSettings.showBadgeCounts = false },
-        { $0.dnsShieldSettings.upstreamPreset = .cloudflareDoH },
+        { $0.dnsShieldSettings.upstreamPreset = .customDoH },
         { $0.dnsShieldSettings.networkDNSDomains = ["home.example"] },
         { $0.aiSettings.isEnabled = false },
     ]
@@ -66,6 +66,15 @@ struct SettingsResetTests {
         #expect(!after.hasAdvancedChanges)
         #expect(after.allowlistedDomains == before.allowlistedDomains && after.addOns == before.addOns)
         if settings.customRulesText == rules { #expect(after.customRulesText == rules) }
+    }
+
+    @Test("The default DNS service of 1.1 stays after an update, and is no advanced change")
+    func formerDefault() throws {
+        var settings = AspisConfiguration()
+        settings.dnsShieldSettings.upstreamPreset = .quad9DoH
+        let stored = try JSONDecoder().decode(AspisConfiguration.self, from: JSONEncoder().encode(settings))
+        #expect(stored.dnsShieldSettings.upstreamPreset == .quad9DoH && !stored.hasAdvancedChanges)
+        #expect(stored.resetting(.advanced).dnsShieldSettings.upstreamPreset == .cloudflareDoH)
     }
 
     @Test("Own rules are added once each, and work again")

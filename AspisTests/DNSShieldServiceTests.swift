@@ -40,8 +40,8 @@ struct DNSShieldServiceTests {
         let services = makeServices { $0.dnsServiceAnswers = { _ in false } }
         let before = services.settings.configuration.dnsShieldSettings
         let model = DNSServiceViewModel(services)
-        model.select(.cloudflareDoH)
-        #expect(model.selection == .cloudflareDoH)
+        model.select(.quad9DoH)
+        #expect(model.selection == .quad9DoH)
         try await wait { model.selection == before.upstreamPreset }
         #expect(services.settings.configuration.dnsShieldSettings == before)
         #expect(services.settings.messages[.error] != nil)

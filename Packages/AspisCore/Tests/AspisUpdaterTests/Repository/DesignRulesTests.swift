@@ -51,6 +51,14 @@ struct DesignRulesTests {
         #expect(own.isEmpty, "Use .good, .warning, .bad, .tint or .primaryButton()")
     }
 
+    @Test("Pages get their title, and the space at their end, from PageParts.swift")
+    func pages() throws {
+        // The Mac's settings and help are windows of their own, without a tab bar.
+        let own = try Self.lines(in: "Aspis", ["swift"]) { $0.hasSuffix("/PageParts.swift") || $0.hasSuffix("/SettingsWindow.swift") }
+            .filter { $0.contains(/navigationTitle\(|navigationBarTitleDisplayMode/) }
+        #expect(own.isEmpty, "Use pageTitle or subpageTitle")
+    }
+
     @Test("Corners in Safari come from variables")
     func webCorners() throws {
         let own = try Self.lines(in: "WebExtension", ["css", "js"]) { $0.contains("/snapshot/") }.filter { line in

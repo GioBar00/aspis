@@ -84,7 +84,7 @@ struct DNSShieldView: View {
             }
             .labelStyle(.themed)
         }
-        .navigationTitle(.tabDns)
+        .pageTitle(.tabDns)
         #if os(macOS)
         .toolbar { SettingsToolbarButton() }
         #endif

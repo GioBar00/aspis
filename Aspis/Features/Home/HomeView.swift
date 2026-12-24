@@ -57,12 +57,11 @@ struct HomeView: View {
         .onAppear { showShield() }
         .onChange(of: protection.look) { showShield() }
         .onChange(of: scenePhase) { showShield() }
-        .navigationTitle(.commonAspis)
+        .pageTitle(.commonAspis, isInline: true)
         #if os(iOS)
         // The shield is the header.
         .toolbar(removing: .title)
         .toolbar(.hidden, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
         .id(theme) // The spinner below takes its colour when it is made.
         .onAppear { UIRefreshControl.appearance().tintColor = UIColor(theme.color) }
         .refreshable {

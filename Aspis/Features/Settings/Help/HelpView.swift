@@ -18,8 +18,7 @@ struct HelpSection: View {
             }
             NavigationLink {
                 WhatIsNewView()
-                    .navigationTitle(.newsRow)
-                    .inlineTitle()
+                    .pageTitle(.newsRow, isInline: true)
             } label: {
                 Label(.newsRow, systemImage: "sparkles")
             }
@@ -79,8 +78,7 @@ private struct HelpView: View {
                 Text(.helpSiriText)
             }
         }
-        .navigationTitle(.helpTitle)
-        .inlineTitle()
+        .pageTitle(.helpTitle, isInline: true)
     }
 }
 
@@ -110,8 +108,7 @@ private struct PrivacyView: View {
                 Text(.privacySafariExtra)
             }
         }
-        .navigationTitle(.privacyTitle)
-        .inlineTitle()
+        .pageTitle(.privacyTitle, isInline: true)
     }
 }
 
@@ -144,8 +141,7 @@ private struct AcknowledgementsView: View {
                 }
             }
         }
-        .navigationTitle(.creditsTitle)
-        .inlineTitle()
+        .pageTitle(.creditsTitle, isInline: true)
     }
 
     private func project(_ name: String, about: LocalizedStringResource, homepage: String, licence: String? = nil) -> some View {
@@ -188,7 +184,6 @@ private struct LicenceTextView: View {
             .textSelection(.enabled)
             .padding()
         }
-        .navigationTitle(.creditsLicenceText)
-        .inlineTitle()
+        .pageTitle(.creditsLicenceText, isInline: true)
     }
 }

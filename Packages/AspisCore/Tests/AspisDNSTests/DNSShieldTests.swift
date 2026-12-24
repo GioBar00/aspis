@@ -12,8 +12,9 @@ import Testing
 
 // MARK: - Helpers
 
-private let quad9 = "Quad9"
-private let cloudflare = "Cloudflare"
+/// The default, and the one that fills in for it.
+private let first = DNSUpstreamPreset.cloudflareDoH.endpoint!.name
+private let second = DNSUpstreamPreset.quad9DoH.endpoint!.name
 
 private func query(_ domain: String, _ type: DNSRecordType = .a) -> Data {
     DNSWireCodec.makeQueryPacket(domain: domain, recordType: type, transactionID: 0x0101)
@@ -159,7 +160,7 @@ struct DNSRoutingTests {
         let shield = Shield()
         #expect(await shield.ask("news.example") == 0)
         #expect(await shield.ask("ads.example") == 0)
-        #expect(shield.encrypted.asked == [quad9])
+        #expect(shield.encrypted.asked == [first])
         #expect(shield.plain.asked.isEmpty)
         #expect(await shield.pipeline.snapshot().blockedQueries == 1)
     }
@@ -188,7 +189,7 @@ struct DNSRoutingTests {
         _ = await shield.ask("notcorp.example")
         _ = await shield.ask("ads.home.example")
         #expect(shield.plain.asked.count == 2)
-        #expect(shield.encrypted.asked == [quad9])
+        #expect(shield.encrypted.asked == [first])
     }
 
     @Test("On iOS, local names go to the network's server and Tailscale names to the resolver")
@@ -200,7 +201,7 @@ struct DNSRoutingTests {
         }
         #expect(shield.plain.asked == Array(repeating: "10.0.0.1", count: 4))
         _ = await shield.ask("mac.tail1.ts.net", server: nil)
-        #expect(shield.encrypted.asked == [quad9])
+        #expect(shield.encrypted.asked == [first])
     }
 
     @Test("The custom resolver's own address is not looked up through itself")
@@ -232,11 +233,11 @@ struct DNSOutageTests {
     @Test("The snapshot names the resolver that answered")
     func namesTheRealUpstream() async {
         let shield = Shield()
-        #expect(await shield.pipeline.snapshot().upstreamName == quad9)
-        shield.encrypted.set(quad9, .unreachable)
+        #expect(await shield.pipeline.snapshot().upstreamName == first)
+        shield.encrypted.set(first, .unreachable)
         #expect(await shield.ask("news.example") == 0)
         let snapshot = await shield.pipeline.snapshot()
-        #expect(snapshot.upstreamName == cloudflare)
+        #expect(snapshot.upstreamName == second)
         #expect(snapshot.upstreamState == .backupResolver)
     }
 
@@ -245,19 +246,19 @@ struct DNSOutageTests {
     ])
     func refusingResolver(code: UInt8) async throws {
         let shield = Shield()
-        shield.encrypted.set(quad9, .says(code))
+        shield.encrypted.set(first, .says(code))
         #expect(await shield.ask("news.example") == 0)
         let snapshot = await shield.pipeline.snapshot()
         #expect(snapshot.upstreamState == .backupResolver)
-        #expect(snapshot.upstreamName == cloudflare)
-        try await shield.waitUntilSkipped(quad9)
+        #expect(snapshot.upstreamName == second)
+        try await shield.waitUntilSkipped(first)
     }
 
     @Test("Where both resolvers refuse, the network's server answers")
     func bothRefuse() async {
         let shield = Shield()
-        shield.encrypted.set(quad9, .says(5))
-        shield.encrypted.set(cloudflare, .says(5))
+        shield.encrypted.set(first, .says(5))
+        shield.encrypted.set(second, .says(5))
         #expect(await shield.ask("news.example") == 0)
         #expect(shield.plain.asked == ["192.168.1.1"])
         #expect(await shield.pipeline.snapshot().upstreamState == .networkDNS)
@@ -266,11 +267,11 @@ struct DNSOutageTests {
     @Test("A name the resolver cannot look up is not asked elsewhere, but a resolver that fails for every name is left")
     func serverFailure() async throws {
         let shield = Shield()
-        shield.encrypted.set(quad9, .says(2))
+        shield.encrypted.set(first, .says(2))
         // It may be the name's own fault, such as a wrong signature, which the backup should not hide.
         #expect(await shield.ask("bad-signature.example") == 2)
-        #expect(shield.encrypted.asked == [quad9])
-        try await shield.waitUntilSkipped(quad9)
+        #expect(shield.encrypted.asked == [first])
+        try await shield.waitUntilSkipped(first)
         #expect(await shield.ask("news.example") == 0)
         #expect(await shield.pipeline.snapshot().upstreamState == .backupResolver)
     }
@@ -278,11 +279,11 @@ struct DNSOutageTests {
     @Test("A silent resolver does not hold a query up for long")
     func silentResolver() async {
         let shield = Shield()
-        shield.encrypted.set(quad9, .hangs)
+        shield.encrypted.set(first, .hangs)
         let start = ContinuousClock.now
         #expect(await shield.ask("news.example") == 0)
         #expect(start.duration(to: .now) < .seconds(10)) // Not the 30 s the silent resolver takes.
-        #expect(shield.encrypted.asked == [quad9, cloudflare])
+        #expect(shield.encrypted.asked == [first, second])
     }
 
     @Test("Where encrypted DNS is blocked, the network's server answers and the snapshot says so", arguments: [
@@ -290,8 +291,8 @@ struct DNSOutageTests {
     ])
     fileprivate func blockedNetwork(_ behaviour: FakeEncryptedDNS.Behaviour) async {
         let shield = Shield()
-        shield.encrypted.set(quad9, behaviour)
-        shield.encrypted.set(cloudflare, behaviour)
+        shield.encrypted.set(first, behaviour)
+        shield.encrypted.set(second, behaviour)
         let start = ContinuousClock.now
         #expect(await shield.ask("news.example") == 0)
         #expect(start.duration(to: .now) < .seconds(10)) // Not the 30 s a silent resolver takes.
@@ -306,27 +307,27 @@ struct DNSOutageTests {
     @Test("With network DNS switched off, queries fail instead of going out unencrypted")
     func networkDNSNotAllowed() async {
         let shield = Shield(DNSShieldSettings(useNetworkDNSWhenBlocked: false))
-        shield.encrypted.set(quad9, .unreachable)
-        shield.encrypted.set(cloudflare, .unreachable)
+        shield.encrypted.set(first, .unreachable)
+        shield.encrypted.set(second, .unreachable)
         for _ in 0..<4 { #expect(await shield.ask("news.example") == 2) }
         #expect(shield.plain.asked.isEmpty)
         #expect(await shield.pipeline.snapshot().upstreamState == .unreachable)
         // With nothing else to use, every query keeps trying, so it works again at once.
-        shield.encrypted.set(quad9, .answers)
+        shield.encrypted.set(first, .answers)
         #expect(await shield.ask("news.example") == 0)
     }
 
     @Test("Resolvers that are down are skipped, then tried again without delaying anyone")
     func recovery() async throws {
         let shield = Shield(retryAfter: .milliseconds(300))
-        shield.encrypted.set(quad9, .unreachable)
-        shield.encrypted.set(cloudflare, .unreachable)
+        shield.encrypted.set(first, .unreachable)
+        shield.encrypted.set(second, .unreachable)
         for _ in 0..<2 { _ = await shield.ask("news.example") }
         shield.encrypted.forget()
         _ = await shield.ask("news.example")
         #expect(shield.encrypted.asked.isEmpty)
 
-        shield.encrypted.set(quad9, .answers)
+        shield.encrypted.set(first, .answers)
         try await Task.sleep(for: .milliseconds(350))
         _ = await shield.ask("news.example") // Answered by the network, and triggers the new attempt.
         // The new attempt runs beside the queries; give it as long as a busy test machine needs.
@@ -344,7 +345,7 @@ struct DNSOutageTests {
         for _ in 0..<3 { #expect(await shield.ask("dead.example") == 2) }
         #expect(await shield.ask("bank.example") == 0)
         #expect(shield.plain.asked.isEmpty)
-        #expect(shield.encrypted.asked.last == quad9)
+        #expect(shield.encrypted.asked.last == first)
         #expect(await shield.pipeline.snapshot().upstreamState == .chosenResolver)
     }
 
@@ -362,8 +363,8 @@ struct DNSOutageTests {
         shield.plain.silence("10.0.0.1")
         await shield.pipeline.setNetworkServers(["10.0.0.1", "10.0.0.2"])
         #expect(await shield.ask("nas.lan", server: nil) == 0)
-        shield.encrypted.set(quad9, .unreachable)
-        shield.encrypted.set(cloudflare, .unreachable)
+        shield.encrypted.set(first, .unreachable)
+        shield.encrypted.set(second, .unreachable)
         #expect(await shield.ask("news.example", server: nil) == 0)
         #expect(shield.plain.asked == ["10.0.0.1", "10.0.0.2", "10.0.0.1", "10.0.0.2"])
         #expect(await shield.pipeline.snapshot().upstreamName == "10.0.0.2")
@@ -372,17 +373,17 @@ struct DNSOutageTests {
     @Test("What was learned on the old network does not count on the new one")
     func lateFailure() async throws {
         let shield = Shield()
-        shield.encrypted.set(quad9, .unreachableSlowly)
-        shield.encrypted.set(cloudflare, .unreachableSlowly)
+        shield.encrypted.set(first, .unreachableSlowly)
+        shield.encrypted.set(second, .unreachableSlowly)
         async let old = shield.ask("news.example")
         try await Task.sleep(for: .milliseconds(80)) // The checks of both resolvers are under way.
         await shield.pipeline.handleNetworkChange()
-        shield.encrypted.set(quad9, .answers)
+        shield.encrypted.set(first, .answers)
         _ = await old
         try await Task.sleep(for: .milliseconds(250))
         shield.encrypted.forget()
         #expect(await shield.ask("news.example") == 0)
-        #expect(shield.encrypted.asked == [quad9])
+        #expect(shield.encrypted.asked == [first])
         #expect(await shield.pipeline.snapshot().upstreamState == .chosenResolver)
     }
 
@@ -407,10 +408,10 @@ struct DNSOutageTests {
     @Test("A change of network gives every resolver a new chance")
     func networkChange() async {
         let shield = Shield()
-        shield.encrypted.set(quad9, .unreachable)
-        shield.encrypted.set(cloudflare, .unreachable)
+        shield.encrypted.set(first, .unreachable)
+        shield.encrypted.set(second, .unreachable)
         for _ in 0..<2 { _ = await shield.ask("news.example") }
-        shield.encrypted.set(quad9, .answers)
+        shield.encrypted.set(first, .answers)
         await shield.pipeline.handleNetworkChange()
         _ = await shield.ask("news.example")
         #expect(await shield.pipeline.snapshot().upstreamState == .chosenResolver)
@@ -792,7 +793,7 @@ struct DNSEngineTests {
         func snapshot(_ sha: String) -> DNSShieldSnapshot {
             DNSShieldSnapshot(
                 startedAt: .now, totalQueries: 0, blockedQueries: 0, activeDomainCount: 1,
-                upstreamName: quad9, blocklistSHA256: sha, recentEntries: []
+                upstreamName: first, blocklistSHA256: sha, recentEntries: []
             )
         }
         #expect(DNSTunnelStatus.running(snapshot: nil, expectedBlocklist: "a") == .notFiltering(.notAnswering))
@@ -846,7 +847,7 @@ struct DNSEngineTests {
     func retiredResolver() throws {
         let stored = Data(#"{"isEnabled":true,"upstreamPreset":"mullvadDoH","customBlockedDomains":["a.example"]}"#.utf8)
         let settings = try JSONDecoder().decode(DNSShieldSettings.self, from: stored)
-        #expect(settings.upstreamPreset == .quad9DoH)
+        #expect(settings.upstreamPreset == .cloudflareDoH)
         #expect(settings.isEnabled && settings.customBlockedDomains == ["a.example"])
         #expect(settings.useNetworkDNSWhenBlocked)
     }
@@ -885,7 +886,7 @@ struct DNSEngineTests {
     func rulesSurviveRestart() async throws {
         let directory = try temporaryDirectory().appendingPathComponent("state")
         let first = DNSProxyRuleStore(directory: directory, pipeline: Shield().pipeline)
-        let settings = DNSShieldSettings(upstreamPreset: .cloudflareDoH)
+        let settings = DNSShieldSettings(upstreamPreset: .quad9DoH)
         #expect(await first.update(blocklistBinary: blocklist(["tracker.example"]), configJSON: try config(settings)))
         #expect(await !first.update(blocklistBinary: Data("damaged".utf8), configJSON: nil))
         #expect(await !first.update(blocklistBinary: nil, configJSON: Data("damaged".utf8)))
@@ -895,7 +896,7 @@ struct DNSEngineTests {
             .load(fallback: DNSTunnelConfigSlice())
         let snapshot = await shield.pipeline.snapshot()
         #expect(snapshot.activeDomainCount == 1)
-        #expect(snapshot.upstreamName == cloudflare)
+        #expect(snapshot.upstreamName == second)
     }
 
     /// Asks the engine for a snapshot over a real XPC connection. `nil` if the connection was refused.

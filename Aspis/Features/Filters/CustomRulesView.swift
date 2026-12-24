@@ -52,6 +52,7 @@ struct CustomRulesView: View {
                     .accessibilityLabel(.rulesEditorLabel)
                 if model.canSave {
                     Button(.rulesDiscard, role: .destructive) { isAskingToDiscard = true }
+                        .tint(.destructive)
                         .confirmationDialog(.rulesDiscardQuestion, isPresented: $isAskingToDiscard, titleVisibility: .visible) {
                             Button(.rulesDiscard, role: .destructive) {
                                 isEditing = false

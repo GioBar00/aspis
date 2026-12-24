@@ -5,6 +5,20 @@
 import AspisCore
 import SwiftUI
 
+/// Which Aspis this is and whose: at the end of the settings on iPhone, below the sidebar on the Mac.
+struct VersionText: View {
+    let model: SettingsViewModel
+
+    var body: some View {
+        VStack(spacing: Space.xs) {
+            Text(verbatim: "Aspis \(model.version)").monospacedDigit()
+            if let copyright = model.copyright { Text(verbatim: copyright) }
+        }
+        .multilineTextAlignment(.center)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 #if os(iOS)
 /// On the Mac, `SettingsWindow` shows the same sections.
 struct SettingsView: View {
@@ -69,14 +83,7 @@ struct SettingsView: View {
                 }
                 HelpSection(features: services.features)
                 Section {} footer: {
-                    VStack(spacing: Space.xs) {
-                        Text(verbatim: "Aspis \(model.version)").monospacedDigit()
-                        if let copyright = model.copyright { Text(verbatim: copyright) }
-                    }
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .combine)
-                    .padding(.bottom, Space.xxl)
+                    VersionText(model: model).frame(maxWidth: .infinity)
                 }
             }
             .animation(.default, value: model.isAdvanced)
@@ -84,13 +91,12 @@ struct SettingsView: View {
                 if navigation.pointsAtAdvancedMode { proxy.scrollTo(AdvancedModeSection.id, anchor: .center) }
             }
         }
-        .navigationTitle(.tabSettings)
+        .pageTitle(.tabSettings)
     }
 
     private func page(_ title: LocalizedStringResource, @ViewBuilder content: () -> some View) -> some View {
         Form(content: content)
-            .navigationTitle(title)
-            .inlineTitle()
+            .pageTitle(title, isInline: true)
     }
 }
 #endif

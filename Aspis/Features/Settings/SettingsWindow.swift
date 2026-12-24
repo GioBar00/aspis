@@ -42,6 +42,9 @@ enum SettingsPane: String, Identifiable {
 /// another needs the system's back button there, and that moved the panes' buttons, so macOS 27 opened the wrong pane.
 struct SettingsWindow: View {
     static let id = "settings"
+    /// Wide enough for the longest title in every language, which is the Spanish one of iCloud and Backup.
+    private static let sidebarWidth: CGFloat = 250
+    static let width = sidebarWidth + 600
     let services: AppServices
     @State private var model: SettingsViewModel
     @AppStorage(SettingsPane.key) private var pane = SettingsPane.general
@@ -71,8 +74,14 @@ struct SettingsWindow: View {
             .focusEffectDisabled() // The mark shows it already.
             .focused($isSidebarFocused)
             .onMoveCommand(perform: move)
-            .navigationSplitViewColumnWidth(200)
+            .overlay(alignment: .bottom) {
+                VersionText(model: model)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .padding(Space.l)
+            }
             .toolbar(removing: .sidebarToggle)
+            .navigationSplitViewColumnWidth(Self.sidebarWidth) // Last: inside another modifier, macOS does not see it.
         } detail: {
             NavigationStack(path: $path) { page }
                 .toolbar { placeholder }
@@ -81,7 +90,7 @@ struct SettingsWindow: View {
                 .overlay(alignment: .bottom) { FeedbackBannerOverlay(services: services) }
         }
         .onChange(of: pane) { path = [] }
-        .frame(width: 740)
+        .frame(width: Self.width)
         .frame(minHeight: 440, idealHeight: 540, maxHeight: .infinity)
     }
 

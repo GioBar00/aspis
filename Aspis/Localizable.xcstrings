@@ -16098,43 +16098,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Werbung in anderen Apps blockieren“ schickt Adressabfragen, die es nicht blockiert, verschlüsselt an einen DNS-Dienst: Quad9, wenn du keinen anderen wählst. Antwortet er nicht, springt Cloudflare oder Quad9 ein."
+            "value" : "„Werbung in anderen Apps blockieren“ schickt Adressabfragen, die es nicht blockiert, verschlüsselt an einen DNS-Dienst: Cloudflare, wenn du keinen anderen wählst. Antwortet er nicht, springt Quad9 oder Cloudflare ein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Block Ads in Other Apps sends address lookups it does not block, encrypted, to a DNS service: Quad9, unless you choose another. If it does not answer, Cloudflare or Quad9 fills in."
+            "value" : "Block Ads in Other Apps sends address lookups it does not block, encrypted, to a DNS service: Cloudflare, unless you choose another. If it does not answer, Quad9 or Cloudflare fills in."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Bloquear anuncios en otras apps» envía las consultas de direcciones que no bloquea, cifradas, a un servicio DNS: Quad9, si no eliges otro. Si no responde, lo sustituye Cloudflare o Quad9."
+            "value" : "«Bloquear anuncios en otras apps» envía las consultas de direcciones que no bloquea, cifradas, a un servicio DNS: Cloudflare, si no eliges otro. Si no responde, lo sustituye Quad9 o Cloudflare."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« Bloquer les pubs dans les autres apps » envoie les recherches d’adresses non bloquées, chiffrées, à un service DNS : Quad9, sauf si vous en choisissez un autre. S’il ne répond pas, Cloudflare ou Quad9 prend le relais."
+            "value" : "« Bloquer les pubs dans les autres apps » envoie les recherches d’adresses non bloquées, chiffrées, à un service DNS : Cloudflare, sauf si vous en choisissez un autre. S’il ne répond pas, Quad9 ou Cloudflare prend le relais."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Blocca la pubblicità nelle altre app” invia le ricerche di indirizzi non bloccate, cifrate, a un servizio DNS: Quad9, se non ne scegli un altro. Se non risponde, lo sostituisce Cloudflare o Quad9."
+            "value" : "“Blocca la pubblicità nelle altre app” invia le ricerche di indirizzi non bloccate, cifrate, a un servizio DNS: Cloudflare, se non ne scegli un altro. Se non risponde, lo sostituisce Quad9 o Cloudflare."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「ほかのアプリの広告をブロック」は、ブロックしないアドレスの問い合わせを暗号化してDNSサービスに送ります。別のものを選ばなければQuad9です。応答がなければ、CloudflareまたはQuad9が代わります。"
+            "value" : "「ほかのアプリの広告をブロック」は、ブロックしないアドレスの問い合わせを暗号化してDNSサービスに送ります。別のものを選ばなければCloudflareです。応答がなければ、Quad9またはCloudflareが代わります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Bloquear anúncios em outros apps” envia as consultas de endereços que não bloqueia, criptografadas, para um serviço DNS: o Quad9, se você não escolher outro. Se ele não responder, a Cloudflare ou o Quad9 assume."
+            "value" : "“Bloquear anúncios em outros apps” envia as consultas de endereços que não bloqueia, criptografadas, para um serviço DNS: a Cloudflare, se você não escolher outro. Se ele não responder, o Quad9 ou a Cloudflare assume."
           }
         }
       }

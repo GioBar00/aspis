@@ -23,7 +23,8 @@ extension ButtonStyle where Self == RowButtonStyle {
     static var row: RowButtonStyle { RowButtonStyle() }
 }
 
-/// A row that deletes something, after a question. iOS gives the symbols of a form the theme's colour, also where the text is red.
+/// A row that deletes something, after a question. All of it is red: iOS gives the symbols of a form the theme's colour, and the Mac
+/// gives it to the text and the button.
 struct DestructiveButton: View {
     let title: LocalizedStringResource
     let systemImage: String
@@ -33,6 +34,7 @@ struct DestructiveButton: View {
         Button(role: .destructive, action: action) {
             Label { Text(title) } icon: { Image(systemName: systemImage).foregroundStyle(.destructive) }
         }
+        .tint(.destructive)
     }
 }
 

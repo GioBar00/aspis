@@ -12,7 +12,12 @@ public enum SettingsReset: Sendable {
 
 public extension AspisConfiguration {
     /// Whether something is different from the defaults that standard mode does not show.
-    var hasAdvancedChanges: Bool { self != resetting(.advanced) }
+    var hasAdvancedChanges: Bool {
+        var reset = resetting(.advanced)
+        // The default until 1.1: whoever updated still has it, and most never chose it.
+        if dnsShieldSettings.upstreamPreset == .quad9DoH { reset.dnsShieldSettings.upstreamPreset = .quad9DoH }
+        return self != reset
+    }
 
     func resetting(_ reset: SettingsReset) -> AspisConfiguration {
         var result = AspisConfiguration()

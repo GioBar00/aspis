@@ -30,8 +30,7 @@ struct AddOnsView: View {
                 Text(.addOnsHelp)
             }
         }
-        .navigationTitle(.addOnsTitle)
-        .inlineTitle()
+        .pageTitle(.addOnsTitle, isInline: true)
         #if os(macOS)
         .navigationDestination(for: AddOn.self) { page(of: $0) }
         #endif
@@ -39,8 +38,7 @@ struct AddOnsView: View {
 
     private func page(of addOn: AddOn) -> some View {
         Form { AddOnSections(model: model, addOn: addOn) }
-            .navigationTitle(addOn.title)
-            .inlineTitle()
+            .pageTitle(addOn.title, isInline: true)
     }
 }
 

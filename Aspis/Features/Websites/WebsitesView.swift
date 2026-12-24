@@ -75,7 +75,7 @@ struct WebsitesView: View {
                 }
             }
         }
-        .navigationTitle(.tabWebsites)
+        .pageTitle(.tabWebsites)
         #if os(macOS)
         .toolbar { SettingsToolbarButton() }
         #endif

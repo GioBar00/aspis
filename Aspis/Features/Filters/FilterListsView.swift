@@ -64,7 +64,7 @@ struct FilterListsView: View {
                 }
             }
         }
-        .navigationTitle(.tabFilters)
+        .pageTitle(.tabFilters)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
@@ -199,7 +199,7 @@ private struct AddListSheet: View {
                     }
                 }
             }
-            .navigationTitle(.listsAddTitle)
+            .pageTitle(.listsAddTitle)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.commonCancel) { dismiss() }

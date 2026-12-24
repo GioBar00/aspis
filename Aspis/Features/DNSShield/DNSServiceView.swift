@@ -24,8 +24,8 @@ struct DNSServiceView: View {
 
     private var serviceSection: some View {
         Section {
-            choice(.quad9DoH, Text(verbatim: "Quad9"))
             choice(.cloudflareDoH, Text(verbatim: "Cloudflare"))
+            choice(.quad9DoH, Text(verbatim: "Quad9"))
             choice(.customDoH, Text(.dnsServiceOther))
         } footer: {
             switch model.selection {
