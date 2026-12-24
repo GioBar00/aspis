@@ -1,0 +1,7 @@
+#include "Extension.xcconfig"
+
+CODE_SIGN_ENTITLEMENTS = Extensions/BlockerCustom/BlockerCustom.entitlements
+PRODUCT_BUNDLE_IDENTIFIER = dev.barbiero.aspis.blocker-custom
+INFOPLIST_KEY_CFBundleDisplayName = Aspis: Custom & Unbreak
+TARGETED_DEVICE_FAMILY = 1,2
+INFOPLIST_FILE = Extensions/BlockerCustom/Info.plist

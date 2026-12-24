@@ -1,0 +1,34 @@
+# Xcode & Swift
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dmg
+*.dSYM.zip
+*.dSYM
+build/
+dist/
+build.log
+
+# Local env / secrets (never commit signing certs, profiles, or tokens)
+*.p12
+*.mobileprovision
+*.provisionprofile
+*.p8
+*.cer
+*.pem
+Config/Local.xcconfig
+.env
+.env.*
+
+# Your own notes and settings for tools
+/.claude
+/AGENTS.md
+/CLAUDE.md
+/docs

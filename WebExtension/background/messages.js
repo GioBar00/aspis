@@ -1,0 +1,164 @@
+// SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
+
+/* Messages from the popup, the picker and the content script. */
+"use strict";
+
+async function handlePopupStatus(tabId, tabURL) {
+  // Always asks, because someone may come straight from changing something in the app. It answers cheaply.
+  await syncFromNativeApp(false);
+  const state = await loadCachedState();
+
+  const logKey = tabLogKey(tabId);
+  const logs = typeof tabId === "number" ? (await api.storage.session.get(logKey))[logKey] : null;
+  const hostname = extractHostnameFromURL(tabURL);
+  const hidden = hostname ? await sendNative({ action: "hiddenParts", hostname }).catch(() => null) : null;
+
+  return {
+    hostname,
+    isWebPage: Boolean(hostname),
+    isAllowlisted: isDomainInList(hostname, state.allowlist),
+    logs: Array.isArray(logs) ? logs : [],
+    meta: state.meta,
+    settings: state.settings,
+    hiddenParts: Array.isArray(hidden?.parts) ? hidden.parts : [],
+    addons: ADDONS.filter(({ setting, domains }) => state.settings[setting] && isDomainInList(hostname, domains)).map(({ setting }) => setting)
+  };
+}
+
+async function hostOfTab(tabId) {
+  if (typeof tabId !== "number") return "";
+  try {
+    return extractHostnameFromURL((await api.tabs.get(tabId))?.url || "");
+  } catch {
+    return "";
+  }
+}
+
+/// Changes something in the app, and fetches the rules and settings that follow from it.
+async function changeInApp(payload) {
+  const res = await sendNative(payload);
+  await syncFromNativeApp(false);
+  return res;
+}
+
+/// Only the popup may send these.
+const popupMessages = {
+  GET_POPUP_STATUS: (message) => handlePopupStatus(message.tabId, message.tabURL),
+
+  TOGGLE_ALLOWLIST: ({ domain }) => changeInApp({ action: "toggleAllowlist", domain: normalizeHost(domain) }),
+
+  /// Everywhere, after someone switched it off in the app.
+  TURN_BLOCKING_ON: () => changeInApp({ action: "turnBlockingOn" }),
+
+  /// On every website, as in the app.
+  SET_ADDON: ({ setting, isOn }) => changeInApp({ action: "setAddOn", setting: String(setting || ""), isOn: String(isOn === true) }),
+
+  SHOW_HIDDEN_PART: ({ rule, domain }) =>
+    sendNative({ action: "showHiddenPart", rule: String(rule || ""), hostname: normalizeHost(domain) }),
+
+  OPEN_ADVANCED_SETTINGS: () => sendNative({ action: "openAdvancedSettings" }),
+
+  async RUN_AI_SCAN({ tabId, hostname: claimed }) {
+    const hostname = typeof tabId === "number" ? await hostOfTab(tabId) || normalizeHost(claimed || "") : "";
+    if (!hostname) return { ok: false, error: "No active web tab to scan." };
+    const scan = await api.tabs.sendMessage(tabId, { type: "SCAN_DOM_CANDIDATES" });
+    const candidates = Array.isArray(scan?.candidates) ? scan.candidates : [];
+    if (candidates.length === 0) return { ok: true, findings: [] };
+    const res = await sendNative({ action: "classifyElements", hostname, candidatesJSON: JSON.stringify(candidates) });
+    return res || { ok: false, error: "No response from native AI classifier." };
+  },
+
+  async START_PICKER({ tabId }) {
+    if (typeof tabId !== "number") return { ok: false, error: "No active tab." };
+    await api.scripting.executeScript({ target: { tabId }, files: ["picker.js"] });
+    return { ok: true };
+  },
+
+  async FORCE_SYNC() {
+    const meta = await syncFromNativeApp(true);
+    return { ok: Boolean(meta), meta };
+  }
+};
+
+/// Passes a question of an add-on's script on to the app, which asks the server if the add-on is on. Only from a page or frame
+/// where the add-on runs, and not where Aspis is paused.
+async function askForAddon(setting, sender, question) {
+  const { allowlist } = await loadCachedState();
+  const frameHost = extractHostnameFromURL(sender?.url || "");
+  const topHost = extractHostnameFromURL(sender?.tab?.url || "");
+  const { domains } = ADDONS.find((addon) => addon.setting === setting);
+  if (!sender?.tab || !isDomainInList(frameHost, domains)) return { ok: false, error: "Unauthorized sender." };
+  if (isDomainInList(frameHost, allowlist) || isDomainInList(topHost, allowlist)) return { ok: true };
+  return sendNative(question);
+}
+
+/// Pages' content scripts send these. The host comes from the sender, which a page cannot fake.
+const pageMessages = {
+  async GET_SITE_RULES(message, sender) {
+    const topHost = extractHostnameFromURL(sender?.tab?.url || "");
+    const frameHost = extractHostnameFromURL(sender?.url || "") || normalizeHost(message.hostname || "") || topHost;
+    const { allowlisted, enableProceduralCosmetics, procedural } = await resolveRulesForFrame(frameHost, topHost || frameHost);
+    return { allowlisted, enableProceduralCosmetics, procedural };
+  },
+
+  /// From Skip Sponsors in a YouTube page or an embedded player. The app asks SponsorBlock, if the add-on is on.
+  async GET_SPONSOR_PARTS(message, sender) {
+    const res = await askForAddon("skipsSponsors", sender,
+      { action: "sponsorParts", videoID: String(message.videoID || ""), length: String(message.length || "") });
+    const list = (value) => (Array.isArray(value) ? value : []);
+    return { ok: Boolean(res?.ok), parts: list(res?.parts), marks: list(res?.marks) };
+  },
+
+  /// From Show Dislikes. The app asks Return YouTube Dislike, if the add-on is on.
+  async GET_DISLIKES(message, sender) {
+    const res = await askForAddon("showsDislikes", sender, { action: "dislikes", videoID: String(message.videoID || "") });
+    return { ok: Boolean(res?.ok), dislikes: Number.isSafeInteger(res?.dislikes) ? res.dislikes : null };
+  },
+
+  /// From Better Titles, for videos on or near the screen. The app asks DeArrow, if the add-on is on.
+  async GET_VIDEO_TITLES(message, sender) {
+    const videoIDs = (Array.isArray(message.videoIDs) ? message.videoIDs : []).slice(0, 20).map(String).join(",");
+    const res = await askForAddon("showsBetterTitles", sender, { action: "videoTitles", videoIDs });
+    return { ok: Boolean(res?.ok), titles: res?.titles && typeof res.titles === "object" ? res.titles : {} };
+  },
+
+  async RECORD_ACTIVITY(message, sender) {
+    await recordTabActivities(sender?.tab?.id, message.entries, extractHostnameFromURL(sender?.url || sender?.tab?.url || ""));
+    return { ok: true };
+  },
+
+  /// From the popup, or from the picker in the page's top frame.
+  async ADD_CUSTOM_RULE(message, sender) {
+    const fromPopup = isPopupSender(sender);
+    if (!fromPopup && !(sender?.tab && sender.frameId === 0)) return { ok: false, error: "Unauthorized sender." };
+
+    const hostname = fromPopup ? await hostOfTab(message.tabId) : extractHostnameFromURL(sender.tab.url || sender.url || "");
+    const rule = String(message.rule || "").trim();
+    const res = await changeInApp({ action: "addCustomRule", rule, ...(hostname && { hostname }) });
+
+    if (res?.ok && fromPopup && typeof message.tabId === "number" && typeof message.selector === "string" && message.selector) {
+      try {
+        await api.tabs.sendMessage(message.tabId, { type: "HIDE_SELECTOR_PREVIEW", selector: message.selector });
+      } catch {}
+    }
+    return res;
+  }
+};
+
+async function answer(message, sender) {
+  const type = String(message?.type);
+  if (Object.hasOwn(popupMessages, type)) {
+    return isPopupSender(sender) ? popupMessages[type](message) : { ok: false, error: "Unauthorized sender." };
+  }
+  if (Object.hasOwn(pageMessages, type)) return pageMessages[type](message, sender);
+  return { ok: false, error: "Unknown message type." };
+}
+
+api.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  answer(message, sender)
+    .catch((err) => ({ ok: false, error: String(err?.message || err) }))
+    .then(sendResponse);
+  return true;
+});

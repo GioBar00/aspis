@@ -1,0 +1,42 @@
+#include "Version.xcconfig"
+
+MARKETING_VERSION = $(ASPIS_MARKETING_VERSION)
+CURRENT_PROJECT_VERSION = $(ASPIS_BUILD_NUMBER)
+
+// Every target, unless its own file in Config says otherwise.
+CODE_SIGN_STYLE = Automatic
+// Who signs is not in here: put DEVELOPMENT_TEAM = YOURTEAMID into Config/Local.xcconfig, which Git ignores.
+// Without a team, unsigned builds, the simulator and the tests still work.
+#include? "Local.xcconfig"
+ENABLE_APP_SANDBOX = YES
+ENABLE_HARDENED_RUNTIME = YES
+GENERATE_INFOPLIST_FILE = YES
+REGISTER_APP_GROUPS = YES
+SWIFT_VERSION = 6.0
+// `Aspis/Localizable.xcstrings` has an ID for each text, and Xcode a Swift symbol for each ID: `home.on.title` is `.homeOnTitle`.
+STRING_CATALOG_GENERATE_SYMBOLS = YES
+DEAD_CODE_STRIPPING = YES
+MACOSX_DEPLOYMENT_TARGET = 15.0
+IPHONEOS_DEPLOYMENT_TARGET = 18.0
+PRODUCT_NAME = $(TARGET_NAME)
+SDKROOT = auto
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator macosx
+SUPPORTS_MACCATALYST = NO
+
+ALWAYS_SEARCH_USER_PATHS = NO
+ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES
+CLANG_ENABLE_MODULES = YES
+CLANG_ENABLE_OBJC_ARC = YES
+COPY_PHASE_STRIP = NO
+ENABLE_STRICT_OBJC_MSGSEND = YES
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+
+// iOS/iPadOS App Groups use the bare `group.` identifier; macOS requires the Team ID prefix.
+ASPIS_APP_GROUP_ID[sdk=iphoneos*] = group.dev.barbiero.aspis
+ASPIS_APP_GROUP_ID[sdk=iphonesimulator*] = group.dev.barbiero.aspis
+ASPIS_APP_GROUP_ID[sdk=macosx*] = $(DEVELOPMENT_TEAM:default=UNSIGNED).group.dev.barbiero.aspis
+
+// Icon colours to choose from in Settings, made by scripts/generate-app-icon.swift.
+// macOS has no alternate icons. Its app shows the DockIcon pictures instead.
+ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES[sdk=iphoneos*] = AppIcon-Bronze AppIcon-Indigo AppIcon-Crimson
+ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES[sdk=iphonesimulator*] = AppIcon-Bronze AppIcon-Indigo AppIcon-Crimson

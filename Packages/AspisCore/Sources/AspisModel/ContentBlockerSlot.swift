@@ -1,0 +1,79 @@
+// SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
+
+import Foundation
+
+/// The five semantic Safari Content Blocker extension slots used by Aspis.
+///
+/// Apple limits each Safari Content Blocker extension to 150,000 rules.
+/// Sharding across five semantic slots yields up to 750,000 native WebKit
+/// rules and allows Aspis to reload only slots whose compiled SHA-256 changed.
+public enum ContentBlockerSlot: String, CaseIterable, Codable, Sendable, Identifiable, Hashable {
+    case ads
+    case privacy
+    case security
+    case annoyances
+    case custom
+
+    public static let maxRulesPerSlot = 150_000
+    public static let appBundleIdentifier = "dev.barbiero.aspis"
+    public static let webExtensionBundleIdentifier = "dev.barbiero.aspis.web-extension"
+    public static let dnsTunnelBundleIdentifier = "dev.barbiero.aspis.dns-tunnel"
+    public static let dnsProxyBundleIdentifier = "dev.barbiero.aspis.dns-proxy"
+    /// Default iOS/iPadOS App Group identifier; macOS resolves the team-prefixed ID via `Info.plist`.
+    public static let appGroupIdentifier = "group.dev.barbiero.aspis"
+
+    /// Resolves the active App Group identifier from `Info.plist` (`AspisAppGroupIdentifier`),
+    /// falling back to the default `group.dev.barbiero.aspis` for SwiftPM unit tests.
+    public static func resolvedAppGroupIdentifier(bundle: Bundle = .main) -> String {
+        buildSetting(bundle.object(forInfoDictionaryKey: "AspisAppGroupIdentifier")) ?? appGroupIdentifier
+    }
+
+    /// Resolves the macOS `NEMachServiceName` used for XPC between the host app and `AspisDNSProxy` System Extension.
+    /// Must be prefixed by the team-scoped App Group identifier so the sandboxed host app can connect cleanly.
+    public static func resolvedDNSProxyMachServiceName(bundle: Bundle = .main) -> String {
+        let extensionInfo = bundle.object(forInfoDictionaryKey: "NetworkExtension") as? [String: Any]
+        return buildSetting(extensionInfo?["NEMachServiceName"])
+            ?? buildSetting(bundle.object(forInfoDictionaryKey: "AspisDNSProxyMachServiceName"))
+            ?? "\(resolvedAppGroupIdentifier(bundle: bundle)).dns-proxy"
+    }
+
+    /// A value Xcode wrote to `Info.plist`, or nil if it is missing, empty or a variable that was not filled in.
+    private static func buildSetting(_ value: Any?) -> String? {
+        guard let text = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !text.isEmpty, !text.contains("$(")
+        else { return nil }
+        return text
+    }
+
+    public var id: String { rawValue }
+
+    public var extensionBundleIdentifier: String {
+        "\(Self.appBundleIdentifier).blocker-\(rawValue)"
+    }
+
+    public var displayName: String {
+        switch self {
+        case .ads: "Aspis: Ads"
+        case .privacy: "Aspis: Privacy"
+        case .security: "Aspis: Security"
+        case .annoyances: "Aspis: Annoyances"
+        case .custom: "Aspis: Custom & Unbreak"
+        }
+    }
+
+    public var systemImage: String {
+        switch self {
+        case .ads: "shield.lefthalf.filled"
+        case .privacy: "eye.slash"
+        case .security: "lock.shield"
+        case .annoyances: "hand.raised"
+        case .custom: "slider.horizontal.3"
+        }
+    }
+
+    public var compiledFileName: String {
+        "slot-\(rawValue).json"
+    }
+}

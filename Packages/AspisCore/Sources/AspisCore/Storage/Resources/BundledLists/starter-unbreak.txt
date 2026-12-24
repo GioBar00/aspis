@@ -1,0 +1,9 @@
+! Title: Aspis Starter — Unbreak (Offline Baseline)
+! Version: 0.1.0
+! Expires: 1 day
+! Description: Baseline site compatibility exceptions.
+
+@@||challenges.cloudflare.com^$script,frame
+@@||hcaptcha.com^$script,frame
+@@||js.stripe.com^$script
+@@||checkout.stripe.com^$doc,frame

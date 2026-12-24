@@ -1,0 +1,9 @@
+#include "Extension.xcconfig"
+
+CODE_SIGN_ENTITLEMENTS = Extensions/DNSTunnel/DNSTunnel.entitlements
+PRODUCT_BUNDLE_IDENTIFIER = dev.barbiero.aspis.dns-tunnel
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+INFOPLIST_KEY_CFBundleDisplayName = Aspis: Local DNS Shield
+TARGETED_DEVICE_FAMILY = 1,2
+ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES
+INFOPLIST_FILE = Extensions/DNSTunnel/Info.plist

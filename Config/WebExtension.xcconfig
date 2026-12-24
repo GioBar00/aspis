@@ -1,0 +1,9 @@
+#include "Extension.xcconfig"
+
+CODE_SIGN_ENTITLEMENTS = Extensions/WebExtension/WebExtension.entitlements
+PRODUCT_BUNDLE_IDENTIFIER = dev.barbiero.aspis.web-extension
+INFOPLIST_KEY_CFBundleDisplayName = Aspis: Extra
+TARGETED_DEVICE_FAMILY = 1,2
+INFOPLIST_FILE = Extensions/WebExtension/Info.plist
+// To update the filter lists on the Mac while the app is closed.
+ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES

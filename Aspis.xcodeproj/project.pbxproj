@@ -1,0 +1,1563 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A516A4246645EFE723E1D00C /* AspisDNSTunnel.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5568A6354DB58532528F6B1 /* AspisDNSTunnel.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A51B26EEA4D88010DF2FDBCC /* AspisExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = A50F0785753AE22887E8A545 /* AspisExtensionKit */; };
+		A534581BFE0EA86A6DB7754E /* AspisWebExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A51098E5541A0E92DA9FB782 /* AspisWebExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A53773EDCF6C6C7A4AD0FEF0 /* AspisExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = A548EE1ACD3E1CDB85D85A52 /* AspisExtensionKit */; };
+		A54B0CD68630DCCCD9BD8A70 /* AspisBlockerPrivacy.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A57D67ECE0F727F6EAA76D93 /* AspisBlockerPrivacy.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A5728FEFECB0FA2129209B49 /* AspisCore in Frameworks */ = {isa = PBXBuildFile; productRef = A513F0A386724D8B5F8C9D3C /* AspisCore */; };
+		A577500C48F7DCB9EFE1242D /* AspisExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = A568FC3827D1EBF5C8B29BD9 /* AspisExtensionKit */; };
+		A59D6F13B27F6898595E9536 /* AspisCore in Frameworks */ = {isa = PBXBuildFile; productRef = A550F13AE04D6818D8666D4C /* AspisCore */; };
+		A5AEF02067C35BFB51B9B0DA /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5CAEC37F0F13E8F8DDD4EC1 /* SafariWebExtensionHandler.swift */; };
+		A5AS00030000000000000003 /* AspisDNS in Frameworks */ = {isa = PBXBuildFile; productRef = A5AS10030000000000000003 /* AspisDNS */; };
+		A5AS00060000000000000006 /* AspisCore in Frameworks */ = {isa = PBXBuildFile; productRef = A5AS10060000000000000006 /* AspisCore */; };
+		A5AS00110000000000000011 /* AspisBlockerAds.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5CC65FE95DDBF82057ABE4D /* AspisBlockerAds.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A5AS00120000000000000012 /* AspisBlockerPrivacy.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A57D67ECE0F727F6EAA76D93 /* AspisBlockerPrivacy.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A5AS00130000000000000013 /* AspisBlockerSecurity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5A84134350CE38F70685BD0 /* AspisBlockerSecurity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A5AS00140000000000000014 /* AspisBlockerAnnoyances.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5F8B2E0734D87C9D7340FC7 /* AspisBlockerAnnoyances.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A5AS00150000000000000015 /* AspisBlockerCustom.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5775DE3CF41BB11658F1210 /* AspisBlockerCustom.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A5AS00160000000000000016 /* AspisWebExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A51098E5541A0E92DA9FB782 /* AspisWebExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A5BC12BE761567FEC75D8A01 /* AspisBlockerAnnoyances.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5F8B2E0734D87C9D7340FC7 /* AspisBlockerAnnoyances.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A5C299AE07785D2F9C3F79EA /* AspisBlockerSecurity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5A84134350CE38F70685BD0 /* AspisBlockerSecurity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A5C334DB942E692B484A2ABD /* AspisBlockerCustom.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5775DE3CF41BB11658F1210 /* AspisBlockerCustom.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A5CA10000000000000000002 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A5CA10000000000000000001 /* InfoPlist.xcstrings */; };
+		A5DBB88272AE3AB796B59983 /* AspisExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = A51DC53E64AC057F8939BE5D /* AspisExtensionKit */; };
+		A5DD5BF2E27C8F63A12BED70 /* AspisDNS in Frameworks */ = {isa = PBXBuildFile; productRef = A5DD7702531FE4849A9A8D5F /* AspisDNS */; };
+		A5DP00010000000000000001 /* dev.barbiero.aspis.dns-proxy.systemextension in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = A5DP00020000000000000002 /* dev.barbiero.aspis.dns-proxy.systemextension */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A5DP00030000000000000003 /* AspisTunnelRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = A5DP00040000000000000004 /* AspisTunnelRuntime */; };
+		A5E6BF92BD011153F42D82E9 /* AspisBlockerAds.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5CC65FE95DDBF82057ABE4D /* AspisBlockerAds.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A5F065C1A024BBAD251DC500 /* AspisTunnelRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = A5EEBE7D22EDCB56DDCB306D /* AspisTunnelRuntime */; };
+		A5F30EF28F6E61B5311946DA /* AspisExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = A5FE1121F7624DA4D98940E1 /* AspisExtensionKit */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A5052EFF980A7B178C564B47 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A56D551FAC53DB0BC423E1AA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A5478BFBFBA25F65C69E47A2;
+			remoteInfo = AspisBlockerAnnoyances;
+		};
+		A53E41409FDC104A5D9022A0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A56D551FAC53DB0BC423E1AA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A5EE1CDF7E3BAE695FADE54C;
+			remoteInfo = AspisBlockerCustom;
+		};
+		A542D146B0A0E420952D6A70 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A56D551FAC53DB0BC423E1AA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A5C67B101DC4C31A1ABEB0EB;
+			remoteInfo = AspisBlockerSecurity;
+		};
+		A5480B7BB2C55F9F9D9091C9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A56D551FAC53DB0BC423E1AA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A5076F8559B7AE9F326F4637;
+			remoteInfo = AspisDNSTunnel;
+		};
+		A5B2B8E1DE11467D38E42011 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A56D551FAC53DB0BC423E1AA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A57B22629FC300E4A8F1B960;
+			remoteInfo = AspisBlockerAds;
+		};
+		A5D8E35988A07A181FC8D68F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A56D551FAC53DB0BC423E1AA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A55AB2BB533B200E9B9653EA;
+			remoteInfo = AspisWebExtension;
+		};
+		A5DP00050000000000000005 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A56D551FAC53DB0BC423E1AA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A5DP00100000000000000010;
+			remoteInfo = AspisDNSProxy;
+		};
+		A5E6C29B9BFAC0594CD0A8C9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A56D551FAC53DB0BC423E1AA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A5E4462C1F862608438C5B96;
+			remoteInfo = AspisBlockerPrivacy;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A5AEDB5EE06FC6BE7040A4F6 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A5E6BF92BD011153F42D82E9 /* AspisBlockerAds.appex in Embed Foundation Extensions */,
+				A54B0CD68630DCCCD9BD8A70 /* AspisBlockerPrivacy.appex in Embed Foundation Extensions */,
+				A5C299AE07785D2F9C3F79EA /* AspisBlockerSecurity.appex in Embed Foundation Extensions */,
+				A5BC12BE761567FEC75D8A01 /* AspisBlockerAnnoyances.appex in Embed Foundation Extensions */,
+				A5C334DB942E692B484A2ABD /* AspisBlockerCustom.appex in Embed Foundation Extensions */,
+				A516A4246645EFE723E1D00C /* AspisDNSTunnel.appex in Embed Foundation Extensions */,
+				A534581BFE0EA86A6DB7754E /* AspisWebExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5AS00200000000000000020 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A5AS00110000000000000011 /* AspisBlockerAds.appex in Embed Foundation Extensions */,
+				A5AS00120000000000000012 /* AspisBlockerPrivacy.appex in Embed Foundation Extensions */,
+				A5AS00130000000000000013 /* AspisBlockerSecurity.appex in Embed Foundation Extensions */,
+				A5AS00140000000000000014 /* AspisBlockerAnnoyances.appex in Embed Foundation Extensions */,
+				A5AS00150000000000000015 /* AspisBlockerCustom.appex in Embed Foundation Extensions */,
+				A5AS00160000000000000016 /* AspisWebExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5DP00060000000000000006 /* Embed System Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Library/SystemExtensions;
+			dstSubfolderSpec = 1;
+			files = (
+				A5DP00010000000000000001 /* dev.barbiero.aspis.dns-proxy.systemextension in Embed System Extensions */,
+			);
+			name = "Embed System Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		A51098E5541A0E92DA9FB782 /* AspisWebExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AspisWebExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A5568A6354DB58532528F6B1 /* AspisDNSTunnel.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AspisDNSTunnel.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A5775DE3CF41BB11658F1210 /* AspisBlockerCustom.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AspisBlockerCustom.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A57D67ECE0F727F6EAA76D93 /* AspisBlockerPrivacy.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AspisBlockerPrivacy.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A580D0728F6FE4E8DDC98854 /* WebExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WebExtension.entitlements; sourceTree = "<group>"; };
+		A59777B948DDC136FFFF6D76 /* Aspis.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Aspis.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A59777B948DDC136FFFF6D77 /* Aspis.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Aspis.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A5A84134350CE38F70685BD0 /* AspisBlockerSecurity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AspisBlockerSecurity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A5C6BC75967C2C87FAAF12B3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A5CA10000000000000000001 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		A5CAEC37F0F13E8F8DDD4EC1 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+		A5CC65FE95DDBF82057ABE4D /* AspisBlockerAds.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AspisBlockerAds.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A5CF00000000000000000005 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
+		A5CF00000000000000000006 /* Extension.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Extension.xcconfig; sourceTree = "<group>"; };
+		A5CF00000000000000000007 /* BlockerAnnoyances.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = BlockerAnnoyances.xcconfig; sourceTree = "<group>"; };
+		A5CF00000000000000000008 /* WebExtension.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = WebExtension.xcconfig; sourceTree = "<group>"; };
+		A5CF00000000000000000009 /* BlockerAds.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = BlockerAds.xcconfig; sourceTree = "<group>"; };
+		A5CF00000000000000000010 /* DNSProxy.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = DNSProxy.xcconfig; sourceTree = "<group>"; };
+		A5CF00000000000000000011 /* BlockerPrivacy.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = BlockerPrivacy.xcconfig; sourceTree = "<group>"; };
+		A5CF00000000000000000012 /* DNSTunnel.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = DNSTunnel.xcconfig; sourceTree = "<group>"; };
+		A5CF00000000000000000013 /* BlockerCustom.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = BlockerCustom.xcconfig; sourceTree = "<group>"; };
+		A5CF00000000000000000014 /* BlockerSecurity.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = BlockerSecurity.xcconfig; sourceTree = "<group>"; };
+		A5CF00010000000000000001 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
+		A5CF00020000000000000002 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		A5CF00030000000000000003 /* Personal.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Personal.xcconfig; sourceTree = "<group>"; };
+		A5CF00040000000000000004 /* AppStore.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppStore.xcconfig; sourceTree = "<group>"; };
+		A5DP00020000000000000002 /* dev.barbiero.aspis.dns-proxy.systemextension */ = {isa = PBXFileReference; explicitFileType = "wrapper.system-extension"; includeInIndex = 0; path = "dev.barbiero.aspis.dns-proxy.systemextension"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A5F8B2E0734D87C9D7340FC7 /* AspisBlockerAnnoyances.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AspisBlockerAnnoyances.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A5080E4A769C8BF937D404FF /* Exceptions for "BlockerAnnoyances" folder in "AspisBlockerAnnoyances" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A5478BFBFBA25F65C69E47A2 /* AspisBlockerAnnoyances */;
+		};
+		A50FCC1D85BCF5C6ABBB7E54 /* Exceptions for "BlockerSecurity" folder in "AspisBlockerSecurity" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A5C67B101DC4C31A1ABEB0EB /* AspisBlockerSecurity */;
+		};
+		A51178DF44DDE94662A1FD8B /* Exceptions for "DNSTunnel" folder in "AspisDNSTunnel" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A5076F8559B7AE9F326F4637 /* AspisDNSTunnel */;
+		};
+		A568C937B887BBB242C0EE03 /* Exceptions for "BlockerPrivacy" folder in "AspisBlockerPrivacy" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A5E4462C1F862608438C5B96 /* AspisBlockerPrivacy */;
+		};
+		A5907B5BF3F7FF4AC269BB48 /* Exceptions for "Aspis" folder in "Aspis" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A598EBA76F2D0BF09B714FE9 /* Aspis */;
+		};
+		A5907B5BF3F7FF4AC269BB49 /* Exceptions for "Aspis" folder in "AspisAppStore" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A598EBA76F2D0BF09B714FEA /* AspisAppStore */;
+		};
+		A5DA570A2D4F67EE6E793CF0 /* Exceptions for "BlockerCustom" folder in "AspisBlockerCustom" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A5EE1CDF7E3BAE695FADE54C /* AspisBlockerCustom */;
+		};
+		A5DP00070000000000000007 /* Exceptions for "DNSProxy" folder in "AspisDNSProxy" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A5DP00100000000000000010 /* AspisDNSProxy */;
+		};
+		A5EB6D3846DA40A1DA939450 /* Exceptions for "BlockerAds" folder in "AspisBlockerAds" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A57B22629FC300E4A8F1B960 /* AspisBlockerAds */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A5110E26E71356350DE5E188 /* BlockerSecurity */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A50FCC1D85BCF5C6ABBB7E54 /* Exceptions for "BlockerSecurity" folder in "AspisBlockerSecurity" target */,
+			);
+			path = BlockerSecurity;
+			sourceTree = "<group>";
+		};
+		A5545CAEE68893B68EC2D4BC /* BlockerPrivacy */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A568C937B887BBB242C0EE03 /* Exceptions for "BlockerPrivacy" folder in "AspisBlockerPrivacy" target */,
+			);
+			path = BlockerPrivacy;
+			sourceTree = "<group>";
+		};
+		A57FE2BE427B5D5768536DB7 /* DNSTunnel */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A51178DF44DDE94662A1FD8B /* Exceptions for "DNSTunnel" folder in "AspisDNSTunnel" target */,
+			);
+			path = DNSTunnel;
+			sourceTree = "<group>";
+		};
+		A5840DA1E0FC3F9BB90EF582 /* BlockerCustom */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A5DA570A2D4F67EE6E793CF0 /* Exceptions for "BlockerCustom" folder in "AspisBlockerCustom" target */,
+			);
+			path = BlockerCustom;
+			sourceTree = "<group>";
+		};
+		A58A41425289B9BDF190FC68 /* Aspis */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A5907B5BF3F7FF4AC269BB48 /* Exceptions for "Aspis" folder in "Aspis" target */,
+				A5907B5BF3F7FF4AC269BB49 /* Exceptions for "Aspis" folder in "AspisAppStore" target */,
+			);
+			path = Aspis;
+			sourceTree = "<group>";
+		};
+		A5C90447E3FAA7EE204741BC /* BlockerAnnoyances */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A5080E4A769C8BF937D404FF /* Exceptions for "BlockerAnnoyances" folder in "AspisBlockerAnnoyances" target */,
+			);
+			path = BlockerAnnoyances;
+			sourceTree = "<group>";
+		};
+		A5D81AECE286923E0ABFB48B /* BlockerAds */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A5EB6D3846DA40A1DA939450 /* Exceptions for "BlockerAds" folder in "AspisBlockerAds" target */,
+			);
+			path = BlockerAds;
+			sourceTree = "<group>";
+		};
+		A5DP00080000000000000008 /* DNSProxy */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A5DP00070000000000000007 /* Exceptions for "DNSProxy" folder in "AspisDNSProxy" target */,
+			);
+			path = DNSProxy;
+			sourceTree = "<group>";
+		};
+		A5WE00010000000000000001 /* WebExtension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFolders = (
+				_locales,
+				background,
+				icons,
+				snapshot,
+			);
+			path = WebExtension;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A5106658235C386207791620 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A51B26EEA4D88010DF2FDBCC /* AspisExtensionKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A51E86426E4F31105E5572AE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5DD5BF2E27C8F63A12BED70 /* AspisDNS in Frameworks */,
+				A59D6F13B27F6898595E9536 /* AspisCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A56D65AA1A6EAAE33EE0007B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5728FEFECB0FA2129209B49 /* AspisCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A58102B5CA967A389F421D10 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5F30EF28F6E61B5311946DA /* AspisExtensionKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5AB7A22BC4C0C69CC2EB409 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A53773EDCF6C6C7A4AD0FEF0 /* AspisExtensionKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5AS00210000000000000021 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5AS00030000000000000003 /* AspisDNS in Frameworks */,
+				A5AS00060000000000000006 /* AspisCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5DP00090000000000000009 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5DP00030000000000000003 /* AspisTunnelRuntime in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5E48043A7B5335091A04DB6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5DBB88272AE3AB796B59983 /* AspisExtensionKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5EE0AEF0551B12804AD451B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A577500C48F7DCB9EFE1242D /* AspisExtensionKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5F1C1A49BE33EB936652BFA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5F065C1A024BBAD251DC500 /* AspisTunnelRuntime in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A500C45FD35CB0F9C5F764F0 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A59777B948DDC136FFFF6D76 /* Aspis.app */,
+				A59777B948DDC136FFFF6D77 /* Aspis.app */,
+				A5CC65FE95DDBF82057ABE4D /* AspisBlockerAds.appex */,
+				A57D67ECE0F727F6EAA76D93 /* AspisBlockerPrivacy.appex */,
+				A5A84134350CE38F70685BD0 /* AspisBlockerSecurity.appex */,
+				A5F8B2E0734D87C9D7340FC7 /* AspisBlockerAnnoyances.appex */,
+				A5775DE3CF41BB11658F1210 /* AspisBlockerCustom.appex */,
+				A5568A6354DB58532528F6B1 /* AspisDNSTunnel.appex */,
+				A5DP00020000000000000002 /* dev.barbiero.aspis.dns-proxy.systemextension */,
+				A51098E5541A0E92DA9FB782 /* AspisWebExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A5145E8CF8479566FE9B2A39 /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				A5D81AECE286923E0ABFB48B /* BlockerAds */,
+				A5545CAEE68893B68EC2D4BC /* BlockerPrivacy */,
+				A5110E26E71356350DE5E188 /* BlockerSecurity */,
+				A5C90447E3FAA7EE204741BC /* BlockerAnnoyances */,
+				A5840DA1E0FC3F9BB90EF582 /* BlockerCustom */,
+				A57FE2BE427B5D5768536DB7 /* DNSTunnel */,
+				A5DP00080000000000000008 /* DNSProxy */,
+				A58A38AB3051DF7B8181F4AB /* WebExtension */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
+		A58A38AB3051DF7B8181F4AB /* WebExtension */ = {
+			isa = PBXGroup;
+			children = (
+				A5CAEC37F0F13E8F8DDD4EC1 /* SafariWebExtensionHandler.swift */,
+				A5C6BC75967C2C87FAAF12B3 /* Info.plist */,
+				A580D0728F6FE4E8DDC98854 /* WebExtension.entitlements */,
+				A5CA10000000000000000001 /* InfoPlist.xcstrings */,
+			);
+			path = WebExtension;
+			sourceTree = "<group>";
+		};
+		A5ADCF10F76EBF2A74473E9D = {
+			isa = PBXGroup;
+			children = (
+				A58A41425289B9BDF190FC68 /* Aspis */,
+				A5CF00100000000000000010 /* Config */,
+				A5145E8CF8479566FE9B2A39 /* Extensions */,
+				A5WE00010000000000000001 /* WebExtension */,
+				A500C45FD35CB0F9C5F764F0 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A5CF00100000000000000010 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				A5CF00010000000000000001 /* Version.xcconfig */,
+				A5CF00020000000000000002 /* Base.xcconfig */,
+				A5CF00030000000000000003 /* Personal.xcconfig */,
+				A5CF00040000000000000004 /* AppStore.xcconfig */,
+				A5CF00000000000000000005 /* App.xcconfig */,
+				A5CF00000000000000000006 /* Extension.xcconfig */,
+				A5CF00000000000000000007 /* BlockerAnnoyances.xcconfig */,
+				A5CF00000000000000000008 /* WebExtension.xcconfig */,
+				A5CF00000000000000000009 /* BlockerAds.xcconfig */,
+				A5CF00000000000000000010 /* DNSProxy.xcconfig */,
+				A5CF00000000000000000011 /* BlockerPrivacy.xcconfig */,
+				A5CF00000000000000000012 /* DNSTunnel.xcconfig */,
+				A5CF00000000000000000013 /* BlockerCustom.xcconfig */,
+				A5CF00000000000000000014 /* BlockerSecurity.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A5076F8559B7AE9F326F4637 /* AspisDNSTunnel */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A579EFC05A6DF139437586D7 /* Build configuration list for PBXNativeTarget "AspisDNSTunnel" */;
+			buildPhases = (
+				A5FC07EB5950850C8E775460 /* Sources */,
+				A5F1C1A49BE33EB936652BFA /* Frameworks */,
+				A5DE1F99A07FD9E51F3A50E9 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A57FE2BE427B5D5768536DB7 /* DNSTunnel */,
+			);
+			name = AspisDNSTunnel;
+			packageProductDependencies = (
+				A5EEBE7D22EDCB56DDCB306D /* AspisTunnelRuntime */,
+			);
+			productName = AspisDNSTunnel;
+			productReference = A5568A6354DB58532528F6B1 /* AspisDNSTunnel.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		A5478BFBFBA25F65C69E47A2 /* AspisBlockerAnnoyances */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A50AE3393C768BD93C0AE195 /* Build configuration list for PBXNativeTarget "AspisBlockerAnnoyances" */;
+			buildPhases = (
+				A526A8A188E8645F467F1E51 /* Sources */,
+				A5E48043A7B5335091A04DB6 /* Frameworks */,
+				A5825A81ADDAAF22133806F4 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A5C90447E3FAA7EE204741BC /* BlockerAnnoyances */,
+			);
+			name = AspisBlockerAnnoyances;
+			packageProductDependencies = (
+				A51DC53E64AC057F8939BE5D /* AspisExtensionKit */,
+			);
+			productName = AspisBlockerAnnoyances;
+			productReference = A5F8B2E0734D87C9D7340FC7 /* AspisBlockerAnnoyances.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		A55AB2BB533B200E9B9653EA /* AspisWebExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A50C7A03095C481BD268B9E2 /* Build configuration list for PBXNativeTarget "AspisWebExtension" */;
+			buildPhases = (
+				A564A34A349DC7BBDC6530D1 /* Sources */,
+				A56D65AA1A6EAAE33EE0007B /* Frameworks */,
+				A5A28A886D1CDA66514D3EC0 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A5WE00010000000000000001 /* WebExtension */,
+			);
+			name = AspisWebExtension;
+			packageProductDependencies = (
+				A513F0A386724D8B5F8C9D3C /* AspisCore */,
+			);
+			productName = AspisWebExtension;
+			productReference = A51098E5541A0E92DA9FB782 /* AspisWebExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		A57B22629FC300E4A8F1B960 /* AspisBlockerAds */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A5D1B4DF8E1C6F7A90273597 /* Build configuration list for PBXNativeTarget "AspisBlockerAds" */;
+			buildPhases = (
+				A522AA2DB58822DBD3A0A97F /* Sources */,
+				A58102B5CA967A389F421D10 /* Frameworks */,
+				A53468328B713F95BB865E96 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A5D81AECE286923E0ABFB48B /* BlockerAds */,
+			);
+			name = AspisBlockerAds;
+			packageProductDependencies = (
+				A5FE1121F7624DA4D98940E1 /* AspisExtensionKit */,
+			);
+			productName = AspisBlockerAds;
+			productReference = A5CC65FE95DDBF82057ABE4D /* AspisBlockerAds.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		A598EBA76F2D0BF09B714FE9 /* Aspis */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A5A730210C1CA62721954B24 /* Build configuration list for PBXNativeTarget "Aspis" */;
+			buildPhases = (
+				A553F43464E48276D803ECBE /* Sources */,
+				A51E86426E4F31105E5572AE /* Frameworks */,
+				A5CB0492152EBEAF6E955D00 /* Resources */,
+				A5AEDB5EE06FC6BE7040A4F6 /* Embed Foundation Extensions */,
+				A5DP00060000000000000006 /* Embed System Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A5C953039201E017B7483C73 /* PBXTargetDependency */,
+				A56D07510FC615129BD50D26 /* PBXTargetDependency */,
+				A59534EEE90FD50A7D56220D /* PBXTargetDependency */,
+				A5911201D666BFEF08206A6E /* PBXTargetDependency */,
+				A58E68497076DC457ABF8B33 /* PBXTargetDependency */,
+				A5F74139682571B5D769F25D /* PBXTargetDependency */,
+				A5DP00140000000000000014 /* PBXTargetDependency */,
+				A57F5EBFBDBAAA1DC477BF05 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A58A41425289B9BDF190FC68 /* Aspis */,
+			);
+			name = Aspis;
+			packageProductDependencies = (
+				A5DD7702531FE4849A9A8D5F /* AspisDNS */,
+				A550F13AE04D6818D8666D4C /* AspisCore */,
+			);
+			productName = Aspis;
+			productReference = A59777B948DDC136FFFF6D76 /* Aspis.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A598EBA76F2D0BF09B714FEA /* AspisAppStore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A5AS00300000000000000030 /* Build configuration list for PBXNativeTarget "AspisAppStore" */;
+			buildPhases = (
+				A5AS00220000000000000022 /* Sources */,
+				A5AS00210000000000000021 /* Frameworks */,
+				A5AS00230000000000000023 /* Resources */,
+				A5AS00200000000000000020 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A5C953039201E017B7483C73 /* PBXTargetDependency */,
+				A56D07510FC615129BD50D26 /* PBXTargetDependency */,
+				A59534EEE90FD50A7D56220D /* PBXTargetDependency */,
+				A5911201D666BFEF08206A6E /* PBXTargetDependency */,
+				A58E68497076DC457ABF8B33 /* PBXTargetDependency */,
+				A57F5EBFBDBAAA1DC477BF05 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A58A41425289B9BDF190FC68 /* Aspis */,
+			);
+			name = AspisAppStore;
+			packageProductDependencies = (
+				A5AS10030000000000000003 /* AspisDNS */,
+				A5AS10060000000000000006 /* AspisCore */,
+			);
+			productName = Aspis;
+			productReference = A59777B948DDC136FFFF6D77 /* Aspis.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A5C67B101DC4C31A1ABEB0EB /* AspisBlockerSecurity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A57B0C105A7E34432E7DBA7A /* Build configuration list for PBXNativeTarget "AspisBlockerSecurity" */;
+			buildPhases = (
+				A5DB05CE51E6B825B9B87539 /* Sources */,
+				A5AB7A22BC4C0C69CC2EB409 /* Frameworks */,
+				A526DA4A1AD31D4F9FFCD4F8 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A5110E26E71356350DE5E188 /* BlockerSecurity */,
+			);
+			name = AspisBlockerSecurity;
+			packageProductDependencies = (
+				A548EE1ACD3E1CDB85D85A52 /* AspisExtensionKit */,
+			);
+			productName = AspisBlockerSecurity;
+			productReference = A5A84134350CE38F70685BD0 /* AspisBlockerSecurity.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		A5DP00100000000000000010 /* AspisDNSProxy */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A5DP00200000000000000020 /* Build configuration list for PBXNativeTarget "AspisDNSProxy" */;
+			buildPhases = (
+				A5DP00110000000000000011 /* Sources */,
+				A5DP00090000000000000009 /* Frameworks */,
+				A5DP00120000000000000012 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A5DP00080000000000000008 /* DNSProxy */,
+			);
+			name = AspisDNSProxy;
+			packageProductDependencies = (
+				A5DP00040000000000000004 /* AspisTunnelRuntime */,
+			);
+			productName = "dev.barbiero.aspis.dns-proxy";
+			productReference = A5DP00020000000000000002 /* dev.barbiero.aspis.dns-proxy.systemextension */;
+			productType = "com.apple.product-type.system-extension";
+		};
+		A5E4462C1F862608438C5B96 /* AspisBlockerPrivacy */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A5742F69813083D9E4412194 /* Build configuration list for PBXNativeTarget "AspisBlockerPrivacy" */;
+			buildPhases = (
+				A529CD64D665F9B5C511BC1B /* Sources */,
+				A5EE0AEF0551B12804AD451B /* Frameworks */,
+				A51F17B3084949B96FD87EB4 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A5545CAEE68893B68EC2D4BC /* BlockerPrivacy */,
+			);
+			name = AspisBlockerPrivacy;
+			packageProductDependencies = (
+				A568FC3827D1EBF5C8B29BD9 /* AspisExtensionKit */,
+			);
+			productName = AspisBlockerPrivacy;
+			productReference = A57D67ECE0F727F6EAA76D93 /* AspisBlockerPrivacy.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		A5EE1CDF7E3BAE695FADE54C /* AspisBlockerCustom */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A5923B883537110046022C8B /* Build configuration list for PBXNativeTarget "AspisBlockerCustom" */;
+			buildPhases = (
+				A5FC12C1CB09E94FAB3F7D5C /* Sources */,
+				A5106658235C386207791620 /* Frameworks */,
+				A548584DC188505CBCDBC8DD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A5840DA1E0FC3F9BB90EF582 /* BlockerCustom */,
+			);
+			name = AspisBlockerCustom;
+			packageProductDependencies = (
+				A50F0785753AE22887E8A545 /* AspisExtensionKit */,
+			);
+			productName = AspisBlockerCustom;
+			productReference = A5775DE3CF41BB11658F1210 /* AspisBlockerCustom.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A56D551FAC53DB0BC423E1AA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2720;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					A5076F8559B7AE9F326F4637 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					A5478BFBFBA25F65C69E47A2 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					A55AB2BB533B200E9B9653EA = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					A57B22629FC300E4A8F1B960 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					A598EBA76F2D0BF09B714FE9 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					A598EBA76F2D0BF09B714FEA = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					A5C67B101DC4C31A1ABEB0EB = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					A5DP00100000000000000010 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					A5E4462C1F862608438C5B96 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					A5EE1CDF7E3BAE695FADE54C = {
+						CreatedOnToolsVersion = 27.2;
+					};
+				};
+			};
+			buildConfigurationList = A53D29D9F3A882C4202964FB /* Build configuration list for PBXProject "Aspis" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				it,
+				Base,
+				de,
+				es,
+				fr,
+				ja,
+				"pt-BR",
+			);
+			mainGroup = A5ADCF10F76EBF2A74473E9D;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A500C45FD35CB0F9C5F764F0 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A598EBA76F2D0BF09B714FE9 /* Aspis */,
+				A598EBA76F2D0BF09B714FEA /* AspisAppStore */,
+				A57B22629FC300E4A8F1B960 /* AspisBlockerAds */,
+				A5E4462C1F862608438C5B96 /* AspisBlockerPrivacy */,
+				A5C67B101DC4C31A1ABEB0EB /* AspisBlockerSecurity */,
+				A5478BFBFBA25F65C69E47A2 /* AspisBlockerAnnoyances */,
+				A5EE1CDF7E3BAE695FADE54C /* AspisBlockerCustom */,
+				A5076F8559B7AE9F326F4637 /* AspisDNSTunnel */,
+				A5DP00100000000000000010 /* AspisDNSProxy */,
+				A55AB2BB533B200E9B9653EA /* AspisWebExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A51F17B3084949B96FD87EB4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A526DA4A1AD31D4F9FFCD4F8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A53468328B713F95BB865E96 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A548584DC188505CBCDBC8DD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5825A81ADDAAF22133806F4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5A28A886D1CDA66514D3EC0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5CA10000000000000000002 /* InfoPlist.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5AS00230000000000000023 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5CB0492152EBEAF6E955D00 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5DE1F99A07FD9E51F3A50E9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5DP00120000000000000012 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A522AA2DB58822DBD3A0A97F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A526A8A188E8645F467F1E51 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A529CD64D665F9B5C511BC1B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A553F43464E48276D803ECBE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A564A34A349DC7BBDC6530D1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5AEF02067C35BFB51B9B0DA /* SafariWebExtensionHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5AS00220000000000000022 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5DB05CE51E6B825B9B87539 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5DP00110000000000000011 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5FC07EB5950850C8E775460 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5FC12C1CB09E94FAB3F7D5C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A56D07510FC615129BD50D26 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A5E4462C1F862608438C5B96 /* AspisBlockerPrivacy */;
+			targetProxy = A5E6C29B9BFAC0594CD0A8C9 /* PBXContainerItemProxy */;
+		};
+		A57F5EBFBDBAAA1DC477BF05 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A55AB2BB533B200E9B9653EA /* AspisWebExtension */;
+			targetProxy = A5D8E35988A07A181FC8D68F /* PBXContainerItemProxy */;
+		};
+		A58E68497076DC457ABF8B33 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A5EE1CDF7E3BAE695FADE54C /* AspisBlockerCustom */;
+			targetProxy = A53E41409FDC104A5D9022A0 /* PBXContainerItemProxy */;
+		};
+		A5911201D666BFEF08206A6E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A5478BFBFBA25F65C69E47A2 /* AspisBlockerAnnoyances */;
+			targetProxy = A5052EFF980A7B178C564B47 /* PBXContainerItemProxy */;
+		};
+		A59534EEE90FD50A7D56220D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A5C67B101DC4C31A1ABEB0EB /* AspisBlockerSecurity */;
+			targetProxy = A542D146B0A0E420952D6A70 /* PBXContainerItemProxy */;
+		};
+		A5C953039201E017B7483C73 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A57B22629FC300E4A8F1B960 /* AspisBlockerAds */;
+			targetProxy = A5B2B8E1DE11467D38E42011 /* PBXContainerItemProxy */;
+		};
+		A5DP00140000000000000014 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilters = (
+				macos,
+			);
+			target = A5DP00100000000000000010 /* AspisDNSProxy */;
+			targetProxy = A5DP00050000000000000005 /* PBXContainerItemProxy */;
+		};
+		A5F74139682571B5D769F25D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = A5076F8559B7AE9F326F4637 /* AspisDNSTunnel */;
+			targetProxy = A5480B7BB2C55F9F9D9091C9 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A5042187E56F90354DC09FE9 /* Debug-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000008 /* WebExtension.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-AppStore";
+		};
+		A5167D89A59A88C9A64F0CB6 /* Release-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000008 /* WebExtension.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-Personal";
+		};
+		A519309BC79990BBE13E24D0 /* Release-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000009 /* BlockerAds.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-Personal";
+		};
+		A521CEDE95BB83ED99DDA07D /* Debug-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000008 /* WebExtension.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-Personal";
+		};
+		A530D3BC77F949EC07303453 /* Release-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00030000000000000003 /* Personal.xcconfig */;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "ASPIS_PERSONAL $(inherited)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = "Release-Personal";
+		};
+		A536B3378F45530913ADBCC2 /* Debug-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00040000000000000004 /* AppStore.xcconfig */;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG ASPIS_APPSTORE $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = "Debug-AppStore";
+		};
+		A53A072762999452F6FF76AF /* Debug-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000011 /* BlockerPrivacy.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-Personal";
+		};
+		A53E0872C09DC26275109F10 /* Debug-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000005 /* App.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Aspis/Aspis-AppStore.entitlements";
+				ENABLE_PREVIEWS = YES;
+			};
+			name = "Debug-AppStore";
+		};
+		A557703A25154DCEE754D2A4 /* Release-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000005 /* App.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Aspis/Aspis-AppStore.entitlements";
+				ENABLE_PREVIEWS = NO;
+			};
+			name = "Release-AppStore";
+		};
+		A55B2C28956A0E236C1FC933 /* Debug-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000011 /* BlockerPrivacy.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-AppStore";
+		};
+		A55D9B7E24F51A7DA944C924 /* Release-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000007 /* BlockerAnnoyances.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-Personal";
+		};
+		A572024611B5416F781E1A91 /* Debug-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00030000000000000003 /* Personal.xcconfig */;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG ASPIS_PERSONAL $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = "Debug-Personal";
+		};
+		A57999AD3D7124F85C4F279B /* Release-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000009 /* BlockerAds.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-AppStore";
+		};
+		A58946F1B46F0E71F753F1E0 /* Release-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000008 /* WebExtension.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-AppStore";
+		};
+		A58CD13623F68955FDCC4BCF /* Release-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000013 /* BlockerCustom.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-Personal";
+		};
+		A59FF0189851D84F794C3BE7 /* Release-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000013 /* BlockerCustom.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-AppStore";
+		};
+		A5A0A2D4A951B6EFF5E7D92A /* Release-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000012 /* DNSTunnel.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-AppStore";
+		};
+		A5A1B83AD8B96EF9847874BC /* Debug-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000005 /* App.xcconfig */;
+			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Aspis/Aspis-Personal.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Aspis/Aspis-Personal.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-Personal-macOS.entitlements";
+				ENABLE_PREVIEWS = YES;
+			};
+			name = "Debug-Personal";
+		};
+		A5A221FACBF056793C52D018 /* Release-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000012 /* DNSTunnel.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-Personal";
+		};
+		A5A436D7D377F31E3CA6562E /* Debug-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000013 /* BlockerCustom.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-AppStore";
+		};
+		A5AA7EB8276AABF8986E6934 /* Release-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00040000000000000004 /* AppStore.xcconfig */;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "ASPIS_APPSTORE $(inherited)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = "Release-AppStore";
+		};
+		A5AS00310000000000000031 /* Debug-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000005 /* App.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Aspis/Aspis-AppStore.entitlements";
+				ENABLE_PREVIEWS = YES;
+				PRODUCT_MODULE_NAME = Aspis;
+				PRODUCT_NAME = Aspis;
+			};
+			name = "Debug-Personal";
+		};
+		A5AS00320000000000000032 /* Release-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000005 /* App.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Aspis/Aspis-AppStore.entitlements";
+				ENABLE_PREVIEWS = NO;
+				PRODUCT_MODULE_NAME = Aspis;
+				PRODUCT_NAME = Aspis;
+			};
+			name = "Release-Personal";
+		};
+		A5AS00330000000000000033 /* Debug-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000005 /* App.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Aspis/Aspis-AppStore.entitlements";
+				ENABLE_PREVIEWS = YES;
+				PRODUCT_MODULE_NAME = Aspis;
+				PRODUCT_NAME = Aspis;
+			};
+			name = "Debug-AppStore";
+		};
+		A5AS00340000000000000034 /* Release-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000005 /* App.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Aspis/Aspis-AppStore.entitlements";
+				ENABLE_PREVIEWS = NO;
+				PRODUCT_MODULE_NAME = Aspis;
+				PRODUCT_NAME = Aspis;
+			};
+			name = "Release-AppStore";
+		};
+		A5B0855A9ED88B0EC63A98E9 /* Release-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000011 /* BlockerPrivacy.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-Personal";
+		};
+		A5B10A8E90C18013F371A187 /* Release-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000014 /* BlockerSecurity.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-Personal";
+		};
+		A5B4ABE39714274463832A2D /* Debug-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000009 /* BlockerAds.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-AppStore";
+		};
+		A5B93A80DF2798E47A223AF4 /* Release-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000007 /* BlockerAnnoyances.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-AppStore";
+		};
+		A5C0BBD98F4ECC9AA9739A21 /* Debug-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000013 /* BlockerCustom.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-Personal";
+		};
+		A5C104571D196F1E5E893444 /* Debug-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000007 /* BlockerAnnoyances.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-Personal";
+		};
+		A5D054EDF94D7891E6CCFFFA /* Release-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000011 /* BlockerPrivacy.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-AppStore";
+		};
+		A5D74F42954E052237CBB312 /* Debug-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000012 /* DNSTunnel.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-Personal";
+		};
+		A5DB98D5DA217252627E2B75 /* Debug-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000007 /* BlockerAnnoyances.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-AppStore";
+		};
+		A5DP00210000000000000021 /* Debug-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000010 /* DNSProxy.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-Personal";
+		};
+		A5DP00220000000000000022 /* Release-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000010 /* DNSProxy.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-Personal";
+		};
+		A5DP00230000000000000023 /* Debug-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000010 /* DNSProxy.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-AppStore";
+		};
+		A5DP00240000000000000024 /* Release-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000010 /* DNSProxy.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-AppStore";
+		};
+		A5E0280CBE9AFE293A3F43CD /* Debug-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000014 /* BlockerSecurity.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-Personal";
+		};
+		A5F0EAF0B7B488D0E77B5451 /* Debug-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000012 /* DNSTunnel.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-AppStore";
+		};
+		A5F13B685D337D7EB1D1D6F7 /* Release-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000014 /* BlockerSecurity.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-AppStore";
+		};
+		A5F2F6F3782CEBFCC08BE919 /* Debug-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000009 /* BlockerAds.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-Personal";
+		};
+		A5F5EBA6244DE01CE19A6A75 /* Debug-AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000014 /* BlockerSecurity.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-AppStore";
+		};
+		A5FAD558D93988FF58EA4DEC /* Release-Personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A5CF00000000000000000005 /* App.xcconfig */;
+			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Aspis/Aspis-Personal.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Aspis/Aspis-Personal.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-Personal-macOS.entitlements";
+				ENABLE_PREVIEWS = NO;
+			};
+			name = "Release-Personal";
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A50AE3393C768BD93C0AE195 /* Build configuration list for PBXNativeTarget "AspisBlockerAnnoyances" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5C104571D196F1E5E893444 /* Debug-Personal */,
+				A55D9B7E24F51A7DA944C924 /* Release-Personal */,
+				A5DB98D5DA217252627E2B75 /* Debug-AppStore */,
+				A5B93A80DF2798E47A223AF4 /* Release-AppStore */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release-Personal";
+		};
+		A50C7A03095C481BD268B9E2 /* Build configuration list for PBXNativeTarget "AspisWebExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A521CEDE95BB83ED99DDA07D /* Debug-Personal */,
+				A5167D89A59A88C9A64F0CB6 /* Release-Personal */,
+				A5042187E56F90354DC09FE9 /* Debug-AppStore */,
+				A58946F1B46F0E71F753F1E0 /* Release-AppStore */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release-Personal";
+		};
+		A53D29D9F3A882C4202964FB /* Build configuration list for PBXProject "Aspis" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A572024611B5416F781E1A91 /* Debug-Personal */,
+				A530D3BC77F949EC07303453 /* Release-Personal */,
+				A536B3378F45530913ADBCC2 /* Debug-AppStore */,
+				A5AA7EB8276AABF8986E6934 /* Release-AppStore */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release-Personal";
+		};
+		A5742F69813083D9E4412194 /* Build configuration list for PBXNativeTarget "AspisBlockerPrivacy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A53A072762999452F6FF76AF /* Debug-Personal */,
+				A5B0855A9ED88B0EC63A98E9 /* Release-Personal */,
+				A55B2C28956A0E236C1FC933 /* Debug-AppStore */,
+				A5D054EDF94D7891E6CCFFFA /* Release-AppStore */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release-Personal";
+		};
+		A579EFC05A6DF139437586D7 /* Build configuration list for PBXNativeTarget "AspisDNSTunnel" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5D74F42954E052237CBB312 /* Debug-Personal */,
+				A5A221FACBF056793C52D018 /* Release-Personal */,
+				A5F0EAF0B7B488D0E77B5451 /* Debug-AppStore */,
+				A5A0A2D4A951B6EFF5E7D92A /* Release-AppStore */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release-Personal";
+		};
+		A57B0C105A7E34432E7DBA7A /* Build configuration list for PBXNativeTarget "AspisBlockerSecurity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5E0280CBE9AFE293A3F43CD /* Debug-Personal */,
+				A5B10A8E90C18013F371A187 /* Release-Personal */,
+				A5F5EBA6244DE01CE19A6A75 /* Debug-AppStore */,
+				A5F13B685D337D7EB1D1D6F7 /* Release-AppStore */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release-Personal";
+		};
+		A5923B883537110046022C8B /* Build configuration list for PBXNativeTarget "AspisBlockerCustom" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5C0BBD98F4ECC9AA9739A21 /* Debug-Personal */,
+				A58CD13623F68955FDCC4BCF /* Release-Personal */,
+				A5A436D7D377F31E3CA6562E /* Debug-AppStore */,
+				A59FF0189851D84F794C3BE7 /* Release-AppStore */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release-Personal";
+		};
+		A5A730210C1CA62721954B24 /* Build configuration list for PBXNativeTarget "Aspis" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5A1B83AD8B96EF9847874BC /* Debug-Personal */,
+				A5FAD558D93988FF58EA4DEC /* Release-Personal */,
+				A53E0872C09DC26275109F10 /* Debug-AppStore */,
+				A557703A25154DCEE754D2A4 /* Release-AppStore */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release-Personal";
+		};
+		A5AS00300000000000000030 /* Build configuration list for PBXNativeTarget "AspisAppStore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5AS00310000000000000031 /* Debug-Personal */,
+				A5AS00320000000000000032 /* Release-Personal */,
+				A5AS00330000000000000033 /* Debug-AppStore */,
+				A5AS00340000000000000034 /* Release-AppStore */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release-AppStore";
+		};
+		A5D1B4DF8E1C6F7A90273597 /* Build configuration list for PBXNativeTarget "AspisBlockerAds" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5F2F6F3782CEBFCC08BE919 /* Debug-Personal */,
+				A519309BC79990BBE13E24D0 /* Release-Personal */,
+				A5B4ABE39714274463832A2D /* Debug-AppStore */,
+				A57999AD3D7124F85C4F279B /* Release-AppStore */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release-Personal";
+		};
+		A5DP00200000000000000020 /* Build configuration list for PBXNativeTarget "AspisDNSProxy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5DP00210000000000000021 /* Debug-Personal */,
+				A5DP00220000000000000022 /* Release-Personal */,
+				A5DP00230000000000000023 /* Debug-AppStore */,
+				A5DP00240000000000000024 /* Release-AppStore */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release-Personal";
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/AspisCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A50F0785753AE22887E8A545 /* AspisExtensionKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisExtensionKit;
+		};
+		A513F0A386724D8B5F8C9D3C /* AspisCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisCore;
+		};
+		A51DC53E64AC057F8939BE5D /* AspisExtensionKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisExtensionKit;
+		};
+		A548EE1ACD3E1CDB85D85A52 /* AspisExtensionKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisExtensionKit;
+		};
+		A550F13AE04D6818D8666D4C /* AspisCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisCore;
+		};
+		A568FC3827D1EBF5C8B29BD9 /* AspisExtensionKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisExtensionKit;
+		};
+		A5AS10030000000000000003 /* AspisDNS */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisDNS;
+		};
+		A5AS10060000000000000006 /* AspisCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisCore;
+		};
+		A5DD7702531FE4849A9A8D5F /* AspisDNS */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisDNS;
+		};
+		A5DP00040000000000000004 /* AspisTunnelRuntime */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisTunnelRuntime;
+		};
+		A5EEBE7D22EDCB56DDCB306D /* AspisTunnelRuntime */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisTunnelRuntime;
+		};
+		A5FE1121F7624DA4D98940E1 /* AspisExtensionKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisExtensionKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A56D551FAC53DB0BC423E1AA /* Project object */;
+}

@@ -1,0 +1,4 @@
+// Every app extension and the DNS system extension.
+SKIP_INSTALL = YES
+ENABLE_DEBUG_DYLIB = NO
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/../../Frameworks @executable_path/../Frameworks @executable_path/../../../../Frameworks

@@ -1,0 +1,186 @@
+// SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
+
+import AspisCore
+import SwiftUI
+
+/// The links to help, privacy and acknowledgements in the settings.
+struct HelpSection: View {
+    let features: Set<BuildFeature>
+
+    var body: some View {
+        Section(.helpSection) {
+            NavigationLink {
+                HelpView(hasDNSShield: features.contains(.dnsShield))
+            } label: {
+                Label(.helpTitle, systemImage: "questionmark.circle")
+            }
+            NavigationLink {
+                PrivacyView(features: features)
+            } label: {
+                Label(.privacyTitle, systemImage: "hand.raised")
+            }
+            NavigationLink {
+                AcknowledgementsView()
+            } label: {
+                Label(.creditsTitle, systemImage: "heart")
+            }
+        }
+        .labelStyle(.themed)
+    }
+}
+
+private struct HelpView: View {
+    let hasDNSShield: Bool
+
+    var body: some View {
+        Form {
+            Section(.helpButtonTitle) {
+                #if os(iOS)
+                Text(.helpButtonIos)
+                #else
+                Text(.helpButtonMac)
+                #endif
+            }
+            #if os(macOS)
+            Section(.helpMenuBarTitle) {
+                Text(.helpMenuBarText)
+                Text(.helpMenuBarMissing)
+            }
+            #endif
+            Section(.helpWebsiteTitle) {
+                Text(.helpWebsiteText)
+            }
+            Section(.helpAdTitle) {
+                Text(.helpAdSetup)
+                Text(.helpAdUpdate)
+                Text(.helpAdHide)
+                Text(.helpAdShowAgain)
+            }
+            Section(.helpVideosTitle) {
+                Text(.helpVideosText)
+            }
+            Section(.helpAppsTitle) {
+                Text(.helpAppsSafariOnly)
+                if hasDNSShield {
+                    Text(.helpAppsDns)
+                    Text(.helpAppsBroken)
+                }
+            }
+            Section(.helpSiriTitle) {
+                Text(.helpSiriText)
+            }
+        }
+        .navigationTitle(.helpTitle)
+        .inlineTitle()
+    }
+}
+
+/// Every connection Aspis makes has to be in here.
+private struct PrivacyView: View {
+    let features: Set<BuildFeature>
+
+    var body: some View {
+        Form {
+            Section {
+                Text(.privacyNothingCollected)
+            }
+            Section(.privacyInternetTitle) {
+                Text(.privacyInternetLists)
+                Text(.privacyInternetOwnLists)
+                if features.contains(.skipSponsors) { Text(.privacyInternetSponsors) }
+                if features.contains(.showDislikes) { Text(.privacyInternetDislikes) }
+                if features.contains(.betterTitles) { Text(.privacyInternetTitles) }
+                if features.contains(.dnsShield) {
+                    Text(.privacyInternetDns)
+                    Text(.privacyInternetNetworkDns)
+                }
+            }
+            Section(.privacySafariTitle) {
+                Text(.privacySafariBlockers)
+                Text(.privacySafariExtra)
+            }
+        }
+        .navigationTitle(.privacyTitle)
+        .inlineTitle()
+    }
+}
+
+/// Keep this in step with `THIRD_PARTY_NOTICES.md` and `WebExtension/NOTICE.txt`. The first section holds the "Appropriate
+/// Legal Notices" the GPL asks for: copyright, no warranty, the right to share, and where to read the licence.
+private struct AcknowledgementsView: View {
+    var body: some View {
+        Form {
+            Section {
+                Text(verbatim: "Aspis © 2026 Giovanni Barbiero")
+                Text(.creditsFreeSoftware)
+                NavigationLink(.creditsLicenceText) { LicenceTextView() }
+                WebLink(title: .creditsSourceCode, address: "https://github.com/GioBar00/aspis")
+            }
+            Section {
+                project("uBlock Origin", about: .creditsUblock, homepage: "https://github.com/uBlockOrigin/uAssets", licence: "https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE")
+                project("EasyList and EasyPrivacy", about: .creditsEasylist, homepage: "https://easylist.to/", licence: "https://easylist.to/pages/licence.html")
+                project("AdGuard Mobile Ads filter", about: .creditsAdguard, homepage: "https://github.com/AdguardTeam/AdguardFilters", licence: "https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE")
+                project("Peter Lowe's list", about: .creditsPeterLowe, homepage: "https://pgl.yoyo.org/adservers/", licence: "https://pgl.yoyo.org/license/")
+                project("HaGeZi's DNS Blocklists", about: .creditsHagezi, homepage: "https://github.com/hagezi/dns-blocklists", licence: "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE")
+                project("URLhaus filter", about: .creditsUrlhaus, homepage: "https://gitlab.com/malware-filter/urlhaus-filter", licence: "https://gitlab.com/malware-filter/urlhaus-filter#license")
+            } footer: {
+                Text(.creditsThanks)
+            }
+            Section(.addOnsTitle) {
+                project("SponsorBlock", about: .creditsSponsorblock, homepage: "https://sponsor.ajay.app/", licence: "https://creativecommons.org/licenses/by-nc-sa/4.0/")
+                project("Return YouTube Dislike", about: .creditsDislikes, homepage: "https://returnyoutubedislike.com/")
+                if BuildFeature.included.contains(.betterTitles) {
+                    project("DeArrow", about: .creditsDearrow, homepage: "https://dearrow.ajay.app/", licence: "https://creativecommons.org/licenses/by-nc-sa/4.0/")
+                }
+            }
+        }
+        .navigationTitle(.creditsTitle)
+        .inlineTitle()
+    }
+
+    private func project(_ name: String, about: LocalizedStringResource, homepage: String, licence: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text(verbatim: name)
+            Text(about)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            HStack(spacing: Space.xl) {
+                WebLink(title: .creditsWebsite, address: homepage)
+                if let licence { WebLink(title: .creditsLicence, address: licence) }
+            }
+            .font(.footnote)
+            .buttonStyle(.borderless)
+        }
+    }
+}
+
+/// The licence as it ships in the app (`Aspis/LICENSE.txt`), so that it can be read offline. The text is only valid in English.
+private struct LicenceTextView: View {
+    private static let paragraphs: [String] = {
+        guard let url = Bundle.main.url(forResource: "LICENSE", withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        // The file breaks its lines at 70 characters, which looks torn on an iPhone: let each paragraph flow.
+        return text.components(separatedBy: "\n\n").map { paragraph in
+            paragraph.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        }
+    }()
+
+    var body: some View {
+        ScrollView {
+            // One text per paragraph: a single one of 35,000 characters is slow to lay out.
+            LazyVStack(alignment: .leading, spacing: Space.m) {
+                ForEach(Array(Self.paragraphs.enumerated()), id: \.offset) { _, paragraph in
+                    Text(verbatim: paragraph)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .font(.footnote)
+            .textSelection(.enabled)
+            .padding()
+        }
+        .navigationTitle(.creditsLicenceText)
+        .inlineTitle()
+    }
+}

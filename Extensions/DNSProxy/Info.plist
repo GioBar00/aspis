@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AspisAppGroupIdentifier</key>
+	<string>$(ASPIS_APP_GROUP_ID)</string>
+	<key>AspisBuildFlavor</key>
+	<string>$(ASPIS_BUILD_FLAVOR)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Aspis: Local DNS Proxy</string>
+	<key>NSHumanReadableDescription</key>
+	<string>Aspis checks which servers the apps on this Mac look up and stops known ad and tracking servers.</string>
+	<key>NSSystemExtensionUsageDescription</key>
+	<string>Aspis checks which servers the apps on this Mac look up and stops known ad and tracking servers.</string>
+	<key>NetworkExtension</key>
+	<dict>
+		<key>NEMachServiceName</key>
+		<string>$(ASPIS_APP_GROUP_ID).dns-proxy</string>
+		<key>NEProviderClasses</key>
+		<dict>
+			<key>com.apple.networkextension.dns-proxy</key>
+			<string>$(PRODUCT_MODULE_NAME).DNSProxyProvider</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

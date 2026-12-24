@@ -1,0 +1,87 @@
+name: Release Packaging (Unsigned CI Artifacts)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: "Build flavor to package"
+        type: choice
+        default: personal
+        options:
+          - personal
+          - appstore
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package Unsigned macOS DMG & iOS IPA (For Re-Signing)
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      FLAVOR: ${{ inputs.flavor || 'personal' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # The packaging script compares the build number with the previous release.
+          persist-credentials: false
+
+      - name: Run AspisCore unit & WebKit tests
+        run: swift test --package-path Packages/AspisCore
+
+      - name: Package unsigned macOS DMG (CI artifact only)
+        run: |
+          ./scripts/package-release.sh \
+            --target macos-dmg \
+            --flavor "${FLAVOR}" \
+            --unsigned \
+            --out dist
+
+      - name: Package unsigned iOS IPA (for re-signing)
+        run: |
+          ./scripts/package-release.sh \
+            --target ios-ipa \
+            --flavor "${FLAVOR}" \
+            --unsigned \
+            --out dist
+
+      - name: Generate combined SHA-256 manifest
+        run: |
+          cd dist
+          rm -f *.sha256
+          shasum -a 256 *.dmg *.ipa > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload unsigned CI artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aspis-unsigned
+          path: dist/*
+          retention-days: 7
+
+  # Alone, so that nothing that builds or tests may write to the repository.
+  draft-release:
+    name: Create a Draft Release
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: aspis-unsigned
+          path: dist
+      - name: Create a draft with the unsigned files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --draft \
+            --title "Aspis ${GITHUB_REF_NAME}" \
+            --notes "Unsigned files for re-signing. Replace the Mac image with the signed and notarised one before publishing."

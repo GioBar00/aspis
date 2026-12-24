@@ -1,0 +1,56 @@
+// SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
+
+@testable import AspisCore
+import AspisModel
+import Foundation
+import Testing
+
+@Suite("BuildFlavor, AppGroup & Flavor Enforcement")
+struct BuildFlavorTests {
+
+    @Test("BuildFlavor resolves accurately from Info.plist dictionary without SwiftPM #if flags")
+    func infoPlistResolution() {
+        #expect(BuildFlavor.from(infoDictionary: nil) == .personal)
+        #expect(BuildFlavor.from(infoDictionary: [:]) == .personal)
+        #expect(BuildFlavor.from(infoDictionary: ["AspisBuildFlavor": "personal"]) == .personal)
+        #expect(BuildFlavor.from(infoDictionary: ["AspisBuildFlavor": "appStore"]) == .appStore)
+        #expect(BuildFlavor.from(infoDictionary: ["AspisBuildFlavor": "AppStore"]) == .appStore)
+    }
+
+    @Test("The list in Info.plist says what a build includes; without one, everything is included")
+    func featuresFromInfoPlist() {
+        #expect(BuildFeature.included(in: nil) == Set(BuildFeature.allCases))
+        #expect(BuildFeature.included(in: ["AspisFeatures": " skipSponsors  fromTheFuture "]) == [.skipSponsors])
+        #expect(BuildFeature.included(in: ["AspisFeatures": ""]) == [])
+        #expect(AddOn.included(in: []) == [])
+        #expect(AddOn.included(in: Set(BuildFeature.allCases)) == AddOn.allCases)
+    }
+
+    /// A misspelt name would silently leave a feature out.
+    @Test("Both builds list only features that exist, and hand the list to the app and Aspis: Extra", arguments: ["Personal", "AppStore"])
+    func featuresOfTheBuilds(build: String) throws {
+        let root = (0..<5).reduce(URL(filePath: #filePath)) { url, _ in url.deletingLastPathComponent() }
+        func text(_ path: String) throws -> String { try String(contentsOf: root.appending(path: path), encoding: .utf8) }
+        let lines = try text("Config/\(build).xcconfig").split(separator: "\n").filter { $0.hasPrefix("ASPIS_FEATURES") }
+        #expect(lines.count == 1)
+        let names = try #require(lines.first?.split(separator: "=").last).split(separator: " ").map(String.init)
+        #expect(names.filter { BuildFeature(rawValue: $0) == nil } == [])
+        #expect(Set(names).count == names.count)
+        #expect(names.contains("dnsShield") == (build == "Personal"), "only the app target `Aspis` embeds its extension")
+        for plist in ["Aspis/Info.plist", "Extensions/WebExtension/Info.plist"] {
+            #expect(try text(plist).contains("<key>AspisFeatures</key>\n\t<string>$(ASPIS_FEATURES)</string>"))
+        }
+    }
+
+    @Test("Without the feature, the DNS Shield's coordinator does nothing")
+    func dnsCoordinatorAppStoreGate() async {
+        let coordinator = LiveDNSTunnelCoordinator(features: [])
+        #expect(await coordinator.status() == .unavailableInAppStoreBuild)
+        await #expect(throws: DNSTunnelError.self) {
+            try await coordinator.start()
+        }
+        #expect(await coordinator.fetchLiveSnapshot() == nil)
+    }
+}

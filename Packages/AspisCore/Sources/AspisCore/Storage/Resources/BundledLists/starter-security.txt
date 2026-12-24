@@ -1,0 +1,20 @@
+! Title: Aspis Starter — Security (Offline Baseline)
+! Version: 0.1.0
+! Expires: 1 day
+! Description: Compact offline malware, cryptojacking, and badware baseline.
+
+0.0.0.0 coinhive.com
+0.0.0.0 coin-hive.com
+0.0.0.0 authedmine.com
+0.0.0.0 jsecoin.com
+0.0.0.0 crypto-loot.com
+0.0.0.0 minero.cc
+0.0.0.0 webminepool.com
+0.0.0.0 popads.net
+0.0.0.0 popcash.net
+0.0.0.0 propellerads.com
+0.0.0.0 exoclick.com
+0.0.0.0 juicyads.com
+0.0.0.0 trafficjunky.net
+0.0.0.0 pushame.com
+0.0.0.0 pushno.com

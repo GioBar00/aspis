@@ -1,0 +1,100 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSHumanReadableDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis prüft, welche Server Apps auf diesem Mac abfragen, und stoppt bekannte Werbe- und Tracking-Server."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis checks which servers the apps on this Mac look up and stops known ad and tracking servers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis comprueba qué servidores consultan las apps de este Mac y detiene los servidores de anuncios y de rastreo conocidos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis vérifie quels serveurs les apps de ce Mac demandent et arrête les serveurs publicitaires et de pistage connus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis controlla quali server cercano le app su questo Mac e ferma i server noti di pubblicità e tracciamento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspisは、このMacのアプリが調べるサーバを確認し、広告やトラッキングで知られているサーバを止めます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Aspis verifica quais servidores os apps deste Mac consultam e impede servidores de anúncios e de rastreamento conhecidos."
+          }
+        }
+      }
+    },
+    "NSSystemExtensionUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis prüft, welche Server Apps auf diesem Mac abfragen, und stoppt bekannte Werbe- und Tracking-Server."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis checks which servers the apps on this Mac look up and stops known ad and tracking servers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis comprueba qué servidores consultan las apps de este Mac y detiene los servidores de anuncios y de rastreo conocidos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis vérifie quels serveurs les apps de ce Mac demandent et arrête les serveurs publicitaires et de pistage connus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis controlla quali server cercano le app su questo Mac e ferma i server noti di pubblicità e tracciamento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspisは、このMacのアプリが調べるサーバを確認し、広告やトラッキングで知られているサーバを止めます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Aspis verifica quais servidores os apps deste Mac consultam e impede servidores de anúncios e de rastreamento conhecidos."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AspisAppGroupIdentifier</key>
+	<string>$(ASPIS_APP_GROUP_ID)</string>
+	<key>AspisBuildFlavor</key>
+	<string>$(ASPIS_BUILD_FLAVOR)</string>
+	<key>AspisFeatures</key>
+	<string>$(ASPIS_FEATURES)</string>
+	<key>AspisDNSProxyMachServiceName</key>
+	<string>$(ASPIS_APP_GROUP_ID).dns-proxy</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>dev.barbiero.aspis.refresh</string>
+		<string>dev.barbiero.aspis.compile</string>
+	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>dev.barbiero.aspis</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>aspis</string>
+			</array>
+		</dict>
+	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>UIPrefersShowingLanguageSettings</key>
+	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>processing</string>
+	</array>
+</dict>
+</plist>

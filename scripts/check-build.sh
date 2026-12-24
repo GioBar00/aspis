@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
+# Builds one variant of Aspis without signing it, and checks that it contains what it should and nothing else.
+#
+#   scripts/check-build.sh macos|ios personal|appStore [DERIVED_DATA]
+#
+# The last line it prints is the path of the app.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+usage() { sed -n '7s/^# *//p' "$0" >&2; exit 2; }
+fail() { echo "ERROR: $1" >&2; exit 1; }
+
+PLATFORM="${1:-}"
+FLAVOR="${2:-}"
+DERIVED_DATA="${3:-build/dd}"
+
+case "$FLAVOR" in
+  personal) SCHEME=Aspis-Personal CONFIGURATION=Debug-Personal ;;
+  appStore) SCHEME=Aspis-AppStore CONFIGURATION=Release-AppStore ;;
+  *) usage ;;
+esac
+PRODUCTS="$DERIVED_DATA/Build/Products/$CONFIGURATION"
+case "$PLATFORM" in
+  macos) DESTINATION="platform=macOS" APP="$PRODUCTS/Aspis.app" CONTENTS="$PRODUCTS/Aspis.app/Contents" ;;
+  ios) DESTINATION="generic/platform=iOS Simulator" APP="$PRODUCTS-iphonesimulator/Aspis.app" CONTENTS="$APP" ;;
+  *) usage ;;
+esac
+
+xcodebuild -project Aspis.xcodeproj -scheme "$SCHEME" -configuration "$CONFIGURATION" \
+  -destination "$DESTINATION" -derivedDataPath "$DERIVED_DATA" CODE_SIGNING_ALLOWED=NO build
+
+value() { /usr/libexec/PlistBuddy -c "Print :$1" "$CONTENTS/Info.plist"; }
+# Into a variable first: a tool that fails must not look like one that found nothing.
+must_not_link() {
+  local linked
+  linked="$(otool -L "$1")"
+  if grep -E "$2" <<<"$linked"; then fail "$1 links frameworks it must not load."; fi
+}
+
+[ "$(value AspisBuildFlavor)" = "$FLAVOR" ] || fail "This is not the $FLAVOR variant."
+FEATURES="$(value AspisFeatures)"
+echo "Features: $FEATURES"
+if grep -q betterTitles <<<"$FEATURES"; then fail "DeArrow's author has not allowed Better Titles yet."; fi
+
+TUNNEL="$CONTENTS/PlugIns/AspisDNSTunnel.appex"
+PROXY="$CONTENTS/Library/SystemExtensions/dev.barbiero.aspis.dns-proxy.systemextension"
+if [ "$FLAVOR" = appStore ]; then
+  if grep -q dnsShield <<<"$FEATURES"; then fail "The App Store variant must not include the DNS Shield."; fi
+  [ ! -e "$TUNNEL" ] || fail "The App Store variant contains the DNS tunnel."
+  [ ! -e "$PROXY" ] || fail "The App Store variant contains the DNS proxy."
+elif [ "$PLATFORM" = macos ]; then
+  # The Mac's DNS Shield is a system extension, not the iPhone's tunnel.
+  [ -d "$PROXY" ] || fail "The DNS proxy is missing."
+  [ ! -e "$TUNNEL" ] || fail "The Mac app contains the iPhone's DNS tunnel."
+  must_not_link "$CONTENTS/PlugIns/AspisBlockerAds.appex/Contents/MacOS/AspisBlockerAds" "FoundationModels|NetworkExtension|NaturalLanguage"
+  must_not_link "$PROXY/Contents/MacOS/dev.barbiero.aspis.dns-proxy" "FoundationModels|SafariServices|NaturalLanguage"
+else
+  [ -d "$TUNNEL" ] || fail "The DNS tunnel is missing."
+  must_not_link "$TUNNEL/AspisDNSTunnel" "FoundationModels|SafariServices|NaturalLanguage"
+fi
+echo "$APP"

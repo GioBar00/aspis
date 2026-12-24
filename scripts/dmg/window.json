@@ -1,0 +1,11 @@
+{
+  "volume": "Aspis",
+  "screenPosition": [400, 280],
+  "width": 660,
+  "height": 400,
+  "titleBar": 32,
+  "iconSize": 128,
+  "textSize": 13,
+  "app": [170, 188],
+  "applications": [490, 188]
+}

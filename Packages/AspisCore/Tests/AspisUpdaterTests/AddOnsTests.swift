@@ -1,0 +1,82 @@
+// SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
+
+@testable import AspisCore
+import AspisModel
+import Foundation
+import Testing
+
+/// What holds for every add-on, so that a new one cannot miss it.
+@Suite("Add-ons")
+struct AddOnsTests {
+    private actor Server: HTTPFetching {
+        private(set) var asked: [URL] = []
+        let answer: String
+        init(_ answer: String) { self.answer = answer }
+
+        func fetch(url: URL, etag _: String?, lastModified _: String?, allowExpensiveNetwork _: Bool) async throws -> HTTPFetchResult {
+            asked.append(url)
+            return HTTPFetchResult(statusCode: 200, data: Data(answer.utf8))
+        }
+    }
+
+    private static let videoID = "dQw4w9WgXcQ"
+    private static let questions: [AddOn: [String: String]] = [
+        .skipSponsors: ["action": "sponsorParts", "videoID": videoID, "length": "212"],
+        .showDislikes: ["action": "dislikes", "videoID": videoID],
+        .betterTitles: ["action": "videoTitles", "videoIDs": videoID],
+    ]
+    private static let settingNames: [AddOn: String] = [
+        .skipSponsors: "skipsSponsors", .showDislikes: "showsDislikes", .betterTitles: "showsBetterTitles",
+    ]
+
+    @Test("Each one is off at first, asks its server only while it is on, and never in a build without it", arguments: AddOn.allCases)
+    func asksOnlyWhileOn(_ addOn: AddOn) async throws {
+        let question = try #require(Self.questions[addOn]), name = try #require(Self.settingNames[addOn])
+        let store = makeTempStore(), server = Server("[]")
+        let handler = WebExtensionNativeMessageHandler(store: store, features: Set(BuildFeature.allCases), httpClient: server, updatesLists: false)
+        func isOnInExtension(_ handler: WebExtensionNativeMessageHandler) async -> Bool? {
+            (await handler.handleMessageResponse(["action": "getBundle"]).dictionary["settings"] as? [String: Any])?[name] as? Bool
+        }
+
+        #expect(!AspisConfiguration().addOns[addOn])
+        #expect(await isOnInExtension(handler) == false)
+        #expect(await handler.handleMessageResponse(question).dictionary["ok"] as? Bool == false)
+        #expect(await server.asked.isEmpty)
+
+        try await store.mutateConfiguration { $0.addOns[addOn] = true }
+        let settings = await store.loadConfiguration().addOns
+        #expect(AddOn.allCases.filter { settings[$0] } == [addOn])
+        #expect(await isOnInExtension(handler) == true)
+        _ = await handler.handleMessageResponse(question)
+        #expect(await server.asked.count == 1)
+
+        let without = WebExtensionNativeMessageHandler(
+            store: store, features: Set(BuildFeature.allCases).subtracting([addOn.feature]), httpClient: server, updatesLists: false
+        )
+        #expect(await isOnInExtension(without) == false)
+        #expect(await without.handleMessageResponse(question).dictionary["ok"] as? Bool == false)
+        #expect(await server.asked.count == 1)
+    }
+
+    @Test("The settings of every add-on survive a save and a backup")
+    func settings() async throws {
+        var chosen = AddOnSettings(alsoSkips: [.intro])
+        for addOn in AddOn.allCases { chosen[addOn] = true }
+        #expect(try JSONDecoder().decode(AddOnSettings.self, from: JSONEncoder().encode(chosen)) == chosen)
+        let store = makeTempStore()
+        try await store.mutateConfiguration { [chosen] in $0.addOns = chosen }
+        #expect(try await makeTempStore().importBackup(store.exportBackup()).addOns == chosen)
+    }
+
+    @Test("The numbers and titles the server knows reach the page")
+    func answers() async throws {
+        let store = makeTempStore()
+        try await store.mutateConfiguration { $0.addOns.showsDislikes = true }
+        let handler = WebExtensionNativeMessageHandler(
+            store: store, httpClient: Server(#"{"id":"\#(Self.videoID)","dislikes":7,"deleted":false}"#), updatesLists: false
+        )
+        #expect(await handler.handleMessageResponse(Self.questions[.showDislikes]!).dictionary["dislikes"] as? Int == 7)
+    }
+}

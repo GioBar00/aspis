@@ -1,0 +1,7 @@
+#include "Extension.xcconfig"
+
+CODE_SIGN_ENTITLEMENTS = Extensions/BlockerAnnoyances/BlockerAnnoyances.entitlements
+PRODUCT_BUNDLE_IDENTIFIER = dev.barbiero.aspis.blocker-annoyances
+INFOPLIST_KEY_CFBundleDisplayName = Aspis: Annoyances
+TARGETED_DEVICE_FAMILY = 1,2
+INFOPLIST_FILE = Extensions/BlockerAnnoyances/Info.plist

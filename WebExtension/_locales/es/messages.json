@@ -1,0 +1,146 @@
+{
+  "extension_name": {
+    "message": "Aspis: Extra"
+  },
+  "extension_description": {
+    "message": "Detiene anuncios a los que un simple bloqueo no llega, como los de los vídeos, quita el rastreo de los enlaces y te permite pausar Aspis en un sitio web u ocultar partes de una página."
+  },
+  "block_here": {
+    "message": "Bloquear anuncios aquí"
+  },
+  "hide_part": {
+    "message": "Ocultar parte de la página…"
+  },
+  "scan": {
+    "message": "Buscar distracciones"
+  },
+  "scan_results": {
+    "message": "Encontrado en esta página"
+  },
+  "activity": {
+    "message": "Actividad en esta página"
+  },
+  "sync": {
+    "message": "Sincronizar"
+  },
+  "failed": {
+    "message": "Aspis no ha respondido. Abre la app Aspis e inténtalo de nuevo."
+  },
+  "state_on": {
+    "message": "Aspis está activo en este sitio web."
+  },
+  "state_paused": {
+    "message": "Aspis está en pausa en este sitio web."
+  },
+  "state_off": {
+    "message": "El bloqueo está desactivado en todos los sitios web."
+  },
+  "turn_on": {
+    "message": "Activar el bloqueo"
+  },
+  "no_website": {
+    "message": "Abre un sitio web para usar Aspis en él."
+  },
+  "switching": {
+    "message": "Safari está cargando el cambio. Puede tardar unos segundos."
+  },
+  "old_rules": {
+    "message": "Guardado, pero Safari sigue usando las reglas antiguas. Abre Aspis para intentarlo de nuevo."
+  },
+  "hide": {
+    "message": "Ocultar"
+  },
+  "hidden": {
+    "message": "Oculto"
+  },
+  "no_activity": {
+    "message": "Todavía nada."
+  },
+  "rules": {
+    "message": "$1 reglas de Safari, $2 scriptlets"
+  },
+  "scanning": {
+    "message": "Analizando esta página, solo en este dispositivo…"
+  },
+  "scan_nothing": {
+    "message": "Aquí no hay nada que ocultar."
+  },
+  "syncing": {
+    "message": "Obteniendo las reglas de Aspis…"
+  },
+  "synced": {
+    "message": "Todo al día."
+  },
+  "picker_title": {
+    "message": "Ocultar parte de la página"
+  },
+  "picker_choose": {
+    "message": "Elige qué quieres ocultar."
+  },
+  "picker_adjust": {
+    "message": "¿Está marcada la parte correcta?"
+  },
+  "picker_larger": {
+    "message": "Más grande"
+  },
+  "picker_smaller": {
+    "message": "Más pequeña"
+  },
+  "picker_cancel": {
+    "message": "Cancelar"
+  },
+  "picker_rule": {
+    "message": "Regla"
+  },
+  "picker_saving": {
+    "message": "Guardando…"
+  },
+  "hidden_parts": {
+    "message": "Ocultado por ti"
+  },
+  "show_again": {
+    "message": "Volver a mostrar"
+  },
+  "advanced_hint": {
+    "message": "Hay más para expertos:"
+  },
+  "advanced_link": {
+    "message": "Activar el modo avanzado"
+  },
+  "refused": {
+    "message": "Aspis no puede ocultar esta parte. Elige una más grande o más pequeña."
+  },
+  "sponsor_skipped": {
+    "message": "Patrocinio omitido"
+  },
+  "undo": {
+    "message": "Deshacer"
+  },
+  "selfpromo_skipped": {
+    "message": "Autopromoción omitida"
+  },
+  "reminder_skipped": {
+    "message": "Recordatorio omitido"
+  },
+  "intro_skipped": {
+    "message": "Introducción omitida"
+  },
+  "outro_skipped": {
+    "message": "Cierre omitido"
+  },
+  "estimated_dislikes": {
+    "message": "No me gusta (estimación): $1"
+  },
+  "addons": {
+    "message": "Complementos"
+  },
+  "addon_sponsors": {
+    "message": "Omitir patrocinios"
+  },
+  "addon_dislikes": {
+    "message": "Mostrar los «No me gusta»"
+  },
+  "addon_titles": {
+    "message": "Mejores títulos"
+  }
+}

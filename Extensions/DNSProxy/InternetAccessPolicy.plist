@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ApplicationDescription</key>
+	<string>Aspis Local DNS Proxy System Extension blocks ad and tracker domains locally and forwards non-blocked DNS queries over encrypted DNS-over-HTTPS (DoH). Names that only a VPN or the local network knows go to its own DNS server, and so do all allowed queries while a network blocks encrypted DNS, unless the user turns that off.</string>
+	<key>DeveloperName</key>
+	<string>Giovanni Barbiero</string>
+	<key>Connections</key>
+	<array>
+		<dict>
+			<key>IsIncoming</key>
+			<false/>
+			<key>Host</key>
+			<string>9.9.9.9, 149.112.112.112, 2620:fe::fe, 2620:fe::9</string>
+			<key>NetworkProtocol</key>
+			<string>TCP</string>
+			<key>Port</key>
+			<string>443</string>
+			<key>Relevance</key>
+			<string>Essential</string>
+			<key>Purpose</key>
+			<string>Encrypted DNS-over-HTTPS (RFC 8484) upstream when Quad9 is selected.</string>
+			<key>DenyConsequences</key>
+			<string>Allowed DNS queries fail over to secondary DoH or return SERVFAIL.</string>
+		</dict>
+		<dict>
+			<key>IsIncoming</key>
+			<false/>
+			<key>Host</key>
+			<string>1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001</string>
+			<key>NetworkProtocol</key>
+			<string>TCP</string>
+			<key>Port</key>
+			<string>443</string>
+			<key>Relevance</key>
+			<string>Useful</string>
+			<key>Purpose</key>
+			<string>Encrypted DNS-over-HTTPS upstream when Cloudflare is selected or used for failover.</string>
+			<key>DenyConsequences</key>
+			<string>Cloudflare DoH resolution will not succeed.</string>
+		</dict>
+	</array>
+</dict>
+</plist>

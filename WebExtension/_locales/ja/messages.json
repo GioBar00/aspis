@@ -1,0 +1,146 @@
+{
+  "extension_name": {
+    "message": "Aspis: Extra"
+  },
+  "extension_description": {
+    "message": "動画の広告など、単純なブロックでは止められない広告を止め、リンクからトラッキングを取り除きます。WebサイトでAspisを一時停止したり、ページの一部を隠したりできます。"
+  },
+  "block_here": {
+    "message": "ここで広告をブロック"
+  },
+  "hide_part": {
+    "message": "ページの一部を隠す…"
+  },
+  "scan": {
+    "message": "邪魔なものを探す"
+  },
+  "scan_results": {
+    "message": "このページで見つかったもの"
+  },
+  "activity": {
+    "message": "このページのアクティビティ"
+  },
+  "sync": {
+    "message": "同期"
+  },
+  "failed": {
+    "message": "Aspisが応答しませんでした。Aspisアプリを開いてから、もう一度お試しください。"
+  },
+  "state_on": {
+    "message": "このWebサイトでAspisは有効です。"
+  },
+  "state_paused": {
+    "message": "このWebサイトでAspisは一時停止中です。"
+  },
+  "state_off": {
+    "message": "すべてのWebサイトでブロックがオフです。"
+  },
+  "turn_on": {
+    "message": "ブロックをオンにする"
+  },
+  "no_website": {
+    "message": "Aspisを使うにはWebサイトを開いてください。"
+  },
+  "switching": {
+    "message": "Safariが変更を読み込んでいます。数秒かかることがあります。"
+  },
+  "old_rules": {
+    "message": "保存しましたが、Safariはまだ古いルールを使っています。Aspisを開いてもう一度お試しください。"
+  },
+  "hide": {
+    "message": "隠す"
+  },
+  "hidden": {
+    "message": "隠しました"
+  },
+  "no_activity": {
+    "message": "まだ何もありません。"
+  },
+  "rules": {
+    "message": "Safariのルール$1件、スクリプトレット$2件"
+  },
+  "scanning": {
+    "message": "このデバイス上だけでページを調べています…"
+  },
+  "scan_nothing": {
+    "message": "隠すものはありません。"
+  },
+  "syncing": {
+    "message": "Aspisからルールを取得中…"
+  },
+  "synced": {
+    "message": "最新の状態です。"
+  },
+  "picker_title": {
+    "message": "ページの一部を隠す"
+  },
+  "picker_choose": {
+    "message": "隠すものを選んでください。"
+  },
+  "picker_adjust": {
+    "message": "正しい部分が選ばれていますか？"
+  },
+  "picker_larger": {
+    "message": "大きく"
+  },
+  "picker_smaller": {
+    "message": "小さく"
+  },
+  "picker_cancel": {
+    "message": "キャンセル"
+  },
+  "picker_rule": {
+    "message": "ルール"
+  },
+  "picker_saving": {
+    "message": "保存中…"
+  },
+  "hidden_parts": {
+    "message": "自分で隠したもの"
+  },
+  "show_again": {
+    "message": "再び表示"
+  },
+  "advanced_hint": {
+    "message": "詳しい方向けの機能もあります："
+  },
+  "advanced_link": {
+    "message": "詳細モードをオンにする"
+  },
+  "refused": {
+    "message": "この部分は隠せません。もっと大きい、または小さい部分を選んでください。"
+  },
+  "sponsor_skipped": {
+    "message": "スポンサー部分をスキップしました"
+  },
+  "undo": {
+    "message": "取り消す"
+  },
+  "selfpromo_skipped": {
+    "message": "自分の宣伝をスキップしました"
+  },
+  "reminder_skipped": {
+    "message": "お願いをスキップしました"
+  },
+  "intro_skipped": {
+    "message": "オープニングをスキップしました"
+  },
+  "outro_skipped": {
+    "message": "エンディングをスキップしました"
+  },
+  "estimated_dislikes": {
+    "message": "低評価数（推定）: $1"
+  },
+  "addons": {
+    "message": "アドオン"
+  },
+  "addon_sponsors": {
+    "message": "スポンサー部分をスキップ"
+  },
+  "addon_dislikes": {
+    "message": "低評価数を表示"
+  },
+  "addon_titles": {
+    "message": "わかりやすいタイトル"
+  }
+}

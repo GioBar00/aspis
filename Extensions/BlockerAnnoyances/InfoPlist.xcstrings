@@ -1,0 +1,53 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSHumanReadableDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blendet Cookie-Banner, Newsletter-Pop-ups und Chat-Fenster aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides cookie banners, newsletter pop-ups and chat windows."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oculta avisos de cookies, ventanas de boletines y ventanas de chat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masque les bannières de cookies, les fenêtres de newsletters et de discussion."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nasconde banner dei cookie, pop-up di newsletter e finestre di chat."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookieバナー、ニュースレターのポップアップ、チャットの画面を隠します。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oculta avisos de cookies, janelas de newsletters e janelas de chat."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

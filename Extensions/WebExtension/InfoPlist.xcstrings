@@ -1,0 +1,53 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSHumanReadableDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppt Werbung, für die einfaches Blockieren nicht reicht, zum Beispiel in Videos, entfernt Tracking aus Links und lässt dich Aspis auf einer Website pausieren oder Teile einer Seite ausblenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stops ads that need more than a simple block, such as those in videos, removes tracking from links, and lets you pause Aspis on a website or hide parts of a page."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detiene anuncios a los que un simple bloqueo no llega, como los de los vídeos, quita el rastreo de los enlaces y te permite pausar Aspis en un sitio web u ocultar partes de una página."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrête les publicités qu’un simple blocage n’atteint pas, comme celles des vidéos, retire le pistage des liens et vous permet de suspendre Aspis sur un site web ou de masquer des parties d’une page."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferma la pubblicità che un semplice blocco non raggiunge, come quella nei video, rimuove il tracciamento dai link e ti permette di mettere in pausa Aspis su un sito o di nascondere parti di una pagina."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動画の広告など、単純なブロックでは止められない広告を止め、リンクからトラッキングを取り除きます。WebサイトでAspisを一時停止したり、ページの一部を隠したりできます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impede anúncios que um simples bloqueio não alcança, como os dos vídeos, remove o rastreamento dos links e permite pausar o Aspis em um site ou ocultar partes de uma página."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

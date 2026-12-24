@@ -1,0 +1,325 @@
+// SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
+
+import Foundation
+
+/// Single source of truth for domain normalization, validation, RFC 3492 Punycode encoding,
+/// and subdomain scope matching across Aspis layers.
+public enum DomainNormalizer {
+    /// Common web asset / script / document file extensions that are NOT valid ICANN TLDs.
+    /// Prevents bare ABP URL-substring rules like `ad.js` or `pixel.png` from ever being
+    /// misclassified as `HostRule` domain entries.
+    private static let nonTLDFileExtensions: Set<String> = [
+        "js", "mjs", "cjs", "css", "scss", "less", "map",
+        "png", "jpg", "jpeg", "gif", "webp", "avif", "svg", "ico", "bmp", "tiff",
+        "html", "htm", "shtml", "xhtml",
+        "php", "phtml", "asp", "aspx", "jsp", "jspx", "cgi", "cfm", "ashx", "axd",
+        "json", "jsonp", "xml", "rss", "atom", "txt", "csv", "log",
+        "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+        "swf", "flv", "mp4", "mp3", "webm", "m3u8", "ts", "ogg", "wav", "m4a", "m4v",
+        "woff", "woff2", "ttf", "otf", "eot",
+        "wasm", "zip", "gz", "tar", "rar", "7z", "exe", "dmg", "apk", "dll", "bin"
+    ]
+
+    /// Normalizes and validates a hostname/domain into lowercase ASCII (with RFC 3492 Punycode
+    /// encoding for non-ASCII IDN labels).
+    ///
+    /// Returns `nil` for empty strings, ports (`example.com:8080`), embedded wildcards
+    /// (`**example.com`, `foo*bar.com`, `google.*`), invalid characters, malformed labels,
+    /// or single-label names without a dot.
+    public static func normalizeDomain(
+        _ raw: String,
+        stripSchemeAndPath: Bool = false,
+        allowIPv4: Bool = false
+    ) -> String? {
+        var value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty else { return nil }
+
+        if stripSchemeAndPath {
+            let lower = value.lowercased()
+            if lower.hasPrefix("https://") {
+                value = String(value.dropFirst(8))
+            } else if lower.hasPrefix("http://") {
+                value = String(value.dropFirst(7))
+            }
+            if let cut = value.firstIndex(where: { $0 == "/" || $0 == "?" || $0 == "#" }) {
+                value = String(value[..<cut])
+            }
+            if value.hasPrefix("*.") {
+                value = String(value.dropFirst(2))
+            }
+        }
+
+        // Strip a single trailing DNS root dot (e.g., `example.com.`)
+        if value.hasSuffix(".") {
+            value = String(value.dropLast())
+        }
+
+        guard !value.isEmpty, value.count <= 253 else { return nil }
+        guard !value.hasPrefix("."), !value.hasSuffix("."), !value.containsText("..") else { return nil }
+
+        // Reject forbidden host characters upfront (ports, wildcards, paths, whitespace, regex)
+        for scalar in value.unicodeScalars {
+            let v = scalar.value
+            if v <= 0x20 || v == 0x7F { return nil }
+            switch scalar {
+            case ":", "*", "/", "?", "#", "@", "\\", "[", "]", "(", ")", "$", "^", "|", ",", ";", "=", "!", "~":
+                return nil
+            default:
+                break
+            }
+        }
+
+        let rawLabels = value.split(separator: ".", omittingEmptySubsequences: false)
+        guard rawLabels.count >= 2 else { return nil }
+
+        // Check IPv4 dotted-quad first
+        if isIPv4Address(rawLabels) {
+            return allowIPv4 ? rawLabels.joined(separator: ".") : nil
+        }
+
+        var encodedLabels: [String] = []
+        encodedLabels.reserveCapacity(rawLabels.count)
+
+        for rawLabel in rawLabels {
+            guard !rawLabel.isEmpty, rawLabel.count <= 63 else { return nil }
+            let lowered = String(rawLabel).lowercased()
+            let asciiLabel: String
+            if lowered.utf8.allSatisfy({ $0 < 0x80 }) {
+                asciiLabel = lowered
+            } else {
+                guard let encoded = punycodeEncodeLabel(lowered) else { return nil }
+                asciiLabel = encoded
+            }
+
+            guard !asciiLabel.isEmpty,
+                  asciiLabel.utf8.count <= 63,
+                  !asciiLabel.hasPrefix("-"),
+                  !asciiLabel.hasSuffix("-")
+            else {
+                return nil
+            }
+            for byte in asciiLabel.utf8 {
+                let valid = (byte >= 97 && byte <= 122) // a-z
+                    || (byte >= 48 && byte <= 57)       // 0-9
+                    || byte == 45                       // -
+                if !valid { return nil }
+            }
+            encodedLabels.append(asciiLabel)
+        }
+
+        // Reject numeric-only or 1-character TLDs (not valid DNS TLDs)
+        guard let tld = encodedLabels.last,
+              tld.count >= 2,
+              !tld.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 })
+        else {
+            return nil
+        }
+
+        let normalized = encodedLabels.joined(separator: ".")
+        guard normalized.utf8.count <= 253 else { return nil }
+        return normalized
+    }
+
+    /// Normalizes a domain into Safari Content Blocker `if-domain` / `unless-domain` syntax
+    /// (`*example.com`), strictly rejecting malformed domains, wildcards, or ports that would
+    /// cause WebKit to reject the entire rule slot.
+    public static func normalizeWebKitDomain(_ raw: String) -> String? {
+        guard let normalized = normalizeDomain(raw, stripSchemeAndPath: true, allowIPv4: true) else {
+            return nil
+        }
+        return "*\(normalized)"
+    }
+
+    /// Validates a bare line from a plain-domain list (e.g., Peter Lowe's plain domain format),
+    /// rejecting URL syntax, IPv4 addresses, and common non-TLD web asset filenames (`ad.js`, `pixel.png`).
+    public static func normalizePlainDomainLine(_ line: String) -> String? {
+        guard !line.containsAny(of: "/*^$|@: \t"),
+              line.containsAny(of: ".")
+        else {
+            return nil
+        }
+        guard let domain = normalizeDomain(line) else {
+            return nil
+        }
+        if let lastDot = domain.lastIndex(of: ".") {
+            let tld = String(domain[domain.index(after: lastDot)...])
+            if nonTLDFileExtensions.contains(tld) {
+                return nil
+            }
+        }
+        return domain
+    }
+
+    /// Returns `true` when `host` equals `scope` or is a subdomain of `scope` (e.g. `sub.example.com` matches `example.com`).
+    public static func domain(_ host: String, matchesScope scope: String) -> Bool {
+        host == scope
+            || (host.hasSuffix(scope) && host.utf8.dropLast(scope.utf8.count).last == UInt8(ascii: "."))
+    }
+
+    // MARK: - RFC 3492 Punycode Encoder
+
+    /// Encodes a single lowercased non-ASCII DNS label into an RFC 3492 ACE label (`xn--...`).
+    /// Returns `nil` if the label is empty, contains invalid control characters, or exceeds 63 ASCII bytes.
+    public static func punycodeEncodeLabel(_ label: String) -> String? {
+        let scalars = label.unicodeScalars.map(\.value)
+        guard !scalars.isEmpty else { return nil }
+
+        let base = 36
+        let tmin = 1
+        let tmax = 26
+        let skew = 38
+        let damp = 700
+        let initialBias = 72
+        let initialN = 0x80
+
+        var output: [UInt8] = [120, 110, 45, 45] // "xn--"
+        var basicCount = 0
+
+        for scalar in scalars {
+            if scalar < 0x80 {
+                // Only valid LDH characters permitted in basic part of a DNS label
+                let b = UInt8(scalar)
+                let ok = (b >= 97 && b <= 122) || (b >= 48 && b <= 57) || b == 45
+                guard ok else { return nil }
+                output.append(b)
+                basicCount += 1
+            } else if scalar == 0x7F {
+                return nil
+            }
+        }
+
+        // If all scalars were basic ASCII, return without `xn--`
+        if basicCount == scalars.count {
+            return label
+        }
+
+        if basicCount > 0 {
+            output.append(45) // '-'
+        }
+
+        var n = initialN
+        var delta = 0
+        var bias = initialBias
+        var h = basicCount
+
+        while h < scalars.count {
+            var m = Int.max
+            for scalar in scalars {
+                let s = Int(scalar)
+                if s >= n && s < m {
+                    m = s
+                }
+            }
+            guard m != Int.max else { return nil }
+
+            let (mul, mulOverflow) = (m - n).multipliedReportingOverflow(by: h + 1)
+            guard !mulOverflow else { return nil }
+            let (nextDelta, addOverflow) = delta.addingReportingOverflow(mul)
+            guard !addOverflow else { return nil }
+            delta = nextDelta
+            n = m
+
+            for scalar in scalars {
+                let c = Int(scalar)
+                if c < n {
+                    let (inc, overflow) = delta.addingReportingOverflow(1)
+                    guard !overflow else { return nil }
+                    delta = inc
+                } else if c == n {
+                    var q = delta
+                    var k = base
+                    while true {
+                        let t: Int
+                        if k <= bias {
+                            t = tmin
+                        } else if k >= bias + tmax {
+                            t = tmax
+                        } else {
+                            t = k - bias
+                        }
+                        if q < t { break }
+                        let digit = t + (q - t) % (base - t)
+                        guard let encoded = encodePunycodeDigit(digit) else { return nil }
+                        output.append(encoded)
+                        q = (q - t) / (base - t)
+                        k += base
+                    }
+                    guard let finalDigit = encodePunycodeDigit(q) else { return nil }
+                    output.append(finalDigit)
+
+                    bias = adaptPunycodeBias(
+                        delta: delta,
+                        numPoints: h + 1,
+                        firstTime: h == basicCount,
+                        base: base,
+                        tmin: tmin,
+                        tmax: tmax,
+                        skew: skew,
+                        damp: damp
+                    )
+                    delta = 0
+                    h += 1
+                }
+            }
+
+            let (d2, ov1) = delta.addingReportingOverflow(1)
+            let (n2, ov2) = n.addingReportingOverflow(1)
+            guard !ov1, !ov2 else { return nil }
+            delta = d2
+            n = n2
+
+            if output.count > 63 {
+                return nil
+            }
+        }
+
+        guard output.count <= 63 else { return nil }
+        return String(decoding: output, as: UTF8.self)
+    }
+
+    private static func encodePunycodeDigit(_ digit: Int) -> UInt8? {
+        if digit >= 0 && digit <= 25 {
+            return UInt8(97 + digit) // 'a'...'z'
+        }
+        if digit >= 26 && digit <= 35 {
+            return UInt8(48 + (digit - 26)) // '0'...'9'
+        }
+        return nil
+    }
+
+    private static func adaptPunycodeBias(
+        delta: Int,
+        numPoints: Int,
+        firstTime: Bool,
+        base: Int,
+        tmin: Int,
+        tmax: Int,
+        skew: Int,
+        damp: Int
+    ) -> Int {
+        var d = firstTime ? (delta / damp) : (delta / 2)
+        d += d / numPoints
+        var k = 0
+        let threshold = ((base - tmin) * tmax) / 2
+        while d > threshold {
+            d /= (base - tmin)
+            k += base
+        }
+        return k + ((base - tmin + 1) * d) / (d + skew)
+    }
+
+    private static func isIPv4Address(_ labels: [Substring]) -> Bool {
+        guard labels.count == 4 else { return false }
+        for label in labels {
+            guard !label.isEmpty, label.count <= 3,
+                  label.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }),
+                  let octet = Int(label), octet >= 0, octet <= 255
+            else {
+                return false
+            }
+        }
+        return true
+    }
+}

@@ -1,0 +1,37 @@
+name: A website is broken or shows ads
+description: Something on a website is missing, does not work, or an ad gets through
+labels: [website]
+body:
+  - type: markdown
+    attributes:
+      value: Tap Update Now first. Issues are public, so leave out addresses that contain your name or a login.
+  - type: input
+    id: address
+    attributes:
+      label: Address of the page
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong?
+    validations:
+      required: true
+  - type: dropdown
+    id: off
+    attributes:
+      label: Does it also happen with blocking turned off?
+      options: ["No", "Yes", "Not tried"]
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Aspis version, device and system
+      placeholder: 1.1.0, iPhone, iOS 27.3
+    validations:
+      required: true
+  - type: textarea
+    id: own
+    attributes:
+      label: Own rules or extra lists, if you have any

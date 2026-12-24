@@ -1,0 +1,19 @@
+! Title: Aspis Starter — Annoyances (Offline Baseline)
+! Version: 0.1.0
+! Expires: 1 day
+! Description: Compact offline cookie-consent and overlay annoyance baseline.
+
+||cdn.cookielaw.org^
+||consent.cookiebot.com^
+||consentcdn.cookiebot.com^
+||cdn.privacy-mgmt.com^
+||sdk.privacy-center.org^
+||cmp.quantcast.com^
+||consent.trustarc.com^
+||app.usercentrics.eu^
+||privacy-proxy.usercentrics.eu^
+||cdn.iubenda.com^$3p
+###onetrust-consent-sdk
+###CybotCookiebotDialog
+###didomi-host
+##.qc-cmp2-container

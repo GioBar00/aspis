@@ -1,0 +1,210 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Pause ${applicationName} on a website": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} auf einer Website pausieren",
+              "${applicationName} pausieren"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pause ${applicationName} on a website",
+              "Pause ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pausar ${applicationName} en un sitio web",
+              "Pausar ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Suspendre ${applicationName} sur un site web",
+              "Suspendre ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Metti in pausa ${applicationName} su un sito",
+              "Metti in pausa ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Webサイトで${applicationName}を一時停止",
+              "${applicationName}を一時停止"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pausar o ${applicationName} em um site",
+              "Pausar ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Resume ${applicationName} on a website": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} auf einer Website fortsetzen",
+              "${applicationName} fortsetzen"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Resume ${applicationName} on a website",
+              "Resume ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Reanudar ${applicationName} en un sitio web",
+              "Reanudar ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Réactiver ${applicationName} sur un site web",
+              "Réactiver ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Riattiva ${applicationName} su un sito",
+              "Riattiva ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Webサイトで${applicationName}を再開",
+              "${applicationName}を再開"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Retomar o ${applicationName} em um site",
+              "Retomar ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Update ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} aktualisieren",
+              "Regeln von ${applicationName} aktualisieren"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Update ${applicationName}",
+              "Update the rules of ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Actualizar ${applicationName}",
+              "Actualizar las reglas de ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Mettre à jour ${applicationName}",
+              "Mettre à jour les règles de ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Aggiorna ${applicationName}",
+              "Aggiorna le regole di ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}をアップデート",
+              "${applicationName}のルールをアップデート"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Atualizar o ${applicationName}",
+              "Atualizar as regras do ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

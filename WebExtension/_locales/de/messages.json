@@ -1,0 +1,146 @@
+{
+  "extension_name": {
+    "message": "Aspis: Extra"
+  },
+  "extension_description": {
+    "message": "Stoppt Werbung, für die einfaches Blockieren nicht reicht, zum Beispiel in Videos, entfernt Tracking aus Links und lässt dich Aspis auf einer Website pausieren oder Teile einer Seite ausblenden."
+  },
+  "block_here": {
+    "message": "Werbung hier blockieren"
+  },
+  "hide_part": {
+    "message": "Teil der Seite ausblenden …"
+  },
+  "scan": {
+    "message": "Nach Störendem suchen"
+  },
+  "scan_results": {
+    "message": "Auf dieser Seite gefunden"
+  },
+  "activity": {
+    "message": "Aktivität auf dieser Seite"
+  },
+  "sync": {
+    "message": "Synchronisieren"
+  },
+  "failed": {
+    "message": "Aspis hat nicht geantwortet. Öffne die App Aspis und versuche es erneut."
+  },
+  "state_on": {
+    "message": "Aspis ist auf dieser Website aktiv."
+  },
+  "state_paused": {
+    "message": "Aspis pausiert auf dieser Website."
+  },
+  "state_off": {
+    "message": "Das Blockieren ist auf allen Websites aus."
+  },
+  "turn_on": {
+    "message": "Blockieren einschalten"
+  },
+  "no_website": {
+    "message": "Öffne eine Website, um Aspis dort zu verwenden."
+  },
+  "switching": {
+    "message": "Safari lädt die Änderung. Das kann einige Sekunden dauern."
+  },
+  "old_rules": {
+    "message": "Gesichert, aber Safari verwendet noch die alten Regeln. Öffne Aspis, um es erneut zu versuchen."
+  },
+  "hide": {
+    "message": "Ausblenden"
+  },
+  "hidden": {
+    "message": "Ausgeblendet"
+  },
+  "no_activity": {
+    "message": "Noch nichts."
+  },
+  "rules": {
+    "message": "$1 Safari-Regeln, $2 Scriptlets"
+  },
+  "scanning": {
+    "message": "Die Seite wird durchsucht, nur auf diesem Gerät …"
+  },
+  "scan_nothing": {
+    "message": "Hier gibt es nichts auszublenden."
+  },
+  "syncing": {
+    "message": "Die Regeln werden von Aspis geholt …"
+  },
+  "synced": {
+    "message": "Alles aktuell."
+  },
+  "picker_title": {
+    "message": "Teil der Seite ausblenden"
+  },
+  "picker_choose": {
+    "message": "Wähle, was ausgeblendet werden soll."
+  },
+  "picker_adjust": {
+    "message": "Ist der richtige Teil markiert?"
+  },
+  "picker_larger": {
+    "message": "Größer"
+  },
+  "picker_smaller": {
+    "message": "Kleiner"
+  },
+  "picker_cancel": {
+    "message": "Abbrechen"
+  },
+  "picker_rule": {
+    "message": "Regel"
+  },
+  "picker_saving": {
+    "message": "Wird gesichert …"
+  },
+  "hidden_parts": {
+    "message": "Von dir ausgeblendet"
+  },
+  "show_again": {
+    "message": "Wieder anzeigen"
+  },
+  "advanced_hint": {
+    "message": "Für Erfahrene gibt es mehr:"
+  },
+  "advanced_link": {
+    "message": "Erweiterten Modus einschalten"
+  },
+  "refused": {
+    "message": "Aspis kann diesen Teil nicht ausblenden. Wähle einen größeren oder kleineren."
+  },
+  "sponsor_skipped": {
+    "message": "Werbeteil übersprungen"
+  },
+  "undo": {
+    "message": "Rückgängig"
+  },
+  "selfpromo_skipped": {
+    "message": "Eigenwerbung übersprungen"
+  },
+  "reminder_skipped": {
+    "message": "Aufruf übersprungen"
+  },
+  "intro_skipped": {
+    "message": "Intro übersprungen"
+  },
+  "outro_skipped": {
+    "message": "Abspann übersprungen"
+  },
+  "estimated_dislikes": {
+    "message": "Geschätzte „Mag ich nicht“-Bewertungen: $1"
+  },
+  "addons": {
+    "message": "Add-ons"
+  },
+  "addon_sponsors": {
+    "message": "Sponsoren überspringen"
+  },
+  "addon_dislikes": {
+    "message": "„Mag ich nicht“ anzeigen"
+  },
+  "addon_titles": {
+    "message": "Bessere Titel"
+  }
+}

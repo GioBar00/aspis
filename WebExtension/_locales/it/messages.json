@@ -1,0 +1,146 @@
+{
+  "extension_name": {
+    "message": "Aspis: Extra"
+  },
+  "extension_description": {
+    "message": "Ferma la pubblicità che un semplice blocco non raggiunge, come quella nei video, rimuove il tracciamento dai link e ti permette di mettere in pausa Aspis su un sito o di nascondere parti di una pagina."
+  },
+  "block_here": {
+    "message": "Blocca la pubblicità qui"
+  },
+  "hide_part": {
+    "message": "Nascondi una parte della pagina…"
+  },
+  "scan": {
+    "message": "Cerca distrazioni"
+  },
+  "scan_results": {
+    "message": "Trovato in questa pagina"
+  },
+  "activity": {
+    "message": "Attività su questa pagina"
+  },
+  "sync": {
+    "message": "Sincronizza"
+  },
+  "failed": {
+    "message": "Aspis non ha risposto. Apri l'app Aspis e riprova."
+  },
+  "state_on": {
+    "message": "Aspis è attiva su questo sito."
+  },
+  "state_paused": {
+    "message": "Aspis è in pausa su questo sito."
+  },
+  "state_off": {
+    "message": "Il blocco è disattivato su tutti i siti web."
+  },
+  "turn_on": {
+    "message": "Attiva il blocco"
+  },
+  "no_website": {
+    "message": "Apri un sito web per usare Aspis."
+  },
+  "switching": {
+    "message": "Safari sta caricando la modifica. Possono volerci alcuni secondi."
+  },
+  "old_rules": {
+    "message": "Salvato, ma Safari usa ancora le vecchie regole. Apri Aspis per riprovare."
+  },
+  "hide": {
+    "message": "Nascondi"
+  },
+  "hidden": {
+    "message": "Nascosto"
+  },
+  "no_activity": {
+    "message": "Ancora nulla."
+  },
+  "rules": {
+    "message": "$1 regole di Safari, $2 scriptlet"
+  },
+  "scanning": {
+    "message": "Analisi della pagina, solo su questo dispositivo…"
+  },
+  "scan_nothing": {
+    "message": "Niente da nascondere qui."
+  },
+  "syncing": {
+    "message": "Ricezione delle regole da Aspis…"
+  },
+  "synced": {
+    "message": "Tutto aggiornato."
+  },
+  "picker_title": {
+    "message": "Nascondi una parte della pagina"
+  },
+  "picker_choose": {
+    "message": "Scegli che cosa nascondere."
+  },
+  "picker_adjust": {
+    "message": "È evidenziata la parte giusta?"
+  },
+  "picker_larger": {
+    "message": "Più grande"
+  },
+  "picker_smaller": {
+    "message": "Più piccola"
+  },
+  "picker_cancel": {
+    "message": "Annulla"
+  },
+  "picker_rule": {
+    "message": "Regola"
+  },
+  "picker_saving": {
+    "message": "Salvataggio…"
+  },
+  "hidden_parts": {
+    "message": "Nascosto da te"
+  },
+  "show_again": {
+    "message": "Mostra di nuovo"
+  },
+  "advanced_hint": {
+    "message": "C’è di più per gli esperti:"
+  },
+  "advanced_link": {
+    "message": "Attiva la modalità avanzata"
+  },
+  "refused": {
+    "message": "Aspis non può nascondere questa parte. Scegline una più grande o più piccola."
+  },
+  "sponsor_skipped": {
+    "message": "Sponsor saltato"
+  },
+  "undo": {
+    "message": "Annulla"
+  },
+  "selfpromo_skipped": {
+    "message": "Autopromozione saltata"
+  },
+  "reminder_skipped": {
+    "message": "Invito saltato"
+  },
+  "intro_skipped": {
+    "message": "Sigla iniziale saltata"
+  },
+  "outro_skipped": {
+    "message": "Sigla finale saltata"
+  },
+  "estimated_dislikes": {
+    "message": "Non mi piace (stima): $1"
+  },
+  "addons": {
+    "message": "Componenti aggiuntivi"
+  },
+  "addon_sponsors": {
+    "message": "Salta gli sponsor"
+  },
+  "addon_dislikes": {
+    "message": "Mostra i Non mi piace"
+  },
+  "addon_titles": {
+    "message": "Titoli migliori"
+  }
+}

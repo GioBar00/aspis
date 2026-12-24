@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ApplicationDescription</key>
+	<string>Aspis is a 100% local ad and tracker blocker with zero telemetry. Outbound connections are only used to sync user-enabled filter lists over HTTPS, to ask SponsorBlock or Return YouTube Dislike about YouTube videos when the user turned on the add-on that needs it and, when Layer 3 DNS Shield (Personal flavor) is active, to forward allowed DNS queries over encrypted DNS-over-HTTPS (DoH).</string>
+	<key>DeveloperName</key>
+	<string>Giovanni Barbiero</string>
+	<key>Connections</key>
+	<array>
+		<dict>
+			<key>IsIncoming</key>
+			<false/>
+			<key>Host</key>
+			<string>ublockorigin.github.io</string>
+			<key>NetworkProtocol</key>
+			<string>TCP</string>
+			<key>Port</key>
+			<string>443</string>
+			<key>Relevance</key>
+			<string>Essential</string>
+			<key>Purpose</key>
+			<string>Downloads official uBlock Origin filter lists and EasyList/EasyPrivacy mirrors.</string>
+			<key>DenyConsequences</key>
+			<string>Aspis will fall back to its CDN mirror or continue using its local cached and bundled starter lists.</string>
+		</dict>
+		<dict>
+			<key>IsIncoming</key>
+			<false/>
+			<key>Host</key>
+			<string>easylist.to</string>
+			<key>NetworkProtocol</key>
+			<string>TCP</string>
+			<key>Port</key>
+			<string>443</string>
+			<key>Relevance</key>
+			<string>Useful</string>
+			<key>Purpose</key>
+			<string>Fallback mirror for EasyList and EasyPrivacy filter lists.</string>
+			<key>DenyConsequences</key>
+			<string>Aspis will continue using the primary GitHub Pages / jsDelivr mirrors or cached lists.</string>
+		</dict>
+		<dict>
+			<key>IsIncoming</key>
+			<false/>
+			<key>Host</key>
+			<string>cdn.jsdelivr.net</string>
+			<key>NetworkProtocol</key>
+			<string>TCP</string>
+			<key>Port</key>
+			<string>443</string>
+			<key>Relevance</key>
+			<string>Useful</string>
+			<key>Purpose</key>
+			<string>Downloads AdGuard's filter list for mobile ads and HaGeZi's list of ad and tracking servers. Also the fallback mirror for uBlock Origin's filter lists, EasyList and EasyPrivacy.</string>
+			<key>DenyConsequences</key>
+			<string>These two lists will not be updated, and Aspis will rely only on the primary GitHub Pages host for the others.</string>
+		</dict>
+		<dict>
+			<key>IsIncoming</key>
+			<false/>
+			<key>Host</key>
+			<string>pgl.yoyo.org</string>
+			<key>NetworkProtocol</key>
+			<string>TCP</string>
+			<key>Port</key>
+			<string>443</string>
+			<key>Relevance</key>
+			<string>Useful</string>
+			<key>Purpose</key>
+			<string>Downloads Peter Lowe's Ad and Tracking Server List when enabled.</string>
+			<key>DenyConsequences</key>
+			<string>Peter Lowe's list will not refresh; other lists continue updating normally.</string>
+		</dict>
+		<dict>
+			<key>IsIncoming</key>
+			<false/>
+			<key>Host</key>
+			<string>malware-filter.gitlab.io</string>
+			<key>NetworkProtocol</key>
+			<string>TCP</string>
+			<key>Port</key>
+			<string>443</string>
+			<key>Relevance</key>
+			<string>Useful</string>
+			<key>Purpose</key>
+			<string>Downloads the optional URLHaus malicious URL blocklist when enabled by the user.</string>
+			<key>DenyConsequences</key>
+			<string>URLHaus security list will not update.</string>
+		</dict>
+		<dict>
+			<key>IsIncoming</key>
+			<false/>
+			<key>Host</key>
+			<string>api.sponsor.ajay.app</string>
+			<key>NetworkProtocol</key>
+			<string>TCP</string>
+			<key>Port</key>
+			<string>443</string>
+			<key>Relevance</key>
+			<string>Useful</string>
+			<key>Purpose</key>
+			<string>Asks SponsorBlock which parts of a YouTube video to skip, only while Skip Sponsors is on. Sends the first characters of a hash of a video's ID, not the ID.</string>
+			<key>DenyConsequences</key>
+			<string>Sponsored parts of videos will not be skipped.</string>
+		</dict>
+		<dict>
+			<key>IsIncoming</key>
+			<false/>
+			<key>Host</key>
+			<string>returnyoutubedislikeapi.com</string>
+			<key>NetworkProtocol</key>
+			<string>TCP</string>
+			<key>Port</key>
+			<string>443</string>
+			<key>Relevance</key>
+			<string>Useful</string>
+			<key>Purpose</key>
+			<string>Asks Return YouTube Dislike for the estimated number of dislikes of a YouTube video, only while Show Dislikes is on. Sends the video's ID.</string>
+			<key>DenyConsequences</key>
+			<string>The number of dislikes will not be shown.</string>
+		</dict>
+		<dict>
+			<key>IsIncoming</key>
+			<false/>
+			<key>Host</key>
+			<string>9.9.9.9, 149.112.112.112, 2620:fe::fe, 2620:fe::9</string>
+			<key>NetworkProtocol</key>
+			<string>TCP</string>
+			<key>Port</key>
+			<string>443</string>
+			<key>Relevance</key>
+			<string>Useful</string>
+			<key>Purpose</key>
+			<string>Encrypted DNS-over-HTTPS (RFC 8484) upstream when Layer 3 Local DNS Shield is enabled with Quad9.</string>
+			<key>DenyConsequences</key>
+			<string>DNS resolution via Quad9 DoH will fail until another upstream resolver is chosen.</string>
+		</dict>
+		<dict>
+			<key>IsIncoming</key>
+			<false/>
+			<key>Host</key>
+			<string>9.9.9.9, 149.112.112.112, 2620:fe::fe, 2620:fe::9</string>
+			<key>NetworkProtocol</key>
+			<string>UDP</string>
+			<key>Port</key>
+			<string>443</string>
+			<key>Relevance</key>
+			<string>Useful</string>
+			<key>Purpose</key>
+			<string>HTTP/3 QUIC transport for Quad9 encrypted DoH when Layer 3 DNS Shield is enabled.</string>
+			<key>DenyConsequences</key>
+			<string>Aspis automatically falls back to TCP/443 TLS for Quad9 DoH.</string>
+		</dict>
+		<dict>
+			<key>IsIncoming</key>
+			<false/>
+			<key>Host</key>
+			<string>1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001</string>
+			<key>NetworkProtocol</key>
+			<string>TCP</string>
+			<key>Port</key>
+			<string>443</string>
+			<key>Relevance</key>
+			<string>Useful</string>
+			<key>Purpose</key>
+			<string>Encrypted DNS-over-HTTPS upstream when Layer 3 Local DNS Shield is configured to use Cloudflare.</string>
+			<key>DenyConsequences</key>
+			<string>DNS resolution via Cloudflare DoH will fail if selected.</string>
+		</dict>
+		<dict>
+			<key>IsIncoming</key>
+			<false/>
+			<key>Host</key>
+			<string>1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001</string>
+			<key>NetworkProtocol</key>
+			<string>UDP</string>
+			<key>Port</key>
+			<string>443</string>
+			<key>Relevance</key>
+			<string>Useful</string>
+			<key>Purpose</key>
+			<string>HTTP/3 QUIC transport for Cloudflare encrypted DoH when selected.</string>
+			<key>DenyConsequences</key>
+			<string>Aspis automatically falls back to TCP/443 TLS for Cloudflare DoH.</string>
+		</dict>
+	</array>
+</dict>
+</plist>

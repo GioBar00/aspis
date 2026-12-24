@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AspisAppGroupIdentifier</key>
+	<string>$(ASPIS_APP_GROUP_ID)</string>
+	<key>AspisBuildFlavor</key>
+	<string>$(ASPIS_BUILD_FLAVOR)</string>
+	<key>AspisFeatures</key>
+	<string>$(ASPIS_FEATURES)</string>
+	<key>CFBundleAllowMixedLocalizations</key>
+	<true/>
+	<key>CFBundleDisplayName</key>
+	<string>Aspis: Extra</string>
+	<key>NSHumanReadableDescription</key>
+	<string>Stops ads that need more than a simple block, such as those in videos, removes tracking from links, and lets you pause Aspis on a website or hide parts of a page.</string>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.Safari.web-extension</string>
+		<key>NSExtensionPrincipalClass</key>
+		<string>$(PRODUCT_MODULE_NAME).SafariWebExtensionHandler</string>
+	</dict>
+</dict>
+</plist>

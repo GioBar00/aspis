@@ -1,0 +1,7 @@
+#include "Extension.xcconfig"
+
+CODE_SIGN_ENTITLEMENTS = Extensions/BlockerAds/BlockerAds.entitlements
+PRODUCT_BUNDLE_IDENTIFIER = dev.barbiero.aspis.blocker-ads
+INFOPLIST_KEY_CFBundleDisplayName = Aspis: Ads
+TARGETED_DEVICE_FAMILY = 1,2
+INFOPLIST_FILE = Extensions/BlockerAds/Info.plist

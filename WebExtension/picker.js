@@ -1,0 +1,412 @@
+// SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
+
+/* Lets the user choose a part of the page to hide (injected on demand in ISOLATED world)
+ * Security & UX Hardening:
+ * - Closed Shadow DOM HUD with no predictable host ID (uses isolated-world Symbol guard).
+ * - Backslash-safe CSS attribute value escaping (prevents quote-breakout rule injection).
+ * - Snapshots locked rule string on selection/scope change (prevents TOCTOU DOM attribute swaps).
+ * - Traverses open Shadow DOM trees via `deepElementFromPoint` and tracks scroll/resize + iOS safe-area.
+ */
+(() => {
+  "use strict";
+
+  const PICKER_ACTIVE_KEY = Symbol.for("aspis.picker.active");
+  if (globalThis[PICKER_ACTIVE_KEY]) return;
+  globalThis[PICKER_ACTIVE_KEY] = true;
+
+  const api = typeof browser !== "undefined" ? browser : chrome;
+  const t = (key) => api.i18n.getMessage(key) || key;
+  const hostname = (location.hostname || "").toLowerCase().replace(/\.$/, "").replace(/^www\./, "");
+
+  /// Ends all that listens to the page.
+  const listening = new AbortController();
+  let currentElement = null;
+  let lockedElement = null;
+  let lockedRuleText = "";
+  let childHistory = [];
+
+  // Frames let everything through while choosing: they would keep the mouse to themselves, and most ads are in
+  // frames. Nothing may lie over the page instead, because areas that scroll by themselves would stand still.
+  const FRAMES = "iframe, frame, embed, object";
+  const frameSheet = new CSSStyleSheet();
+  frameSheet.replaceSync(`${FRAMES} { pointer-events: none !important; } * { cursor: crosshair !important; }`);
+  const roots = [];
+  (function addFrameSheet(root) {
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, frameSheet];
+    roots.push(root);
+    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) addFrameSheet(el.shadowRoot);
+  })(document);
+
+  const host = document.createElement("div");
+  host.style.cssText = "all: initial; color-scheme: light dark; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none;";
+  const shadow = host.attachShadow({ mode: "closed" });
+
+  const style = document.createElement("style");
+  // The radii are those of `Design.swift` in the app.
+  style.textContent = `
+    :host { --radius-small: 8px; --radius-medium: 14px; --radius-capsule: 999px; }
+    .highlight {
+      position: fixed;
+      border: 2px solid var(--accent);
+      background: color-mix(in srgb, var(--accent) 22%, transparent);
+      border-radius: var(--radius-small);
+      pointer-events: none;
+      transition: all 60ms ease-out;
+      box-sizing: border-box;
+    }
+    .hud {
+      font-family: -apple-system, system-ui, sans-serif;
+      box-sizing: border-box;
+      position: fixed;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      right: calc(16px + env(safe-area-inset-right, 0px));
+      width: min(380px, calc(100vw - 32px));
+      padding: 16px;
+      border-radius: var(--radius-medium);
+      pointer-events: auto;
+      background: Canvas;
+      color: CanvasText;
+      border: 1px solid color-mix(in srgb, CanvasText 16%, transparent);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .title { font-weight: 700; font-size: 15px; margin: 0; }
+    .hint { font-size: 14px; opacity: 0.72; margin: 0; }
+    .rule-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      padding: 8px 12px;
+      border-radius: var(--radius-small);
+      background: color-mix(in srgb, CanvasText 7%, transparent);
+      word-break: break-all;
+      min-height: 20px;
+    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 36px;
+      padding: 8px 16px;
+      border-radius: var(--radius-capsule);
+      border: 1px solid color-mix(in srgb, CanvasText 18%, transparent);
+      background: color-mix(in srgb, CanvasText 6%, transparent);
+      color: CanvasText;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.4; cursor: default; }
+    button.primary {
+      background: var(--accent);
+      color: Canvas;
+      border-color: var(--accent);
+    }
+    summary { font-size: 12px; opacity: 0.72; cursor: pointer; }
+    .status { font-size: 12px; opacity: 0.8; min-height: 14px; }
+  `;
+
+  // The same colours as in `popup.css`.
+  const ACCENTS = {
+    teal: "light-dark(#1D6F63, #38B29F)",
+    bronze: "light-dark(#8A4F17, #D99A50)",
+    indigo: "light-dark(#3F48BF, #8C99F5)",
+    crimson: "light-dark(#A02327, #F0897E)"
+  };
+  const accentStyle = document.createElement("style");
+  function showTheme(theme) {
+    const accent = Object.hasOwn(ACCENTS, theme) ? ACCENTS[theme] : ACCENTS.teal;
+    accentStyle.textContent = `.highlight, .hud { --accent: ${accent}; }`;
+  }
+  showTheme("teal");
+  api.storage?.local.get("aspisSettings").then(({ aspisSettings }) => showTheme(aspisSettings?.theme)).catch(() => {});
+
+  function element(tag, { text = "", className = "" } = {}, ...children) {
+    const el = document.createElement(tag);
+    el.className = className;
+    el.append(text, ...children);
+    return el;
+  }
+
+  function button(key, options) {
+    const el = element("button", { text: t(key), ...options });
+    el.type = "button";
+    return el;
+  }
+
+  const highlight = element("div", { className: "highlight" });
+  highlight.style.display = "none";
+
+  const closeBtn = button("picker_cancel");
+  const header = element("div", { className: "header" },
+    element("p", { text: t("picker_title"), className: "title" }), closeBtn);
+  const hint = element("p", { text: t("picker_choose"), className: "hint" });
+
+  const widerBtn = button("picker_larger");
+  const narrowerBtn = button("picker_smaller");
+  const createBtn = button("hide", { className: "primary" });
+  widerBtn.disabled = narrowerBtn.disabled = createBtn.disabled = true;
+  const actions = element("div", { className: "actions" }, widerBtn, narrowerBtn, createBtn);
+
+  const ruleBox = element("div", { text: `${hostname}##...`, className: "rule-box" });
+  const ruleDetails = element("details", {}, element("summary", { text: t("picker_rule") }), ruleBox);
+
+  const status = element("div", { className: "status" });
+  status.setAttribute("aria-live", "polite");
+
+  const hud = element("div", { className: "hud" }, header, hint, actions, ruleDetails, status);
+  hud.setAttribute("role", "dialog");
+  hud.setAttribute("aria-label", t("picker_title"));
+  shadow.append(style, accentStyle, highlight, hud);
+  document.documentElement.append(host);
+
+  /**
+   * Backslash-safe CSS quoted attribute string escaping (prevents `x\"]:upward(99):remove()` breakouts).
+   */
+  function escapeCSSAttrValue(value) {
+    return String(value)
+      .replace(/\\/g, "\\\\")
+      .replace(/"/g, '\\"')
+      .replace(/[\r\n\u0000-\u001F\u007F]/g, " ")
+      .trim();
+  }
+
+  function deepElementFromPoint(x, y) {
+    // Styles are computed again for this, so only where there is a frame.
+    const isOverFrame = roots.some((root) => Array.from(root.querySelectorAll(FRAMES)).some((frame) => {
+      const rect = frame.getBoundingClientRect();
+      return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+    }));
+    frameSheet.disabled = isOverFrame;
+    const el = innermostElementFromPoint(x, y);
+    frameSheet.disabled = false;
+    return el;
+  }
+
+  function innermostElementFromPoint(x, y) {
+    let el = document.elementFromPoint(x, y);
+    let depth = 0;
+    while (el && el !== host && el.shadowRoot && depth < 12) {
+      const inner = el.shadowRoot.elementFromPoint(x, y);
+      if (!inner || inner === el) break;
+      el = inner;
+      depth++;
+    }
+    return el;
+  }
+
+  /// What the page calls the element: its id, classes or a describing attribute. Empty if it has none of them.
+  function nameSelector(el) {
+    if (el.id && !/^\d/.test(el.id) && el.id.length <= 64) {
+      return `#${CSS.escape(el.id)}`;
+    }
+    const tag = el.tagName.toLowerCase();
+    const stableClasses = Array.from(el.classList || [])
+      .filter((c) => c.length > 1 && c.length <= 48 && !/^(active|open|show|visible|hover|focus)$/i.test(c))
+      .slice(0, 3);
+    if (stableClasses.length > 0) {
+      return `${tag}.${stableClasses.map((c) => CSS.escape(c)).join(".")}`;
+    }
+    for (const attr of ["data-testid", "data-ad", "aria-label", "role"]) {
+      const val = el.getAttribute(attr);
+      if (val && val.length <= 60) {
+        const escaped = escapeCSSAttrValue(val);
+        if (escaped) {
+          return `${tag}[${attr}="${escaped}"]`;
+        }
+      }
+    }
+    return "";
+  }
+
+  function buildSelector(el) {
+    if (!el || el === document.body || el === document.documentElement) return "";
+    const name = nameSelector(el);
+    if (name) return name;
+
+    // Without a name, the way down to it: from the body, or from the closest element whose name leads only here.
+    // A path that starts anywhere, such as `p:nth-of-type(1)`, would hide a part of every block of the website.
+    let path = "";
+    for (let node = el; node && node !== document.documentElement; node = node.parentElement) {
+      if (node === document.body) return `body > ${path}`;
+      const ancestorName = node === el ? "" : nameSelector(node);
+      if (ancestorName) {
+        const selector = `${ancestorName} > ${path}`;
+        if (el.getRootNode().querySelectorAll(selector).length === 1) return selector;
+      }
+      const tag = node.tagName.toLowerCase();
+      const siblings = Array.from(node.parentNode?.children || []).filter((s) => s.tagName === node.tagName);
+      const step = siblings.length > 1 ? `${tag}:nth-of-type(${siblings.indexOf(node) + 1})` : tag;
+      path = path ? `${step} > ${path}` : step;
+    }
+    return /^[a-z]+$/i.test(path) ? "" : path;
+  }
+
+  function computeRuleForElement(target) {
+    const selector = buildSelector(target);
+    return selector ? `${hostname}##${selector}` : "";
+  }
+
+  function positionHighlight(el) {
+    if (!el || el === host || el === document.documentElement || el === document.body || el.getClientRects().length === 0) {
+      highlight.style.display = "none";
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    highlight.style.display = "block";
+    highlight.style.left = `${rect.left}px`;
+    highlight.style.top = `${rect.top}px`;
+    highlight.style.width = `${rect.width}px`;
+    highlight.style.height = `${rect.height}px`;
+  }
+
+  function updateOverlay(el, snapshotLock) {
+    if (!el || el === host || el === document.documentElement || el === document.body) {
+      highlight.style.display = "none";
+      return;
+    }
+    positionHighlight(el);
+
+    const rule = computeRuleForElement(el);
+    if (snapshotLock) lockedRuleText = rule;
+    ruleBox.textContent = rule || `${hostname}##...`;
+    createBtn.disabled = !lockedRuleText;
+    widerBtn.disabled = !(lockedElement && lockedElement.parentElement && lockedElement.parentElement !== document.body);
+    narrowerBtn.disabled = childHistory.length === 0;
+  }
+
+  function onMouseMove(ev) {
+    if (lockedElement) return;
+    const target = deepElementFromPoint(ev.clientX, ev.clientY);
+    if (!target || target === host) return;
+    currentElement = target;
+    updateOverlay(target, false);
+  }
+
+  function onClick(ev) {
+    if (ev.composedPath().includes(host)) return;
+    choose(ev, ev.clientX, ev.clientY);
+  }
+
+  // iOS sends no click for the parts of a page that are not links or buttons, so taps are recognised here.
+  let touchStart = null;
+
+  function onTouchStart(ev) {
+    if (ev.composedPath().includes(host)) return;
+    ev.stopImmediatePropagation();
+    const touch = ev.touches.length === 1 ? ev.touches[0] : null;
+    touchStart = touch && { x: touch.clientX, y: touch.clientY };
+  }
+
+  function onTouchEnd(ev) {
+    const start = touchStart;
+    touchStart = null;
+    if (ev.composedPath().includes(host)) return;
+    ev.stopImmediatePropagation();
+    if (!start) return;
+    const { clientX, clientY } = ev.changedTouches[0];
+    const isTap = Math.hypot(clientX - start.x, clientY - start.y) < 10;
+    if (isTap) choose(ev, clientX, clientY);
+  }
+
+  function choose(ev, x, y) {
+    ev.preventDefault(); // Also keeps a tap on a link from opening it.
+    ev.stopImmediatePropagation();
+    const target = deepElementFromPoint(x, y);
+    // An empty spot of the page keeps what was chosen before.
+    if (!target || [host, document.body, document.documentElement].includes(target)) return;
+    lockedElement = target;
+    childHistory = [];
+    updateOverlay(lockedElement, true);
+    hint.textContent = t(lockedRuleText ? "picker_adjust" : "picker_choose");
+  }
+
+  /// Keeps the page from reacting to the press itself, as pop-up ads do.
+  function onPress(ev) {
+    if (ev.composedPath().includes(host)) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+  }
+
+  function onViewportChange() {
+    const target = lockedElement || currentElement;
+    if (target) positionHighlight(target);
+  }
+
+  function onKeyDown(ev) {
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      cleanup();
+    }
+  }
+
+  function cleanup() {
+    listening.abort();
+    for (const root of roots) root.adoptedStyleSheets = root.adoptedStyleSheets.filter((sheet) => sheet !== frameSheet);
+    host.remove();
+    delete globalThis[PICKER_ACTIVE_KEY];
+  }
+
+  closeBtn.addEventListener("click", cleanup);
+
+  widerBtn.addEventListener("click", () => {
+    if (!lockedElement?.parentElement || lockedElement.parentElement === document.body) return;
+    childHistory.push(lockedElement);
+    lockedElement = lockedElement.parentElement;
+    updateOverlay(lockedElement, true);
+  });
+
+  narrowerBtn.addEventListener("click", () => {
+    const prev = childHistory.pop();
+    if (!prev) return;
+    lockedElement = prev;
+    updateOverlay(lockedElement, true);
+  });
+
+  createBtn.addEventListener("click", async () => {
+    // Strictly use the locked snapshot string (prevents TOCTOU page mutation after lock)
+    const rule = lockedRuleText;
+    if (!rule) return;
+    createBtn.disabled = true;
+    status.textContent = t("picker_saving");
+    try {
+      const response = await api.runtime.sendMessage({
+        type: "ADD_CUSTOM_RULE",
+        rule
+      });
+      if (response?.ok) {
+        if (lockedElement && lockedElement !== document.documentElement && lockedElement !== document.body) {
+          lockedElement.style.setProperty("display", "none", "important");
+          positionHighlight(lockedElement);
+        }
+        hint.textContent = "";
+        status.textContent = response.reloadFailed
+          ? t("old_rules")
+          : t("hidden");
+        setTimeout(cleanup, response.reloadFailed ? 4000 : 450);
+      } else {
+        console.error("Aspis:", response?.error);
+        status.textContent = response?.refused ? t("refused") : t("failed");
+        createBtn.disabled = false;
+      }
+    } catch (err) {
+      console.error("Aspis:", err);
+      status.textContent = t("failed");
+      createBtn.disabled = false;
+    }
+  });
+
+  const listen = (type, handler, options) =>
+    window.addEventListener(type, handler, { capture: true, signal: listening.signal, ...options });
+  for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup"]) listen(type, onPress);
+  listen("mousemove", onMouseMove);
+  listen("click", onClick);
+  listen("touchstart", onTouchStart, { passive: true });
+  listen("touchend", onTouchEnd, { passive: false });
+  listen("keydown", onKeyDown);
+  listen("scroll", onViewportChange);
+  listen("resize", onViewportChange);
+})();

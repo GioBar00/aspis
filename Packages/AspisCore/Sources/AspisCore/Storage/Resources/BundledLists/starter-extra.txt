@@ -1,0 +1,20 @@
+! Title: Aspis Starter — Extra (Layer 2 Scriptlets & Procedural Baseline)
+! Version: 0.2.0
+! Expires: 1 day
+! Description: Offline Layer 2 baseline for YouTube ad stripping, anti-adblock neutralization, and consent scroll recovery.
+
+! YouTube ad-placement & player response stripping (after uBlock Origin's lists)
+www.youtube.com,m.youtube.com,music.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set-constant, ytInitialPlayerResponse.playerAds, undefined)
+www.youtube.com,m.youtube.com,music.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set-constant, ytInitialPlayerResponse.adPlacements, undefined)
+www.youtube.com,m.youtube.com,music.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set-constant, ytInitialPlayerResponse.adSlots, undefined)
+www.youtube.com,m.youtube.com,music.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set-constant, playerResponse.adPlacements, undefined)
+www.youtube.com,m.youtube.com,music.youtube.com,youtubekids.com,youtube-nocookie.com##+js(json-prune, playerResponse.adPlacements playerResponse.playerAds playerResponse.adSlots adPlacements playerAds adSlots)
+www.youtube.com,m.youtube.com,music.youtube.com##+js(json-prune-fetch-response, adPlacements playerAds adSlots, , propsToMatch, url:/youtubei/v1/player)
+www.youtube.com,m.youtube.com,music.youtube.com##+js(json-prune-xhr-response, adPlacements playerAds adSlots, , propsToMatch, url:/youtubei/v1/player)
+www.youtube.com##ytd-ad-slot-renderer:remove()
+www.youtube.com##ytd-in-feed-ad-layout-renderer:remove()
+m.youtube.com##ytm-promoted-sparkles-web-renderer:remove()
+
+! Consent cookie defaults & scroll-lock restoration
+fandom.com##+js(set-cookie, tracking-opt-in-status, rejected)
+fandom.com##+js(preserve-scrolling)

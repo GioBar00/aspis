@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+     SPDX-License-Identifier: GPL-3.0-or-later
+     Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aspis: Extra</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img id="logo" src="icons/teal-96.png" alt="" width="40" height="40">
+      <div class="site">
+        <h1 id="site-host">Aspis</h1>
+        <p id="site-state"></p>
+      </div>
+    </header>
+
+    <button id="turn-on-btn" type="button" class="row action" data-i18n="turn_on" hidden></button>
+
+    <button id="site-toggle" type="button" role="switch" aria-checked="false" class="row" disabled>
+      <span data-i18n="block_here"></span>
+      <span class="switch" aria-hidden="true"></span>
+    </button>
+
+    <button id="picker-btn" type="button" class="row action" data-i18n="hide_part" disabled></button>
+    <button id="ai-scan-btn" type="button" class="row action" data-i18n="scan" hidden></button>
+
+    <section id="addons-section" hidden>
+      <h2 data-i18n="addons"></h2>
+      <div id="addons-list"></div>
+    </section>
+
+    <p id="status-banner" role="status" aria-live="polite"></p>
+
+    <section id="hidden-section" hidden>
+      <h2 data-i18n="hidden_parts"></h2>
+      <ul id="hidden-list"></ul>
+    </section>
+
+    <section id="ai-results-section" hidden>
+      <h2 data-i18n="scan_results"></h2>
+      <ul id="ai-findings-list"></ul>
+    </section>
+
+    <p id="advanced-hint" class="hint" hidden>
+      <span data-i18n="advanced_hint"></span>
+      <a id="advanced-link" href="aspis://settings/advanced" data-i18n="advanced_link"></a>
+    </p>
+
+    <section id="advanced-section" hidden>
+      <h2><span data-i18n="activity"></span> <span id="activity-count" class="count">0</span></h2>
+      <ul id="activity-list"></ul>
+      <footer>
+        <span id="rules-stat"></span>
+        <button id="sync-btn" type="button" class="small" data-i18n="sync"></button>
+      </footer>
+    </section>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

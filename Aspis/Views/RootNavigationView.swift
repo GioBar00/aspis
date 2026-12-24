@@ -1,0 +1,48 @@
+// SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
+
+import AspisCore
+import SwiftUI
+
+/// The app's pages as tabs: at the bottom on iPhone, at the top on iPad, in the toolbar on the Mac.
+struct RootNavigationView: View {
+    let model: AppViewModel
+    @Bindable var navigation: AppNavigation
+
+    init(model: AppViewModel) {
+        self.model = model
+        navigation = model.navigation
+    }
+
+    var body: some View {
+        TabView(selection: $navigation.section) {
+            ForEach(model.sections) { section in
+                Tab(section.title, systemImage: section.systemImage, value: section) {
+                    screen(for: section)
+                }
+            }
+        }
+        .onChange(of: model.sections) { model.leaveHiddenSection() }
+    }
+
+    private func screen(for section: AspisSection) -> some View {
+        let services = model.services
+        return NavigationStack {
+            switch section {
+            case .home: HomeView(services: services, protection: model.protection)
+            case .websites: WebsitesView(services: services)
+            case .filters: FilterListsView(services: services)
+            case .dnsShield: DNSShieldView(services: services)
+            case .settings:
+                #if os(iOS)
+                SettingsView(services: services, navigation: navigation)
+                #endif
+            }
+        }
+        .id(section == .settings ? navigation.settingsRequests : 0)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            FeedbackBannerOverlay(services: services)
+        }
+    }
+}

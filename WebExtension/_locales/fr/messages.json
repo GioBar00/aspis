@@ -1,0 +1,146 @@
+{
+  "extension_name": {
+    "message": "Aspis: Extra"
+  },
+  "extension_description": {
+    "message": "Arrête les publicités qu’un simple blocage n’atteint pas, comme celles des vidéos, retire le pistage des liens et vous permet de suspendre Aspis sur un site web ou de masquer des parties d’une page."
+  },
+  "block_here": {
+    "message": "Bloquer les pubs ici"
+  },
+  "hide_part": {
+    "message": "Masquer une partie de la page…"
+  },
+  "scan": {
+    "message": "Chercher les éléments gênants"
+  },
+  "scan_results": {
+    "message": "Trouvé sur cette page"
+  },
+  "activity": {
+    "message": "Activité sur cette page"
+  },
+  "sync": {
+    "message": "Synchroniser"
+  },
+  "failed": {
+    "message": "Aspis n’a pas répondu. Ouvrez l’app Aspis, puis réessayez."
+  },
+  "state_on": {
+    "message": "Aspis est actif sur ce site web."
+  },
+  "state_paused": {
+    "message": "Aspis est suspendu sur ce site web."
+  },
+  "state_off": {
+    "message": "Le blocage est désactivé sur tous les sites web."
+  },
+  "turn_on": {
+    "message": "Activer le blocage"
+  },
+  "no_website": {
+    "message": "Ouvrez un site web pour y utiliser Aspis."
+  },
+  "switching": {
+    "message": "Safari charge la modification. Cela peut prendre quelques secondes."
+  },
+  "old_rules": {
+    "message": "Enregistré, mais Safari utilise encore les anciennes règles. Ouvrez Aspis pour réessayer."
+  },
+  "hide": {
+    "message": "Masquer"
+  },
+  "hidden": {
+    "message": "Masqué"
+  },
+  "no_activity": {
+    "message": "Rien pour l’instant."
+  },
+  "rules": {
+    "message": "$1 règles Safari, $2 scriptlets"
+  },
+  "scanning": {
+    "message": "Analyse de la page, uniquement sur cet appareil…"
+  },
+  "scan_nothing": {
+    "message": "Rien à masquer ici."
+  },
+  "syncing": {
+    "message": "Récupération des règles d’Aspis…"
+  },
+  "synced": {
+    "message": "À jour."
+  },
+  "picker_title": {
+    "message": "Masquer une partie de la page"
+  },
+  "picker_choose": {
+    "message": "Choisissez ce qu’il faut masquer."
+  },
+  "picker_adjust": {
+    "message": "La bonne partie est-elle sélectionnée ?"
+  },
+  "picker_larger": {
+    "message": "Plus grand"
+  },
+  "picker_smaller": {
+    "message": "Plus petit"
+  },
+  "picker_cancel": {
+    "message": "Annuler"
+  },
+  "picker_rule": {
+    "message": "Règle"
+  },
+  "picker_saving": {
+    "message": "Enregistrement…"
+  },
+  "hidden_parts": {
+    "message": "Masqué par vous"
+  },
+  "show_again": {
+    "message": "Afficher à nouveau"
+  },
+  "advanced_hint": {
+    "message": "Il y a plus pour les experts :"
+  },
+  "advanced_link": {
+    "message": "Activer le mode avancé"
+  },
+  "refused": {
+    "message": "Aspis ne peut pas masquer cette partie. Choisissez-en une plus grande ou plus petite."
+  },
+  "sponsor_skipped": {
+    "message": "Partie sponsorisée passée"
+  },
+  "undo": {
+    "message": "Annuler"
+  },
+  "selfpromo_skipped": {
+    "message": "Autopromotion passée"
+  },
+  "reminder_skipped": {
+    "message": "Rappel passé"
+  },
+  "intro_skipped": {
+    "message": "Introduction passée"
+  },
+  "outro_skipped": {
+    "message": "Conclusion passée"
+  },
+  "estimated_dislikes": {
+    "message": "Je n’aime pas (estimation) : $1"
+  },
+  "addons": {
+    "message": "Modules"
+  },
+  "addon_sponsors": {
+    "message": "Passer les parties sponsorisées"
+  },
+  "addon_dislikes": {
+    "message": "Afficher les « Je n’aime pas »"
+  },
+  "addon_titles": {
+    "message": "Meilleurs titres"
+  }
+}

@@ -1,0 +1,38 @@
+# Changelog
+
+What changed for people who use Aspis. Version numbers follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+- **The source code is public**, under the GPL as before. The name, the icons and the artwork are not included, and versions of Aspis may be in
+  app stores only if they make no money: see `COPYRIGHT.md` and `ARTWORK.md`.
+- **Better Titles is off in every build** until DeArrow's author has allowed it for browser extensions.
+- Fixed: the privacy page in the app says that Aspis: Extra sends something for each add-on that is on, not only for Skip Sponsors.
+- Fixed: the connections Aspis shows to Little Snitch name HaGeZi's list.
+
+## [1.1.0] - 2026-12-23
+
+- **Add-ons for YouTube in Safari**, off until you turn them on: Skip Sponsors and Show Dislikes.
+- **A switch for all blocking**, in the app, in the Mac's menu bar and behind the Aspis button in Safari. On a foldable iPhone, close it a
+  little and open it again.
+- **A new main page**, with a tile for each thing Aspis blocks and a large card for ads in other apps. The settings are tidier.
+- **Two more filter lists** against ads in apps and on websites made for phones.
+- **Fixes for YouTube arrive with the filter lists**, mostly without a new version of Aspis.
+- **Updates are more than twice as fast**, and Update Now always looks for new rules.
+- Aspis notices when Safari switches off its extensions, and says so.
+- Many fixes, among them: Google's cookie page no longer stays empty, and the Mac's DNS Shield starts reliably after an update.
+
+## [1.0.2] - 2026-12-22
+
+- Fixed: the Mac's DNS Shield could stay off after an update. Small fixes for iOS 18.
+
+## [1.0.1] - 2026-12-22
+
+- **A simpler app**, with an advanced mode for filter lists, your own rules and technical details.
+- **Seven languages**, four colour themes, a new icon, a moving shield, Siri and Shortcuts, and help and privacy pages.
+- Mac: tabs, a settings window and a panel in the menu bar.
+
+## [1.0.0] - 2026-12-14
+
+- The first version: five content blockers and Aspis: Extra for Safari, the DNS Shield for other apps, the Rule Helper, and filter lists that
+  update by themselves.

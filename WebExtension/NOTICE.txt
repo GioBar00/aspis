@@ -1,0 +1,39 @@
+Aspis: Extra
+Copyright (C) 2026 Giovanni Barbiero
+
+Aspis: Extra is part of Aspis, whose code is free software under the GNU General Public License, version 3 or (at your
+option) any later version, with additional terms. It comes WITHOUT ANY WARRANTY. Source code, the terms (COPYRIGHT.md)
+and the licence (LICENSE): https://github.com/GioBar00/aspis
+The licence is also in the app, and at https://www.gnu.org/licenses/gpl-3.0.html
+
+The pictures in icons/ are not under the GPL. Copyright (C) 2026 Giovanni Barbiero, all rights reserved. You may pass them
+on unchanged with unmodified Aspis, free of charge. A modified version needs its own. Details: ARTWORK.md at the address above.
+
+It contains work of others:
+
+page-scriptlets.js
+  Contains functions and a list of cookie values from uBlock Origin, changed for Aspis in 2026.
+  Copyright (C) 2019-present Raymond Hill and contributors
+  GNU General Public License, version 3 or later. https://github.com/gorhill/uBlock
+
+snapshot/ and the player parameters in scriptlets-youtube.js
+  Generated from filter lists. Their versions are in snapshot/index.json.
+  uBlock filters: Copyright (C) the uBlock Origin contributors
+  GNU General Public License, version 3. https://github.com/uBlockOrigin/uAssets
+  EasyList and EasyPrivacy: by the EasyList authors (https://easylist.to/)
+  GNU General Public License, version 3 or later. https://easylist.to/pages/licence.html
+  AdGuard Mobile Ads filter: by the AdGuard team (https://github.com/AdguardTeam/AdguardFilters)
+  GNU General Public License, version 3. https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
+
+It asks for the data of others:
+
+addon-sponsors.js, only while Skip Sponsors is on
+  Uses SponsorBlock data licensed under CC BY-NC-SA 4.0 from https://sponsor.ajay.app/
+  https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+addon-dislikes.js, only while Show Dislikes is on
+  Uses the estimates of Return YouTube Dislike, https://returnyoutubedislike.com/
+
+addon-titles.js, which no build turns on at the moment
+  Made for DeArrow data licensed under CC BY-NC-SA 4.0 from https://dearrow.ajay.app/
+  https://creativecommons.org/licenses/by-nc-sa/4.0/

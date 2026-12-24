@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AspisAppGroupIdentifier</key>
+	<string>$(ASPIS_APP_GROUP_ID)</string>
+	<key>AspisBuildFlavor</key>
+	<string>$(ASPIS_BUILD_FLAVOR)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Aspis: Local DNS Shield</string>
+	<key>NSHumanReadableDescription</key>
+	<string>Local DNS-only split-tunnel blocker protecting third-party in-app browsers and apps with encrypted DoH upstream.</string>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.networkextension.packet-tunnel</string>
+		<key>NSExtensionPrincipalClass</key>
+		<string>$(PRODUCT_MODULE_NAME).PacketTunnelProvider</string>
+	</dict>
+</dict>
+</plist>

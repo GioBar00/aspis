@@ -1,0 +1,146 @@
+{
+  "extension_name": {
+    "message": "Aspis: Extra"
+  },
+  "extension_description": {
+    "message": "Stops ads that need more than a simple block, such as those in videos, removes tracking from links, and lets you pause Aspis on a website or hide parts of a page."
+  },
+  "block_here": {
+    "message": "Block ads here"
+  },
+  "hide_part": {
+    "message": "Hide Part of This Page…"
+  },
+  "scan": {
+    "message": "Look for Distractions"
+  },
+  "scan_results": {
+    "message": "Found on This Page"
+  },
+  "activity": {
+    "message": "Activity on This Page"
+  },
+  "sync": {
+    "message": "Sync"
+  },
+  "failed": {
+    "message": "Aspis did not answer. Open the Aspis app, then try again."
+  },
+  "state_on": {
+    "message": "Aspis is on for this website."
+  },
+  "state_paused": {
+    "message": "Aspis is paused on this website."
+  },
+  "state_off": {
+    "message": "Blocking is off on every website."
+  },
+  "turn_on": {
+    "message": "Turn Blocking On"
+  },
+  "no_website": {
+    "message": "Open a website to use Aspis on it."
+  },
+  "switching": {
+    "message": "Safari is loading the change. This can take a few seconds."
+  },
+  "old_rules": {
+    "message": "Saved, but Safari still uses the old rules. Open Aspis to try again."
+  },
+  "hide": {
+    "message": "Hide"
+  },
+  "hidden": {
+    "message": "Hidden"
+  },
+  "no_activity": {
+    "message": "Nothing yet."
+  },
+  "rules": {
+    "message": "$1 Safari rules, $2 scriptlets"
+  },
+  "scanning": {
+    "message": "Looking at this page, on this device only…"
+  },
+  "scan_nothing": {
+    "message": "Nothing to hide here."
+  },
+  "syncing": {
+    "message": "Getting the rules from Aspis…"
+  },
+  "synced": {
+    "message": "Up to date."
+  },
+  "picker_title": {
+    "message": "Hide Part of This Page"
+  },
+  "picker_choose": {
+    "message": "Choose what to hide."
+  },
+  "picker_adjust": {
+    "message": "Is the right part marked?"
+  },
+  "picker_larger": {
+    "message": "Larger"
+  },
+  "picker_smaller": {
+    "message": "Smaller"
+  },
+  "picker_cancel": {
+    "message": "Cancel"
+  },
+  "picker_rule": {
+    "message": "Rule"
+  },
+  "picker_saving": {
+    "message": "Saving…"
+  },
+  "hidden_parts": {
+    "message": "Hidden by You"
+  },
+  "show_again": {
+    "message": "Show Again"
+  },
+  "advanced_hint": {
+    "message": "There is more for experts:"
+  },
+  "advanced_link": {
+    "message": "Turn On Advanced Mode"
+  },
+  "refused": {
+    "message": "Aspis cannot hide this part. Choose a larger or smaller one."
+  },
+  "sponsor_skipped": {
+    "message": "Sponsor skipped"
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "selfpromo_skipped": {
+    "message": "Self-promotion skipped"
+  },
+  "reminder_skipped": {
+    "message": "Reminder skipped"
+  },
+  "intro_skipped": {
+    "message": "Intro skipped"
+  },
+  "outro_skipped": {
+    "message": "Outro skipped"
+  },
+  "estimated_dislikes": {
+    "message": "Estimated dislikes: $1"
+  },
+  "addons": {
+    "message": "Add-ons"
+  },
+  "addon_sponsors": {
+    "message": "Skip Sponsors"
+  },
+  "addon_dislikes": {
+    "message": "Show Dislikes"
+  },
+  "addon_titles": {
+    "message": "Better Titles"
+  }
+}

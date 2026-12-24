@@ -1,0 +1,13 @@
+#include "Extension.xcconfig"
+
+CODE_SIGN_ENTITLEMENTS = Extensions/DNSProxy/DNSProxy.entitlements
+SUPPORTED_PLATFORMS = macosx
+PRODUCT_MODULE_NAME = AspisDNSProxy
+PRODUCT_BUNDLE_IDENTIFIER = dev.barbiero.aspis.dns-proxy
+INFOPLIST_KEY_CFBundleDisplayName = Aspis: Local DNS Proxy
+SDKROOT = macosx
+LD_RUNPATH_SEARCH_PATHS = @executable_path/../Frameworks @executable_path/../../../../Frameworks
+PRODUCT_NAME = $(PRODUCT_BUNDLE_IDENTIFIER)
+ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES
+WRAPPER_EXTENSION = systemextension
+INFOPLIST_FILE = Extensions/DNSProxy/Info.plist

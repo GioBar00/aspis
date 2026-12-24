@@ -1,0 +1,8 @@
+#include "Base.xcconfig"
+
+ASPIS_BUILD_FLAVOR = personal
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) ASPIS_PERSONAL
+
+// What this build includes, by the names in Packages/AspisCore/Sources/AspisModel/BuildFeature.swift.
+// Not betterTitles: DeArrow's author has to allow it first.
+ASPIS_FEATURES = dnsShield skipSponsors showDislikes

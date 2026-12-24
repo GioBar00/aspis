@@ -1,0 +1,238 @@
+/* SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md */
+:root {
+  color-scheme: light dark;
+  --accent: light-dark(#1D6F63, #38B29F);
+  --surface: color-mix(in srgb, CanvasText 6%, Canvas);
+  --border: color-mix(in srgb, CanvasText 14%, transparent);
+  --muted: color-mix(in srgb, CanvasText 65%, transparent);
+  /* The same as `Radius` and `Space` in the app (`Design.swift`). */
+  --radius-card: 12px;
+  --radius-capsule: 999px;
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 12px;
+  --space-l: 16px;
+}
+
+/* The same colours as `Theme-….colorset` in the app. */
+:root[data-theme="bronze"] { --accent: light-dark(#8A4F17, #D99A50); }
+:root[data-theme="indigo"] { --accent: light-dark(#3F48BF, #8C99F5); }
+:root[data-theme="crimson"] { --accent: light-dark(#A02327, #F0897E); }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  width: 320px;
+  font: 14px/1.35 -apple-system, system-ui, sans-serif;
+  background: Canvas;
+  color: CanvasText;
+}
+
+/* iPhone and iPad only: Safari shows the popup in a sheet with a width of its own. */
+@supports (-webkit-touch-callout: none) {
+  :root { --radius-card: 26px; }
+
+  body {
+    width: auto;
+    font: -apple-system-body;
+  }
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding: var(--space-l);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  margin-bottom: var(--space-xs);
+}
+
+.site { min-width: 0; }
+
+h1 {
+  margin: 0;
+  font-size: 1.2em;
+  overflow-wrap: anywhere;
+}
+
+#site-state {
+  margin: 1px 0 0;
+  color: var(--muted);
+}
+
+h2 {
+  margin: var(--space-s) 0;
+  font-size: 1em;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* An answer mostly comes at once, and then nothing should flash. */
+button { transition: opacity 0.2s; }
+button[aria-busy="true"] { transition-delay: 0.4s; }
+
+button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-s) var(--space-l);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  text-align: start;
+}
+
+.action {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.switch {
+  flex-shrink: 0;
+  width: 46px;
+  height: 28px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, CanvasText 25%, Canvas);
+  transition: background 0.2s;
+}
+
+.switch::after {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 2px;
+  border-radius: 50%;
+  background: #fff;
+  transition: translate 0.2s;
+}
+
+[aria-checked="true"] .switch { background: var(--accent); }
+[aria-checked="true"] .switch::after { translate: 18px; }
+
+/* Waiting for Safari: the knob stays half way. */
+[aria-busy="true"] .switch::after {
+  translate: 9px;
+  transition-delay: 0.4s;
+  animation: wait 0.8s ease-in-out 0.6s infinite alternate;
+}
+
+@keyframes wait { to { opacity: 0.4; } }
+
+@media (prefers-reduced-motion: reduce) {
+  button, .switch, .switch::after { transition: none; animation: none !important; }
+}
+
+/* One card with a line between its switches. */
+#addons-list {
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+#addons-list .row {
+  border-radius: 0;
+  background: none;
+}
+
+#addons-list .row + .row { border-top: 1px solid var(--border); }
+#addons-list .row:focus-visible { outline-offset: -3px; }
+
+#status-banner {
+  margin: 0;
+  color: var(--muted);
+}
+
+#status-banner:empty { display: none; }
+
+.hint {
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--muted);
+}
+
+.hint a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.count {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  max-height: 190px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+li {
+  padding: var(--space-m) var(--space-l);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  font-weight: 600;
+}
+
+code {
+  font: 0.8em ui-monospace, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+
+.muted { color: var(--muted); }
+
+.small {
+  flex-shrink: 0;
+  padding: var(--space-xs) var(--space-m);
+  border: 0;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--accent) 16%, Canvas);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  margin-top: var(--space-m);
+  color: var(--muted);
+}

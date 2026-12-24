@@ -1,0 +1,248 @@
+// SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
+
+/* Aspis: Extra's button in Safari: pauses Aspis on a website and hides parts of a page. */
+(() => {
+  "use strict";
+
+  const api = typeof browser !== "undefined" ? browser : chrome;
+  const t = (key, ...values) => api.i18n.getMessage(key, values.map(String)) || key;
+  const byId = (id) => document.getElementById(id);
+
+  const hostEl = byId("site-host");
+  const stateEl = byId("site-state");
+  const toggleBtn = byId("site-toggle");
+  const turnOnBtn = byId("turn-on-btn");
+  const pickerBtn = byId("picker-btn");
+  const scanBtn = byId("ai-scan-btn");
+  const syncBtn = byId("sync-btn");
+  const statusEl = byId("status-banner");
+
+  let tab = null;
+  let hostname = "";
+
+  function element(tag, { text, className } = {}, ...children) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    el.append(...children);
+    return el;
+  }
+
+  const smallButton = (key) => element("button", { text: t(key), className: "small" });
+
+  /// Remembered here too, so that the panel does not open in teal first.
+  function showTheme(theme) {
+    if (!["teal", "bronze", "indigo", "crimson"].includes(theme)) return;
+    document.documentElement.dataset.theme = localStorage.theme = theme;
+    byId("logo").src = `icons/${theme}-96.png`;
+  }
+  showTheme(localStorage.theme);
+
+  function setStatus(text) {
+    statusEl.textContent = text || "";
+  }
+
+  /// Runs a step that asks the background script, and shows what went wrong if it fails.
+  async function run(button, message, onSuccess) {
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    try {
+      const res = await api.runtime.sendMessage(message);
+      if (res?.ok) await onSuccess(res);
+      else {
+        console.error("Aspis:", res?.error);
+        setStatus(t(res?.refused ? "refused" : "failed"));
+      }
+      return Boolean(res?.ok);
+    } catch (err) {
+      console.error("Aspis:", err);
+      setStatus(t("failed"));
+      return false;
+    } finally {
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+    }
+  }
+
+  function renderState(isPaused) {
+    toggleBtn.setAttribute("aria-checked", String(!isPaused));
+    stateEl.textContent = t(isPaused ? "state_paused" : "state_on");
+  }
+
+  function renderFindings(findings) {
+    byId("ai-results-section").hidden = false;
+    byId("ai-findings-list").replaceChildren(...findings.map((finding) => {
+      const hideBtn = smallButton("hide");
+      hideBtn.addEventListener("click", async () => {
+        const hidden = await run(hideBtn, {
+          type: "ADD_CUSTOM_RULE",
+          rule: finding.suggestedRule,
+          tabId: tab?.id,
+          selector: finding.selector
+        }, (res) => {
+          hideBtn.textContent = t("hidden");
+          setStatus(res.reloadFailed ? t("old_rules") : "");
+        });
+        hideBtn.disabled = hidden;
+      });
+      return element("li", {},
+        element("div", { className: "item-head" },
+          element("span", { text: finding.categoryLabel || finding.category }), hideBtn),
+        element("div", { text: finding.rationale, className: "muted" }),
+        element("code", { text: finding.suggestedRule }));
+    }));
+  }
+
+  function renderHiddenParts(parts) {
+    byId("hidden-section").hidden = parts.length === 0;
+    byId("hidden-list").replaceChildren(...parts.map(({ rule, selector }) => {
+      const showBtn = smallButton("show_again");
+      showBtn.addEventListener("click", () => {
+        setStatus(t("switching"));
+        run(showBtn, { type: "SHOW_HIDDEN_PART", rule, domain: hostname }, async (res) => {
+          renderHiddenParts(parts.filter((part) => part.rule !== rule));
+          if (res.reloadFailed) return setStatus(t("old_rules"));
+          setStatus("");
+          await api.tabs.reload(tab.id);
+        });
+      });
+      return element("li", {}, element("div", { className: "item-head" }, element("code", { text: selector }), showBtn));
+    }));
+  }
+
+  /// The add-ons that run on this website. One that is switched off here stays in the list until the popup closes.
+  function renderAddons(settings) {
+    const titles = { skipsSponsors: t("addon_sponsors"), showsDislikes: t("addon_dislikes"), showsBetterTitles: t("addon_titles") };
+    byId("addons-section").hidden = settings.length === 0;
+    byId("addons-list").replaceChildren(...settings.map((setting) => {
+      const button = element("button", { className: "row" },
+        element("span", { text: titles[setting] || setting }), element("span", { className: "switch" }));
+      button.setAttribute("role", "switch");
+      button.setAttribute("aria-checked", "true");
+      button.lastChild.setAttribute("aria-hidden", "true");
+      button.addEventListener("click", () => {
+        const isOn = button.getAttribute("aria-checked") !== "true";
+        run(button, { type: "SET_ADDON", setting, isOn }, async () => {
+          button.setAttribute("aria-checked", String(isOn));
+          setStatus("");
+          await api.tabs.reload(tab.id);
+        });
+      });
+      return button;
+    }));
+  }
+
+  function renderActivity(logs) {
+    byId("activity-count").textContent = String(logs.length);
+    byId("activity-list").replaceChildren(...(logs.length === 0
+      ? [element("li", { text: t("no_activity"), className: "muted" })]
+      : logs.map((entry) => element("li", {},
+        element("div", { className: "item-head" },
+          element("span", { text: entry.kind }),
+          element("span", { text: entry.hostname, className: "muted" })),
+        element("code", { text: entry.detail || entry.label })))));
+  }
+
+  function renderMeta(meta) {
+    const count = (value) => Number(value || 0).toLocaleString();
+    byId("rules-stat").textContent = t("rules", count(meta?.totalNativeRules), count(meta?.activeScriptletRules));
+  }
+
+  async function refresh() {
+    document.documentElement.lang = api.i18n.getUILanguage();
+    for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+    try {
+      [tab = null] = await api.tabs.query({ active: true, currentWindow: true });
+      const status = await api.runtime.sendMessage({ type: "GET_POPUP_STATUS", tabId: tab?.id, tabURL: tab?.url || "" });
+      if (!status) return setStatus(t("failed"));
+
+      const settings = status.settings || {};
+      showTheme(settings.theme);
+      byId("advanced-section").hidden = !settings.isAdvanced;
+      byId("advanced-hint").hidden = Boolean(settings.isAdvanced);
+      renderActivity(Array.isArray(status.logs) ? status.logs : []);
+      renderMeta(status.meta);
+
+      // They go on while blocking is off, but not on a website where Aspis is paused.
+      renderAddons(status.isAllowlisted || !Array.isArray(status.addons) ? [] : status.addons);
+
+      const isOff = settings.isBlockingOn === false;
+      turnOnBtn.hidden = !isOff;
+      if (isOff) {
+        // Nothing is blocked anywhere, so there is nothing to pause or to hide here.
+        toggleBtn.hidden = pickerBtn.hidden = scanBtn.hidden = true;
+        hostEl.textContent = status.hostname || "Aspis";
+        stateEl.textContent = t("state_off");
+        return;
+      }
+      toggleBtn.hidden = pickerBtn.hidden = !status.isWebPage;
+      if (!status.isWebPage) {
+        stateEl.textContent = t("no_website");
+        return;
+      }
+      hostname = status.hostname;
+      hostEl.textContent = hostname;
+      renderState(status.isAllowlisted);
+      toggleBtn.disabled = pickerBtn.disabled = false;
+      scanBtn.hidden = settings.allowWebExtensionPageScan !== true;
+      renderHiddenParts(status.hiddenParts);
+    } catch (err) {
+      console.error("Aspis:", err);
+      setStatus(t("failed"));
+    }
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    setStatus(t("switching"));
+    run(toggleBtn, { type: "TOGGLE_ALLOWLIST", domain: hostname }, async (res) => {
+      renderState(res.isAllowlisted);
+      if (res.isAllowlisted) renderAddons([]);
+      if (res.reloadFailed) return setStatus(t("old_rules"));
+      setStatus("");
+      await api.tabs.reload(tab.id);
+    });
+  });
+
+  turnOnBtn.addEventListener("click", () => {
+    setStatus(t("switching"));
+    run(turnOnBtn, { type: "TURN_BLOCKING_ON" }, async (res) => {
+      setStatus(res.reloadFailed ? t("old_rules") : "");
+      await refresh();
+      if (hostname && !res.reloadFailed) await api.tabs.reload(tab.id);
+    });
+  });
+
+  pickerBtn.addEventListener("click", () => {
+    run(pickerBtn, { type: "START_PICKER", tabId: tab?.id }, () => window.close());
+  });
+
+  scanBtn.addEventListener("click", () => {
+    setStatus(t("scanning"));
+    run(scanBtn, { type: "RUN_AI_SCAN", tabId: tab?.id, hostname }, (res) => {
+      const findings = Array.isArray(res.findings) ? res.findings : [];
+      setStatus(findings.length === 0 ? t("scan_nothing") : "");
+      if (findings.length > 0) renderFindings(findings);
+    });
+  });
+
+  syncBtn.addEventListener("click", () => {
+    setStatus(t("syncing"));
+    run(syncBtn, { type: "FORCE_SYNC" }, (res) => {
+      renderMeta(res.meta);
+      setStatus(t("synced"));
+    });
+  });
+
+  /// On the Mac, the app's side opens Aspis at once. Safari on iPhone and iPad follows the link, after asking.
+  byId("advanced-link").addEventListener("click", async (event) => {
+    if (navigator.maxTouchPoints > 0) return;
+    event.preventDefault();
+    const res = await api.runtime.sendMessage({ type: "OPEN_ADVANCED_SETTINGS" }).catch(() => null);
+    if (res?.ok) window.close();
+    else setStatus(t("failed"));
+  });
+
+  document.addEventListener("DOMContentLoaded", refresh);
+})();

@@ -1,0 +1,42 @@
+! Title: Aspis Starter — Ads (Offline Baseline)
+! Version: 0.1.0
+! Expires: 1 day
+! Description: Compact offline ad-blocking baseline active before the first upstream list sync.
+
+||doubleclick.net^
+||googlesyndication.com^
+||googleadservices.com^
+||adservice.google.com^
+||pagead2.googlesyndication.com^
+||ads.pubmatic.com^
+||adnxs.com^
+||criteo.com^
+||criteo.net^
+||outbrain.com^
+||taboola.com^
+||rubiconproject.com^
+||openx.net^
+||casalemedia.com^
+||advertising.com^
+||amazon-adsystem.com^
+||media.net^
+||adsrvr.org^
+||moatads.com^
+||bidswitch.net^
+||revcontent.com^
+||mgid.com^
+||sharethrough.com^
+||smartadserver.com^
+||teads.tv^
+||yieldmo.com^
+||indexww.com^
+||33across.com^
+||triplelift.com^
+||lijit.com^
+/ads/banner*$image,3p
+/adserver/*$script,3p
+##.adsbygoogle
+##ins.adsbygoogle
+##[id^="google_ads_iframe"]
+##.OUTBRAIN
+##.trc_related_container

@@ -1,0 +1,7 @@
+#include "Extension.xcconfig"
+
+CODE_SIGN_ENTITLEMENTS = Extensions/BlockerPrivacy/BlockerPrivacy.entitlements
+PRODUCT_BUNDLE_IDENTIFIER = dev.barbiero.aspis.blocker-privacy
+INFOPLIST_KEY_CFBundleDisplayName = Aspis: Privacy
+TARGETED_DEVICE_FAMILY = 1,2
+INFOPLIST_FILE = Extensions/BlockerPrivacy/Info.plist

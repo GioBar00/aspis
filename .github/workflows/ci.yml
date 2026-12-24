@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Pull requests from forks run this too: read-only, and no secrets.
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: What Changed
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Look for changes outside the documents
+        id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          CODE=true
+          if git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+            # Without --no-renames a source file that became a document would not count as a change of the code.
+            git diff --no-renames --name-only "${BASE}...HEAD" > "${RUNNER_TEMP}/changed.txt"
+            grep -qvE '^(\.github/(ISSUE_TEMPLATE/.*|.*\.md|FUNDING\.yml)|[A-Z_-]+\.md)$' "${RUNNER_TEMP}/changed.txt" || CODE=false
+          fi
+          echo "code=${CODE}" >> "${GITHUB_OUTPUT}"
+
+  # GitHub has few Macs, and a job that gets none for 15 minutes fails. So these jobs do several things one after the other.
+  # After a failed step the next ones still run (`!cancelled()`), so that one run shows every problem.
+  mac:
+    name: Mac (tests and both variants)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    # GitHub's newest machine for apps. `macos-latest` is older.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Show Xcode and Swift
+        run: xcodebuild -version && swift --version
+      - name: Test the package
+        run: swift test --package-path Packages/AspisCore
+      - name: Build and check Personal
+        if: ${{ !cancelled() }}
+        run: scripts/check-build.sh macos personal
+      - name: Build and check App Store
+        if: ${{ !cancelled() }}
+        run: scripts/check-build.sh macos appStore
+
+  iphone:
+    name: iPhone (both variants)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Show Xcode
+        run: xcodebuild -version
+      - name: Build and check Personal
+        run: scripts/check-build.sh ios personal
+      - name: Build and check App Store
+        if: ${{ !cancelled() }}
+        run: scripts/check-build.sh ios appStore
+      # In an archive, because artifacts lose the files' permissions.
+      - name: Pack both apps for the start test
+        run: tar -czf iphone-apps.tar.gz -C build/dd/Build/Products Debug-Personal-iphonesimulator/Aspis.app Release-AppStore-iphonesimulator/Aspis.app
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iphone-apps
+          path: iphone-apps.tar.gz
+          retention-days: 1
+
+  iphone-start:
+    name: Start the iPhone App
+    needs: iphone
+    # A booted simulator overloads xcode-27 (actions/runner-images#15553). Move this into the job above when that is solved.
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: iphone-apps
+      - name: Unpack both apps
+        run: tar -xzf iphone-apps.tar.gz
+      - name: Start Personal
+        run: scripts/launch-test.sh Debug-Personal-iphonesimulator/Aspis.app
+      - name: Start App Store
+        if: ${{ !cancelled() }}
+        run: scripts/launch-test.sh Release-AppStore-iphonesimulator/Aspis.app
+
+  oldest:
+    name: Tests on the Oldest macOS
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    # The oldest macOS and Swift that Aspis supports, which refuse code that newer ones accept.
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check project files, versions and scripts
+        run: |
+          plutil -lint Aspis.xcodeproj/project.pbxproj
+          for f in Aspis/*.entitlements Extensions/*/*.entitlements Aspis/Info.plist Extensions/*/Info.plist; do
+            plutil -lint "$f"
+          done
+          python3 -m json.tool WebExtension/manifest.json >/dev/null
+          python3 -m json.tool Aspis/Localizable.xcstrings >/dev/null
+          for f in scripts/*.sh; do bash -n "$f"; done
+          plutil -lint Aspis/PrivacyInfo.xcprivacy
+          cmp LICENSE Aspis/LICENSE.txt
+          XCCONFIG_VER="$(grep -E '^ASPIS_MARKETING_VERSION[[:space:]]*=' Config/Version.xcconfig | awk -F'=' '{print $2}' | tr -d '[:space:]')"
+          MANIFEST_VER="$(python3 -c 'import json; print(json.load(open("WebExtension/manifest.json"))["version"])')"
+          test "${XCCONFIG_VER}" = "${MANIFEST_VER}" || { echo "Version mismatch: xcconfig=${XCCONFIG_VER} manifest=${MANIFEST_VER}"; exit 1; }
+      - name: Show Swift
+        run: swift --version
+      - name: Test the package
+        run: swift test --package-path Packages/AspisCore
+
+  # The one check that `main` requires, so that renaming a job above does not block every pull request.
+  ci-passed:
+    name: CI passed
+    needs: [changes, mac, iphone, iphone-start, oldest]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Every job passed or was not needed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+          CHANGES: ${{ needs.changes.result }}
+        run: |
+          echo "${RESULTS}"
+          test "${CHANGES}" = success
+          for RESULT in ${RESULTS}; do
+            test "${RESULT}" = success || test "${RESULT}" = skipped || exit 1
+          done

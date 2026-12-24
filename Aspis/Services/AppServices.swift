@@ -1,0 +1,202 @@
+// SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
+
+import AspisCore
+import Foundation
+import Observation
+
+/// Everything the app works with, once for all its windows, Siri and Shortcuts. The view models take from it what their page
+/// needs; the pages themselves never talk to it.
+@MainActor
+final class AppServices {
+    static let shared = AppServices()
+
+    let features = BuildFeature.included
+    let settings: LiveSettings
+    let safari: SafariService
+    let rules: RuleService
+    let dnsShield: DNSShieldService
+    let ruleHelper: RuleHelperService
+    #if os(macOS)
+    let loginItem: LoginItemService
+    #endif
+
+    private let store: AspisStore
+    private let background: BackgroundRefreshCoordinator
+    private var didStart = false
+    private var isSwitchingBlocking = false
+    /// Counted up each time a new choice is stored.
+    private var blockingChanges = 0
+
+    private init() {
+        store = AspisStore()
+        let updater = SmartListUpdater(store: store)
+        let safariCoordinator = SafariServicesBlockerCoordinator(store: store)
+        let dnsTunnel = LiveDNSTunnelCoordinator(store: store)
+        background = BackgroundRefreshCoordinator(
+            store: store, updater: updater, safariCoordinator: safariCoordinator, dnsTunnelCoordinator: dnsTunnel
+        )
+        // `start()` loads them properly, but only after the first screen is drawn.
+        settings = LiveSettings(store: store, stored: store.configurationForFirstScreen()) { recovery in
+            let lost = recovery.lostItems.map(\.localizedName).formatted(.list(type: .and))
+            return lost.isEmpty ? String(localized: .repairComplete) : String(localized: .repairPartial(lost))
+        }
+        safari = SafariService(store: store, settings: settings, coordinator: safariCoordinator)
+        rules = RuleService(settings: settings, updater: updater, safari: safari, dnsTunnel: dnsTunnel)
+        dnsShield = DNSShieldService(
+            settings: settings, rules: rules, coordinator: dnsTunnel, isIncluded: features.contains(.dnsShield)
+        )
+        ruleHelper = RuleHelperService(settings: settings, rules: rules)
+        #if os(macOS)
+        loginItem = LoginItemService(settings: settings)
+        #endif
+        rules.didSync = { [dnsShield] in await dnsShield.refresh() }
+    }
+
+    /// Once, before the app has finished launching.
+    static func registerBackgroundTasks() { shared.background.registerHandlers() }
+
+    func applyUpdatePolicy() { background.applyPolicy(settings.configuration.updatePolicy) }
+
+    // MARK: - Launch and coming back
+
+    func start() async {
+        guard !didStart else { return }
+        didStart = true
+
+        do {
+            try await settings.load()
+            settings.messages[.error] = nil
+        } catch {
+            // Unreadable for now, for example before the first unlock. Compiling or scheduling from
+            // defaults would be wrong, so leave everything alone until the app is next activated.
+            settings.messages[.error] = error.localizedDescription
+            didStart = false
+            return
+        }
+        // Not waited for: compiling can take a while, and someone may be looking at the switches.
+        Task {
+            await safari.keepSwitchesOfOlderVersion()
+            await safari.checkSwitches()
+        }
+        #if os(macOS)
+        safari.watchSwitchesForMenuBar()
+        await matchIconToTheme() // The Dock starts with the app's own icon each time.
+        #endif
+        applyUpdatePolicy()
+        didStart = await rules.compileIfNeeded()
+        await refreshSystemStates()
+        dnsShield.observeStatus()
+        Task { [weak self] in
+            for await _ in BlockingSwitchNotice.arrivals() { await self?.comeBack() }
+        }
+        // These can take a while, so the launch does not wait for them.
+        Task { await dnsShield.updateExtensionIfNeeded() }
+        Task { await rules.updateIfDue() }
+        Task { await removeLeftovers() }
+    }
+
+    /// The app comes to the front: what changed in Safari's popup, in the background or in the system meanwhile is read again.
+    /// The pages that show Safari's switches ask for them themselves (`SafariService.watchSwitches`).
+    func comeBack() async {
+        settings.messages.forgetOldNews()
+        await start() // Does nothing unless reading or compiling failed at launch.
+        do {
+            try await settings.load()
+        } catch {
+            settings.messages[.error] = error.localizedDescription
+            return
+        }
+        await refreshSystemStates()
+        await matchIconToTheme()
+        // A change made while the app was away (in the popup of Aspis: Extra) or cut off when it was closed.
+        if !rules.isWorking { _ = await rules.compileIfNeeded() }
+        Task { await rules.updateIfDue() }
+        await safari.reload(settings.configuration.slotsPendingSafariReload)
+        if !isSwitchingBlocking { await dnsShield.followBlocking() }
+    }
+
+    /// Deletes files that nothing uses any more.
+    func removeLeftovers() async { _ = try? await store.removeLeftovers() }
+
+    func refreshSystemStates() async {
+        ruleHelper.refresh()
+        #if os(macOS)
+        loginItem.refresh()
+        #endif
+        await dnsShield.refresh()
+    }
+
+    // MARK: - What concerns several of them
+
+    /// The switch for all blocking. The rules stay as they are, and Safari gets none of them while it is off. The add-ons go on.
+    func setBlocking(_ isOn: Bool) {
+        settings.set { $0.isBlockingOn = isOn } then: { await self.applyBlocking() }
+    }
+
+    private func applyBlocking() async {
+        blockingChanges += 1
+        guard !isSwitchingBlocking else { return } // The loop below goes on until it has done the last change.
+        isSwitchingBlocking = true
+        defer { isSwitchingBlocking = false }
+        let backgroundTime = BackgroundTime(for: "Switch blocking")
+        defer { backgroundTime.end() }
+        var applied: Int
+        repeat {
+            applied = blockingChanges
+            await safari.notifyExtra()
+            await safari.reload(settings.configuration.slotsPendingSafariReload)
+            await dnsShield.followBlocking()
+        } while applied != blockingChanges
+    }
+
+    func setInterface(_ change: @escaping @Sendable (inout InterfaceSettings) -> Void) {
+        settings.set { change(&$0.interfaceSettings) } then: {
+            await self.matchIconToTheme()
+            await self.safari.notifyExtra() // Its popup follows the theme and the mode.
+        }
+    }
+
+    private func matchIconToTheme() async {
+        do {
+            try await AppIcon.show(settings.configuration.interfaceSettings.theme)
+        } catch {
+            settings.messages[.error] = error.localizedDescription
+        }
+    }
+
+    func restoreBackup(_ data: Data) async throws {
+        try await settings.restore(data)
+        applyUpdatePolicy()
+        await matchIconToTheme()
+        await rules.compile(forceReloadAll: true)
+    }
+
+    /// Runs a change for Siri or Shortcuts, where nobody sees the app's messages: returns when Safari has the new
+    /// rules, and throws what went wrong.
+    func runForShortcut(_ change: () async -> Void) async throws {
+        await start()
+        try await rules.waitUntilDone()
+        try await settings.load()
+        await safari.checkSwitches()
+        await refreshSystemStates()
+        settings.messages[.error] = nil
+        await change()
+        try await rules.waitUntilDone()
+        if let error = settings.messages[.error] { throw ShortcutError(message: error) }
+    }
+}
+
+private extension ConfigurationRecovery.LostItem {
+    var localizedName: String {
+        switch self {
+        case .everything: String(localized: .repairLostEverything)
+        case .filterLists: String(localized: .repairLostLists)
+        case .subscriptions: String(localized: .repairLostSubscriptions)
+        case .customRules: String(localized: .repairLostRules)
+        case .allowlist: String(localized: .repairLostWebsites)
+        case .settings: String(localized: .repairLostPreferences)
+        }
+    }
+}
