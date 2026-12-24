@@ -77,6 +77,9 @@
   "picker_choose": {
     "message": "Choose what to hide."
   },
+  "picker_keys": {
+    "message": "Or use the arrow keys."
+  },
   "picker_adjust": {
     "message": "Is the right part marked?"
   },

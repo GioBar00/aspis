@@ -74,8 +74,8 @@ final class FilterListsViewModel {
     /// The list someone is asked about before it is deleted.
     var listToDelete: CustomSubscription?
 
-    var isAskingToDelete: Bool {
-        get { listToDelete != nil }
+    subscript(isAskingToDelete list: CustomSubscription) -> Bool {
+        get { listToDelete?.id == list.id }
         set { if !newValue { listToDelete = nil } }
     }
 
@@ -93,13 +93,12 @@ final class FilterListsViewModel {
     func add(name: String, address: String, slot: ContentBlockerSlot) async -> String? {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let address = address.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty else { return String(localized: .listsAddNameMissing) }
         guard let url = URL(string: address), url.scheme?.lowercased() == "https",
               let host = url.host, !host.isEmpty, !EphemeralHTTPSClient.isDisallowedHost(host)
         else { return String(localized: .listsAddAddressInvalid) }
         guard !ownLists.contains(where: { $0.urlString == address }) else { return String(localized: .listsAddTwice) }
 
-        let list = CustomSubscription(name: name, urlString: address, slot: slot, isEnabled: true)
+        let list = CustomSubscription(name: name.isEmpty ? host : name, urlString: address, slot: slot, isEnabled: true)
         guard await services.settings.save({ $0.customSubscriptions.append(list) }) else { return services.settings.messages[.error] }
         Task { await services.rules.update(.missing) } // The list is in the settings already and says there how its download goes.
         return nil

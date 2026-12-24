@@ -37,6 +37,8 @@ final class CustomRulesViewModel {
         }
     }
 
+    func discard() { services.settings.rulesDraft = nil }
+
     // MARK: - Preview
 
     /// What the rules in the editor would become.

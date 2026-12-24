@@ -39,6 +39,7 @@ final class HomeViewModel {
     var protection: SafariProtection { services.safari.protection }
     var switchCount: Int { services.safari.switchCount }
     var enabledSwitchCount: Int { services.safari.enabledSwitchCount }
+    var switchesOff: [SafariSwitch] { SafariSwitch.allCases.filter { services.safari.monitor.switches?.states[$0] == .disabled } }
     var switchesGoneOff: [SafariSwitch] { services.safari.switchesGoneOff }
 
     /// Someone hid the steps, although Aspis does not know yet that they are done.
@@ -110,13 +111,6 @@ final class SafariDetailsViewModel {
     }
 
     func openSafariSettings() { Task { await services.safari.openSettings() } }
-
-    func checkAgain() {
-        Task {
-            await services.safari.checkSwitches()
-            await services.refreshSystemStates()
-        }
-    }
 
     /// Both say with a message what goes on.
     func downloadAll() {

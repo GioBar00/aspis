@@ -25,6 +25,18 @@ struct WebsitesView: View {
                 Text(.websitesPauseHelp)
             }
 
+            if model.isAdvanced {
+                Section {
+                    NavigationLink {
+                        BreakageAdvisorView(services: services)
+                    } label: {
+                        Label(.breakageTitle, systemImage: "wrench.and.screwdriver").labelStyle(.themed)
+                    }
+                } footer: {
+                    Text(.breakageAbout)
+                }
+            }
+
             Section {
                 ForEach(model.paused, id: \.self) { domain in
                     LabeledContent {
@@ -50,7 +62,7 @@ struct WebsitesView: View {
             if !model.hiddenParts.isEmpty {
                 Section {
                     ForEach(model.hiddenParts) { part in
-                        DetailRow(title: Text(part.website), detail: Text(part.selector).monospaced(), systemImage: "eye.slash") {
+                        DetailRow(title: Text(part.website), detail: model.isAdvanced ? Text(part.selector).monospaced() : Text(.websitesHiddenPart(model.number(of: part))), systemImage: "eye.slash") {
                             Button(.websitesShowAgain) { model.showAgain(part) }
                                 .buttonStyle(.row)
                         }
@@ -60,18 +72,6 @@ struct WebsitesView: View {
                     Text(.websitesHidden)
                 } footer: {
                     Text(.websitesHiddenHelp)
-                }
-            }
-
-            if model.isAdvanced {
-                Section {
-                    NavigationLink {
-                        BreakageAdvisorView(services: services)
-                    } label: {
-                        Label(.breakageTitle, systemImage: "wrench.and.screwdriver").labelStyle(.themed)
-                    }
-                } footer: {
-                    Text(.breakageAbout)
                 }
             }
         }

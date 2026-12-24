@@ -147,6 +147,7 @@ private struct AddOnSections: View {
                 ))
                 .strokeBorder(.primary.opacity(0.15))
                 .frame(width: 12, height: 12)
+                .accessibilityIgnoresInvertColors()
                 .accessibilityHidden(true)
         }
     }

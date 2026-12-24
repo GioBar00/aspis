@@ -9,6 +9,7 @@ import SwiftUI
 struct CustomRulesView: View {
     @State private var model: CustomRulesViewModel
     @FocusState private var isEditing: Bool
+    @State private var isAskingToDiscard = false
 
     init(services: AppServices) { _model = State(initialValue: CustomRulesViewModel(services)) }
 
@@ -48,6 +49,15 @@ struct CustomRulesView: View {
                     #endif
                     .focused($isEditing)
                     .accessibilityLabel(.rulesEditorLabel)
+                if model.canSave {
+                    Button(.rulesDiscard, role: .destructive) { isAskingToDiscard = true }
+                        .confirmationDialog(.rulesDiscardQuestion, isPresented: $isAskingToDiscard, titleVisibility: .visible) {
+                            Button(.rulesDiscard, role: .destructive) {
+                                isEditing = false
+                                model.discard()
+                            }
+                        }
+                }
             } footer: {
                 Text(.rulesEditorHelp)
             }

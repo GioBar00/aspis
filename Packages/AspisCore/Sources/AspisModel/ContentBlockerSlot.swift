@@ -65,9 +65,9 @@ public enum ContentBlockerSlot: String, CaseIterable, Codable, Sendable, Identif
 
     public var systemImage: String {
         switch self {
-        case .ads: "shield.lefthalf.filled"
+        case .ads: "rectangle.slash"
         case .privacy: "eye.slash"
-        case .security: "lock.shield"
+        case .security: "exclamationmark.shield"
         case .annoyances: "hand.raised"
         case .custom: "slider.horizontal.3"
         }

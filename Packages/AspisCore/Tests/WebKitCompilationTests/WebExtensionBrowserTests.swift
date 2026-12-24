@@ -150,6 +150,42 @@ struct WebExtensionBrowserTests {
         #expect(result == #"[["picker.example###ad"],"text",0,"none",0]"#)
     }
 
+    @Test("The picker can be used with the keyboard alone")
+    func pickerKeyboard() async throws {
+        let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600))
+        let delegate = NavigationWaiter()
+        webView.navigationDelegate = delegate
+        let loaded = await withCheckedContinuation { continuation in
+            delegate.finished = continuation
+            delegate.current = webView.loadHTMLString("""
+            <body style="margin:0"><button id="before">b</button>
+            <div id="box" style="height:500px"><p id="one">1</p><p id="hidden" style="display:none">h</p><p id="two">2</p></div></body>
+            """, baseURL: URL(string: "http://picker.example/"))
+        }
+        #expect(loaded)
+        let picker = try String(
+            contentsOf: WebExtensionServiceWorkerTests.resourcesURL.appendingPathComponent("picker.js"), encoding: .utf8
+        )
+        let result = try await webView.callAsyncJavaScript("""
+            globalThis.browser = { i18n: { getMessage: (key) => key }, runtime: { sendMessage: async () => ({ ok: true }) } };
+            let panel;
+            const attach = Element.prototype.attachShadow;
+            Element.prototype.attachShadow = function (options) { return panel = attach.call(this, options); };
+            document.getElementById("before").focus();
+            (0, eval)(picker);
+            const chosen = [panel.activeElement?.className];
+            const press = (key) => {
+              panel.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, composed: true, cancelable: true }));
+              chosen.push(panel.querySelector(".rule-box").textContent.split("##")[1]);
+            };
+            // Something to start with, then down into it, past what is not visible, back, and up again.
+            for (const key of ["ArrowDown", "ArrowDown", "ArrowRight", "ArrowRight", "ArrowLeft", "ArrowUp"]) press(key);
+            panel.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));
+            return JSON.stringify([...chosen, document.activeElement.id]);
+            """, arguments: ["picker": picker], contentWorld: .page) as? String
+        #expect(result == ##"["hud","#box","#one","#two","#two","#one","#box","before"]"##)
+    }
+
     @Test("The picker finds a rule for every part, and it matches that part alone")
     func pickerRulesMatchOnePart() async throws {
         let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600))

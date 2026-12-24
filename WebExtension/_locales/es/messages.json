@@ -77,6 +77,9 @@
   "picker_choose": {
     "message": "Elige qué quieres ocultar."
   },
+  "picker_keys": {
+    "message": "O usa las teclas de flecha."
+  },
   "picker_adjust": {
     "message": "¿Está marcada la parte correcta?"
   },

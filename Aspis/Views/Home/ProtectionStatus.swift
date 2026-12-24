@@ -28,31 +28,34 @@ struct ProtectionStatus: View {
                     .contentShape(.circle.inset(by: isCompact ? 20 : 26))
                     .onTapGesture { model.switchBlocking() }
                     .padding(.vertical, isCompact ? -Space.l : -Space.xl) // Room for what bounces off, without pushing the text away.
-                Text(model.title)
-                    .font(.statement(isCompact ? .title3 : .title))
-                    .accessibilityAddTraits(.isHeader)
-                // The monitor has waited already before it says that it is asking.
-                WhileBusy(isBusy: model.isAskingSafari, delay: .zero) { isAsking in
-                    Text(model.subtitle)
-                        .fixedSize(horizontal: false, vertical: true)
-                        // Keeps its place, so that nothing below moves.
-                        .opacity(isAsking ? 0 : 1)
-                        .accessibilityHidden(isAsking)
-                        .overlay(alignment: .top) {
-                            if isAsking {
-                                HStack(spacing: Space.s) {
-                                    Spinner()
-                                    Text(.homeCheckingTitle)
+                // Without the shield: a double tap with VoiceOver on these words would switch blocking off.
+                VStack(spacing: isCompact ? 4 : 10) {
+                    Text(model.title)
+                        .font(.statement(isCompact ? .title3 : .title))
+                        .accessibilityAddTraits(.isHeader)
+                    // The monitor has waited already before it says that it is asking.
+                    WhileBusy(isBusy: model.isAskingSafari, delay: .zero) { isAsking in
+                        Text(model.subtitle)
+                            .fixedSize(horizontal: false, vertical: true)
+                            // Keeps its place, so that nothing below moves.
+                            .opacity(isAsking ? 0 : 1)
+                            .accessibilityHidden(isAsking)
+                            .overlay(alignment: .top) {
+                                if isAsking {
+                                    HStack(spacing: Space.s) {
+                                        Spinner()
+                                        Text(.homeCheckingTitle)
+                                    }
+                                    .fixedSize()
+                                    .transition(.opacity)
                                 }
-                                .fixedSize()
-                                .transition(.opacity)
                             }
-                        }
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
                 }
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .accessibilityElement(children: .combine)
             }
-            .accessibilityElement(children: .combine)
             VStack(spacing: Space.s) {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: Space.m) { buttons }
@@ -144,12 +147,14 @@ private struct CapsuleButtonStyle: ButtonStyle {
     var isFilled = false
     let isCompact: Bool
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.theme) private var theme
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .labelStyle(.titleAndIcon)
             .fontWeight(.medium)
-            .foregroundStyle(isFilled ? AnyShapeStyle(.onTheme) : AnyShapeStyle(.tint))
+            // The surface below has the same colour, so the text needs a little more of its own to be easy to read.
+            .foregroundStyle(isFilled ? AnyShapeStyle(.onTheme) : AnyShapeStyle(theme.color.mix(with: .primary, by: 0.2)))
             .padding(.horizontal, isCompact ? Space.l : Space.xl)
             #if os(iOS)
             .frame(minHeight: 50)

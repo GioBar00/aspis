@@ -89,6 +89,11 @@ struct DNSShieldNotices: View {
         if let notice = model.notice {
             Notice(notice, isProblem: model.isNoticeAProblem)
         }
+        #if os(macOS)
+        if model.needsApproval {
+            Button(.loginItemAllow, systemImage: "gear") { model.openSystemSettings() }
+        }
+        #endif
         #if os(iOS)
         if let notice = model.otherVPNNotice {
             Notice(notice, isProblem: false)

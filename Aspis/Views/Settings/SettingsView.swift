@@ -48,7 +48,7 @@ struct SettingsView: View {
                 if model.isAdvanced {
                     Section {
                         NavigationLink { page(.commonExtra) { WebExtensionSection(services: services) } } label: {
-                            Label(.commonExtra, systemImage: "puzzlepiece.extension")
+                            Label { Text(.commonExtra) } icon: { Image.aspis }
                         }
                         NavigationLink { page(.helperTitle) { RuleHelperSettingsSections(services: services) } } label: {
                             Label(.helperTitle, systemImage: "wand.and.stars")
@@ -56,6 +56,8 @@ struct SettingsView: View {
                         NavigationLink { page(.aboutTitle) { DiagnosticsSections(services: services) } } label: {
                             Label(.aboutTitle, systemImage: "info.circle")
                         }
+                    } header: {
+                        Text(.advancedTitle)
                     }
                 }
                 HelpSection(features: services.features)

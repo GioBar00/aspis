@@ -10,6 +10,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - Fixed: the privacy page in the app says that Aspis: Extra sends something for each add-on that is on, not only for Skip Sponsors.
 - Fixed: the connections Aspis shows to Little Snitch name HaGeZi's list.
 - **Cancel an update** that takes long, and see how far it is. Slow connections get more time, and changes no longer wait for a running update.
+- **Tidier pages**: the Ads tile uses its whole row, setup names the switches that are still off, and Your Rules can discard changes.
+- **Easier to use** with VoiceOver, Switch Control, very large text and the keyboard, also when hiding part of a page.
 - The Filters page has no update button of its own any more. Update Now on the main page does the same.
 - **Use Cellular Data** replaces Prefer Wi-Fi on iPhone and iPad. Automatic updates now always respect Low Data Mode.
 - Fixed: the DNS Shield uses its backup service when the chosen one refuses to answer, as some do in whole countries.
