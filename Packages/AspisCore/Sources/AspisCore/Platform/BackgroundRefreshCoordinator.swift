@@ -14,25 +14,16 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
     public static let processingTaskIdentifier = "\(ContentBlockerSlot.appBundleIdentifier).compile"
 
     private let store: any AspisStoring
-    private let updater: SmartListUpdater
-    private let safariCoordinator: any SafariBlockerCoordinating
-    private let dnsTunnelCoordinator: any DNSTunnelCoordinating
+    private let jobs: RuleJobs
 
     #if os(macOS)
     private let lock = NSLock()
     private var macActivityScheduler: NSBackgroundActivityScheduler?
     #endif
 
-    public init(
-        store: any AspisStoring = AspisStore(),
-        updater: SmartListUpdater,
-        safariCoordinator: any SafariBlockerCoordinating = SafariServicesBlockerCoordinator(),
-        dnsTunnelCoordinator: any DNSTunnelCoordinating = LiveDNSTunnelCoordinator()
-    ) {
+    public init(store: any AspisStoring, jobs: RuleJobs) {
         self.store = store
-        self.updater = updater
-        self.safariCoordinator = safariCoordinator
-        self.dnsTunnelCoordinator = dnsTunnelCoordinator
+        self.jobs = jobs
     }
 
     /// Call once during app launch to register background task handlers.
@@ -121,32 +112,17 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
                     completion(.deferred)
                     return
                 }
-                do {
-                    let summary = try await self.refresh()
-                    AspisLog.background.info("macOS background refresh finished: updated=\(summary.updatedCount, privacy: .public)")
-                    completion(.finished)
-                } catch is CancellationError {
-                    completion(.deferred)
-                } catch {
-                    AspisLog.background.error("macOS background refresh deferred after error: \(error.localizedDescription, privacy: .public)")
-                    completion(.deferred)
+                let update = await self.jobs.update(.automatic)
+                if let error = update.error ?? update.build.error {
+                    AspisLog.background.error("macOS background refresh deferred after error: \(error, privacy: .public)")
+                } else {
+                    AspisLog.background.info("macOS background refresh finished: updated=\(update.updatedLists, privacy: .public)")
                 }
+                let isDone = update.error == nil && update.build.error == nil && !update.isCancelled
+                completion(isDone ? .finished : .deferred)
             }
         }
         #endif
-    }
-
-    /// Updates the lists and hands new rules to Safari and to a running DNS Shield.
-    private func refresh(differentialOnly: Bool = false) async throws -> SyncSummary {
-        let summary = try await updater.syncAndCompile(isBackground: true, differentialOnly: differentialOnly)
-        try Task.checkCancellation()
-
-        let latest = await store.loadConfiguration()
-        await safariCoordinator.reload(latest.slotsToReload(changed: summary.changedSlots), recordingIn: store)
-        if summary.updatedCount > 0 || !summary.changedSlots.isEmpty {
-            await dnsTunnelCoordinator.reloadRulesIfRunning()
-        }
-        return summary
     }
 
     #if os(iOS)
@@ -170,23 +146,20 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
 
     private func handleIOSBackgroundTask(_ task: BGTask, isProcessing: Bool) {
         let lockedTask = LockedBGTask(task)
-        let work = Task {
-            var succeeded = false
-            do {
-                succeeded = try await refresh(differentialOnly: !isProcessing).failedCount == 0
-            } catch is CancellationError {
-            } catch {
-                AspisLog.background.error("iOS background task failed: \(error.localizedDescription, privacy: .public)")
+        Task {
+            let update = await jobs.update(isProcessing ? .automatic : .patchesOnly)
+            if let error = update.error ?? update.build.error {
+                AspisLog.background.error("iOS background task failed: \(error, privacy: .public)")
             }
             // Re-schedule next run BEFORE completing the BGTask so iOS never suspends mid-reschedule
             await scheduleNext()
-            lockedTask.complete(success: succeeded)
+            lockedTask.complete(success: update.isComplete)
         }
 
-        task.expirationHandler = {
-            work.cancel()
-            // Best-effort quick reschedule on expiration before completing
+        task.expirationHandler = { [jobs] in
             Task {
+                await jobs.stopAutomaticUpdate()
+                // Best-effort quick reschedule on expiration before completing
                 await self.scheduleNext()
                 lockedTask.complete(success: false)
             }

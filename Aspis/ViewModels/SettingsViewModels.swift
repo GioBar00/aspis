@@ -194,7 +194,7 @@ final class AdvancedSettingsViewModel {
     let version = Bundle.main.versionAndBuild
     let edition = BuildFlavor.current == .appStore ? "App Store" : String(localized: .aboutEditionPersonal)
     let appGroup = ContentBlockerSlot.resolvedAppGroupIdentifier()
-    let isUnsigned = AppGroupContainer.shared().isUsingFallbackStorage
+    var isUnsigned: Bool { !services.hasSharedFolder }
     var report: CompilationReport? { configuration.lastCompilationReport }
 }
 

@@ -85,7 +85,6 @@ struct DNSLookupsView: View {
             }
         }
         .buttonStyle(.row)
-        .disabled(model.isCompiling)
     }
 
     private func details(of lookup: DNSLookup) -> String {

@@ -9,6 +9,13 @@ public struct HTTPFetchResult: Sendable, Equatable {
     public let data: Data
     public var etag: String?
     public var lastModified: String?
+
+    public init(statusCode: Int, data: Data, etag: String? = nil, lastModified: String? = nil) {
+        self.statusCode = statusCode
+        self.data = data
+        self.etag = etag
+        self.lastModified = lastModified
+    }
 }
 
 public enum HTTPClientError: Error, LocalizedError, Equatable, Sendable {
@@ -131,8 +138,8 @@ public final class EphemeralHTTPSClient: HTTPFetching, @unchecked Sendable {
         config.httpCookieAcceptPolicy = .never
         config.urlCache = nil
         config.waitsForConnectivity = false
-        config.timeoutIntervalForRequest = 20
-        config.timeoutIntervalForResource = 45
+        config.timeoutIntervalForRequest = 20 // Without a single byte. As long as something arrives, a slow line may take its time.
+        config.timeoutIntervalForResource = 300
         self.delegate = delegate
         self.session = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
     }

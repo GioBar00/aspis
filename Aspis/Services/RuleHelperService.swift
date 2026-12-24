@@ -58,7 +58,7 @@ final class RuleHelperService {
             settings.messages[.status] = String(localized: .rulesAlreadyThere)
             return
         }
-        await rules.compile()
+        await rules.build()
         settings.messages[.status] = String(localized: .rulesAdded)
     }
 }

@@ -9,7 +9,6 @@ struct FilterListsView: View {
     let services: AppServices
     @State private var model: FilterListsViewModel
     @State private var isAdding = false
-    @State private var showsUpdate = false
 
     init(services: AppServices) {
         self.services = services
@@ -59,30 +58,17 @@ struct FilterListsView: View {
         }
         .navigationTitle(.tabFilters)
         .toolbar {
-            ToolbarItemGroup(placement: .primaryAction) {
+            ToolbarItem(placement: .primaryAction) {
                 Button {
                     isAdding = true
                 } label: {
                     Label(.listsAdd, systemImage: "plus")
                 }
-
-                Button {
-                    model.updateAll()
-                } label: {
-                    let label = Label(.listsUpdateAll, systemImage: "arrow.clockwise")
-                    if showsUpdate {
-                        label.labelStyle(.iconOnly).hidden().overlay { Spinner() } // As wide as the arrow, so the plus stays in its place.
-                    } else {
-                        label
-                    }
-                }
-                .accessibilityLabel(showsUpdate ? .updateRunning : .listsUpdateAll)
             }
             #if os(macOS)
             SettingsToolbarButton()
             #endif
         }
-        .shows($showsUpdate, while: model.isUpdating, delay: .zero)
         .sheet(isPresented: $isAdding) { AddListSheet(model: model) }
         .confirmationDialog(
             Text(.listsDeleteQuestion(model.listToDelete?.name ?? "")),

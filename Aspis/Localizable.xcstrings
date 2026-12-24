@@ -13319,53 +13319,6 @@
         }
       }
     },
-    "lists.update_all" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle aktualisieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Update All"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Actualizar todas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout mettre à jour"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiorna tutto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてアップデート"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atualizar todas"
-          }
-        }
-      }
-    },
     "lists.updated" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18503,6 +18456,53 @@
         }
       }
     },
+    "update.cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisierung abbrechen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel Update"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar la actualización"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler la mise à jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla l'aggiornamento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートをキャンセル"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar a atualização"
+          }
+        }
+      }
+    },
     "update.cellular" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19254,53 +19254,6 @@
         }
       }
     },
-    "update.looking" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neuere Filterlisten werden gesucht …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Looking for newer filter lists…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buscando listas de filtros más recientes…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherche de listes de filtres plus récentes…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ricerca di liste di filtri più recenti…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新しいフィルタリストを確認中…"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Procurando listas de filtros mais recentes…"
-          }
-        }
-      }
-    },
     "update.never" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19489,49 +19442,49 @@
         }
       }
     },
-    "update.safari_loading" : {
+    "update.slow" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari lädt die neuen Regeln …"
+            "value" : "Die Verbindung ist langsam: bisher %1$lld von %2$lld Listen. So lange gelten deine jetzigen Regeln weiter."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari is loading the new rules…"
+            "value" : "The connection is slow: %1$lld of %2$lld lists so far. Until then, your current rules keep working."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari está cargando las reglas nuevas…"
+            "value" : "La conexión es lenta: %1$lld de %2$lld listas hasta ahora. Mientras tanto, tus reglas actuales siguen funcionando."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari charge les nouvelles règles…"
+            "value" : "La connexion est lente : %1$lld listes sur %2$lld pour l'instant. En attendant, vos règles actuelles restent actives."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari sta caricando le nuove regole…"
+            "value" : "La connessione è lenta: finora %1$lld liste su %2$lld. Nel frattempo le regole attuali restano attive."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safariが新しいルールを読み込んでいます…"
+            "value" : "接続が遅くなっています。現在 %2$lld 件中 %1$lld 件のリストを取得済みです。それまでは今のルールが有効です。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Safari está carregando as novas regras…"
+            "value" : "A conexão está lenta: %1$lld de %2$lld listas até agora. Enquanto isso, suas regras atuais continuam valendo."
           }
         }
       }

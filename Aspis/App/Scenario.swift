@@ -1,0 +1,203 @@
+// SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
+
+#if DEBUG
+import AspisCore
+import AspisDNS
+import Foundation
+
+/// A simulated device, to look at every state of the app without setting it up: in the simulator, Safari never says that a
+/// switch is on, and nobody can make a download fail when they want to. Only in Debug builds (`scripts/check-build.sh`
+/// checks that). `scripts/try-scenario.sh` starts one:
+///
+///     -AspisScenario allOn|setupNeeded|safariSilent|updateFails|updateSlow
+///     -AspisPage websites -AspisAdvanced YES      (both optional)
+///
+/// It starts from the same state each time, in a folder of its own, and never touches the real settings or the network.
+enum Scenario: String, CaseIterable {
+    /// Everything works.
+    case allOn
+    /// Nothing is turned on in Safari yet. Its settings cannot be opened, so the button for them turns the switches on.
+    case setupNeeded
+    /// Safari does not say which switches are on.
+    case safariSilent
+    /// Everything works, but there is no connection.
+    case updateFails
+    /// Everything works, but the connection is slow.
+    case updateSlow
+
+    static let current = UserDefaults.standard.string(forKey: "AspisScenario").map { name in
+        guard let scenario = Scenario(rawValue: name) else {
+            fatalError("There is no scenario \"\(name)\", only \(allCases.map(\.rawValue).formatted())")
+        }
+        return scenario
+    }
+
+    /// The page to start with.
+    static var page: AspisSection? { UserDefaults.standard.string(forKey: "AspisPage").flatMap(AspisSection.init) }
+
+    @MainActor
+    func dependencies() -> AppDependencies {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "Scenario", directoryHint: .isDirectory)
+        try? FileManager.default.removeItem(at: folder)
+        let container = AppGroupContainer(baseURL: folder)
+        save(startingConfiguration, in: container)
+
+        let suite = "aspis.scenario"
+        let memory = UserDefaults(suiteName: suite)!
+        memory.removePersistentDomain(forName: suite)
+
+        let store = AspisStore(container: container)
+        return AppDependencies(
+            store: store,
+            memory: memory,
+            http: SimulatedServer(isReachable: self != .updateFails, delay: self == .updateSlow ? .seconds(6) : .milliseconds(200)),
+            safari: SimulatedSafari(store: store, answers: self != .safariSilent, turnedOn: self == .setupNeeded ? [] : SafariSwitch.allCases),
+            dnsTunnel: SimulatedDNSTunnel(store: store),
+            loginItem: SimulatedLoginItem(),
+            otherVPN: { nil },
+            dnsServiceAnswers: { _ in true }
+        )
+    }
+
+    private var startingConfiguration: AspisConfiguration {
+        var configuration = AspisConfiguration()
+        configuration.interfaceSettings.isAdvanced = UserDefaults.standard.bool(forKey: "AspisAdvanced")
+        guard self != .setupNeeded else { return configuration }
+        configuration.allowlistedDomains = ["example.com", "example.org"]
+        let updatedAt = Date.now.addingTimeInterval(self == .updateFails ? -3 * 86_400 : -3_600)
+        configuration.updatePolicy.lastSuccessfulSyncAt = updatedAt
+        // Not due, or an update would start by itself and change what is on the screen.
+        for list in FilterListCatalog.all where configuration.enabledListIDs.contains(list.id) {
+            var state = ListSyncState(listID: list.id)
+            state.expiresAt = .now.addingTimeInterval(86_400)
+            state.lastCheckedAt = updatedAt
+            state.lastUpdatedAt = updatedAt
+            configuration.listStates[list.id] = state
+        }
+        configuration.extraRunsOnEveryWebsite = true
+        if self != .safariSilent { configuration.safariSwitchesSeenOn = Set(SafariSwitch.allCases) }
+        return configuration
+    }
+
+    /// Written here and not by the store, which would answer only after the first screen has been drawn.
+    private func save(_ configuration: AspisConfiguration, in container: AppGroupContainer) {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        do {
+            try container.ensureDirectoriesExist()
+            try encoder.encode(configuration.derivedState).write(to: container.derivedStateFileURL)
+            try encoder.encode(configuration).write(to: container.configurationFileURL)
+        } catch {
+            fatalError("The scenario could not be prepared: \(error)")
+        }
+    }
+}
+
+/// Answers with the short lists that come with the app.
+private struct SimulatedServer: HTTPFetching {
+    let isReachable: Bool
+    let delay: Duration
+
+    func fetch(url: URL, etag: String?, lastModified: String?, networks: AllowedNetworks) async throws -> HTTPFetchResult {
+        try await Task.sleep(for: delay)
+        guard isReachable else { throw HTTPClientError.transportFailure(URLError(.notConnectedToInternet).localizedDescription) }
+        let list = FilterListCatalog.all.first { $0.urls.contains(url) }
+        let text = list?.bundledFallbackName.flatMap(BundledStarterLists.load(named:)) ?? "! Title: Simulated\n||ads.example^\n"
+        return HTTPFetchResult(statusCode: 200, data: Data(text.utf8))
+    }
+}
+
+private actor SimulatedSafari: SafariBlockerCoordinating {
+    private let store: AspisStore
+    private let answers: Bool
+    private var turnedOn: Set<SafariSwitch>
+
+    init(store: AspisStore, answers: Bool, turnedOn: [SafariSwitch]) {
+        self.store = store
+        self.answers = answers
+        self.turnedOn = Set(turnedOn)
+    }
+
+    private func state(of safariSwitch: SafariSwitch) -> SlotExtensionState {
+        guard answers else { return .unknown("Simulated: Safari does not answer.") }
+        return turnedOn.contains(safariSwitch) ? .enabled : .disabled
+    }
+
+    func state(for slot: ContentBlockerSlot) async -> SlotExtensionState { state(of: SafariSwitch(slot)) }
+
+    func allStates() async -> [ContentBlockerSlot: SlotExtensionState] {
+        Dictionary(uniqueKeysWithValues: ContentBlockerSlot.allCases.map { ($0, state(of: SafariSwitch($0))) })
+    }
+
+    func webExtensionState() async -> SlotExtensionState { state(of: .extra) }
+
+    func reload(slots: [ContentBlockerSlot]) async -> [ContentBlockerSlot: String] {
+        try? await Task.sleep(for: .milliseconds(300))
+        return slots.reduce(into: [:]) { if !turnedOn.contains(SafariSwitch($1)) { $0[$1] = "Simulated: the switch is off." } }
+    }
+
+    private func turnOn(_ switches: [SafariSwitch]) async -> Bool {
+        turnedOn.formUnion(switches)
+        if turnedOn.contains(.extra) {
+            _ = try? await store.mutateConfiguration { $0.extraRunsOnEveryWebsite = true }
+        }
+        return true
+    }
+
+    @MainActor func openExtensionSettings(for slots: [ContentBlockerSlot]) async -> Bool {
+        // Whoever opens them for every content blocker sees Aspis: Extra there too.
+        await turnOn(slots.count == ContentBlockerSlot.allCases.count ? SafariSwitch.allCases : slots.map(SafariSwitch.init))
+    }
+
+    @MainActor func openWebExtensionSettings() async -> Bool { await turnOn([.extra]) }
+}
+
+private actor SimulatedDNSTunnel: DNSTunnelCoordinating {
+    private let store: AspisStore
+    private var startedAt: Date?
+
+    init(store: AspisStore) { self.store = store }
+
+    func status() async -> DNSTunnelStatus { startedAt == nil ? .disconnected : .connected }
+
+    /// It changes only when the app asks, and the app looks then.
+    nonisolated func statusUpdates() -> AsyncStream<DNSTunnelStatus> { AsyncStream { $0.finish() } }
+
+    func start() async throws {
+        try await Task.sleep(for: .milliseconds(800))
+        startedAt = .now
+    }
+
+    func stop() async { startedAt = nil }
+    func reloadRulesIfRunning() async {}
+    func updateExtensionIfNeeded() async throws -> Bool { false }
+
+    func fetchLiveSnapshot() async -> DNSShieldSnapshot? {
+        guard let startedAt else { return nil }
+        let configuration = await store.loadConfiguration()
+        let names: [(String, DNSQueryLogEntry.Action)] = [
+            ("www.example.com", .allowed), ("ads.example.net", .blocked), ("tracker.example.org", .blocked), ("api.example.com", .allowed),
+        ]
+        return DNSShieldSnapshot(
+            startedAt: startedAt,
+            totalQueries: 1_284,
+            blockedQueries: 212,
+            activeDomainCount: configuration.lastCompilationReport?.dnsDomainsExtracted ?? 0,
+            upstreamName: configuration.dnsShieldSettings.primaryEndpoint.name,
+            blocklistSHA256: configuration.dnsBlocklistHash ?? "",
+            recentEntries: names.map { DNSQueryLogEntry(timestamp: startedAt, domain: $0.0, recordType: "A", action: $0.1, latencyMs: 14) }
+        )
+    }
+
+    func clearLiveLog() async {}
+}
+
+/// Only the Mac has one.
+private final class SimulatedLoginItem: LoginItemCoordinating {
+    func currentStatus() -> LoginItemStatus { .notRegistered }
+    func setEnabled(_ enabled: Bool) throws {}
+    @MainActor func openSystemSettings() {}
+}
+#endif

@@ -21,14 +21,20 @@ final class DNSShieldService {
 
     @ObservationIgnored private let settings: LiveSettings
     @ObservationIgnored private let rules: RuleService
-    @ObservationIgnored private let coordinator: LiveDNSTunnelCoordinator
+    @ObservationIgnored private let coordinator: any DNSTunnelCoordinating
+    @ObservationIgnored private let memory: UserDefaults
+    @ObservationIgnored private let findOtherVPN: @Sendable () -> OtherVPN?
+    @ObservationIgnored private let answers: @Sendable (DNSUpstreamEndpoint) async -> Bool
     @ObservationIgnored private var observation: Task<Void, Never>?
 
-    init(settings: LiveSettings, rules: RuleService, coordinator: LiveDNSTunnelCoordinator, isIncluded: Bool) {
+    init(settings: LiveSettings, rules: RuleService, isIncluded: Bool, dependencies: AppDependencies) {
         self.settings = settings
         self.rules = rules
-        self.coordinator = coordinator
         self.isIncluded = isIncluded
+        coordinator = dependencies.dnsTunnel
+        memory = dependencies.memory
+        findOtherVPN = dependencies.otherVPN
+        answers = dependencies.dnsServiceAnswers
     }
 
     // MARK: - On and off
@@ -64,7 +70,7 @@ final class DNSShieldService {
         settings.messages[.error] = nil
         guard await settings.save({ $0.dnsShieldSettings.isEnabled = isOn }) else { return }
         if isOn {
-            if settings.configuration.dnsBlocklistHash == nil { await rules.compile() }
+            if settings.configuration.dnsBlocklistHash == nil { await rules.build() }
             await start()
         } else {
             await coordinator.stop()
@@ -86,8 +92,8 @@ final class DNSShieldService {
 
     /// It was on when blocking was switched off, so it comes back with it.
     @ObservationIgnored private var waitsForBlocking: Bool {
-        get { UserDefaults.standard.bool(forKey: "aspis.dnsShieldWaitsForBlocking") }
-        set { UserDefaults.standard.set(newValue, forKey: "aspis.dnsShieldWaitsForBlocking") }
+        get { memory.bool(forKey: "aspis.dnsShieldWaitsForBlocking") }
+        set { memory.set(newValue, forKey: "aspis.dnsShieldWaitsForBlocking") }
     }
 
     /// Stops while all blocking is off, and starts again with it.
@@ -124,7 +130,7 @@ final class DNSShieldService {
     }
 
     func refresh() async {
-        otherVPN = OtherVPN.active()
+        otherVPN = findOtherVPN()
         await show(await coordinator.status())
     }
 
@@ -166,7 +172,7 @@ final class DNSShieldService {
         if after.primaryEndpoint != before.primaryEndpoint {
             isCheckingResolver = true
             defer { isCheckingResolver = false }
-            guard await DNSUpstreamProbe.answers(after.primaryEndpoint) else {
+            guard await answers(after.primaryEndpoint) else {
                 settings.messages[.error] = String(localized: .dnsServiceKept(after.primaryEndpoint.name, before.primaryEndpoint.name))
                 return false
             }
@@ -174,7 +180,7 @@ final class DNSShieldService {
         }
         guard await settings.save({ change(&$0.dnsShieldSettings) }) else { return true }
         if before.customBlockedDomains != after.customBlockedDomains || before.customAllowedDomains != after.customAllowedDomains {
-            await rules.compile() // The names to block are part of the compiled rules.
+            await rules.build(tellsExtensions: true) // The names to block are part of the compiled rules.
         } else {
             await coordinator.reloadRulesIfRunning()
         }

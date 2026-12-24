@@ -214,7 +214,6 @@ final class DNSLookupsViewModel {
     init(_ services: AppServices) { self.services = services }
 
     var isEmpty: Bool { lookups.isEmpty }
-    var isCompiling: Bool { services.rules.isCompiling }
 
     var shown: [DNSLookup] {
         lookups.filter {

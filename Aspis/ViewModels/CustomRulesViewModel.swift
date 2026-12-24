@@ -21,7 +21,7 @@ final class CustomRulesViewModel {
         set { services.settings.rulesDraft = RulesDraft(newValue, saved: saved) }
     }
 
-    var canSave: Bool { services.settings.rulesDraft != nil && !services.rules.isCompiling }
+    var canSave: Bool { services.settings.rulesDraft != nil }
     var hasDNSShield: Bool { services.features.contains(.dnsShield) }
 
     func save() {
@@ -30,7 +30,7 @@ final class CustomRulesViewModel {
         Task {
             services.settings.rulesDraft = nil
             if await services.settings.save({ $0.customRulesText = rules }) {
-                await services.rules.compile()
+                await services.rules.build()
             } else {
                 text = rules // Nothing that was typed may be lost.
             }

@@ -18,14 +18,17 @@ struct PausedWebsites {
         return withoutWWW.contains(".") ? withoutWWW : domain
     }
 
-    func pause(_ domain: String) async {
+    /// Returns what went wrong, or nothing.
+    @discardableResult
+    func pause(_ domain: String) async -> String? {
         await rules.change { settings in
             settings.allowlistedDomains = Set(settings.allowlistedDomains + [domain]).sorted()
         }
     }
 
     /// Also resumes a parent domain, because pausing example.com pauses news.example.com too.
-    func resume(_ domain: String) async {
+    @discardableResult
+    func resume(_ domain: String) async -> String? {
         await rules.change { settings in
             settings.allowlistedDomains.removeAll { domain == $0 || domain.hasSuffix(".\($0)") }
         }

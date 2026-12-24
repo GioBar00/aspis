@@ -257,14 +257,14 @@ struct DifferentialPatcherTests {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
 
         // 1. Initial full download stores diffPath + diffExpiresAt
-        let first = try await updater.syncAndCompile(forceNetworkCheck: false, now: t0)
+        let first = try await updater.syncAndCompile(now: t0)
         #expect(first.updatedCount == 2)
         #expect(first.differentialPatchCount == 0)
 
         // 2. After 3 hours (diff expired, full list still fresh for 4 days):
         //    Fetches shared patchURL ONCE; patches `diff-ads` differentially and sees `diff-privacy` unchanged in bundle!
         let t1 = t0.addingTimeInterval(3 * 3_600)
-        let second = try await updater.syncAndCompile(forceNetworkCheck: false, now: t1)
+        let second = try await updater.syncAndCompile(now: t1)
         #expect(second.differentialPatchCount == 1)
         if case .patchedDifferentially = second.outcomes["diff-ads"] {
             // Expected!
@@ -298,7 +298,7 @@ struct DifferentialPatcherTests {
             for: URL(string: "https://cdn.example.test/patches/2026.12.15.patch")!
         )
         let t2 = t1.addingTimeInterval(3 * 3_600)
-        let third = try await updater.syncAndCompile(forceNetworkCheck: false, now: t2)
+        let third = try await updater.syncAndCompile(now: t2)
         if case .updated = third.outcomes["diff-ads"] {
             // Transparent fallback worked!
         } else {

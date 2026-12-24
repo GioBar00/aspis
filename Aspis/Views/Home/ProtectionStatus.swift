@@ -92,22 +92,24 @@ struct ProtectionStatus: View {
     }
 
     private var updateButton: some View {
-        Button {
-            Task { await model.update(reduceMotion: reduceMotion) }
+        let isUpdating = model.shield.isUpdating, canCancel = isUpdating && model.canCancelUpdate
+        return Button {
+            if canCancel { model.cancelUpdate() } else { Task { await model.update(reduceMotion: reduceMotion) } }
         } label: {
             Label {
-                Text(model.shield.isUpdating ? .updateRunning : .updateNow)
+                Text(canCancel ? .commonCancel : isUpdating ? .updateRunning : .updateNow)
             } icon: {
-                if model.shield.isUpdating {
+                if isUpdating {
                     Spinner()
                 } else {
                     Image(systemName: "arrow.clockwise")
                 }
             }
         }
+        .accessibilityLabel(canCancel ? .updateCancel : isUpdating ? .updateRunning : .updateNow)
         .buttonStyle(CapsuleButtonStyle(isCompact: isCompact))
         .disabled(!model.isBlockingOn) // It stays, so that the button beside it does not move away under the finger.
-        .allowsHitTesting(!model.shield.isUpdating) // Not disabled, which would take the colour from the spinner.
+        .allowsHitTesting(!isUpdating || canCancel) // Not disabled, which would take the colour from the spinner.
         #if os(iOS)
         .keyboardShortcut("r") // On the Mac it is in the menu, so it works on every page.
         #endif
@@ -115,17 +117,21 @@ struct ProtectionStatus: View {
 
     private var lastUpdated: some View {
         TimelineView(.everyMinute) { _ in
-            if model.lastUpdateFailed {
-                Text(.updateFailed)
-            }
-            if let date = model.lastUpdate {
-                if date.timeIntervalSinceNow > -60 {
-                    Text(.updateJustNow)
-                } else {
-                    Text(.updateTime(date.formatted(.relative(presentation: .named))))
-                }
+            if let slow = model.slowDownload {
+                Text(slow).fixedSize(horizontal: false, vertical: true)
             } else {
-                Text(.updateNever)
+                if model.lastUpdateFailed {
+                    Text(.updateFailed)
+                }
+                if let date = model.lastUpdate {
+                    if date.timeIntervalSinceNow > -60 {
+                        Text(.updateJustNow)
+                    } else {
+                        Text(.updateTime(date.formatted(.relative(presentation: .named))))
+                    }
+                } else {
+                    Text(.updateNever)
+                }
             }
         }
         .font(.footnote)
