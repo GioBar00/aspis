@@ -122,7 +122,7 @@ struct SettingsWindow: View {
                     Section { Toggle(.noticeToggle, isOn: $model.tellsWhenProtectionStops) }
                     Section { LanguageRow(language: model.language) } footer: { Text(.settingsLanguageWhereMac) }
                 case .backup:
-                    if model.hasSync { SyncSection(services: services) }
+                    if model.hasSync { SyncSections(services: services) }
                     BackupSection(services: services)
                 case .advanced:
                     AdvancedModeSection(model: model, isPointedAt: Bindable(AppNavigation.shared).pointsAtAdvancedMode)

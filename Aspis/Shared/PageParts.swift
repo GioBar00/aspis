@@ -54,7 +54,7 @@ struct DetailRow<Value: View>: View {
             image
                 .imageScale(.large)
                 .foregroundStyle(color.map(AnyShapeStyle.init) ?? AnyShapeStyle(.tint))
-                .frame(minWidth: 26)
+                .frame(minWidth: 30) // As wide as the widest symbol, so that all titles begin at the same place.
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 title

@@ -26,6 +26,11 @@ final class SyncViewModel {
         set { sync.setIncludesWebsites(newValue) }
     }
 
+    var includesTheme: Bool {
+        get { sync.status.includesTheme }
+        set { sync.setIncludesTheme(newValue) }
+    }
+
     var isSyncing: Bool { sync.isSyncing }
     var problem: String? { sync.problem?.text }
 

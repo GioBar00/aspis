@@ -156,9 +156,12 @@ struct SyncServiceTests {
     func receive() async throws {
         let services = makeServices(.syncOn)
         await services.start()
-        try await wait { services.settings.configuration.interfaceSettings.theme == .bronze }
-        #expect(services.settings.configuration.allowlistedDomains.contains("other-device.example"))
+        try await wait { services.settings.configuration.allowlistedDomains.contains("other-device.example") }
         #expect(services.settings.configuration.allowlistedDomains.contains("example.com"))
+        #expect(services.settings.configuration.interfaceSettings.theme == .teal)
+
+        SyncViewModel(services).includesTheme = true
+        try await wait { services.settings.configuration.interfaceSettings.theme == .bronze }
         #expect(services.sync.problem == nil)
     }
 
