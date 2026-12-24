@@ -972,3 +972,29 @@ struct OtherVPNTests {
         #expect(OtherVPN.from(tunnelAddresses: addresses) == expected)
     }
 }
+
+@Suite("Names with a wildcard")
+struct DNSNamesTests {
+    @Test("A star stands for any characters, and names below count too")
+    func wildcards() {
+        let names = DNSNames(["ads*.example.com", "a.*.b.example.org", "plain.example"])
+        for name in ["ads.example.com", "ads12.example.com", "x.ads12.example.com", "ads.eu.example.com", "a.1.b.example.org", "x.plain.example"] {
+            #expect(names.covers(name), "\(name)")
+        }
+        for name in ["example.com", "bads.example.com", "ads.example.com.evil.net", "a.b.example.org", "plainexample"] {
+            #expect(!names.covers(name), "\(name)")
+        }
+        #expect(!DNSNames([]).covers("example.com"))
+        // Many stars must not take for ever.
+        #expect(!DNSNames([String(repeating: "a*", count: 30) + "b.example.com"]).covers(String(repeating: "a", count: 63) + ".example.com"))
+    }
+
+    @Test("The user's names with a wildcard block and allow")
+    func matcher() {
+        let matcher = DNSBlocklistMatcher(blockedDomains: ["ads*.example.com", "tracker.example"], allowedDomains: ["ok*.tracker.example"])
+        #expect(matcher.evaluate("ads3.example.com") == .blocked(matchedDomain: "ads3.example.com"))
+        #expect(matcher.evaluate("www.example.com") == .allowed)
+        #expect(matcher.evaluate("ok1.tracker.example") == .allowed)
+        #expect(matcher.evaluate("no.tracker.example") == .blocked(matchedDomain: "tracker.example"))
+    }
+}

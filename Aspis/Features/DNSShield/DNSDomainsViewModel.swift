@@ -23,7 +23,7 @@ final class DNSDomainsViewModel {
     private(set) var suggestions: [String] = []
 
     func lookForSuggestions() {
-        suggestions = services.networkDomains().compactMap(DNSShieldService.domain).filter { !network.contains($0) }
+        suggestions = services.unknownNetworkDomains()
     }
 
     /// Returns what is wrong with the text, or nothing.
@@ -38,7 +38,7 @@ final class DNSDomainsViewModel {
     /// Returns what is wrong with the text, or nothing.
     func addNetworkDomain(_ text: String) async -> String? {
         guard let domain = DNSShieldService.domain(from: text) else { return String(localized: .domainInvalidHome) }
-        await services.dnsShield.change { $0.networkDNSDomains = Set($0.networkDNSDomains + [domain]).sorted() }
+        await services.dnsShield.addNetworkDomain(domain)
         return nil
     }
 

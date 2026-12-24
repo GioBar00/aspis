@@ -30,6 +30,17 @@ struct DNSShieldView: View {
                 }
             }
 
+            if let domain = model.newNetworkDomain {
+                Section {
+                    Notice(.dnsNetworkDomainsHint(domain), isProblem: false)
+                    HStack(spacing: Space.m) {
+                        Button(.commonAdd) { model.addNetworkDomain(domain) }
+                        Button(.dnsNetworkDomainsIgnore) { model.ignoreNetworkDomain(domain) }
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
+
             if let snapshot = model.snapshot {
                 Section {
                     NumberTiles(numbers: [
@@ -77,6 +88,7 @@ struct DNSShieldView: View {
         #if os(macOS)
         .toolbar { SettingsToolbarButton() }
         #endif
+        .onAppear(perform: model.lookForNetworkDomain)
         .task { await model.watch() }
     }
 }

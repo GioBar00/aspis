@@ -209,8 +209,13 @@ final class DNSShieldService {
         }
     }
 
+    /// Lets the network's own DNS server answer for this name and those below it.
+    func addNetworkDomain(_ domain: String) async {
+        await change { $0.networkDNSDomains = Set($0.networkDNSDomains + [domain]).sorted() }
+    }
+
     /// What someone typed as the name of a server, or nothing if it is none.
     static func domain(from text: String) -> String? {
-        DomainNormalizer.normalizeDomain(text, stripSchemeAndPath: true, allowIPv4: false)
+        DomainNormalizer.serverName(from: text)
     }
 }

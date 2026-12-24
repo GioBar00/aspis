@@ -62,6 +62,9 @@ struct ShieldPlayerTests {
         work.isGoingOn = false
         #expect(await wait { !player.isUpdating })
         #expect(player.motion?.to == .on)
+        #expect(player.isShowingUpdate, "The words wait for the tick")
+        #expect(await wait { !player.isShowingUpdate })
+        #expect(player.look == .on && player.motion != nil)
         #expect(work.wasAskedFor == false)
         #expect(await wait { player.motion == nil })
         #expect(player.results == 0) // No tap on the iPhone for something nobody asked for.
@@ -112,6 +115,7 @@ struct ShieldPlayerTests {
         #expect(await wait { player.isUpdating })
         work.isGoingOn = false
         #expect(await wait { player.look == .updateFailed })
+        #expect(!player.isShowingUpdate)
     }
 
     @Test("A shield that is down does not move, and does once it is up again")
@@ -169,5 +173,6 @@ struct ShieldPlayerTests {
         #expect(player.motion == nil)
         work.isGoingOn = false
         #expect(await wait { !player.isUpdating })
+        #expect(!player.isShowingUpdate)
     }
 }

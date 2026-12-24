@@ -24,6 +24,7 @@ struct CustomRulesView: View {
 
     var body: some View {
         Form {
+            RuleFormSection(model: model)
             Section {
                 TextEditor(text: $model.text)
                     .font(.system(.footnote, design: .monospaced))
@@ -58,6 +59,17 @@ struct CustomRulesView: View {
                             }
                         }
                 }
+                if model.preview.skippedCount > 0 {
+                    Notice(.rulesUnsupported(model.preview.skippedCount))
+                    ForEach(model.preview.problems) { problem in
+                        Text(.rulesProblem(problem.line, problem.rule))
+                            .font(.footnote.monospaced())
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    }
+                }
+            } header: {
+                Text(.rulesEditorTitle)
             } footer: {
                 Text(.rulesEditorHelp)
             }
@@ -66,16 +78,10 @@ struct CustomRulesView: View {
                 NumberTiles(numbers: numbers)
             }
             Section {
-                if model.preview.skippedCount > 0 {
-                    Notice(.rulesUnsupported(model.preview.skippedCount))
-                }
-                DisclosureGroup(.rulesJson) {
-                    ScrollView(.horizontal) {
-                        Text(model.preview.sampleJSON)
-                            .font(.system(.caption2, design: .monospaced))
-                            .textSelection(.enabled)
-                    }
-                    .frame(maxHeight: 220)
+                NavigationLink {
+                    SafariRulesView(json: model.preview.json)
+                } label: {
+                    Label(.rulesJson, systemImage: "curlybraces").labelStyle(.themed)
                 }
             }
         }
@@ -102,5 +108,80 @@ struct CustomRulesView: View {
         ]
         if model.hasDNSShield { numbers.append(.init(title: .rulesDns, value: preview.dnsDomains.formatted())) }
         return numbers
+    }
+}
+
+/// Makes a rule from a few fields and adds it at once.
+private struct RuleFormSection: View {
+    @Bindable var model: CustomRulesViewModel
+    @FocusState private var isFilling: Bool
+
+    var body: some View {
+        Section {
+            Picker(.rulesFormTitle, selection: $model.form.kind) {
+                Text(.dnsBlock).tag(RuleForm.Kind.block)
+                Text(.dnsAllow).tag(RuleForm.Kind.allow)
+                Text(.rulesFormHide).tag(RuleForm.Kind.hide)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            if model.form.kind == .hide {
+                field(.domainField, text: $model.form.website, prompt: "example.com")
+                field(.rulesFormSelector, text: $model.form.selector, prompt: ".promo")
+            } else {
+                field(.rulesFormAddress, text: $model.form.address, prompt: "ads.example.com")
+                field(.rulesFormOnlyOn, text: $model.form.website, prompt: "example.com")
+            }
+            if model.form.isComplete {
+                let rule = model.form.rule
+                HStack {
+                    if let rule {
+                        Text(verbatim: rule).font(.footnote.monospaced()).textSelection(.enabled)
+                    } else {
+                        Text(.rulesFormInvalid).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button(.commonAdd, action: add)
+                        .buttonStyle(.bordered)
+                        .disabled(rule == nil)
+                }
+            }
+        } header: {
+            Text(.rulesFormTitle)
+        } footer: {
+            switch model.form.kind {
+            case .block: Text(.rulesFormBlockHelp)
+            case .allow: Text(.rulesFormAllowHelp)
+            case .hide: Text(.rulesFormHideHelp)
+            }
+        }
+    }
+
+    private func add() {
+        guard model.form.rule != nil else { return }
+        isFilling = false // The keyboard would hide where the rule went.
+        model.addRule()
+    }
+
+    /// With its title above it, which stays when something is typed.
+    private func field(_ title: LocalizedStringResource, text: Binding<String>, prompt: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            TextField(title, text: text, prompt: Text(verbatim: prompt))
+                .labelsHidden()
+                #if os(iOS)
+                .keyboardType(.URL)
+                .textInputAutocapitalization(.never)
+                #else
+                .textFieldStyle(.roundedBorder)
+                .multilineTextAlignment(.leading)
+                #endif
+                .autocorrectionDisabled()
+                .focused($isFilling)
+                .onSubmit(add)
+        }
     }
 }

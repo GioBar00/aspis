@@ -73,6 +73,31 @@ final class DNSShieldViewModel {
         }
     }
 
+    // MARK: - The network's own domain
+
+    /// What this network calls itself, if that is news. Said once on the page, and never as a notification.
+    private(set) var newNetworkDomain: String?
+
+    func lookForNetworkDomain() {
+        let ignored = Set(services.memory.stringArray(forKey: Self.ignoredKey) ?? [])
+        newNetworkDomain = services.unknownNetworkDomains().first { !ignored.contains($0) }
+    }
+
+    func addNetworkDomain(_ domain: String) {
+        newNetworkDomain = nil
+        Task {
+            await services.dnsShield.addNetworkDomain(domain)
+            lookForNetworkDomain()
+        }
+    }
+
+    func ignoreNetworkDomain(_ domain: String) {
+        services.memory.set((services.memory.stringArray(forKey: Self.ignoredKey) ?? []) + [domain], forKey: Self.ignoredKey)
+        lookForNetworkDomain()
+    }
+
+    private static let ignoredKey = "aspis.ignoredNetworkDomains"
+
     // MARK: - Its page
 
     var snapshot: DNSShieldSnapshot? { shield.snapshot }

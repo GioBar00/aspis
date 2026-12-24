@@ -3,6 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 import AspisCore
+import AspisDNS
 import Foundation
 import Observation
 
@@ -24,7 +25,7 @@ final class AppServices {
     let sync: SyncService
     let notice: ProtectionNoticeService
     /// The domains the network gives its devices.
-    let networkDomains: @Sendable () -> [String]
+    private let networkDomains: @Sendable () -> [String]
     #if os(macOS)
     let loginItem: LoginItemService
     #endif
@@ -36,6 +37,12 @@ final class AppServices {
     private var isSwitchingBlocking = false
     /// Counted up each time a new choice is stored.
     private var blockingChanges = 0
+
+    /// The domains of this network that the DNS Shield would ask a public server for. Names such as `router.lan` always stay here.
+    func unknownNetworkDomains() -> [String] {
+        let known = DNSNames(settings.configuration.dnsShieldSettings.networkDNSDomains)
+        return networkDomains().compactMap(DNSShieldService.domain).filter { !known.covers($0) && SplitDNSPolicy.route(for: $0) == .publicName }
+    }
 
     init(_ dependencies: AppDependencies) {
         store = dependencies.store

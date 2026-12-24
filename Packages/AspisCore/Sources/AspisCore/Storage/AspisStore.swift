@@ -300,7 +300,7 @@ public actor AspisStore: AspisStoring {
         }
 
         // Validate & normalize domains
-        let sanitizedAllowlist = Self.sanitizeDomains(backup.allowlistedDomains, allowIPv4: true)
+        let sanitizedAllowlist = Self.sanitizeDomains(backup.allowlistedDomains) { DomainNormalizer.normalizeDomain($0, stripSchemeAndPath: true, allowIPv4: true) }
         guard sanitizedAllowlist.count <= Self.maxDomainOverrideCount else {
             throw AspisStoreError.invalidBackupData(String(localized: "backup.too_many_websites", defaultValue: "It has too many paused websites.", bundle: .module))
         }
@@ -495,8 +495,9 @@ public actor AspisStore: AspisStoring {
 
     private static func sanitizeDNSSettings(_ raw: DNSShieldSettings) -> DNSShieldSettings {
         var dns = raw
-        dns.customBlockedDomains = sanitizeDomains(dns.customBlockedDomains, allowIPv4: false)
-        dns.customAllowedDomains = sanitizeDomains(dns.customAllowedDomains, allowIPv4: false)
+        dns.customBlockedDomains = sanitizeDomains(dns.customBlockedDomains, DomainNormalizer.serverName)
+        dns.customAllowedDomains = sanitizeDomains(dns.customAllowedDomains, DomainNormalizer.serverName)
+        dns.networkDNSDomains = sanitizeDomains(dns.networkDNSDomains, DomainNormalizer.serverName)
         let address = dns.customDoHURLString.trimmingCharacters(in: .whitespacesAndNewlines)
         if !address.isEmpty {
             let url = URL(string: address)
@@ -506,17 +507,11 @@ public actor AspisStore: AspisStoring {
         return dns
     }
 
-    private static func sanitizeDomains(_ raw: [String], allowIPv4: Bool) -> [String] {
+    private static func sanitizeDomains(_ raw: [String], _ clean: (String) -> String?) -> [String] {
         var unique: Set<String> = []
         unique.reserveCapacity(min(raw.count, maxDomainOverrideCount))
         for item in raw.prefix(maxDomainOverrideCount) {
-            if let clean = DomainNormalizer.normalizeDomain(
-                item,
-                stripSchemeAndPath: true,
-                allowIPv4: allowIPv4
-            ) {
-                unique.insert(clean)
-            }
+            if let name = clean(item) { unique.insert(name) }
         }
         return unique.sorted()
     }

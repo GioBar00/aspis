@@ -40,6 +40,7 @@ struct HomeTests {
         #expect(model.title == (isSaid ? .homeUpdatingTitle : before))
         await server.open()
         await update.value
+        try await wait { !model.shield.isShowingUpdate }
         #expect(model.title == before)
     }
 
@@ -69,6 +70,35 @@ struct HomeTests {
 @Suite("Own rules, own lists and websites")
 @MainActor
 struct OwnRulesTests {
+    @Test("A rule from the form is saved at once, and what is being typed stays a draft")
+    func form() async throws {
+        let services = makeServices()
+        let model = CustomRulesViewModel(services)
+        model.text += "\n||half-typed"
+        model.form.address = "ads.example.com"
+        model.addRule()
+        #expect(model.form == RuleForm())
+        try await wait { services.settings.configuration.customRulesText.contains("||ads.example.com^") }
+        #expect(!services.settings.configuration.customRulesText.contains("half-typed"))
+        #expect(model.canSave && model.text.contains("||half-typed") && model.text.contains("||ads.example.com^"))
+        await services.rules.waitUntilDone()
+    }
+
+    @Test("The domain of the network is suggested until someone adds or ignores it")
+    func networkDomain() async throws {
+        let services = makeServices { $0.networkDomains = { ["fritz.box", "home.example", "router.lan"] } }
+        let model = DNSShieldViewModel(services)
+        model.lookForNetworkDomain()
+        #expect(model.newNetworkDomain == "fritz.box")
+        model.ignoreNetworkDomain("fritz.box")
+        #expect(model.newNetworkDomain == "home.example")
+        model.addNetworkDomain("home.example")
+        try await wait { services.settings.configuration.dnsShieldSettings.networkDNSDomains == ["home.example"] }
+        let later = DNSShieldViewModel(services)
+        later.lookForNetworkDomain()
+        #expect(later.newNetworkDomain == nil)
+    }
+
     @Test("Saved rules work even if the own rules were off, and what was typed stays until then")
     func editor() async throws {
         let services = makeServices()

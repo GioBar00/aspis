@@ -101,7 +101,7 @@ struct ProtectionStatus: View {
     }
 
     private var updateButton: some View {
-        let isUpdating = model.shield.isUpdating, canCancel = isUpdating && model.canCancelUpdate
+        let isUpdating = model.shield.isShowingUpdate, canCancel = isUpdating && model.canCancelUpdate
         return Button {
             if canCancel { model.cancelUpdate() } else { Task { await model.update(reduceMotion: reduceMotion) } }
         } label: {

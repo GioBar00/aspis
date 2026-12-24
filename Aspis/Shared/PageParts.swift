@@ -197,6 +197,61 @@ struct CardSection<Card: View, Footer: View>: View {
     }
 }
 
+enum Pasteboard {
+    @MainActor
+    static func copy(_ text: String) {
+        #if os(macOS)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        #else
+        UIPasteboard.general.string = text
+        #endif
+    }
+}
+
+/// A sheet that explains something: in the middle of the screen, with the buttons at its end, and scrolling if it does not fit.
+struct CenteredPage<Content: View, Buttons: View>: View {
+    /// Whether the buttons stay on the screen while the text scrolls. Not where people have to see the text first.
+    var keepsButtons = false
+    @ViewBuilder let content: Content
+    @ViewBuilder let buttons: Buttons
+
+    var body: some View {
+        #if os(iOS)
+        VStack(spacing: 0) {
+            GeometryReader { screen in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        content
+                        Spacer(minLength: keepsButtons ? 0 : Space.xl)
+                        if !keepsButtons { buttons.padding(.bottom, Space.l) }
+                    }
+                    .padding(.horizontal, Space.xxl)
+                    .frame(maxWidth: 520)
+                    .frame(maxWidth: .infinity, minHeight: screen.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
+            if keepsButtons {
+                buttons
+                    .padding(.horizontal, Space.xxl)
+                    .padding(.vertical, Space.l)
+                    .frame(maxWidth: 520)
+            }
+        }
+        #else
+        VStack(spacing: Space.xxl) {
+            content
+            buttons
+        }
+        .padding(Space.xxl)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: 440)
+        #endif
+    }
+}
+
 /// The title of the section below a `CardSection`. The Mac makes the title after a section without rows small.
 struct TitleBelowCard: View {
     let title: LocalizedStringResource

@@ -112,7 +112,7 @@ final class ProtectionViewModel {
     var isAskingSafari: Bool { safari.monitor.isAsking && !isOff && state != .checking && !isUpdating }
 
     /// Says so for as long as the shield shows it. What is wrong in Safari is more important and stays.
-    var isUpdating: Bool { shield.isUpdating && !isOff && state == .on }
+    var isUpdating: Bool { shield.isShowingUpdate && !isOff && state == .on }
 
     /// While the shield turns on, the text waits for its sign.
     var state: SafariProtection {

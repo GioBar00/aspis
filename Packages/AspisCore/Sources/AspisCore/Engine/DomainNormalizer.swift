@@ -29,6 +29,30 @@ public enum DomainNormalizer {
         return withoutWWW.contains(".") ? withoutWWW : domain
     }
 
+    /// The name of a server as someone typed it, for the DNS Shield. A `*` stands for any characters, but not in the last two parts,
+    /// where it would mean half the internet. A name includes those below it, so `*.example.com` is `example.com`.
+    public static func serverName(from text: String) -> String? {
+        if let name = normalizeDomain(text, stripSchemeAndPath: true) { return name }
+        var value = withoutSchemeAndPath(text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()).replacing(/\*+/, with: "*")
+        while value.hasPrefix("*.") { value.removeFirst(2) }
+        let labels = value.split(separator: ".", omittingEmptySubsequences: false)
+        guard let last = labels.lastIndex(where: { $0.contains("*") }) else { return normalizeDomain(value) }
+        guard let end = normalizeDomain(labels[(last + 1)...].joined(separator: ".")),
+              labels[...last].allSatisfy({ $0.count <= 63 && $0.wholeMatch(of: /[a-z0-9*_-]+/) != nil })
+        else { return nil }
+        let name = (labels[...last].map(String.init) + [end]).joined(separator: ".")
+        return name.utf8.count <= 253 ? name : nil
+    }
+
+    private static func withoutSchemeAndPath(_ text: String) -> String {
+        var value = text[...]
+        for scheme in ["https://", "http://"] where value.lowercased().hasPrefix(scheme) {
+            value = value.dropFirst(scheme.count)
+            break
+        }
+        return String(value.prefix { !"/?#".contains($0) })
+    }
+
     /// Normalizes and validates a hostname/domain into lowercase ASCII (with RFC 3492 Punycode
     /// encoding for non-ASCII IDN labels).
     ///
@@ -44,15 +68,7 @@ public enum DomainNormalizer {
         guard !value.isEmpty else { return nil }
 
         if stripSchemeAndPath {
-            let lower = value.lowercased()
-            if lower.hasPrefix("https://") {
-                value = String(value.dropFirst(8))
-            } else if lower.hasPrefix("http://") {
-                value = String(value.dropFirst(7))
-            }
-            if let cut = value.firstIndex(where: { $0 == "/" || $0 == "?" || $0 == "#" }) {
-                value = String(value[..<cut])
-            }
+            value = withoutSchemeAndPath(value)
             if value.hasPrefix("*.") {
                 value = String(value.dropFirst(2))
             }

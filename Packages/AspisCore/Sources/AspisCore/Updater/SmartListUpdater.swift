@@ -612,12 +612,13 @@ public actor SmartListUpdater {
         var combinedDNSDomains = output.dnsDomains
         for customBlocked in config.dnsShieldSettings.customBlockedDomains {
             let clean = DNSDomainListCodec.normalizeDomain(customBlocked)
-            if !clean.isEmpty { combinedDNSDomains.insert(clean) }
+            // The extensions read names with a `*` from the settings; the table is only for whole names.
+            if !clean.isEmpty, !DNSNames.isPattern(clean) { combinedDNSDomains.insert(clean) }
         }
         let allowedDNSSet = Set(
             (config.allowlistedDomains + config.dnsShieldSettings.customAllowedDomains)
                 .map(DNSDomainListCodec.normalizeDomain)
-                .filter { !$0.isEmpty }
+                .filter { !$0.isEmpty && !DNSNames.isPattern($0) }
         ).union(output.dnsAllowedDomains)
 
         let binaryTable = DNSBlocklistMatcher.serializeBinaryTable(

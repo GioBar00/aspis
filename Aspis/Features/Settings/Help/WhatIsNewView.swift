@@ -11,35 +11,42 @@ enum News {
     static let version = "1.2"
 }
 
+/// The points as a page of the settings.
 struct WhatIsNewView: View {
+    var body: some View {
+        ScrollView {
+            NewsPoints()
+                .padding(Space.xxl)
+                .frame(maxWidth: 520)
+                .frame(maxWidth: .infinity)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+}
+
+private struct NewsPoints: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: Space.xxl) {
-                VStack(spacing: Space.m) {
-                    Image("IconPreview-\(theme.assetName)")
-                        .resizable()
-                        .frame(width: 84, height: 84)
-                        .accessibilityIgnoresInvertColors()
-                        .accessibilityHidden(true)
-                    Text(.newsTitle(News.version))
-                        .font(.statement(.title))
-                        .multilineTextAlignment(.center)
-                        .accessibilityAddTraits(.isHeader)
-                }
-                VStack(alignment: .leading, spacing: Space.xxl) {
-                    NewsPoint(title: .newsSyncTitle, text: .newsSyncText, systemImage: "icloud.fill")
-                    NewsPoint(title: .newsNoticeTitle, text: .newsNoticeText, systemImage: "bell.fill")
-                    NewsPoint(title: .newsSiriTitle, text: .newsSiriText, systemImage: "waveform")
-                    NewsPoint(title: .newsUpdatesTitle, text: .newsUpdatesText, systemImage: "arrow.triangle.2.circlepath")
-                }
+        VStack(spacing: Space.xxl) {
+            VStack(spacing: Space.m) {
+                Image("IconPreview-\(theme.assetName)")
+                    .resizable()
+                    .frame(width: 84, height: 84)
+                    .accessibilityIgnoresInvertColors()
+                    .accessibilityHidden(true)
+                Text(.newsTitle(News.version))
+                    .font(.statement(.title))
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
             }
-            .padding(Space.xxl)
-            .frame(maxWidth: 520)
-            .frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: Space.xxl) {
+                NewsPoint(title: .newsSyncTitle, text: .newsSyncText, systemImage: "icloud.fill")
+                NewsPoint(title: .newsNoticeTitle, text: .newsNoticeText, systemImage: "bell.fill")
+                NewsPoint(title: .newsSiriTitle, text: .newsSiriText, systemImage: "waveform")
+                NewsPoint(title: .newsUpdatesTitle, text: .newsUpdatesText, systemImage: "arrow.triangle.2.circlepath")
+            }
         }
-        .scrollBounceBehavior(.basedOnSize)
     }
 }
 
@@ -73,22 +80,22 @@ struct WhatIsNewSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(spacing: 0) {
-            WhatIsNewView()
+        CenteredPage(keepsButtons: true) {
+            NewsPoints()
+                #if os(iOS)
+                .padding(.vertical, Space.l)
+                #endif
+        } buttons: {
             Button { dismiss() } label: {
                 Text(.commonContinue).foregroundStyle(.onTheme).frame(maxWidth: .infinity)
             }
             .primaryButton()
+            .controlSize(.large)
             .keyboardShortcut(.defaultAction)
-            .padding(.horizontal, Space.xxl)
-            .padding(.vertical, Space.l)
-            .frame(maxWidth: 520)
         }
         #if os(iOS)
-        .padding(.top, Space.l)
+        .padding(.top, Space.l) // Below the mark to drag it by.
         .presentationDragIndicator(.visible)
-        #else
-        .frame(width: 460, height: 560)
         #endif
     }
 }

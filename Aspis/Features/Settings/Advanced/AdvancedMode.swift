@@ -124,35 +124,14 @@ private struct AdvancedModeIntroduction: View {
 
     var body: some View {
         #if os(iOS)
-        // In the middle of the screen, and scrolling if it does not fit. The button comes after the text, so nobody turns it on
-        // without having had the risks on the screen.
         NavigationStack {
-            GeometryReader { screen in
-                ScrollView {
-                    VStack(spacing: 0) {
-                        Spacer(minLength: 0)
-                        texts
-                        Spacer(minLength: Space.xl)
-                        buttons
-                    }
-                    .padding(.horizontal, Space.xxl)
-                    .padding(.bottom, Space.l)
-                    .frame(maxWidth: 520)
-                    .frame(maxWidth: .infinity, minHeight: screen.size.height)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-            }
-            .toolbar { CloseButton { dismiss() } }
+            // The button comes after the text, so nobody turns it on without having had the risks on the screen.
+            CenteredPage { texts } buttons: { buttons }
+                .toolbar { CloseButton { dismiss() } }
         }
         .presentationDragIndicator(.visible)
         #else
-        VStack(spacing: Space.xxl) {
-            texts
-            buttons
-        }
-        .padding(Space.xxl)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(width: 440)
+        CenteredPage { texts } buttons: { buttons }
         #endif
     }
 

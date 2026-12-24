@@ -32,12 +32,7 @@ final class AdvancedSettingsViewModel {
     let appGroup = ContentBlockerSlot.resolvedAppGroupIdentifier()
 
     func copyDetails() {
-        #if os(macOS)
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(details, forType: .string)
-        #else
-        UIPasteboard.general.string = details
-        #endif
+        Pasteboard.copy(details)
         services.settings.messages[.status] = String(localized: .aboutCopied)
     }
 

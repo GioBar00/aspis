@@ -20,8 +20,12 @@ public final class ShieldPlayer {
     public private(set) var results = 0
 
     private static let warningTime = 4.0
-    /// Whether an update is shown. The button turns its spinner for just as long, so the two always agree.
+    /// Whether an update is shown.
     public private(set) var isUpdating = false
+    /// The update is done, and the shield swings back to say so.
+    private var isAwaitingSign = false
+    /// Until the shield has its sign again. Text and button wait for that, so that all three always agree.
+    public var isShowingUpdate: Bool { isUpdating || isAwaitingSign }
     /// Whether someone asked for the update that is shown. Only then does the iPhone tap along.
     private var isAskedFor = false
     private var isQuiet = false
@@ -138,6 +142,7 @@ public final class ShieldPlayer {
             motion?.finish(at: Date.now.timeIntervalSince(startedAt), as: worked ? current : .updateFailed)
             if !worked { motion?.change(to: current, after: Self.warningTime, reduceMotion: false) }
         }
+        isAwaitingSign = motion?.arrivals.isEmpty == false
         playOut(reduceMotion: reduceMotion)
     }
 
@@ -190,6 +195,7 @@ public final class ShieldPlayer {
                 guard !Task.isCancelled else { return }
                 look = arrival.look
                 turningOnFrom = nil
+                isAwaitingSign = false
                 if arrival.isResult, !isQuiet { results += 1 }
             }
             await sleep(until: motion?.duration ?? 0)
@@ -233,6 +239,7 @@ public final class ShieldPlayer {
         taps?.cancel()
         motion = nil
         turningOnFrom = nil
+        isAwaitingSign = false
     }
 
     private func sleep(until time: Double) async {

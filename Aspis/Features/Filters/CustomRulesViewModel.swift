@@ -42,12 +42,28 @@ final class CustomRulesViewModel {
 
     func discard() { services.settings.rulesDraft = nil }
 
+    // MARK: - The form for one rule
+
+    var form = RuleForm()
+
+    /// At once, without the rest of what is being typed.
+    func addRule() {
+        guard let rule = form.rule else { return }
+        let kind = form.kind
+        form = RuleForm()
+        form.kind = kind
+        Task { await services.ruleHelper.add([rule]) }
+    }
+
     // MARK: - Preview
 
     /// What the rules in the editor would become.
     struct Preview: Equatable, Sendable {
         var nativeRules = 0, scriptletRules = 0, proceduralRules = 0, dnsDomains = 0, skippedCount = 0
-        var sampleJSON = "[]"
+        /// The first lines without effect.
+        var problems: [OwnRulesCheck.Problem] = []
+        /// What Safari gets.
+        var json = Data()
     }
 
     private(set) var preview = Preview()
@@ -74,9 +90,7 @@ private extension CustomRulesViewModel.Preview {
         proceduralRules = compiled.report.proceduralCosmeticRulesCaptured
         dnsDomains = compiled.report.dnsDomainsExtracted
         skippedCount = compiled.report.skippedRuleCounts.values.reduce(0, +)
-        if let data = payload?.jsonData, let rules = try? JSONSerialization.jsonObject(with: data),
-           let pretty = try? JSONSerialization.data(withJSONObject: rules, options: [.prettyPrinted, .sortedKeys]) {
-            sampleJSON = String(String(decoding: pretty, as: UTF8.self).prefix(4_000))
-        }
+        json = nativeRules > 0 ? payload?.jsonData ?? Data() : Data()
+        if skippedCount > 0 { problems = Array(OwnRulesCheck.problems(in: text).prefix(5)) }
     }
 }

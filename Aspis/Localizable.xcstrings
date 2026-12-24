@@ -659,6 +659,53 @@
         }
       }
     },
+    "common.copy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピー"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar"
+          }
+        }
+      }
+    },
     "dns.lookups.clear.question" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -749,6 +796,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encontrados nesta rede"
+          }
+        }
+      }
+    },
+    "dns.network_domains.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Netzwerk verwendet die Domain %@. Füge sie hinzu, wenn du Geräte oder Websites dort mit DNS-Schutz nicht erreichst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This network uses the domain %@. Add it if you cannot reach devices or websites there while the DNS Shield is on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta red usa el dominio %@. Añádelo si no puedes acceder a sus dispositivos o sitios web con el Escudo DNS activado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce réseau utilise le domaine %@. Ajoutez-le si ses appareils ou sites web sont inaccessibles quand le Bouclier DNS est activé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa rete usa il dominio %@. Aggiungilo se con lo Scudo DNS attivo non raggiungi i suoi dispositivi o siti web."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このネットワークは %@ というドメインを使っています。DNSシールドがオンのときに機器やWebサイトに接続できない場合は追加してください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta rede usa o domínio %@. Adicione-o se não conseguir acessar dispositivos ou sites dela com o Escudo DNS ativado."
+          }
+        }
+      }
+    },
+    "dns.network_domains.ignore" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignore"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無視"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar"
           }
         }
       }
@@ -8688,43 +8829,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für Namen, die nur der DNS-Server deines Netzwerks kennt. Sie gehen unverschlüsselt dorthin, und Werbung bleibt blockiert."
+            "value" : "Für Namen, die nur der DNS-Server deines Netzwerks kennt, mit allen Namen darunter. Sie gehen unverschlüsselt dorthin, und Werbung bleibt blockiert. Ein * steht für beliebige Zeichen, etwa nas*.example.com."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For names that only your network's own DNS server knows. They go there unencrypted, and ads stay blocked."
+            "value" : "For names that only your network's own DNS server knows, with all names below them. They go there unencrypted, and ads stay blocked. A * stands for any characters, as in nas*.example.com."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para nombres que solo conoce el servidor DNS de tu red. Van allí sin cifrar, y los anuncios siguen bloqueados."
+            "value" : "Para nombres que solo conoce el servidor DNS de tu red, con todos los que dependen de ellos. Se envían allí sin cifrar y los anuncios siguen bloqueados. Un * sustituye cualquier carácter, como en nas*.example.com."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour les noms que seul le serveur DNS de votre réseau connaît. Ils y vont sans chiffrement, et les pubs restent bloquées."
+            "value" : "Pour les noms que seul le serveur DNS de votre réseau connaît, avec tous ceux qui en dépendent. Ils y sont envoyés sans chiffrement, et les publicités restent bloquées. Un * remplace n’importe quels caractères, comme dans nas*.example.com."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per i nomi che conosce solo il server DNS della tua rete. Vanno lì non cifrati, e le pubblicità restano bloccate."
+            "value" : "Per i nomi che solo il server DNS della tua rete conosce, con tutti quelli che ne fanno parte. Vengono inviati lì non cifrati e la pubblicità resta bloccata. Un * sta per qualsiasi carattere, come in nas*.example.com."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ネットワーク自身のDNSサーバだけが知っている名前に使います。暗号化されずにそこへ送られますが、広告はブロックされたままです。"
+            "value" : "ネットワーク自身のDNSサーバーだけが知っている名前と、その配下すべてのためのものです。暗号化されずに送られ、広告は引き続きブロックされます。*は任意の文字を表します（例：nas*.example.com）。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para nomes que só o servidor DNS da sua rede conhece. Eles vão para lá sem criptografia, e os anúncios continuam bloqueados."
+            "value" : "Para nomes que só o servidor DNS da sua rede conhece, com todos os nomes abaixo deles. Eles vão para lá sem criptografia, e os anúncios continuam bloqueados. Um * representa quaisquer caracteres, como em nas*.example.com."
           }
         }
       }
@@ -9111,43 +9252,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gilt auch für die Namen darunter: example.com schließt ads.example.com ein."
+            "value" : "Gilt auch für die Namen darunter: example.com umfasst ads.example.com. Ein * steht für beliebige Zeichen, etwa ads*.example.com."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Also counts for the names below it: example.com includes ads.example.com."
+            "value" : "Also counts for the names below it: example.com includes ads.example.com. A * stands for any characters, as in ads*.example.com."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "También vale para los nombres que dependen de él: example.com incluye ads.example.com."
+            "value" : "También vale para los nombres que dependen de él: example.com incluye ads.example.com. Un * sustituye cualquier carácter, como en ads*.example.com."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vaut aussi pour les noms qui en dépendent : example.com comprend ads.example.com."
+            "value" : "Vaut aussi pour les noms qui en dépendent : example.com inclut ads.example.com. Un * remplace n’importe quels caractères, comme dans ads*.example.com."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vale anche per i nomi al suo interno: example.com include ads.example.com."
+            "value" : "Vale anche per i nomi che ne fanno parte: example.com include ads.example.com. Un * sta per qualsiasi carattere, come in ads*.example.com."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "その下の名前にも適用されます。example.comにはads.example.comも含まれます。"
+            "value" : "配下の名前にも適用されます。example.comはads.example.comを含みます。*は任意の文字を表します（例：ads*.example.com）。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Também vale para os nomes abaixo dele: example.com inclui ads.example.com."
+            "value" : "Também vale para os nomes abaixo dele: example.com inclui ads.example.com. Um * representa quaisquer caracteres, como em ads*.example.com."
           }
         }
       }
@@ -17392,6 +17533,476 @@
         }
       }
     },
+    "rules.editor.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle deine Regeln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Your Rules"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas tus reglas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes vos règles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutte le tue regole"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのルール"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas as suas regras"
+          }
+        }
+      }
+    },
+    "rules.form.address" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server oder Adresse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server or Address"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidor o dirección"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveur ou adresse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server o indirizzo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーまたはアドレス"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidor ou endereço"
+          }
+        }
+      }
+    },
+    "rules.form.allow.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lässt durch, was eine Liste blockiert, zum Beispiel wenn eine Website nicht funktioniert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lets through what a list blocks, for example when a website does not work."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja pasar lo que bloquea una lista, por ejemplo si un sitio web no funciona."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laisse passer ce qu’une liste bloque, par exemple si un site web ne fonctionne pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lascia passare ciò che una lista blocca, ad esempio se un sito web non funziona."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リストがブロックするものを通します。Webサイトが正しく動かないときなどに使います。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixa passar o que uma lista bloqueia, por exemplo quando um site não funciona."
+          }
+        }
+      }
+    },
+    "rules.form.block.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blockiert einen Server mit allem darunter oder eine einzelne Adresse."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocks a server and everything below it, or a single address."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquea un servidor y todo lo que depende de él, o una sola dirección."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloque un serveur et tout ce qui en dépend, ou une seule adresse."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocca un server e tutto ciò che ne fa parte, oppure un solo indirizzo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーとその配下すべて、または1つのアドレスをブロックします。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueia um servidor e tudo abaixo dele, ou um único endereço."
+          }
+        }
+      }
+    },
+    "rules.form.hide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausblenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nascondi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非表示"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar"
+          }
+        }
+      }
+    },
+    "rules.form.hide.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einfacher in Safari: Website öffnen, auf Aspis: Extra tippen und den Teil dort auswählen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Easier in Safari: open the website, tap Aspis: Extra and choose the part there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más fácil en Safari: abre el sitio web, toca Aspis: Extra y elige la parte allí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus simple dans Safari : ouvrez le site web, touchez Aspis: Extra et choisissez l’élément."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più facile in Safari: apri il sito web, tocca Aspis: Extra e scegli lì la parte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safariのほうが簡単です。Webサイトを開き、Aspis: Extraをタップして部分を選びます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais fácil no Safari: abra o site, toque em Aspis: Extra e escolha a parte ali."
+          }
+        }
+      }
+    },
+    "rules.form.invalid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daraus wird keine Regel, die funktioniert. Prüfe deine Eingabe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This does not make a rule that works. Check what you entered."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con esto no se puede crear una regla que funcione. Revisa lo que has escrito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela ne donne pas une règle qui fonctionne. Vérifiez votre saisie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Così non si ottiene una regola funzionante. Controlla ciò che hai inserito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この入力では有効なルールになりません。内容を確認してください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso não forma uma regra que funcione. Confira o que você digitou."
+          }
+        }
+      }
+    },
+    "rules.form.only_on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur auf dieser Website (optional)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only on This Website (Optional)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en este sitio web (opcional)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniquement sur ce site web (facultatif)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo su questo sito web (facoltativo)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このWebサイトのみ（オプション）"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só neste site (opcional)"
+          }
+        }
+      }
+    },
+    "rules.form.selector" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSS-Selektor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSS Selector"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selector CSS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélecteur CSS"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selettore CSS"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSSセレクタ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seletor CSS"
+          }
+        }
+      }
+    },
+    "rules.form.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regel hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a Rule"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir una regla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une règle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi una regola"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ルールを追加"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar uma regra"
+          }
+        }
+      }
+    },
     "rules.json" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17435,6 +18046,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versão para o Safari (JSON)"
+          }
+        }
+      }
+    },
+    "rules.json.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Safari-Regeln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Safari Rules Yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay reglas de Safari"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de règles Safari"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessuna regola di Safari"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safariのルールはまだありません"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há regras do Safari"
+          }
+        }
+      }
+    },
+    "rules.json.number" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regel %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rule %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regla %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règle %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regola %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ルール %lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regra %lld"
           }
         }
       }
@@ -17654,6 +18359,53 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No que elas se transformam"
+          }
+        }
+      }
+    },
+    "rules.problem" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeile %1$lld: %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line %1$lld: %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Línea %1$lld: %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne %1$lld : %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riga %1$lld: %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld行目：%2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linha %1$lld: %2$@"
           }
         }
       }

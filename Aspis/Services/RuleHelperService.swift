@@ -50,7 +50,11 @@ final class RuleHelperService {
 
     /// Adds suggestions to the user's own rules, each once.
     func add(_ suggestions: [ValidatedRuleSuggestion]) async {
-        let new = suggestions.filter(\.isValid).map { $0.rule.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        await add(suggestions.filter(\.isValid).map { $0.rule.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty })
+    }
+
+    /// Adds rules that are known to work to the user's own.
+    func add(_ new: [String]) async {
         guard !new.isEmpty else { return }
         let before = settings.configuration
         guard await settings.save({ $0.addOwnRules(new) }) else { return }
