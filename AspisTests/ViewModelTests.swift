@@ -27,6 +27,22 @@ struct HomeTests {
         #expect(HomeViewModel(services).needsSetup == needsSetup)
     }
 
+    @Test("While the shield shows an update, the title says so, unless something is wrong in Safari", arguments: [(Scenario.allOn, true), (.switchOff, false)])
+    func updating(scenario: Scenario, isSaid: Bool) async throws {
+        let server = HeldServer()
+        let services = makeServices(scenario) { $0.http = server }
+        await services.safari.checkSwitches()
+        let model = ProtectionViewModel(services), before = model.title
+        model.showShield(isWatched: true, reduceMotion: true)
+        let update = Task { await model.update(reduceMotion: true) }
+        try await wait { await server.requests > 0 }
+        #expect(model.shield.isUpdating)
+        #expect(model.title == (isSaid ? .homeUpdatingTitle : before))
+        await server.open()
+        await update.value
+        #expect(model.title == before)
+    }
+
     @Test("The first tap on a category that is partly on turns all of it on")
     func partlyOn() async throws {
         let services = makeServices()

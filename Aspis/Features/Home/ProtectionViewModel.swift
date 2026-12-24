@@ -109,7 +109,10 @@ final class ProtectionViewModel {
     var isOff: Bool { shield.look == .switchedOff || !isBlockingOn }
 
     /// The last state stays while Aspis asks Safari again, and this says that it is not confirmed yet.
-    var isAskingSafari: Bool { safari.monitor.isAsking && !isOff && state != .checking }
+    var isAskingSafari: Bool { safari.monitor.isAsking && !isOff && state != .checking && !isUpdating }
+
+    /// Says so for as long as the shield shows it. What is wrong in Safari is more important and stays.
+    var isUpdating: Bool { shield.isUpdating && !isOff && state == .on }
 
     /// While the shield turns on, the text waits for its sign.
     var state: SafariProtection {
@@ -124,7 +127,7 @@ final class ProtectionViewModel {
     var title: LocalizedStringResource {
         if isOff { return .homeSwitchedOffTitle }
         return switch state {
-        case .on: .homeOnTitle
+        case .on: isUpdating ? .homeUpdatingTitle : .homeOnTitle
         case .partlyOn: safari.switchesGoneOff.isEmpty ? .homePartlyTitle : .homeGoneOffTitle
         case .off: .homeOffTitle
         case .checking: .homeCheckingTitle

@@ -110,4 +110,18 @@ struct SettingsResetTests {
         _ = try await store.importBackup(backup)
         #expect(EarlierSettings.all(in: store.container).count == 3)
     }
+
+    @Test("Copies made at the same moment are all kept, the newest first")
+    func sameMoment() throws {
+        let store = makeTempStore()
+        for number in 1...4 {
+            var settings = AspisConfiguration()
+            settings.customRulesText = "\(number)"
+            try EarlierSettings.keep(settings, in: store.container)
+        }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let kept = try EarlierSettings.all(in: store.container).map { try decoder.decode(AspisBackup.self, from: $0.backup()).customRulesText }
+        #expect(kept == ["4", "3", "2", "1"])
+    }
 }

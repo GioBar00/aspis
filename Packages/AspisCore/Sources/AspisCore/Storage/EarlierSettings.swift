@@ -29,11 +29,15 @@ public struct EarlierSettings: Identifiable, Hashable, Sendable {
         try files.createDirectory(at: folder(in: container), withIntermediateDirectories: true)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        let name = "\(Int(Date.now.timeIntervalSince1970 * 1_000)).json"
+        // Later than the newest, or two copies of the same millisecond would be one.
+        let newest = all(in: container).first.map { milliseconds(of: $0.date) + 1 } ?? 0
+        let name = "\(max(milliseconds(of: .now), newest)).json"
         try encoder.encode(AspisBackup(from: configuration))
             .write(to: folder(in: container).appendingPathComponent(name), options: .atomic)
         for old in all(in: container).dropFirst(maxCopies) { try? files.removeItem(at: old.url) }
     }
+
+    private static func milliseconds(of date: Date) -> Int { Int((date.timeIntervalSince1970 * 1_000).rounded()) }
 
     private static func folder(in container: AppGroupContainer) -> URL {
         container.baseURL.appendingPathComponent("EarlierSettings", isDirectory: true)

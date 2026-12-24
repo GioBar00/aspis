@@ -800,6 +800,100 @@
         }
       }
     },
+    "home.updating.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari blockiert solange weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari keeps blocking meanwhile."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari sigue bloqueando mientras tanto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari continue de bloquer pendant ce temps."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari continua a bloccare nel frattempo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その間もSafariはブロックを続けます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Safari continua bloqueando enquanto isso."
+          }
+        }
+      }
+    },
+    "home.updating.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schutz wird erneuert …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updating Protection…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualización en curso…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à jour en cours…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiornamento in corso…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保護をアップデート中…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizando proteção…"
+          }
+        }
+      }
+    },
     "intent.off.description" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -22550,43 +22644,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Verbindung ist langsam: bisher %1$lld von %2$lld Listen. Deine jetzigen Regeln gelten weiter."
+            "value" : "Die Verbindung ist langsam: bisher %1$lld von %2$lld Listen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The connection is slow: %1$lld of %2$lld lists so far. Your current rules keep working."
+            "value" : "The connection is slow: %1$lld of %2$lld lists so far."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La conexión es lenta: %1$lld de %2$lld listas hasta ahora. Tus reglas actuales siguen funcionando."
+            "value" : "La conexión es lenta: %1$lld de %2$lld listas hasta ahora."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La connexion est lente : %1$lld listes sur %2$lld pour l’instant. Vos règles actuelles restent actives."
+            "value" : "La connexion est lente : %1$lld listes sur %2$lld pour l’instant."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La connessione è lenta: finora %1$lld liste su %2$lld. Le regole attuali restano attive."
+            "value" : "La connessione è lenta: finora %1$lld liste su %2$lld."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接続が遅くなっています。現在 %2$lld 件中 %1$lld 件のリストを取得済みです。今のルールは有効なままです。"
+            "value" : "接続が遅くなっています。現在 %2$lld 件中 %1$lld 件のリストを取得済みです。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A conexão está lenta: %1$lld de %2$lld listas até agora. Suas regras atuais continuam valendo."
+            "value" : "A conexão está lenta: %1$lld de %2$lld listas até agora."
           }
         }
       }

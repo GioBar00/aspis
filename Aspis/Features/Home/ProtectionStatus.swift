@@ -35,21 +35,26 @@ struct ProtectionStatus: View {
                         .accessibilityAddTraits(.isHeader)
                     // The monitor has waited already before it says that it is asking.
                     WhileBusy(isBusy: model.isAskingSafari, delay: .zero) { isAsking in
-                        Text(model.subtitle)
-                            .fixedSize(horizontal: false, vertical: true)
-                            // Keeps its place, so that nothing below moves.
-                            .opacity(isAsking ? 0 : 1)
-                            .accessibilityHidden(isAsking)
-                            .overlay(alignment: .top) {
-                                if isAsking {
-                                    HStack(spacing: Space.s) {
-                                        Spinner()
-                                        Text(.homeCheckingTitle)
-                                    }
-                                    .fixedSize()
-                                    .transition(.opacity)
+                        // Both keep their place, so that nothing below moves.
+                        ZStack(alignment: .top) {
+                            Text(model.subtitle)
+                                .opacity(isAsking || model.isUpdating ? 0 : 1)
+                                .accessibilityHidden(isAsking || model.isUpdating)
+                            Text(.homeUpdatingText)
+                                .opacity(model.isUpdating ? 1 : 0)
+                                .accessibilityHidden(!model.isUpdating)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .overlay(alignment: .top) {
+                            if isAsking {
+                                HStack(spacing: Space.s) {
+                                    Spinner()
+                                    Text(.homeCheckingTitle)
                                 }
+                                .fixedSize()
+                                .transition(.opacity)
                             }
+                        }
                     }
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -78,6 +83,7 @@ struct ProtectionStatus: View {
         // Short, because two texts lie over each other meanwhile.
         .animation(.easeOut(duration: 0.18), value: model.state)
         .animation(.easeOut(duration: 0.18), value: model.isOff)
+        .animation(.easeOut(duration: 0.18), value: model.isUpdating)
     }
 
     @ViewBuilder private var buttons: some View {

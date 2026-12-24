@@ -16,6 +16,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - In Advanced Mode, **Use My Own Rules and Lists** shows quickly whether one of them breaks a website, technical details can be copied for a message
   about a fault, and Aspis suggests the domain of your home or company network.
 - **Cancel an update** that takes long, and see how far it is. Slow connections get more time, and changes no longer wait for a running update.
+- While rules are updated, the main page says so instead of "You're Protected", and that Safari keeps blocking meanwhile.
 - **Tidier pages**: the Ads tile uses its whole row, setup names the switches that are still off, and Your Rules can discard changes.
 - **Clearer texts**: warnings now call blocking in other apps by the name of its switch, and less is written in technical words.
 - **Easier to use** with VoiceOver, Switch Control, very large text and the keyboard, also when hiding part of a page.
