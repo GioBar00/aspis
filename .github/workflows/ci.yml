@@ -15,6 +15,8 @@ concurrency:
 permissions:
   contents: read
 
+# `main` requires all three jobs by their names: rename one here and in the rules of the repository together. "What Changed" has to be among them:
+# if it fails, the other two are skipped, and GitHub counts a skipped job as passed.
 jobs:
   changes:
     name: What Changed
@@ -64,9 +66,7 @@ jobs:
           for f in scripts/*.sh; do bash -n "$f"; done
           plutil -lint Aspis/PrivacyInfo.xcprivacy
           cmp LICENSE Aspis/LICENSE.txt
-          XCCONFIG_VER="$(grep -E '^ASPIS_MARKETING_VERSION[[:space:]]*=' Config/Version.xcconfig | awk -F'=' '{print $2}' | tr -d '[:space:]')"
-          MANIFEST_VER="$(python3 -c 'import json; print(json.load(open("WebExtension/manifest.json"))["version"])')"
-          test "${XCCONFIG_VER}" = "${MANIFEST_VER}" || { echo "Version mismatch: xcconfig=${XCCONFIG_VER} manifest=${MANIFEST_VER}"; exit 1; }
+          scripts/check-version.sh
       - name: Show Xcode and Swift
         run: xcodebuild -version && swift --version
       - name: Test the package
@@ -99,22 +99,3 @@ jobs:
       - name: Build and check App Store
         if: ${{ !cancelled() }}
         run: scripts/check-build.sh ios appStore
-
-  # The one check that `main` requires, so that renaming a job above does not block every pull request.
-  ci-passed:
-    name: CI passed
-    needs: [changes, mac, iphone]
-    if: always()
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - name: Every job passed or was not needed
-        env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
-          CHANGES: ${{ needs.changes.result }}
-        run: |
-          echo "${RESULTS}"
-          test "${CHANGES}" = success
-          for RESULT in ${RESULTS}; do
-            test "${RESULT}" = success || test "${RESULT}" = skipped || exit 1
-          done

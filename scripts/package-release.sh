@@ -19,11 +19,7 @@ NOTARIZE_PROFILE=""
 # Lets Xcode make missing profiles at Apple, and add missing capabilities to the App IDs.
 PROVISIONING_FLAGS=()
 
-VERSION="$(grep -E '^ASPIS_MARKETING_VERSION[[:space:]]*=' "${ROOT_DIR}/Config/Version.xcconfig" | head -n1 | awk -F'=' '{print $2}' | tr -d '[:space:]')"
-if [[ -z "${VERSION}" ]]; then
-  echo "Could not read ASPIS_MARKETING_VERSION from Config/Version.xcconfig" >&2
-  exit 1
-fi
+VERSION="$("${ROOT_DIR}/scripts/check-version.sh")"
 
 # macOS keeps the old DNS extension running after an update unless its build number changed.
 build_number() { sed -nE 's/^ASPIS_BUILD_NUMBER[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p'; }
