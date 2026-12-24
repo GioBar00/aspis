@@ -28,7 +28,7 @@ body:
     id: system
     attributes:
       label: Aspis version, device and system
-      placeholder: 1.2.0, iPhone, iOS 27.3
+      placeholder: 1.2.1, iPhone, iOS 27.3
     validations:
       required: true
   - type: textarea
