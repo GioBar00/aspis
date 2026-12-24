@@ -5,7 +5,7 @@
 import AspisCore
 import SwiftUI
 
-/// The user's own rules in the form Safari gets them: one card for each, in colours like code. Long lines wrap, so everything
+/// The user's own rules in the form Safari gets them: one row for each, in colours like code. Long lines wrap, so everything
 /// can be read without moving sideways.
 struct SafariRulesView: View {
     let json: Data
@@ -14,29 +14,17 @@ struct SafariRulesView: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        ScrollView {
-            // Only the cards on the screen are laid out, so a thousand rules are no problem.
-            LazyVStack(alignment: .leading, spacing: Space.m) {
-                ForEach(Array((rules ?? []).enumerated()), id: \.offset) { index, rule in
-                    VStack(alignment: .leading, spacing: Space.s) {
-                        Text(.rulesJsonNumber(index + 1))
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                        Text(rule)
-                            .font(.footnote.monospaced())
-                            .textSelection(.enabled)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(Space.l)
-                    .card()
-                }
+        List(Array((rules ?? []).enumerated()), id: \.offset) { index, rule in
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(.rulesJsonNumber(index + 1))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Text(rule)
+                    .font(.footnote.monospaced())
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(Space.l)
         }
-        #if os(iOS)
-        .background(Color(.systemGroupedBackground))
-        #endif
         .overlay {
             if rules?.isEmpty == true { ContentUnavailableView(.rulesJsonEmpty, systemImage: "curlybraces") }
         }

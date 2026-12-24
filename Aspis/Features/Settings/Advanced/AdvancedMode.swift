@@ -8,21 +8,16 @@ import SwiftUI
 /// The switch for Advanced Mode, on a card that lights up while it is on. Before it goes on, a page says what it brings and
 /// what can go wrong with it.
 struct AdvancedModeSection: View {
-    static let id = "advancedMode"
     nonisolated static let symbol = "gearshape.2"
     @Bindable var model: SettingsViewModel
-    /// Someone came here from Safari to switch it on.
-    @Binding var isPointedAt: Bool
 
     var body: some View {
-        CardSection {
+        Section {
             Toggle(isOn: $model.advancedSwitch) {
                 Text(.advancedToggle)
                 Text(.advancedSummary)
             }
-            .toggleStyle(AdvancedModeStyle(isPointedAt: $isPointedAt))
-            .id(Self.id)
-            // The card lights up when the page is gone, so that it can be seen.
+            // The switch moves when the page is gone, so that it can be seen.
             .sheet(isPresented: $model.isIntroducingAdvanced, onDismiss: model.introductionClosed) {
                 AdvancedModeIntroduction(hasDNSShield: model.hasDNSShield, turnOn: model.agreeToAdvanced)
             }
@@ -39,78 +34,6 @@ struct AdvancedModeSection: View {
                         }
                 }
             }
-        }
-    }
-}
-
-private struct AdvancedModeStyle: ToggleStyle {
-    @Binding var isPointedAt: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        Card(configuration: configuration, isPointedAt: $isPointedAt)
-    }
-
-    private struct Card: View {
-        let configuration: Configuration
-        @Binding var isPointedAt: Bool
-        /// Counted up when it goes on, not when a page with it on appears.
-        @State private var timesTurnedOn = 0
-        @Environment(\.theme) private var theme
-        @Environment(\.colorScheme) private var colorScheme
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-        private var isOn: Bool { configuration.isOn }
-        private var isDark: Bool { colorScheme == .dark }
-        private var color: Color { theme.color }
-
-        var body: some View {
-            CardToggle(configuration: configuration) {
-                CardToggleLayout {} texts: {
-                    TitleAndDetail(label: configuration.label, spacing: 3) { isTitle in
-                        isOn && isDark ? AnyShapeStyle(.white.opacity(isTitle ? 1 : 0.9)) : AnyShapeStyle(isTitle ? .primary : .secondary)
-                    }
-                } state: {
-                    knob
-                }
-                .padding(Space.l)
-                .background { lights }
-                #if os(macOS)
-                .background(.quaternary.opacity(0.5)) // The page behind it is as white as a card.
-                #endif
-                .card()
-                .clipShape(.card)
-                .pointedOut($isPointedAt)
-            }
-            .animation(reduceMotion ? .easeInOut : .spring(duration: 0.55, bounce: 0.3), value: isOn)
-            .onChange(of: isOn) { if isOn { timesTurnedOn += 1 } }
-            .sensoryFeedback(.success, trigger: timesTurnedOn)
-        }
-
-        /// The card's colours while it is on, with a ray of light passing once as it goes on.
-        private var lights: some View {
-            // In dark mode white has to be readable on it. In light mode a full colour would be the darkest thing on the page.
-            LinearGradient(
-                colors: isDark ? [color.mix(with: .black, by: 0.3), color.mix(with: .black, by: 0.55)] : [color.opacity(0.12), color.opacity(0.26)],
-                startPoint: .topLeading, endPoint: .bottomTrailing
-            )
-            .rayOfLight(timesTurnedOn, opacity: isDark ? 0.35 : 0.8)
-            .opacity(isOn ? 1 : 0)
-        }
-
-        private var knob: some View {
-            Capsule()
-                .fill(!isOn ? AnyShapeStyle(.quaternary) : isDark ? AnyShapeStyle(.white.opacity(0.28)) : AnyShapeStyle(color))
-                .frame(width: 66, height: 36)
-                .overlay(alignment: isOn ? .trailing : .leading) {
-                    Image(systemName: AdvancedModeSection.symbol)
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(isOn ? AnyShapeStyle(color.mix(with: .black, by: 0.2)) : AnyShapeStyle(.gray))
-                        .frame(width: 30, height: 30)
-                        .background(.white, in: .circle)
-                        .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
-                        .rotationEffect(.degrees(isOn && !reduceMotion ? 180 : 0))
-                        .padding(3)
-                }
         }
     }
 }

@@ -73,16 +73,18 @@ extension View {
         if #available(iOS 26, macOS 26, *) {
             buttonStyle(.glassProminent).controlSize(.large)
         } else {
-            buttonStyle(.borderedProminent).controlSize(.large)
+            buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large)
         }
+    }
+
+    /// Beside it, or where nothing is that important.
+    func secondaryButton() -> some View {
+        buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.large)
     }
 }
 
 private struct CardSurface: ViewModifier {
     let fill: AnyShapeStyle?
-    #if os(macOS)
-    @Environment(\.isInForm) private var isInForm
-    #endif
 
     func body(content: Content) -> some View {
         content
@@ -91,15 +93,9 @@ private struct CardSurface: ViewModifier {
             #if os(iOS)
             .background(Color(.secondarySystemGroupedBackground), in: .card)
             #else
-            // On a form's white ground a white card would not be seen: there it looks like the groups around it.
-            .background(isInForm ? AnyShapeStyle(Color(nsColor: .quaternarySystemFill)) : AnyShapeStyle(.background.opacity(0.6)), in: .card)
-            .overlay { if !isInForm { RoundedRectangle.card.strokeBorder(.separator.opacity(0.6), lineWidth: 0.75) } }
+            .background(.background.opacity(0.6), in: .card)
+            .overlay { RoundedRectangle.card.strokeBorder(.separator.opacity(0.6), lineWidth: 0.75) }
             #endif
             .contentShape(.card)
     }
-}
-
-extension EnvironmentValues {
-    /// Whether a card lies among the groups of a form.
-    @Entry var isInForm = false
 }

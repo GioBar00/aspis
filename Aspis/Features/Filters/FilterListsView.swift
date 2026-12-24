@@ -5,10 +5,19 @@
 import AspisCore
 import SwiftUI
 
+/// The pages of the filters on iPhone and iPad. The Mac has them all in one.
+private enum FilterPage: Hashable {
+    case rules, helper, lists(ContentBlockerSlot), ownLists
+}
+
+/// All filter lists, and the ways to rules of one's own. Advanced mode.
 struct FilterListsView: View {
     let services: AppServices
     @State private var model: FilterListsViewModel
     @State private var isAdding = false
+    #if os(iOS)
+    @State private var page: FilterPage?
+    #endif
 
     init(services: AppServices) {
         self.services = services
@@ -16,68 +25,113 @@ struct FilterListsView: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                NavigationLink {
-                    CustomRulesView(services: services)
-                } label: {
-                    Label(.rulesTitle, systemImage: "square.and.pencil")
-                }
-                NavigationLink {
-                    RuleHelperView(services: services)
-                } label: {
-                    Label(.helperTitle, systemImage: "wand.and.stars")
-                }
-            }
-            .labelStyle(.themed)
+        content
+            .sheet(isPresented: $isAdding) { AddListSheet(model: model) }
+    }
 
-            if model.hasOwnRules {
+    #if os(iOS)
+    private var content: some View {
+        TwoColumns(title: .tabFilters, page: $page, firstPage: .lists(model.groups[0].slot)) {
+            List(selection: $page) {
                 Section {
-                    Toggle(.rulesUseOwn, isOn: $model.usesOwnRules)
-                } footer: {
-                    Text(.rulesUseOwnHelp)
+                    NavigationLink(value: FilterPage.rules) { Label(.rulesTitle, systemImage: "square.and.pencil") }
+                    NavigationLink(value: FilterPage.helper) { Label(.helperTitle, systemImage: "wand.and.stars") }
                 }
-            }
-
-            ForEach(model.groups) { group in
                 Section {
-                    ForEach(group.lists) { BuiltInListRow(list: $0, model: model) }
-                } header: {
-                    HStack {
-                        Label(group.slot.title, systemImage: group.slot.systemImage)
-                            .labelStyle(.themed)
-                        Spacer()
-                        Text(.commonSomeOf(model.enabledCount(in: group), group.lists.count))
-                            .font(.subheadline)
-                            .monospacedDigit()
+                    ForEach(model.groups) { group in
+                        NavigationLink(value: FilterPage.lists(group.slot)) { groupLabel(group).badge(count(in: group)) }
+                            .tag(FilterPage.lists(group.slot)) // Without it, the open page is not marked.
                     }
+                    NavigationLink(value: FilterPage.ownLists) { Label(.listsOwn, systemImage: "person").badge(model.ownLists.count) }
                 }
             }
+        } detail: { page in
+            switch page {
+            case .rules: CustomRulesView(services: services)
+            case .helper: RuleHelperView(services: services)
+            case .lists(let slot):
+                Form { ForEach(model.groups.filter { $0.slot == slot }) { rows(of: $0) } }
+                    .pageTitle(Text(verbatim: slot.title), isInline: true)
+            case .ownLists:
+                Form {
+                    ownRulesSwitch
+                    Section { ownRows }
+                }
+                .pageTitle(.listsOwn, isInline: true)
+                .toolbar { addButton }
+            }
+        }
+    }
+    #else
+    private var content: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    NavigationLink { CustomRulesView(services: services) } label: { Label(.rulesTitle, systemImage: "square.and.pencil") }
+                    NavigationLink { RuleHelperView(services: services) } label: { Label(.helperTitle, systemImage: "wand.and.stars") }
+                }
+                .labelStyle(.themed)
+                ownRulesSwitch
+                ForEach(model.groups) { group in
+                    Section { rows(of: group) } header: { header(of: group) }
+                }
+                Section(.listsOwn) { ownRows }
+            }
+            .pageTitle(.tabFilters)
+            .toolbar {
+                addButton
+                SettingsToolbarButton()
+            }
+        }
+    }
+    #endif
 
-            Section(.listsOwn) {
-                if model.ownLists.isEmpty {
-                    Text(.listsOwnEmpty)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(model.ownLists) { OwnListRow(list: $0, model: model) }
-                }
+    private var addButton: some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) {
+            Button(.listsAdd, systemImage: "plus") { isAdding = true }
+        }
+    }
+
+    @ViewBuilder private var ownRulesSwitch: some View {
+        if model.hasOwnRules {
+            Section {
+                Toggle(.rulesUseOwn, isOn: $model.usesOwnRules)
+            } footer: {
+                Text(.rulesUseOwnHelp)
             }
         }
-        .pageTitle(.tabFilters)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    isAdding = true
-                } label: {
-                    Label(.listsAdd, systemImage: "plus")
-                }
-            }
-            #if os(macOS)
-            SettingsToolbarButton()
-            #endif
+    }
+
+    private func rows(of group: FilterListsViewModel.Group) -> some View {
+        ForEach(group.lists) { BuiltInListRow(list: $0, model: model) }
+    }
+
+    @ViewBuilder private var ownRows: some View {
+        if model.ownLists.isEmpty {
+            Text(.listsOwnEmpty)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        } else {
+            ForEach(model.ownLists) { OwnListRow(list: $0, model: model) }
         }
-        .sheet(isPresented: $isAdding) { AddListSheet(model: model) }
+    }
+
+    private func header(of group: FilterListsViewModel.Group) -> some View {
+        HStack {
+            groupLabel(group).labelStyle(.themed)
+            Spacer()
+            count(in: group)
+                .font(.subheadline)
+                .monospacedDigit()
+        }
+    }
+
+    private func groupLabel(_ group: FilterListsViewModel.Group) -> some View {
+        Label(group.slot.title, systemImage: group.slot.systemImage)
+    }
+
+    private func count(in group: FilterListsViewModel.Group) -> Text {
+        Text(.commonSomeOf(model.enabledCount(in: group), group.lists.count))
     }
 }
 

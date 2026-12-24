@@ -63,11 +63,17 @@ struct CategoryTiles: View {
             Text(category.title)
             Text(isPartlyOn ? .homePartlyOn : category.detail)
         }
-        .toggleStyle(TileToggleStyle(systemImage: category.systemImage, isPartlyOn: isPartlyOn, isWide: isWide))
+        .toggleStyle(.tile(systemImage: category.systemImage, isPartlyOn: isPartlyOn, isWide: isWide))
     }
 }
 
-private struct TileToggleStyle: ToggleStyle {
+extension ToggleStyle where Self == TileToggleStyle {
+    static func tile(systemImage: String, isPartlyOn: Bool = false, isWide: Bool) -> Self {
+        TileToggleStyle(systemImage: systemImage, isPartlyOn: isPartlyOn, isWide: isWide)
+    }
+}
+
+struct TileToggleStyle: ToggleStyle {
     let systemImage: String
     let isPartlyOn: Bool
     let isWide: Bool
@@ -78,9 +84,18 @@ private struct TileToggleStyle: ToggleStyle {
             CardToggleLayout(isStacked: !isWide, spacing: Space.m) {
                 SwitchIcon(systemImage: systemImage, isOn: isOn, size: 36)
             } texts: {
-                TitleAndDetail(label: configuration.label, titleFont: .subheadline.weight(.semibold), detailFont: .caption) {
-                    AnyShapeStyle($0 && isOn ? .primary : .secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Group(subviews: configuration.label) { texts in
+                        ForEach(texts) { text in
+                            let isTitle = text.id == texts.first?.id
+                            text
+                                .font(isTitle ? .subheadline.weight(.semibold) : .caption)
+                                .foregroundStyle(isTitle && isOn ? .primary : .secondary)
+                        }
+                    }
                 }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
             } state: {
                 Image(systemName: isPartlyOn ? "minus.circle.fill" : isOn ? "checkmark.circle.fill" : "circle")
                     .font(.title3)

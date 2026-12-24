@@ -5,7 +5,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 ## [Unreleased]
 
 - **Aspis on GitHub**: GitHub's logo in the settings opens the page of the project.
-- **Settings in two columns** on iPad and an open iPhone Duo, as in the system's own settings.
+- **Settings, Filters and DNS Shield like the system's own settings**: one list of pages on iPhone, on iPad and an open iPhone Duo with the page beside it. The colours and updates are in General.
+- **The system's own switches and buttons** instead of ones of our own.
 - **iPhone Duo**: when it is open and wider than high, the shield and the buttons lie on the crease.
 - Fixed: small flaws in the shield's animation, such as marks beside the shield and letters that were not in the middle.
 

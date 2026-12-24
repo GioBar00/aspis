@@ -5,14 +5,15 @@
 import AspisCore
 import SwiftUI
 
-/// The DNS Shield's switch, large and right below the shield: it is the only thing that blocks ads in other apps, and it
-/// has to be switched on by hand.
+/// The DNS Shield's switch on the main page, a tile like the others but right below the shield: it is the only thing that blocks ads in
+/// other apps, and it has to be switched on by hand.
 struct DNSShieldCard: View {
     let model: DNSShieldViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
             DNSShieldSwitch(model: model)
+                .toggleStyle(.tile(systemImage: "square.grid.2x2", isWide: true))
             VStack(alignment: .leading, spacing: Space.s) {
                 DNSShieldNotes(model: model)
                 #if os(iOS)
@@ -37,7 +38,6 @@ struct DNSShieldSwitch: View {
             Text(.dnsToggle)
             Text(model.label)
         }
-        .toggleStyle(CardToggleStyle(systemImage: "square.grid.2x2.fill"))
         .disabled(!model.canSwitch)
     }
 }
@@ -56,27 +56,3 @@ struct DNSShieldNotes: View {
     }
 }
 
-/// With a switch at the end that shows what a tap does.
-private struct CardToggleStyle: ToggleStyle {
-    let systemImage: String
-
-    func makeBody(configuration: Configuration) -> some View {
-        CardToggle(configuration: configuration) {
-            CardToggleLayout {
-                SwitchIcon(systemImage: systemImage, isOn: configuration.isOn, size: 44)
-            } texts: {
-                TitleAndDetail(label: configuration.label) { AnyShapeStyle($0 ? .primary : .secondary) }
-            } state: {
-                Toggle(isOn: configuration.$isOn) { EmptyView() }
-                    .labelsHidden()
-                    .toggleStyle(.switch)
-                    #if os(macOS)
-                    .controlSize(.large)
-                    #endif
-                    .allowsHitTesting(false)
-            }
-            .padding(Space.l)
-            .card(fill: configuration.isOn ? AnyShapeStyle(.themedSurface) : nil)
-        }
-    }
-}
