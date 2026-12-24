@@ -41,9 +41,14 @@ struct ShieldView: View {
 }
 
 extension ShieldView {
-    /// The shield is what the main page is about, so it grows with the screen.
+    /// The shield is what the main page is about, so it grows with the screen or the Mac's window.
     static func radius(on page: CGSize) -> Double {
-        min(120, max(smallRadius, min(page.height * 0.14, page.width * 0.25)))
+        #if os(iOS)
+        let share = 0.14, largest = 120.0
+        #else
+        let share = 0.17, largest = 150.0 // The words and buttons are smaller there, which leaves more room.
+        #endif
+        return min(largest, max(smallRadius, min(page.height * share, page.width * 0.25)))
     }
 }
 

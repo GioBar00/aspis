@@ -78,14 +78,9 @@ struct HomeView: View {
         #endif
     }
 
-    /// On the Mac it stays small, because the window can have any size.
+    /// With very large text, the words need the room.
     private func shieldRadius(on page: CGSize) -> Double {
-        #if os(iOS)
-        // With very large text, the words need the room.
         typeSize.isAccessibilitySize ? ShieldView.smallRadius : ShieldView.radius(on: page)
-        #else
-        ShieldView.smallRadius
-        #endif
     }
 
     private func showShield() {

@@ -49,7 +49,7 @@ struct MenuBarPanel: View {
         .padding(Space.l)
         .frame(width: 320)
         .background {
-            ShieldGlow(look: protection.shield.look)
+            ShieldGlow(look: protection.shield.look, end: .center)
                 .ignoresSafeArea()
         }
         .onAppear {

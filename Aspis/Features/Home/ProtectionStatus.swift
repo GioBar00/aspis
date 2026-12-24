@@ -222,14 +222,8 @@ struct ShieldGlow: View {
     let look: ShieldLook
     @Environment(\.theme) private var theme
     @Environment(\.colorScheme) private var colorScheme
-    /// Below the buttons, which stand lower where the shield is large.
-    private static let end: UnitPoint = {
-        #if os(iOS)
-        UnitPoint(x: 0.5, y: 0.7)
-        #else
-        .center
-        #endif
-    }()
+    /// Below the buttons of the main page.
+    var end = UnitPoint(x: 0.5, y: 0.7)
     /// What the shield says first appears with the page. Only changes after that fade.
     @State private var fades = false
 
@@ -237,7 +231,7 @@ struct ShieldGlow: View {
         Rectangle()
             // Only the colour: an animation around the view would also catch its size, which is still growing at launch.
             .animation(fades ? .easeInOut(duration: 0.6) : nil) { $0.foregroundStyle(look.glow(theme, isDark: colorScheme == .dark)) }
-            .mask { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: Self.end) }
+            .mask { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: end) }
             .onAppear { fades = look != .unknown }
             .onChange(of: look) { fades = true }
     }
