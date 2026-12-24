@@ -13,7 +13,7 @@ import Observation
 final class DNSShieldService {
     private(set) var status = DNSTunnelStatus.disconnected
     private(set) var snapshot: DNSShieldSnapshot?
-    private(set) var isTailscaleActive = false
+    private(set) var otherVPN: OtherVPN?
     private(set) var isSwitching = false
     private(set) var isCheckingResolver = false
 
@@ -124,7 +124,7 @@ final class DNSShieldService {
     }
 
     func refresh() async {
-        isTailscaleActive = TailscaleProbe.isOn()
+        otherVPN = OtherVPN.active()
         await show(await coordinator.status())
     }
 

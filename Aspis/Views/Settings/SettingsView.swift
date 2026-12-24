@@ -131,7 +131,9 @@ struct UpdatesSection: View {
         Section {
             Toggle(.updateAutomatically, isOn: $model[\.backgroundRefreshEnabled])
             Group {
-                Toggle(.updateWifi, isOn: $model[\.preferUnmeteredNetwork])
+                #if os(iOS)
+                Toggle(.updateCellular, isOn: $model[\.usesCellularData])
+                #endif
                 if model.isAdvanced {
                     Picker(.updateInterval, selection: $model[\.minimumRefreshIntervalHours]) {
                         Text(.updateIntervalHours(6)).tag(6)
@@ -154,7 +156,11 @@ struct UpdatesSection: View {
             Text(.updateTitle) // On iPhone, it is the title of the page.
             #endif
         } footer: {
+            #if os(iOS)
+            Text(.updateCellularHelp)
+            #else
             Text(.updateHelp)
+            #endif
         }
     }
 }

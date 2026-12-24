@@ -9,6 +9,11 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **Better Titles is off in every build** until DeArrow's author has allowed it for browser extensions.
 - Fixed: the privacy page in the app says that Aspis: Extra sends something for each add-on that is on, not only for Skip Sponsors.
 - Fixed: the connections Aspis shows to Little Snitch name HaGeZi's list.
+- **Use Cellular Data** replaces Prefer Wi-Fi on iPhone and iPad. Automatic updates now always respect Low Data Mode.
+- Fixed: the DNS Shield uses its backup service when the chosen one refuses to answer, as some do in whole countries.
+- Fixed: Download All Lists Again really downloads them, and so repairs a damaged list.
+- Fixed: a tap on a tile that is partly on turns all of it on, not off.
+- Fixed: Aspis no longer calls every other VPN Tailscale.
 
 ## [1.1.0] - 2026-12-23
 

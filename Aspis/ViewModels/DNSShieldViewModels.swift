@@ -57,8 +57,15 @@ final class DNSShieldViewModel {
     /// A VPN with a DNS server of its own, such as Tailscale, is worth knowing but nothing to fix.
     var isNoticeAProblem: Bool { !(shield.status == .connected && shield.snapshot?.upstreamState == .vpnDNS) }
 
-    /// iOS runs one VPN at a time, and the shield would take the place of Tailscale's.
-    var wouldReplaceTailscale: Bool { shield.isTailscaleActive && !isActive }
+    /// iOS runs one VPN of this kind at a time, and the shield would take the other's place.
+    var otherVPNNotice: LocalizedStringResource? {
+        guard !isActive else { return nil }
+        return switch shield.otherVPN {
+        case .tailscale: .dnsTailscale
+        case .unnamed: .dnsOtherVpn
+        case nil: nil
+        }
+    }
 
     // MARK: - Its page
 

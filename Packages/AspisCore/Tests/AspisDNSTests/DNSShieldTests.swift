@@ -29,7 +29,9 @@ private func rcode(_ reply: Data?) -> UInt8? {
 
 /// Encrypted resolvers that can be switched off, as on a network that blocks them.
 private final class FakeEncryptedDNS: DNSUpstreamResolving {
-    enum Behaviour { case answers, refuses, refusesSlowly, hangs }
+    enum Behaviour { case answers, unreachable, unreachableSlowly, hangs
+        /// Answers every name with this code, such as 5 for "refused".
+        case says(UInt8) }
 
     private let state = Mutex<(behaviour: [String: Behaviour], asked: [String], resets: Int)>(([:], [], 0))
 
@@ -59,8 +61,12 @@ private final class FakeEncryptedDNS: DNSUpstreamResolving {
         switch behaviour {
         case .answers:
             return answer(to: queryPacket, name == "many.example" ? (1...60).map { "192.0.2.\($0)" } : ["192.0.2.1"])
-        case .refuses: throw DNSUpstreamError.unreachable
-        case .refusesSlowly:
+        case .says(let code):
+            var reply = answer(to: queryPacket, [])
+            reply[reply.startIndex + 3] = reply[reply.startIndex + 3] & 0xF0 | code
+            return reply
+        case .unreachable: throw DNSUpstreamError.unreachable
+        case .unreachableSlowly:
             try await Task.sleep(for: .milliseconds(100))
             throw DNSUpstreamError.unreachable
         case .hangs:
@@ -116,6 +122,17 @@ private struct Shield {
 
     func ask(_ domain: String, server: String? = "192.168.1.1") async -> UInt8? {
         rcode(await pipeline.handleDNSQuery(query(domain), originalServer: server))
+    }
+
+    /// The check of a resolver runs beside the queries, so give it as long as a busy test machine needs.
+    func waitUntilSkipped(_ name: String) async throws {
+        for _ in 0..<100 {
+            encrypted.forget()
+            _ = await ask("later.example")
+            if !encrypted.asked.contains(name) { return }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        Issue.record("\(name) is still asked")
     }
 }
 
@@ -216,11 +233,46 @@ struct DNSOutageTests {
     func namesTheRealUpstream() async {
         let shield = Shield()
         #expect(await shield.pipeline.snapshot().upstreamName == quad9)
-        shield.encrypted.set(quad9, .refuses)
+        shield.encrypted.set(quad9, .unreachable)
         #expect(await shield.ask("news.example") == 0)
         let snapshot = await shield.pipeline.snapshot()
         #expect(snapshot.upstreamName == cloudflare)
         #expect(snapshot.upstreamState == .backupResolver)
+    }
+
+    @Test("A resolver that refuses is no resolver: the backup answers, and later queries go straight to it", arguments: [
+        UInt8(5), 4,
+    ])
+    func refusingResolver(code: UInt8) async throws {
+        let shield = Shield()
+        shield.encrypted.set(quad9, .says(code))
+        #expect(await shield.ask("news.example") == 0)
+        let snapshot = await shield.pipeline.snapshot()
+        #expect(snapshot.upstreamState == .backupResolver)
+        #expect(snapshot.upstreamName == cloudflare)
+        try await shield.waitUntilSkipped(quad9)
+    }
+
+    @Test("Where both resolvers refuse, the network's server answers")
+    func bothRefuse() async {
+        let shield = Shield()
+        shield.encrypted.set(quad9, .says(5))
+        shield.encrypted.set(cloudflare, .says(5))
+        #expect(await shield.ask("news.example") == 0)
+        #expect(shield.plain.asked == ["192.168.1.1"])
+        #expect(await shield.pipeline.snapshot().upstreamState == .networkDNS)
+    }
+
+    @Test("A name the resolver cannot look up is not asked elsewhere, but a resolver that fails for every name is left")
+    func serverFailure() async throws {
+        let shield = Shield()
+        shield.encrypted.set(quad9, .says(2))
+        // It may be the name's own fault, such as a wrong signature, which the backup should not hide.
+        #expect(await shield.ask("bad-signature.example") == 2)
+        #expect(shield.encrypted.asked == [quad9])
+        try await shield.waitUntilSkipped(quad9)
+        #expect(await shield.ask("news.example") == 0)
+        #expect(await shield.pipeline.snapshot().upstreamState == .backupResolver)
     }
 
     @Test("A silent resolver does not hold a query up for long")
@@ -234,7 +286,7 @@ struct DNSOutageTests {
     }
 
     @Test("Where encrypted DNS is blocked, the network's server answers and the snapshot says so", arguments: [
-        FakeEncryptedDNS.Behaviour.refuses, .hangs
+        FakeEncryptedDNS.Behaviour.unreachable, .hangs
     ])
     fileprivate func blockedNetwork(_ behaviour: FakeEncryptedDNS.Behaviour) async {
         let shield = Shield()
@@ -254,8 +306,8 @@ struct DNSOutageTests {
     @Test("With network DNS switched off, queries fail instead of going out unencrypted")
     func networkDNSNotAllowed() async {
         let shield = Shield(DNSShieldSettings(useNetworkDNSWhenBlocked: false))
-        shield.encrypted.set(quad9, .refuses)
-        shield.encrypted.set(cloudflare, .refuses)
+        shield.encrypted.set(quad9, .unreachable)
+        shield.encrypted.set(cloudflare, .unreachable)
         for _ in 0..<4 { #expect(await shield.ask("news.example") == 2) }
         #expect(shield.plain.asked.isEmpty)
         #expect(await shield.pipeline.snapshot().upstreamState == .unreachable)
@@ -267,8 +319,8 @@ struct DNSOutageTests {
     @Test("Resolvers that are down are skipped, then tried again without delaying anyone")
     func recovery() async throws {
         let shield = Shield(retryAfter: .milliseconds(300))
-        shield.encrypted.set(quad9, .refuses)
-        shield.encrypted.set(cloudflare, .refuses)
+        shield.encrypted.set(quad9, .unreachable)
+        shield.encrypted.set(cloudflare, .unreachable)
         for _ in 0..<2 { _ = await shield.ask("news.example") }
         shield.encrypted.forget()
         _ = await shield.ask("news.example")
@@ -310,8 +362,8 @@ struct DNSOutageTests {
         shield.plain.silence("10.0.0.1")
         await shield.pipeline.setNetworkServers(["10.0.0.1", "10.0.0.2"])
         #expect(await shield.ask("nas.lan", server: nil) == 0)
-        shield.encrypted.set(quad9, .refuses)
-        shield.encrypted.set(cloudflare, .refuses)
+        shield.encrypted.set(quad9, .unreachable)
+        shield.encrypted.set(cloudflare, .unreachable)
         #expect(await shield.ask("news.example", server: nil) == 0)
         #expect(shield.plain.asked == ["10.0.0.1", "10.0.0.2", "10.0.0.1", "10.0.0.2"])
         #expect(await shield.pipeline.snapshot().upstreamName == "10.0.0.2")
@@ -320,8 +372,8 @@ struct DNSOutageTests {
     @Test("What was learned on the old network does not count on the new one")
     func lateFailure() async throws {
         let shield = Shield()
-        shield.encrypted.set(quad9, .refusesSlowly)
-        shield.encrypted.set(cloudflare, .refusesSlowly)
+        shield.encrypted.set(quad9, .unreachableSlowly)
+        shield.encrypted.set(cloudflare, .unreachableSlowly)
         async let old = shield.ask("news.example")
         try await Task.sleep(for: .milliseconds(80)) // The checks of both resolvers are under way.
         await shield.pipeline.handleNetworkChange()
@@ -355,8 +407,8 @@ struct DNSOutageTests {
     @Test("A change of network gives every resolver a new chance")
     func networkChange() async {
         let shield = Shield()
-        shield.encrypted.set(quad9, .refuses)
-        shield.encrypted.set(cloudflare, .refuses)
+        shield.encrypted.set(quad9, .unreachable)
+        shield.encrypted.set(cloudflare, .unreachable)
         for _ in 0..<2 { _ = await shield.ask("news.example") }
         shield.encrypted.set(quad9, .answers)
         await shield.pipeline.handleNetworkChange()
@@ -458,7 +510,7 @@ struct DoHClientTests {
     func probe() async {
         let dns = FakeEncryptedDNS()
         #expect(await DNSUpstreamProbe.answers(.init(name: "x", urls: []), resolver: dns))
-        dns.set("x", .refuses)
+        dns.set("x", .unreachable)
         #expect(await !DNSUpstreamProbe.answers(.init(name: "x", urls: []), resolver: dns))
         #expect(await !DNSUpstreamProbe.answers(endpoint("junk"), resolver: resolver))
     }
@@ -902,13 +954,14 @@ struct DNSLookupTests {
 }
 
 @Suite("DNS Shield: other VPNs")
-struct TailscaleProbeTests {
-    @Test("Only Tailscale's own addresses count, not the tunnels the system makes", arguments: [
-        ("100.98.1.2", true), ("100.127.255.1", true), ("fd7a:115c:a1e0::1", true),
-        ("100.63.0.1", false), ("100.128.0.1", false), ("10.8.0.2", false), ("198.18.0.2", false),
-        ("fd66:a63f:1::1", false), ("fe80::1%utun3", false),
-    ])
-    func addresses(_ address: String, isTailscale: Bool) {
-        #expect(TailscaleProbe.isTailscaleAddress(address) == isTailscale)
+struct OtherVPNTests {
+    @Test("Tailscale is named only by the addresses that are its own, and the system's tunnels are no VPN", arguments: [
+        (["100.98.1.2", "fd7a:115c:a1e0::1"], OtherVPN.tailscale), (["fd7a:115c:a1e0:ab12::1"], .tailscale),
+        (["100.98.1.2"], .unnamed), (["fe80::1%utun3", "100.127.255.1"], .unnamed),
+        ([], nil), (["100.63.0.1"], nil), (["100.128.0.1"], nil), (["10.8.0.2"], nil), (["198.18.0.2"], nil),
+        (["fd66:a63f:1::1", "fe80::1%utun3"], nil),
+    ] as [([String], OtherVPN?)])
+    func addresses(_ addresses: [String], expected: OtherVPN?) {
+        #expect(OtherVPN.from(tunnelAddresses: addresses) == expected)
     }
 }

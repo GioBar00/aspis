@@ -40,7 +40,7 @@ struct VideoDislikesService: Sendable {
         guard pause.isOver(at: now()) else { throw HTTPClientError.unexpectedStatus(429) }
         let answer: HTTPFetchResult
         do {
-            answer = try await httpClient.fetch(url: url, etag: nil, lastModified: nil, allowExpensiveNetwork: true)
+            answer = try await httpClient.fetch(url: url, etag: nil, lastModified: nil, networks: .all)
         } catch HTTPClientError.unexpectedStatus(404) {
             return nil
         } catch HTTPClientError.unexpectedStatus(429) {

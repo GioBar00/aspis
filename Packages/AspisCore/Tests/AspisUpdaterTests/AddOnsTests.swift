@@ -15,7 +15,7 @@ struct AddOnsTests {
         let answer: String
         init(_ answer: String) { self.answer = answer }
 
-        func fetch(url: URL, etag _: String?, lastModified _: String?, allowExpensiveNetwork _: Bool) async throws -> HTTPFetchResult {
+        func fetch(url: URL, etag _: String?, lastModified _: String?, networks _: AllowedNetworks) async throws -> HTTPFetchResult {
             asked.append(url)
             return HTTPFetchResult(statusCode: 200, data: Data(answer.utf8))
         }

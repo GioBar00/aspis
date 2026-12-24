@@ -90,8 +90,8 @@ struct DNSShieldNotices: View {
             Notice(notice, isProblem: model.isNoticeAProblem)
         }
         #if os(iOS)
-        if model.wouldReplaceTailscale {
-            Notice(.dnsTailscale, isProblem: false)
+        if let notice = model.otherVPNNotice {
+            Notice(notice, isProblem: false)
         }
         #endif
     }

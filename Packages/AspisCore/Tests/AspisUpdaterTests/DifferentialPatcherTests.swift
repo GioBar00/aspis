@@ -18,7 +18,7 @@ private actor DiffMockHTTPClient: HTTPFetching {
         url: URL,
         etag: String?,
         lastModified: String?,
-        allowExpensiveNetwork: Bool
+        networks: AllowedNetworks
     ) async throws -> HTTPFetchResult {
         requestedURLs.append(url)
         guard let result = responses[url] else {

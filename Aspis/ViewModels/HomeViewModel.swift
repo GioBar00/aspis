@@ -25,8 +25,9 @@ final class HomeViewModel {
 
     func isPartlyOn(_ category: ProtectionCategory) -> Bool { category.state(in: configuration.enabledListIDs) == .partlyOn }
 
+    /// Partly on counts as off, so that the first tap turns all of it on instead of throwing a selection away.
     subscript(blocks category: ProtectionCategory) -> Bool {
-        get { category.state(in: configuration.enabledListIDs) != .off }
+        get { category.state(in: configuration.enabledListIDs) == .on }
         set { services.rules.setLists(isOn: newValue) { category.set(enabled: newValue, in: &$0.enabledListIDs) } }
     }
 

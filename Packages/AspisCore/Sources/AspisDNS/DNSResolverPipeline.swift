@@ -380,9 +380,15 @@ public actor DNSResolverPipeline {
     private func attempt(_ wireQuery: Data, _ question: DNSQuestion, _ resolver: Resolver) async -> Data? {
         let generation = generation
         guard let reply = try? await upstream.resolve(queryPacket: wireQuery, endpoint: resolver.endpoint),
-              DNSWireCodec.validateUpstreamResponse(reply, for: question)
+              DNSWireCodec.validateUpstreamResponse(reply, for: question),
+              !DNSWireCodec.refusals.contains(DNSWireCodec.responseCode(of: reply))
         else { return nil }
-        if generation == self.generation {
+        guard generation == self.generation else { return reply }
+        if DNSWireCodec.responseCode(of: reply) == DNSWireCodec.serverFailure {
+            // Mostly the fault of the name, such as a wrong signature, so the answer stands. The resolver itself may be
+            // broken too, which a name that always works tells.
+            check(resolver)
+        } else {
             health[resolver.endpoint.name] = Health(lastAnswer: .now)
         }
         return reply

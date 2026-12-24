@@ -346,7 +346,7 @@ struct WebExtensionServiceWorkerTests {
     @Test("The native handler updates due lists where it may, and says when they are due")
     func nativeHandlerUpdatesLists() async throws {
         struct OneList: HTTPFetching {
-            func fetch(url: URL, etag: String?, lastModified: String?, allowExpensiveNetwork: Bool) async throws -> HTTPFetchResult {
+            func fetch(url: URL, etag: String?, lastModified: String?, networks: AllowedNetworks) async throws -> HTTPFetchResult {
                 HTTPFetchResult(statusCode: 200, data: Data("! Title: Mine\n||fresh.example^\n".utf8))
             }
         }

@@ -10,7 +10,7 @@ private actor MockHTTPClient: HTTPFetching {
     var responses: [URL: Result<HTTPFetchResult, Error>] = [:]
     var requestedURLs: [URL] = []
     var receivedETags: [URL: String?] = [:]
-    var receivedAllowExpensive: [URL: Bool] = [:]
+    var receivedNetworks: [URL: AllowedNetworks] = [:]
     var onFetch: (@Sendable (URL) async -> Void)?
 
     func setResponse(_ result: Result<HTTPFetchResult, Error>, for url: URL) {
@@ -25,11 +25,11 @@ private actor MockHTTPClient: HTTPFetching {
         url: URL,
         etag: String?,
         lastModified: String?,
-        allowExpensiveNetwork: Bool
+        networks: AllowedNetworks
     ) async throws -> HTTPFetchResult {
         requestedURLs.append(url)
         receivedETags[url] = etag
-        receivedAllowExpensive[url] = allowExpensiveNetwork
+        receivedNetworks[url] = networks
         if let onFetch {
             await onFetch(url)
         }
@@ -89,12 +89,12 @@ struct AspisUpdaterTests {
         #expect(fresh.changedSlots.isEmpty)
         #expect(await http.requestedURLs.count == 1)
 
-        // 3. Forced sync sends If-None-Match ETag and handles 304 without recompiling
+        // 3. An update someone asked for sends If-None-Match ETag and handles 304 without recompiling
         await http.setResponse(
             .success(HTTPFetchResult(statusCode: 304, data: Data(), etag: "\"v1\"", lastModified: nil)),
             for: primaryURL
         )
-        let notMod = try await updater.syncAndCompile(forceNetworkCheck: true, now: t1)
+        let notMod = try await updater.syncAndCompile(checksEveryList: true, now: t1)
         #expect(notMod.outcomes["test-ads"] == .notModified304)
         #expect(notMod.changedSlots.isEmpty)
         #expect(await http.receivedETags[primaryURL] == "\"v1\"")
@@ -246,7 +246,7 @@ struct AspisUpdaterTests {
         let s1 = try await updater.syncAndCompile(forceNetworkCheck: false, isBackground: false, now: t0)
         #expect(s1.updatedCount == 1)
         #expect(s1.failedCount == 1)
-        #expect(await http.receivedAllowExpensive[primaryURL] == true)
+        #expect(await http.receivedNetworks[primaryURL] == .all)
 
         let afterS1 = await store.loadConfiguration()
         #expect(afterS1.allowlistedDomains == ["mid-sync-edit.example.org"])
@@ -277,7 +277,7 @@ struct AspisUpdaterTests {
         let s3 = try await updater.syncAndCompile(forceNetworkCheck: true, isBackground: true, now: t1)
         #expect(s3.failedCount == 0)
         #expect(await http.receivedETags[mirrorURL] == Optional<String>.none)
-        #expect(await http.receivedAllowExpensive[mirrorURL] == false)
+        #expect(await http.receivedNetworks[mirrorURL] == .unmetered)
         // All targets succeeded -> lastSuccessfulSyncAt is now populated!
         #expect((await store.loadConfiguration()).updatePolicy.lastSuccessfulSyncAt != nil)
     }

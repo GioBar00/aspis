@@ -40,13 +40,22 @@ public enum HTTPClientError: Error, LocalizedError, Equatable, Sendable {
     }
 }
 
+/// Which connections a download may use.
+public enum AllowedNetworks: Sendable {
+    /// Every one, for what someone asked for.
+    case all
+    /// Also cellular data and hotspots, but none in Low Data Mode.
+    case allButLowData
+    /// No cellular data, no hotspot, and none in Low Data Mode.
+    case unmetered
+}
+
 public protocol HTTPFetching: Sendable {
-    /// - Parameter allowExpensiveNetwork: Whether cellular data, a hotspot and Low Data Mode are fine too.
     func fetch(
         url: URL,
         etag: String?,
         lastModified: String?,
-        allowExpensiveNetwork: Bool
+        networks: AllowedNetworks
     ) async throws -> HTTPFetchResult
 }
 
@@ -136,7 +145,7 @@ public final class EphemeralHTTPSClient: HTTPFetching, @unchecked Sendable {
         url: URL,
         etag: String?,
         lastModified: String?,
-        allowExpensiveNetwork: Bool
+        networks: AllowedNetworks
     ) async throws -> HTTPFetchResult {
         guard url.scheme?.lowercased() == "https" else {
             throw HTTPClientError.insecureScheme(url.scheme ?? "none")
@@ -152,9 +161,9 @@ public final class EphemeralHTTPSClient: HTTPFetching, @unchecked Sendable {
 
         var request = URLRequest(url: url)
         request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
-        request.allowsExpensiveNetworkAccess = allowExpensiveNetwork
-        request.allowsConstrainedNetworkAccess = allowExpensiveNetwork
-        request.setValue("Aspis/1.0", forHTTPHeaderField: "User-Agent")
+        request.allowsExpensiveNetworkAccess = networks != .unmetered
+        request.allowsConstrainedNetworkAccess = networks == .all
+        request.setValue("Aspis", forHTTPHeaderField: "User-Agent")
         if let etag, !etag.isEmpty {
             request.setValue(etag, forHTTPHeaderField: "If-None-Match")
         }

@@ -23,7 +23,7 @@ struct SponsorPartsTests {
             self.status = status
         }
 
-        func fetch(url: URL, etag: String?, lastModified: String?, allowExpensiveNetwork: Bool) async throws -> HTTPFetchResult {
+        func fetch(url: URL, etag: String?, lastModified: String?, networks: AllowedNetworks) async throws -> HTTPFetchResult {
             asked.append(url)
             // The real client throws for everything but 2xx.
             guard status == 200 else { throw HTTPClientError.unexpectedStatus(status) }

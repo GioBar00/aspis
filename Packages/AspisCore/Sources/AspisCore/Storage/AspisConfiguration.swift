@@ -115,6 +115,15 @@ public struct UpdatePolicy: Codable, Equatable, Sendable {
     public var lastSyncAttemptAt: Date?
     public var lastSuccessfulSyncAt: Date?
 
+    /// Whether automatic updates may use cellular data and hotspots.
+    public var usesCellularData: Bool {
+        get { !preferUnmeteredNetwork }
+        set { preferUnmeteredNetwork = !newValue }
+    }
+
+    /// What automatic updates may use. Low Data Mode is the user's word for the whole device, so it always counts.
+    var networks: AllowedNetworks { usesCellularData ? .allButLowData : .unmetered }
+
     public static let minRefreshHours = 1
     public static let maxRefreshHours = 720 // 30 days
 

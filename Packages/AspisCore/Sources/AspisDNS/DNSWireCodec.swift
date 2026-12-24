@@ -90,6 +90,13 @@ public enum DNSWireCodec {
         return uint16(header, at: 0) == question.transactionID && (header[2] & 0x80) != 0
     }
 
+    /// The result code of a reply that `validateUpstreamResponse` accepted.
+    static func responseCode(of response: Data) -> UInt8 { response[response.startIndex + 3] & 0x0F }
+
+    static let serverFailure: UInt8 = 2
+    /// "Not implemented" and "refused": the server does not want to answer, whatever the name is.
+    static let refusals: Set<UInt8> = [4, 5]
+
     // The answers below are written on the device, without asking anyone. Those without a record carry a synthetic SOA
     // (RFC 2308), so that `mDNSResponder` caches the negative result for as long. All echo an EDNS0 OPT RR if the client
     // sent one.
