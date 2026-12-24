@@ -81,6 +81,17 @@ struct WebLink: View {
     }
 }
 
+/// The project's page, behind GitHub's logo. GitHub allows it for that, but only unchanged and in black or white, so not in the theme's colour.
+struct GitHubLink: View {
+    var body: some View {
+        Link(destination: URL(string: PublicLinks.repository)!) {
+            Label { Text(.helpGithub) } icon: { Image(.gitHub).resizable().scaledToFit().frame(width: Space.xl, height: Space.xl) }
+        }
+        .foregroundStyle(Color.primary)
+        .tint(.primary)
+    }
+}
+
 #if os(macOS)
 /// Opens the settings, from the top right corner of the main window.
 struct SettingsToolbarButton: ToolbarContent {

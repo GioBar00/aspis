@@ -6,3 +6,5 @@ SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) ASPIS_APPSTORE
 // What this build includes, by the names in Packages/AspisCore/Sources/AspisModel/BuildFeature.swift.
 // Not betterTitles: DeArrow's author has to allow it first.
 ASPIS_FEATURES = iCloudSync skipSponsors showDislikes
+// The DNS Shield only on the Mac: on the iPhone it is a VPN, and Apple allows no VPN that filters.
+ASPIS_FEATURES[sdk=macosx*] = dnsShield iCloudSync skipSponsors showDislikes

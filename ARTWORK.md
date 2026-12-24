@@ -16,6 +16,8 @@ other pictures in their place.
 | `scripts/generate-app-icon.swift` | The script that contains the drawing of the icon |
 | `Aspis/ShieldLaurel.json` | The laurel on the moving shield. Without this file the shield is plain |
 
+GitHub's logo in `Aspis/Assets.xcassets/GitHub.imageset/` belongs to GitHub ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+
 Everything else in this repository, also the colours and the code that draws and moves the shield, is under the GPL
 ([COPYRIGHT.md](COPYRIGHT.md)).
 

@@ -28,7 +28,7 @@ public enum DNSTunnelStatus: Equatable, Sendable {
     case awaitingSystemApproval
     case disconnected
     case notConfigured
-    case unavailableInAppStoreBuild
+    case notInThisBuild
     case invalid(String)
 
     /// Whether the shield is switched on. See `isFiltering` for whether it also works.
@@ -62,7 +62,7 @@ public enum DNSTunnelStatus: Equatable, Sendable {
         case .awaitingSystemApproval: String(localized: "dns.status.needs_approval", defaultValue: "Approval Needed", bundle: .module)
         case .disconnected: String(localized: "dns.status.stopped", defaultValue: "Stopped", bundle: .module)
         case .notConfigured: String(localized: "dns.status.not_set_up", defaultValue: "Not Set Up", bundle: .module)
-        case .unavailableInAppStoreBuild: String(localized: "dns.status.personal_only", defaultValue: "Not in This Version", bundle: .module)
+        case .notInThisBuild: String(localized: "dns.status.personal_only", defaultValue: "Not in This Version", bundle: .module)
         case .invalid: String(localized: "dns.status.unavailable", defaultValue: "Unavailable", bundle: .module)
         }
     }
@@ -119,7 +119,7 @@ public protocol DNSTunnelCoordinating: Sendable {
 }
 
 public enum DNSTunnelError: Error, LocalizedError, Equatable, Sendable {
-    case unavailableInAppStoreBuild
+    case notInThisBuild
     case missingNetworkExtensionFramework
     case awaitingSystemApproval
     case rebootRequired
@@ -128,7 +128,7 @@ public enum DNSTunnelError: Error, LocalizedError, Equatable, Sendable {
 
     public var errorDescription: String? {
         switch self {
-        case .unavailableInAppStoreBuild:
+        case .notInThisBuild:
             String(localized: "dns.error.not_included", defaultValue: "This version of Aspis cannot block ads in other apps.", bundle: .module)
         case .missingNetworkExtensionFramework:
             String(localized: "dns.error.unsupported", defaultValue: "Blocking in other apps does not work on this device.", bundle: .module)
@@ -283,7 +283,7 @@ enum DNSExtensionUpdate {
     }
 }
 
-/// Manages Layer 3 Local DNS Shield across platforms (`Personal` build flavor):
+/// Manages Layer 3 Local DNS Shield across platforms, in the builds that include it:
 /// - **macOS**: `NEDNSProxyProvider` System Extension (`OSSystemExtensionManager` + `NEDNSProxyManager` + XPC)
 ///   for native UDP+TCP+IPv4+IPv6 DNS filtering and true Tailscale MagicDNS coexistence.
 /// - **iOS / iPadOS**: `NEPacketTunnelProvider` local DNS-only split tunnel (`NETunnelProviderManager` +
@@ -308,7 +308,7 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, @unchecked S
 
     public func status() async -> DNSTunnelStatus {
         guard features.contains(.dnsShield) else {
-            return .unavailableInAppStoreBuild
+            return .notInThisBuild
         }
         #if os(macOS)
         return await macOSDNSProxyStatus()
@@ -359,7 +359,7 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, @unchecked S
     public func statusUpdates() -> AsyncStream<DNSTunnelStatus> {
         guard features.contains(.dnsShield) else {
             return AsyncStream { continuation in
-                continuation.yield(.unavailableInAppStoreBuild)
+                continuation.yield(.notInThisBuild)
                 continuation.finish()
             }
         }
@@ -394,7 +394,7 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, @unchecked S
 
     public func start() async throws {
         guard features.contains(.dnsShield) else {
-            throw DNSTunnelError.unavailableInAppStoreBuild
+            throw DNSTunnelError.notInThisBuild
         }
         #if os(macOS)
         try await startMacOSDNSProxy()

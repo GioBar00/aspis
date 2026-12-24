@@ -13,7 +13,8 @@ public struct PublicLinks: Sendable, Equatable {
     public let privacyPolicy: String?
 
     public static let privacyPolicyKey = "AspisPrivacyPolicy"
-    private static let repository = "https://github.com/GioBar00/aspis"
+    /// The front page of the project, in every build. The App Store allows the link, but no word in the app about supporting the project.
+    public static let repository = "https://github.com/GioBar00/aspis"
 
     public static let current = PublicLinks(infoDictionary: Bundle.main.infoDictionary)
 

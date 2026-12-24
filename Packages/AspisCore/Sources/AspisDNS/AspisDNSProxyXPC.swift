@@ -37,8 +37,13 @@ public enum XPCPeerRequirement {
         teamIdentifier().map { requirement(identifier: identifier, team: $0) }
     }
 
+    /// The App Store replaces our certificate with one of Apple's, which does not name the team. What names it there is the app ID in
+    /// the entitlements: macOS starts nothing with an app ID that Apple has not given to whoever signed it.
     static func requirement(identifier: String, team: String) -> String {
-        "anchor apple generic and identifier \"\(identifier)\" and certificate leaf[subject.OU] = \"\(team)\""
+        """
+        anchor apple generic and identifier "\(identifier)" and (certificate leaf[subject.OU] = "\(team)" \
+        or entitlement["com.apple.application-identifier"] = "\(team).\(identifier)")
+        """
     }
 
     private static func teamIdentifier() -> String? {

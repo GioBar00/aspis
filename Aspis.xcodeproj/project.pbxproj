@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A5AS00410000000000000041 /* dev.barbiero.aspis.dns-proxy.systemextension in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = A5DP00020000000000000002 /* dev.barbiero.aspis.dns-proxy.systemextension */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A516A4246645EFE723E1D00C /* AspisDNSTunnel.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5568A6354DB58532528F6B1 /* AspisDNSTunnel.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A51B26EEA4D88010DF2FDBCC /* AspisExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = A50F0785753AE22887E8A545 /* AspisExtensionKit */; };
 		A534581BFE0EA86A6DB7754E /* AspisWebExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A51098E5541A0E92DA9FB782 /* AspisWebExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -139,6 +140,17 @@
 			dstSubfolderSpec = 1;
 			files = (
 				A5DP00010000000000000001 /* dev.barbiero.aspis.dns-proxy.systemextension in Embed System Extensions */,
+			);
+			name = "Embed System Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5AS00400000000000000040 /* Embed System Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Library/SystemExtensions;
+			dstSubfolderSpec = 1;
+			files = (
+				A5AS00410000000000000041 /* dev.barbiero.aspis.dns-proxy.systemextension in Embed System Extensions */,
 			);
 			name = "Embed System Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -647,6 +659,7 @@
 				A5AS00210000000000000021 /* Frameworks */,
 				A5AS00230000000000000023 /* Resources */,
 				A5AS00200000000000000020 /* Embed Foundation Extensions */,
+				A5AS00400000000000000040 /* Embed System Extensions */,
 			);
 			buildRules = (
 			);
@@ -656,6 +669,7 @@
 				A59534EEE90FD50A7D56220D /* PBXTargetDependency */,
 				A5911201D666BFEF08206A6E /* PBXTargetDependency */,
 				A58E68497076DC457ABF8B33 /* PBXTargetDependency */,
+				A5DP00140000000000000014 /* PBXTargetDependency */,
 				A57F5EBFBDBAAA1DC477BF05 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
@@ -1226,7 +1240,7 @@
 			buildSettings = {
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Aspis/Aspis-Personal.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Aspis/Aspis-Personal.entitlements";
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-Personal-macOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-macOS.entitlements";
 				ENABLE_PREVIEWS = YES;
 			};
 			name = "Debug-Personal";
@@ -1261,6 +1275,7 @@
 			baseConfigurationReference = A5CF00000000000000000005 /* App.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "Aspis/Aspis-AppStore.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-macOS.entitlements";
 				ENABLE_PREVIEWS = YES;
 				PRODUCT_MODULE_NAME = Aspis;
 				PRODUCT_NAME = Aspis;
@@ -1272,6 +1287,7 @@
 			baseConfigurationReference = A5CF00000000000000000005 /* App.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "Aspis/Aspis-AppStore.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-macOS.entitlements";
 				ENABLE_PREVIEWS = NO;
 				PRODUCT_MODULE_NAME = Aspis;
 				PRODUCT_NAME = Aspis;
@@ -1283,6 +1299,7 @@
 			baseConfigurationReference = A5CF00000000000000000005 /* App.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "Aspis/Aspis-AppStore.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-macOS.entitlements";
 				ENABLE_PREVIEWS = YES;
 				PRODUCT_MODULE_NAME = Aspis;
 				PRODUCT_NAME = Aspis;
@@ -1294,6 +1311,7 @@
 			baseConfigurationReference = A5CF00000000000000000005 /* App.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "Aspis/Aspis-AppStore.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-macOS.entitlements";
 				ENABLE_PREVIEWS = NO;
 				PRODUCT_MODULE_NAME = Aspis;
 				PRODUCT_NAME = Aspis;
@@ -1432,7 +1450,7 @@
 			buildSettings = {
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Aspis/Aspis-Personal.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Aspis/Aspis-Personal.entitlements";
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-Personal-macOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-macOS.entitlements";
 				ENABLE_PREVIEWS = NO;
 			};
 			name = "Release-Personal";
