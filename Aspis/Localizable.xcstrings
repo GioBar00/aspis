@@ -2029,43 +2029,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Synchronisierung legt Einstellungen, Listen und Regeln verschlüsselt in deine eigene iCloud, pausierte Websites nur, wenn du das wählst. Der Entwickler kann sie nicht sehen. Mit dem erweiterten Datenschutz kann es auch Apple nicht."
+            "value" : "Die Synchronisierung legt Einstellungen, Listen und Regeln verschlüsselt in deine eigene iCloud, pausierte Websites nur, wenn du das wählst. Der Entwickler kann sie nicht sehen. Mit dem erweiterten Datenschutz kann es auch Apple nicht. Apple zeigt dem Entwickler, wann ein Gerät synchronisiert hat, aber nicht, wem es gehört."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync puts your settings, lists and rules into your own iCloud, encrypted, and paused websites only if you choose that. The developer cannot see them. With Advanced Data Protection, Apple cannot either."
+            "value" : "Sync puts your settings, lists and rules into your own iCloud, encrypted, and paused websites only if you choose that. The developer cannot see them. With Advanced Data Protection, Apple cannot either. Apple shows the developer when a device synced, but not whose it is."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La sincronización guarda tus ajustes, listas y reglas en tu propio iCloud, cifrados, y los sitios en pausa solo si tú lo eliges. El desarrollador no puede verlos. Con la protección de datos avanzada, Apple tampoco."
+            "value" : "La sincronización guarda tus ajustes, listas y reglas en tu propio iCloud, cifrados, y los sitios en pausa solo si tú lo eliges. El desarrollador no puede verlos. Con la protección de datos avanzada, Apple tampoco. Apple muestra al desarrollador cuándo se sincronizó un dispositivo, pero no de quién es."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La synchronisation place vos réglages, listes et règles dans votre propre iCloud, chiffrés, et les sites en pause seulement si vous le choisissez. Le développeur ne peut pas les voir. Avec la protection avancée des données, Apple non plus."
+            "value" : "La synchronisation place vos réglages, listes et règles dans votre propre iCloud, chiffrés, et les sites en pause seulement si vous le choisissez. Le développeur ne peut pas les voir. Avec la protection avancée des données, Apple non plus. Apple montre au développeur quand un appareil s’est synchronisé, mais pas à qui il appartient."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La sincronizzazione mette impostazioni, liste e regole nel tuo iCloud, cifrate, e i siti in pausa solo se lo scegli. Lo sviluppatore non può vederle. Con la protezione avanzata dei dati, nemmeno Apple."
+            "value" : "La sincronizzazione mette impostazioni, liste e regole nel tuo iCloud, cifrate, e i siti in pausa solo se lo scegli. Lo sviluppatore non può vederle. Con la protezione avanzata dei dati, nemmeno Apple. Apple mostra allo sviluppatore quando un dispositivo si è sincronizzato, ma non di chi è."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "同期すると、設定、リスト、ルールが暗号化されて自分のiCloudに保存されます。一時停止中のWebサイトは選んだ場合だけです。開発者には見えません。「高度なデータ保護」を使うと、Appleにも見えません。"
+            "value" : "同期すると、設定、リスト、ルールが暗号化されて自分のiCloudに保存されます。一時停止中のWebサイトは選んだ場合だけです。開発者には見えません。「高度なデータ保護」を使うと、Appleにも見えません。Appleは、デバイスがいつ同期したかを開発者に示しますが、誰のものかは示しません。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A sincronização guarda seus ajustes, listas e regras no seu próprio iCloud, criptografados, e os sites pausados só se você escolher. O desenvolvedor não pode vê-los. Com a Proteção Avançada de Dados, a Apple também não."
+            "value" : "A sincronização guarda seus ajustes, listas e regras no seu próprio iCloud, criptografados, e os sites pausados só se você escolher. O desenvolvedor não pode vê-los. Com a Proteção Avançada de Dados, a Apple também não. A Apple mostra ao desenvolvedor quando um dispositivo sincronizou, mas não de quem ele é."
           }
         }
       }
