@@ -11,8 +11,8 @@ in a real WebKit view:
 swift test --package-path Packages/AspisCore
 ```
 
-`scripts/check-build.sh macos|ios personal|appStore` builds one variant without signing and checks it, and `scripts/launch-test.sh` starts the
-result in a simulator. GitHub runs the same for every pull request.
+`scripts/check-build.sh macos|ios personal|appStore` builds one variant without signing and checks it. GitHub runs the tests and all four builds for every
+pull request, with Xcode 27. `scripts/launch-test.sh` starts an iPhone build in a simulator, which GitHub does not do: run it if you changed what happens at launch.
 
 **To run Aspis on your own iPhone or in Safari on your Mac**, sign it with your own team:
 
