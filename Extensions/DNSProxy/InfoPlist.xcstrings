@@ -16,6 +16,12 @@
             "value" : "Aspis checks which servers the apps on this Mac look up and stops known ad and tracking servers."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis checks which servers the apps on this Mac look up and stops known ad and tracking servers."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -58,6 +64,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis checks which servers the apps on this Mac look up and stops known ad and tracking servers."
+          }
+        },
+        "en-US" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aspis checks which servers the apps on this Mac look up and stops known ad and tracking servers."

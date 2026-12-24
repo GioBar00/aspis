@@ -22,7 +22,7 @@ struct HelperLanguageTests {
         }
     }()
 
-    static let languages = ["de", "en", "es", "fr", "it", "ja", "pt-BR"]
+    static let languages = ["de", "en", "en-US", "es", "fr", "it", "ja", "pt-BR"]
 
     @Test("Every example request gives rules of the right kind", arguments: languages)
     func requests(language: String) throws {

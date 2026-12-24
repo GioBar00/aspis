@@ -14,6 +14,7 @@ struct HomeView: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(services: AppServices, protection: ProtectionViewModel) {
         self.services = services
@@ -23,23 +24,25 @@ struct HomeView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: Space.xxl) {
-                ProtectionStatus(model: protection)
-                if !model.switchesGoneOff.isEmpty {
-                    GoneOffSection(model: model)
-                } else if model.needsSetup {
-                    SetupSection(model: model)
+        GeometryReader { page in
+            ScrollView {
+                VStack(spacing: Space.xxl) {
+                    ProtectionStatus(model: protection, shieldRadius: shieldRadius(on: page.size))
+                    if !model.switchesGoneOff.isEmpty {
+                        GoneOffSection(model: model)
+                    } else if model.needsSetup {
+                        SetupSection(model: model)
+                    }
+                    if model.hasDNSShield { DNSShieldCard(model: dnsShield) }
+                    HomeSection(title: .homeBlocks) { CategoryTiles(model: model) }
+                        .disabled(!model.isBlockingOn)
+                    if model.isAdvanced { detailsLink }
                 }
-                if model.hasDNSShield { DNSShieldCard(model: dnsShield) }
-                HomeSection(title: .homeBlocks) { CategoryTiles(model: model) }
-                    .disabled(!model.isBlockingOn)
-                if model.isAdvanced { detailsLink }
+                .frame(maxWidth: 700)
+                .padding(.horizontal, Space.l)
+                .padding(.vertical, Space.xl)
+                .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: 700)
-            .padding(.horizontal, Space.l)
-            .padding(.vertical, Space.xl)
-            .frame(maxWidth: .infinity)
         }
         .background {
             ShieldGlow(look: protection.shield.look)
@@ -72,6 +75,16 @@ struct HomeView: View {
         }
         #else
         .toolbar { SettingsToolbarButton() }
+        #endif
+    }
+
+    /// On the Mac it stays small, because the window can have any size.
+    private func shieldRadius(on page: CGSize) -> Double {
+        #if os(iOS)
+        // With very large text, the words need the room.
+        typeSize.isAccessibilitySize ? ShieldView.smallRadius : ShieldView.radius(on: page)
+        #else
+        ShieldView.smallRadius
         #endif
     }
 

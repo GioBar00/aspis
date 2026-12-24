@@ -16,6 +16,12 @@
             "value" : "Hides cookie banners, newsletter pop-ups and chat windows."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides cookie banners, newsletter pop-ups and chat windows."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",

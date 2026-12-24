@@ -25,7 +25,7 @@ struct MenuBarPanel: View {
 
     var body: some View {
         VStack(spacing: Space.l) {
-            ProtectionStatus(model: protection, isCompact: true)
+            ProtectionStatus(model: protection, isCompact: true, shieldRadius: 42)
             if !model.switchesGoneOff.isEmpty {
                 Button { model.openSafariSettings(for: model.switchesGoneOff) } label: {
                     Text(.setupOpenSettingsButtonMac).foregroundStyle(.onTheme)

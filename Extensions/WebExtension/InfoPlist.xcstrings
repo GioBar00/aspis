@@ -16,6 +16,12 @@
             "value" : "Stops ads that need more than a simple block, such as those in videos, removes tracking from links, and lets you pause Aspis on a website or hide parts of a page."
           }
         },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stops ads that need more than a simple block, such as those in videos, removes tracking from links, and lets you pause Aspis on a website or hide parts of a page."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",

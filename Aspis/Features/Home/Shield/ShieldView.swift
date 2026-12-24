@@ -7,8 +7,10 @@ import SwiftUI
 
 /// The shield at the top of the home screen and of the menu bar panel. It draws only while something moves.
 struct ShieldView: View {
+    static let smallRadius = 56.0
+
     let player: ShieldPlayer
-    var radius = 56.0
+    var radius = smallRadius
     @Environment(\.theme) private var theme
     @Environment(\.colorScheme) private var colorScheme
 
@@ -35,6 +37,13 @@ struct ShieldView: View {
         #endif
         .accessibilityIgnoresInvertColors()
         .accessibilityHidden(true)
+    }
+}
+
+extension ShieldView {
+    /// The shield is what the main page is about, so it grows with the screen.
+    static func radius(on page: CGSize) -> Double {
+        min(120, max(smallRadius, min(page.height * 0.14, page.width * 0.25)))
     }
 }
 
