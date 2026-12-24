@@ -63,6 +63,11 @@ written from the [API documentation](https://wiki.sponsor.ajay.app/w/API_Docs).
 [API terms](https://wiki.sponsor.ajay.app/w/API_Docs/DeArrow) do not cover browser extensions: **do not turn it on before its author has
 allowed it.** `WebExtension/addon-titles.js` and `VideoTitles.swift` are our own code.
 
+## Logo
+
+`Aspis/Assets.xcassets/GitHub.imageset/github.svg` is GitHub's logo, a trademark of GitHub, Inc., from [Octicons](https://github.com/primer/octicons) (MIT). Aspis shows it
+only on the link to its own page there, unchanged and in black or white, as [GitHub allows](https://github.com/logos). GitHub does not endorse Aspis.
+
 ## Made for Aspis
 
 The other starter lists in `Storage/Resources/BundledLists` are short lists of well-known servers, written for Aspis.

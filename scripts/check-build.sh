@@ -56,12 +56,14 @@ fi
 
 TUNNEL="$CONTENTS/PlugIns/AspisDNSTunnel.appex"
 PROXY="$CONTENTS/Library/SystemExtensions/dev.barbiero.aspis.dns-proxy.systemextension"
-if [ "$FLAVOR" = appStore ]; then
-  if grep -q dnsShield <<<"$FEATURES"; then fail "The App Store variant must not include the DNS Shield."; fi
+if [ "$FLAVOR" = appStore ] && [ "$PLATFORM" = ios ]; then
+  # Apple allows no VPN that filters, and on the iPhone the DNS Shield is one.
+  if grep -q dnsShield <<<"$FEATURES"; then fail "The App Store variant for iPhone must not include the DNS Shield."; fi
   [ ! -e "$TUNNEL" ] || fail "The App Store variant contains the DNS tunnel."
-  [ ! -e "$PROXY" ] || fail "The App Store variant contains the DNS proxy."
+  [ ! -e "$PROXY" ] || fail "The iPhone app contains the Mac's DNS proxy."
 elif [ "$PLATFORM" = macos ]; then
   # The Mac's DNS Shield is a system extension, not the iPhone's tunnel.
+  grep -q dnsShield <<<"$FEATURES" || fail "The Mac app must include the DNS Shield."
   [ -d "$PROXY" ] || fail "The DNS proxy is missing."
   [ ! -e "$TUNNEL" ] || fail "The Mac app contains the iPhone's DNS tunnel."
   must_not_link "$CONTENTS/PlugIns/AspisBlockerAds.appex/Contents/MacOS/AspisBlockerAds" "FoundationModels|NetworkExtension|NaturalLanguage"

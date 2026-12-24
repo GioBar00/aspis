@@ -92,6 +92,9 @@ struct SettingsView: View {
             }
         }
         .pageTitle(.tabSettings)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) { GitHubLink().labelStyle(.iconOnly) }
+        }
     }
 
     private func page(_ title: LocalizedStringResource, @ViewBuilder content: () -> some View) -> some View {
