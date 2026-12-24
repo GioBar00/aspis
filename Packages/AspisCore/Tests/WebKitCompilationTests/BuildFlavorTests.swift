@@ -44,6 +44,22 @@ struct BuildFlavorTests {
         }
     }
 
+    @Test("The App Store version links to the source of its own version, and a privacy policy only shows once it has an address")
+    func publicLinks() {
+        let store = PublicLinks(infoDictionary: [
+            "AspisBuildFlavor": "appStore", "CFBundleShortVersionString": "1.2.1", "AspisPrivacyPolicy": "https://example.com/privacy",
+        ])
+        #expect(store.sourceCode == "https://github.com/GioBar00/aspis/releases/tag/v1.2.1")
+        #expect(store.privacyPolicy == "https://example.com/privacy")
+
+        let personal = PublicLinks(infoDictionary: ["AspisBuildFlavor": "personal", "CFBundleShortVersionString": "1.2.1", "AspisPrivacyPolicy": ""])
+        #expect(personal.sourceCode == "https://github.com/GioBar00/aspis")
+        #expect(personal.privacyPolicy == nil)
+        // What is left of an address when someone forgets that `//` starts a comment in an xcconfig file.
+        #expect(PublicLinks(infoDictionary: ["AspisPrivacyPolicy": "https:"]).privacyPolicy == nil)
+        #expect(PublicLinks(infoDictionary: nil).sourceCode == "https://github.com/GioBar00/aspis")
+    }
+
     @Test("Without the feature, the DNS Shield's coordinator does nothing")
     func dnsCoordinatorAppStoreGate() async {
         let coordinator = LiveDNSTunnelCoordinator(features: [])
