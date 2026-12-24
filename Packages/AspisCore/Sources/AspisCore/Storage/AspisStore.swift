@@ -56,6 +56,7 @@ public protocol AspisStoring: Sendable {
     func recordReloadedSlots(_ slots: [ContentBlockerSlot], served: AspisConfiguration) async throws
     func exportBackup() async throws -> Data
     func importBackup(_ data: Data) async throws -> AspisConfiguration
+    func reset(_ reset: SettingsReset) async throws -> AspisConfiguration
 }
 
 /// Atomic, local-only file store backed by the shared App Group container,
@@ -277,10 +278,19 @@ public actor AspisStore: AspisStoring {
             throw AspisStoreError.invalidBackupData(error.localizedDescription)
         }
         let change = try Self.changes(of: backup)
-        return try await mutateConfiguration { current in
+        return try await replaceSettings { change(&$0) }
+    }
+
+    public func reset(_ reset: SettingsReset) async throws -> AspisConfiguration {
+        try await replaceSettings { $0 = $0.resetting(reset) }
+    }
+
+    /// Keeps a copy of the settings from before.
+    private func replaceSettings(_ change: @Sendable (inout AspisConfiguration) -> Void) async throws -> AspisConfiguration {
+        try await mutateConfiguration { [container] current in
+            try EarlierSettings.keep(current, in: container)
             change(&current)
-            // Invalidate reloaded hashes so restored rules are guaranteed to reload into Safari
-            current.reloadedSlotHashes.removeAll()
+            current.reloadedSlotHashes.removeAll() // So that Safari surely loads the rules again.
             return current
         }
     }

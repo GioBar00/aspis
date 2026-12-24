@@ -22,7 +22,7 @@ struct SettingsSyncTests {
         }
 
         var settings: AspisConfiguration { get async { await store.loadConfiguration() } }
-        var earlier: [SettingsSync.EarlierSettings] { SettingsSync.earlierSettings(in: store.container) }
+        var earlier: [EarlierSettings] { EarlierSettings.all(in: store.container) }
     }
 
     /// Two devices that are in sync.
@@ -237,6 +237,23 @@ struct SettingsSyncTests {
         try await b.sync.setOn(true)
         try await b.sync.sync()
         #expect(await cloud.value(of: .choices) != nil)
+    }
+
+    @Test("A device that is reset leaves sync, changes nothing for the others, and gets everything back when it joins again")
+    func resetting() async throws {
+        let (a, b) = try await twoDevices { $0.customRulesText = "||mine.example^"; $0.allowlistedDomains = ["example.com"] }
+        try await a.sync.forget()
+        _ = try await a.store.reset(.everything)
+        try await a.sync.sync()
+        #expect(try await !b.sync.sync())
+        #expect(await b.settings.customRulesText == "||mine.example^")
+
+        try await a.sync.setOn(true)
+        try await a.sync.setIncludesWebsites(true)
+        try await a.sync.sync()
+        #expect(await a.settings.customRulesText == "||mine.example^")
+        #expect(await a.settings.allowlistedDomains == ["example.com"])
+        #expect(try await !b.sync.sync())
     }
 
     @Test("Another account gets nothing by itself")

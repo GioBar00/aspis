@@ -217,6 +217,32 @@ struct BackupSection: View {
         } footer: {
             Text(.backupHelp)
         }
+        Section {
+            if !model.earlierSettings.isEmpty {
+                Menu {
+                    ForEach(model.earlierSettings) { settings in
+                        Button { model.settingsToRestore = settings } label: { Text(verbatim: BackupViewModel.name(of: settings)) }
+                    }
+                } label: {
+                    Label(.backupEarlier, systemImage: "clock.arrow.circlepath")
+                }
+                .confirmationDialog(
+                    .backupEarlierQuestion, isPresented: $model.isAskingToGoBack, titleVisibility: .visible, presenting: model.settingsToRestore
+                ) { settings in
+                    Button(.backupReplace, role: .destructive) { model.restore(settings) }
+                } message: { settings in
+                    Text(verbatim: BackupViewModel.name(of: settings))
+                }
+            }
+            DestructiveButton(title: .resetAll, systemImage: "arrow.uturn.backward") { model.isAskingToReset = true }
+                .confirmationDialog(.resetQuestion, isPresented: $model.isAskingToReset, titleVisibility: .visible) {
+                    Button(.resetAction, role: .destructive, action: model.reset)
+                } message: {
+                    Text(verbatim: model.resetText)
+                }
+        } footer: {
+            Text(.backupEarlierHelp)
+        }
     }
 }
 

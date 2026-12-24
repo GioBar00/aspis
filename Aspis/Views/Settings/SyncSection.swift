@@ -32,27 +32,8 @@ struct SyncSection: View {
                 Label { Text(verbatim: problem) } icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(.warning) }
                     .font(.footnote)
             }
-            if !model.earlierSettings.isEmpty {
-                Menu {
-                    ForEach(model.earlierSettings) { settings in
-                        Button { model.settingsToRestore = settings } label: { Text(verbatim: SyncViewModel.name(of: settings)) }
-                    }
-                } label: {
-                    Label(.syncEarlier, systemImage: "clock.arrow.circlepath")
-                }
-                .confirmationDialog(
-                    .syncEarlierQuestion, isPresented: $model.isAskingToRestore, titleVisibility: .visible, presenting: model.settingsToRestore
-                ) { settings in
-                    Button(.backupReplace, role: .destructive) { model.restore(settings) }
-                } message: { settings in
-                    Text(verbatim: SyncViewModel.name(of: settings))
-                }
-            }
             if model.isOn {
-                Button(role: .destructive) { model.isAskingToDelete = true } label: {
-                    // iOS gives the symbols of a form the theme's colour, also where the text is red.
-                    Label { Text(.syncDelete) } icon: { Image(systemName: "trash").foregroundStyle(.destructive) }
-                }
+                DestructiveButton(title: .syncDelete, systemImage: "trash") { model.isAskingToDelete = true }
                     .confirmationDialog(.syncDeleteQuestion, isPresented: $model.isAskingToDelete, titleVisibility: .visible) {
                         Button(.listsDelete, role: .destructive) { model.delete() }
                     } message: {

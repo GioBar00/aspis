@@ -26,7 +26,20 @@ struct AdvancedModeSection: View {
             .sheet(isPresented: $model.isIntroducingAdvanced, onDismiss: model.introductionClosed) {
                 AdvancedModeIntroduction(hasDNSShield: model.hasDNSShield, turnOn: model.agreeToAdvanced)
             }
-        } footer: {}
+        } footer: {
+            if model.hasAdvancedChanges {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    if !model.isAdvanced { Text(.advancedChanged) }
+                    Button(.advancedReset) { model.isAskingToReset = true }
+                        .buttonStyle(.row)
+                        .confirmationDialog(.advancedResetQuestion, isPresented: $model.isAskingToReset, titleVisibility: .visible) {
+                            Button(.resetAction, role: .destructive, action: model.resetAdvanced)
+                        } message: {
+                            Text(verbatim: model.resetText)
+                        }
+                }
+            }
+        }
     }
 }
 

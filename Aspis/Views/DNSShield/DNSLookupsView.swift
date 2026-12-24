@@ -8,6 +8,7 @@ import SwiftUI
 /// The names apps looked up last, with a button to decide otherwise about each.
 struct DNSLookupsView: View {
     @State private var model: DNSLookupsViewModel
+    @State private var isAskingToClear = false
 
     init(services: AppServices) { _model = State(initialValue: DNSLookupsViewModel(services)) }
 
@@ -28,8 +29,11 @@ struct DNSLookupsView: View {
             }
             Section {
                 Toggle(.dnsLookupsKeep, isOn: $model.keepsLog)
-                Button(.dnsLookupsClear, systemImage: "trash", role: .destructive, action: model.clear)
-                .disabled(model.isEmpty)
+                DestructiveButton(title: .dnsLookupsClear, systemImage: "trash") { isAskingToClear = true }
+                    .disabled(model.isEmpty)
+                    .confirmationDialog(.dnsLookupsClearQuestion, isPresented: $isAskingToClear, titleVisibility: .visible) {
+                        Button(.dnsLookupsClear, role: .destructive, action: model.clear)
+                    }
             } footer: {
                 Text(.dnsLookupsHelp)
             }

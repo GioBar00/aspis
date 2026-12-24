@@ -16,11 +16,9 @@ final class SyncService {
     private(set) var status: SettingsSync.Status
     private(set) var isSyncing = false
     private(set) var problem: SyncProblem?
-    private(set) var earlierSettings: [SettingsSync.EarlierSettings] = []
 
     @ObservationIgnored private let sync: SettingsSync
     @ObservationIgnored private let settings: LiveSettings
-    @ObservationIgnored private let container: AppGroupContainer
     /// What to do with settings that came from another device.
     @ObservationIgnored var didReceive: @MainActor () async -> Void = {}
     @ObservationIgnored private var waiting: Task<Void, Never>?
@@ -29,12 +27,10 @@ final class SyncService {
     init(sync: SettingsSync, settings: LiveSettings, container: AppGroupContainer, isAvailable: Bool) {
         self.sync = sync
         self.settings = settings
-        self.container = container
         self.isAvailable = isAvailable
         status = SettingsSync.storedStatus(in: container)
         lastChoices = settings.configuration.choices
         if isAvailable { settings.didChange = { [weak self] in self?.settingsChanged() } }
-        lookForEarlierSettings()
     }
 
     func setOn(_ isOn: Bool) {
@@ -50,6 +46,14 @@ final class SyncService {
 
     func deleteFromCloud() {
         run { try await $0.deleteFromCloud() }
+    }
+
+    /// Off on this device, as if it had never been on.
+    func forget() async throws {
+        waiting?.cancel()
+        try await sync.forget()
+        status = await sync.status
+        problem = nil
     }
 
     /// Does this and then syncs, if sync is on.
@@ -83,7 +87,6 @@ final class SyncService {
             problem = nil
             status = await sync.status
             guard hasChanged else { return }
-            lookForEarlierSettings()
             await didReceive()
         } catch {
             await show(error)
@@ -96,8 +99,6 @@ final class SyncService {
         // Nobody may be looking at the page of sync when it goes off by itself.
         if problem == .turnedOff { settings.messages[.status] = problem?.text }
     }
-
-    private func lookForEarlierSettings() { earlierSettings = SettingsSync.earlierSettings(in: container) }
 
     /// Waits a little, because one change is often followed by another.
     private func settingsChanged() {

@@ -50,6 +50,15 @@ final class SettingsViewModel {
         hasAgreed = false
     }
 
+    // MARK: - What was changed in Advanced Mode
+
+    /// Something is not as Aspis set it, and only Advanced Mode shows it.
+    var hasAdvancedChanges: Bool { configuration.hasAdvancedChanges }
+    var isAskingToReset = false
+    var resetText: String { services.resetText(.advancedResetText, whileSyncing: .advancedResetSync) }
+
+    func resetAdvanced() { services.resetAndTell(.advanced) }
+
     // MARK: - What the rows say
 
     /// The language Aspis is in now, by its own name. The system keeps the choice for each app.
@@ -111,8 +120,6 @@ final class UpdateSettingsViewModel {
 @MainActor
 final class SyncViewModel {
     var isAskingToDelete = false
-    /// The settings someone is asked about before they replace the present ones.
-    var settingsToRestore: SettingsSync.EarlierSettings?
 
     @ObservationIgnored private let services: AppServices
     private var sync: SyncService { services.sync }
@@ -131,7 +138,6 @@ final class SyncViewModel {
 
     var isSyncing: Bool { sync.isSyncing }
     var problem: String? { sync.problem?.text }
-    var earlierSettings: [SettingsSync.EarlierSettings] { sync.earlierSettings }
 
     var lastSync: String {
         guard let date = sync.status.lastSyncedAt else { return String(localized: .syncNever) }
@@ -139,29 +145,9 @@ final class SyncViewModel {
         return date.timeIntervalSinceNow > -60 ? String(localized: .syncJustNow) : date.formatted(.relative(presentation: .named))
     }
 
-    static func name(of settings: SettingsSync.EarlierSettings) -> String {
-        settings.date.formatted(date: .abbreviated, time: .shortened)
-    }
-
     func syncNow() { Task { await sync.syncNow() } }
 
     func delete() { sync.deleteFromCloud() }
-
-    var isAskingToRestore: Bool {
-        get { settingsToRestore != nil }
-        set { if !newValue { settingsToRestore = nil } }
-    }
-
-    func restore(_ settings: SettingsSync.EarlierSettings) {
-        Task {
-            do {
-                try await services.restoreBackup(settings.backup())
-                services.settings.messages[.status] = String(localized: .syncEarlierRestored)
-            } catch {
-                services.settings.messages[.error] = String(localized: .backupRestoreFailed(error.localizedDescription))
-            }
-        }
-    }
 }
 
 @Observable
@@ -171,6 +157,9 @@ final class BackupViewModel {
     var isImporting = false
     /// The file someone is asked about before it replaces their settings.
     private(set) var backupToRestore: URL?
+    /// The same for settings from before a change.
+    var settingsToRestore: EarlierSettings?
+    var isAskingToReset = false
 
     @ObservationIgnored private let services: AppServices
 
@@ -205,15 +194,42 @@ final class BackupViewModel {
         Task {
             let isScoped = url.startAccessingSecurityScopedResource()
             defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
-            do {
-                try await services.restoreBackup(Data(contentsOf: url))
-                services.settings.messages[.status] = String(localized: .backupRestored)
-                await services.rules.updateIfDue()
-            } catch {
-                showFailure(error)
-            }
+            await replaceSettings(.backupRestored) { try Data(contentsOf: url) }
         }
     }
+
+    // MARK: - The settings from before a change
+
+    var earlierSettings: [EarlierSettings] { services.settings.earlierSettings }
+
+    var isAskingToGoBack: Bool {
+        get { settingsToRestore != nil }
+        set { if !newValue { settingsToRestore = nil } }
+    }
+
+    static func name(of settings: EarlierSettings) -> String {
+        settings.date.formatted(date: .abbreviated, time: .shortened)
+    }
+
+    func restore(_ settings: EarlierSettings) {
+        Task { await replaceSettings(.backupEarlierRestored) { try settings.backup() } }
+    }
+
+    private func replaceSettings(_ done: LocalizedStringResource, with backup: () throws -> Data) async {
+        do {
+            try await services.restoreBackup(backup())
+            services.settings.messages[.status] = String(localized: done)
+            await services.rules.updateIfDue()
+        } catch {
+            showFailure(error)
+        }
+    }
+
+    // MARK: - Reset
+
+    var resetText: String { services.resetText(.resetText, whileSyncing: .resetSync) }
+
+    func reset() { services.resetAndTell(.everything) }
 
     private func showFailure(_ error: any Error) {
         services.settings.messages[.error] = String(localized: .backupRestoreFailed(error.localizedDescription))
@@ -339,6 +355,24 @@ final class AddOnsViewModel {
             services.settings.set {
                 if newValue { $0.addOns.alsoSkips.insert(category) } else { $0.addOns.alsoSkips.remove(category) }
             } then: { await self.services.safari.notifyExtra() }
+        }
+    }
+}
+
+private extension AppServices {
+    /// What to know before a reset, with a sentence more if other devices sync with this one.
+    func resetText(_ text: LocalizedStringResource, whileSyncing more: LocalizedStringResource) -> String {
+        ([text] + (sync.status.isOn ? [more] : [])).map { String(localized: $0) }.joined(separator: " ")
+    }
+
+    func resetAndTell(_ kind: SettingsReset) {
+        Task {
+            do {
+                try await reset(kind)
+                settings.messages[.status] = String(localized: .resetDone)
+            } catch {
+                settings.messages[.error] = error.localizedDescription
+            }
         }
     }
 }

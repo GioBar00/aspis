@@ -116,6 +116,14 @@ final class DNSShieldService {
         if goal != nil { await reachGoal() }
     }
 
+    /// After other settings took the place of the old ones. It never starts by itself, because the system asks about that.
+    func stopIfUnwanted() async {
+        guard isIncluded, !isSwitching, !settings.configuration.dnsShieldSettings.isEnabled else { return }
+        waitsForBlocking = false
+        if await coordinator.status().isActive { await coordinator.stop() }
+        await refresh()
+    }
+
     // MARK: - Status
 
     func observeStatus() {

@@ -204,6 +204,17 @@ final class AppServices {
         await useNewSettings()
     }
 
+    /// Back to the defaults. For everything, sync goes off here first, or the other devices would lose their settings too.
+    func reset(_ reset: SettingsReset) async throws {
+        if reset == .everything {
+            try await sync.forget()
+            notice.setOn(false)
+        }
+        try await settings.reset(reset)
+        await useNewSettings()
+        await rules.updateIfDue()
+    }
+
     /// They came from another device and are stored already.
     private func takeOverSettings() async {
         await settings.reload()
@@ -215,6 +226,7 @@ final class AppServices {
         applyUpdatePolicy()
         await matchIconToTheme()
         await rules.build(tellsExtensions: true)
+        await dnsShield.stopIfUnwanted()
     }
 
     /// Runs a change for Siri or Shortcuts, where nobody sees the app's messages: returns when Safari has the new

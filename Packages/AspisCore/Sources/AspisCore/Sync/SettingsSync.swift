@@ -33,8 +33,6 @@ public actor SettingsSync {
         }
     }
 
-    private static let maxEarlierCopies = 5
-
     private let store: AspisStore
     private let cloud: any SettingsCloud
     private var state: State
@@ -74,6 +72,17 @@ public actor SettingsSync {
         _ = try? await running?.value
         try await cloud.deleteEverything()
         try leave()
+    }
+
+    /// Turns sync off and forgets what this device had. iCloud and the other devices keep theirs, and if someone turns it on
+    /// again, this device takes the settings from there like a new one.
+    public func forget() async throws {
+        state = State()
+        try saveState()
+        running?.cancel()
+        _ = try? await running?.value
+        state = State() // A sync that was already saving may have written into it.
+        try saveState()
     }
 
     private func leave() throws {
@@ -176,7 +185,7 @@ public actor SettingsSync {
 
     /// - Parameter own: The settings `parts` was made from. What was changed since then stays.
     private func adopt(_ parts: [SyncedPart: SyncedValue], madeFrom own: AspisConfiguration) async throws -> Bool {
-        let folder = Self.earlierFolder(in: store.container)
+        let container = store.container
         return try await store.mutateConfiguration { current in
             let before = current
             let latest = Dictionary(uniqueKeysWithValues: parts.map { part, value in
@@ -184,46 +193,10 @@ public actor SettingsSync {
             })
             let after = try SyncedPart.adopt(latest, in: before)
             guard after != before else { return false }
-            try Self.keepCopy(of: before, in: folder)
+            try EarlierSettings.keep(before, in: container)
             current = after
             return true
         }
-    }
-
-    // MARK: - The settings from before
-
-    /// A copy of the settings from before something came from iCloud.
-    public struct EarlierSettings: Identifiable, Hashable, Sendable {
-        public let date: Date
-        let url: URL
-        public var id: URL { url }
-
-        public func backup() throws -> Data { try Data(contentsOf: url) }
-    }
-
-    /// The newest first.
-    public nonisolated static func earlierSettings(in container: AppGroupContainer) -> [EarlierSettings] {
-        let files = try? FileManager.default.contentsOfDirectory(at: earlierFolder(in: container), includingPropertiesForKeys: nil)
-        return (files ?? []).compactMap { url in
-            Double(url.deletingPathExtension().lastPathComponent).map { EarlierSettings(date: Date(timeIntervalSince1970: $0 / 1_000), url: url) }
-        }
-        .sorted { $0.date > $1.date }
-    }
-
-    private static func keepCopy(of configuration: AspisConfiguration, in folder: URL) throws {
-        let files = FileManager.default
-        try files.createDirectory(at: folder, withIntermediateDirectories: true)
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        let name = "\(Int(Date.now.timeIntervalSince1970 * 1_000)).json"
-        try encoder.encode(AspisBackup(from: configuration)).write(to: folder.appendingPathComponent(name), options: .atomic)
-        let copies = try files.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
-            .sorted { $0.lastPathComponent > $1.lastPathComponent }
-        for old in copies.dropFirst(maxEarlierCopies) { try? files.removeItem(at: old) }
-    }
-
-    private static func earlierFolder(in container: AppGroupContainer) -> URL {
-        container.baseURL.appendingPathComponent("EarlierSettings", isDirectory: true)
     }
 
     private static func stateURL(in container: AppGroupContainer) -> URL {

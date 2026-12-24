@@ -11,7 +11,7 @@ import Foundation
 /// switch is on, and nobody can make a download fail when they want to. Only in Debug builds (`scripts/check-build.sh`
 /// checks that). `scripts/try-scenario.sh` starts one:
 ///
-///     -AspisScenario allOn|setupNeeded|safariSilent|updateFails|updateSlow|syncOn|updated|switchOff
+///     -AspisScenario allOn|setupNeeded|safariSilent|updateFails|updateSlow|syncOn|updated|switchOff|changed
 ///     -AspisPage websites -AspisAdvanced YES      (both optional)
 ///
 /// It starts from the same state each time, in a folder of its own, and never touches the real settings or the network.
@@ -32,6 +32,8 @@ enum Scenario: String, CaseIterable {
     case updated
     /// Safari switched one of the switches off.
     case switchOff
+    /// Someone changed settings in Advanced Mode and turned it off again.
+    case changed
 
     static let current = UserDefaults.standard.string(forKey: "AspisScenario").map { name in
         guard let scenario = Scenario(rawValue: name) else {
@@ -86,6 +88,10 @@ enum Scenario: String, CaseIterable {
         guard self != .setupNeeded else { return configuration }
         configuration.allowlistedDomains = ["example.com", "example.org"]
         configuration.customRulesText = "example.com##.promo"
+        if self == .changed {
+            configuration.customRulesText += "\n||ads.example^"
+            configuration.webExtensionSettings.showBadgeCounts = false
+        }
         let updatedAt = Date.now.addingTimeInterval(self == .updateFails ? -3 * 86_400 : -3_600)
         configuration.updatePolicy.lastSuccessfulSyncAt = updatedAt
         // Not due, or an update would start by itself and change what is on the screen.

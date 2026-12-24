@@ -101,43 +101,466 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für eine Nachricht über einen Fehler. Es nennt keine Websites und keine deiner eigenen Regeln oder Listen und geht nirgendwohin, bis du es einfügst."
+            "value" : "Um einen Fehler zu melden. Nennt keine Websites und keine deiner eigenen Regeln oder Listen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For a message about a fault. It names no websites and none of your own rules or lists, and goes nowhere until you paste it."
+            "value" : "For reporting a fault. It names no websites and none of your own rules or lists."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para un mensaje sobre un fallo. No nombra sitios web ni tus propias reglas o listas, y no va a ninguna parte hasta que lo pegues."
+            "value" : "Para informar de un fallo. No nombra sitios web ni tus propias reglas o listas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour signaler un problème. Aucun site web ni aucune de vos règles ou listes n’y figure, et rien n’est envoyé tant que vous ne le collez pas."
+            "value" : "Pour signaler un problème. Aucun site ni aucune de vos règles ou listes n’y figure."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per un messaggio su un problema. Non nomina siti web né le tue regole o liste, e non va da nessuna parte finché non lo incolli."
+            "value" : "Per segnalare un problema. Non nomina siti web né le tue regole o liste."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不具合を知らせるときに使います。Webサイト名や自分のルールとリストは含まれず、ペーストするまでどこにも送られません。"
+            "value" : "不具合を知らせるときに使います。Webサイト名や自分のルールとリストは含まれません。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para uma mensagem sobre uma falha. Não cita sites nem suas próprias regras ou listas, e não vai a lugar nenhum até você colar."
+            "value" : "Para relatar uma falha. Não cita sites nem suas próprias regras ou listas."
+          }
+        }
+      }
+    },
+    "advanced.changed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Änderungen im erweiterten Modus gelten weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your advanced changes still apply."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus cambios avanzados siguen activos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos modifications avancées restent actives."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue modifiche avanzate sono ancora attive."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細モードでの変更は有効なままです。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas alterações avançadas continuam valendo."
+          }
+        }
+      }
+    },
+    "advanced.reset" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erweiterte Einstellungen zurücksetzen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset Advanced Settings…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer ajustes avanzados…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser les réglages avancés…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina le impostazioni avanzate…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細設定をリセット…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir ajustes avançados…"
+          }
+        }
+      }
+    },
+    "advanced.reset.question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erweiterte Einstellungen zurücksetzen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset the advanced settings?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer los ajustes avanzados?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser les réglages avancés ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristinare le impostazioni avanzate?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細設定をリセットしますか？"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir os ajustes avançados?"
+          }
+        }
+      }
+    },
+    "advanced.reset.sync" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das gilt auch für deine anderen Geräte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This also applies to your other devices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto también afecta a tus otros dispositivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela s’applique aussi à vos autres appareils."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vale anche per gli altri tuoi dispositivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかのデバイスにも適用されます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso também vale para seus outros dispositivos."
+          }
+        }
+      }
+    },
+    "advanced.reset.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine eigenen Regeln und Listen werden entfernt. Pausierte Websites und ausgeblendete Teile bleiben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own rules and lists are removed. Paused websites and hidden parts stay."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se eliminan tus reglas y listas. Los sitios en pausa y las partes ocultas se conservan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos règles et listes sont supprimées. Les sites en pause et les parties masquées sont conservés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue regole e liste vengono rimosse. I siti in pausa e le parti nascoste restano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のルールとリストは削除されます。一時停止中のWebサイトと非表示にした部分は残ります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas regras e listas são removidas. Os sites pausados e as partes ocultas continuam."
+          }
+        }
+      }
+    },
+    "backup.earlier" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frühere Einstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earlier Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes anteriores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages précédents"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni precedenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前の設定"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes anteriores"
+          }
+        }
+      }
+    },
+    "backup.earlier.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevor sich viele Einstellungen auf einmal ändern, behält Aspis eine Kopie auf diesem Gerät."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis keeps a copy on this device before it changes many settings at once."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis guarda una copia en este dispositivo antes de cambiar muchos ajustes a la vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis garde une copie sur cet appareil avant de changer beaucoup de réglages à la fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis conserva una copia su questo dispositivo prima di cambiare molte impostazioni insieme."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多くの設定を一度に変える前に、Aspisはこのデバイスにコピーを残します。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Aspis guarda uma cópia neste dispositivo antes de mudar muitos ajustes de uma vez."
+          }
+        }
+      }
+    },
+    "backup.earlier.question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu den Einstellungen vor dieser Änderung zurückkehren?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go back to the settings from before this change?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Volver a los ajustes de antes de este cambio?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir aux réglages d’avant ce changement ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tornare alle impostazioni di prima di questa modifica?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この変更の前の設定に戻しますか？"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar aos ajustes de antes desta mudança?"
+          }
+        }
+      }
+    },
+    "backup.earlier.restored" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine früheren Einstellungen sind wieder da."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your earlier settings are back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has recuperado tus ajustes anteriores."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos réglages précédents sont de retour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le impostazioni precedenti sono tornate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前の設定に戻しました。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus ajustes anteriores estão de volta."
           }
         }
       }
@@ -232,6 +655,53 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuar"
+          }
+        }
+      }
+    },
+    "dns.lookups.clear.question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste der Abfragen leeren?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear the list of lookups?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Vaciar la lista de consultas?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer la liste des requêtes ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svuotare l'elenco delle ricerche?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問い合わせのリストを消去しますか？"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar a lista de consultas?"
           }
         }
       }
@@ -1324,43 +1794,325 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du die Synchronisierung einschaltest, gehen Einstellungen, Listen und Regeln in deine eigene iCloud, und auf Wunsch auch pausierte Websites. Dort sind sie verschlüsselt, und der Entwickler kann sie nicht sehen. Mit dem Erweiterten Datenschutz kann auch Apple sie nicht lesen."
+            "value" : "Die Synchronisierung legt Einstellungen, Listen und Regeln verschlüsselt in deine eigene iCloud, pausierte Websites nur, wenn du das wählst. Der Entwickler kann sie nicht sehen. Mit dem erweiterten Datenschutz kann es auch Apple nicht."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If you turn on sync, your settings, lists and rules go to your own iCloud, and paused websites too if you choose that. They are encrypted there, and the developer cannot see them. If you use Advanced Data Protection, Apple cannot read them either."
+            "value" : "Sync puts your settings, lists and rules into your own iCloud, encrypted, and paused websites only if you choose that. The developer cannot see them. With Advanced Data Protection, Apple cannot either."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si activas la sincronización, tus ajustes, listas y reglas van a tu propio iCloud, y también los sitios web en pausa si lo eliges. Allí están cifrados y el desarrollador no puede verlos. Con la Protección de datos avanzada, tampoco Apple puede leerlos."
+            "value" : "La sincronización guarda tus ajustes, listas y reglas en tu propio iCloud, cifrados, y los sitios en pausa solo si tú lo eliges. El desarrollador no puede verlos. Con la protección de datos avanzada, Apple tampoco."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si vous activez la synchronisation, vos réglages, vos listes et vos règles vont dans votre propre iCloud, et les sites web suspendus aussi si vous le choisissez. Ils y sont chiffrés, et le développeur ne peut pas les voir. Avec la Protection avancée des données, Apple ne peut pas les lire non plus."
+            "value" : "La synchronisation place vos réglages, listes et règles dans votre propre iCloud, chiffrés, et les sites en pause seulement si vous le choisissez. Le développeur ne peut pas les voir. Avec la protection avancée des données, Apple non plus."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se attivi la sincronizzazione, impostazioni, liste e regole vanno nel tuo iCloud, e anche i siti in pausa se lo scegli. Lì sono cifrati e lo sviluppatore non può vederli. Con la Protezione avanzata dei dati, nemmeno Apple può leggerli."
+            "value" : "La sincronizzazione mette impostazioni, liste e regole nel tuo iCloud, cifrate, e i siti in pausa solo se lo scegli. Lo sviluppatore non può vederle. Con la protezione avanzata dei dati, nemmeno Apple."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "同期をオンにすると、設定、リスト、ルールが自分のiCloudに保存されます。選べば、一時停止中のWebサイトも含まれます。iCloudでは暗号化され、開発者が見ることはできません。「高度なデータ保護」を使っていれば、Appleも読めません。"
+            "value" : "同期すると、設定、リスト、ルールが暗号化されて自分のiCloudに保存されます。一時停止中のWebサイトは選んだ場合だけです。開発者には見えません。「高度なデータ保護」を使うと、Appleにも見えません。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se você ativar a sincronização, seus ajustes, listas e regras vão para o seu próprio iCloud, e os sites pausados também, se você escolher. Lá eles ficam criptografados, e o desenvolvedor não pode vê-los. Com a Proteção Avançada de Dados, nem a Apple pode lê-los."
+            "value" : "A sincronização guarda seus ajustes, listas e regras no seu próprio iCloud, criptografados, e os sites pausados só se você escolher. O desenvolvedor não pode vê-los. Com a Proteção Avançada de Dados, a Apple também não."
+          }
+        }
+      }
+    },
+    "reset.action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リセット"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir"
+          }
+        }
+      }
+    },
+    "reset.all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Einstellungen zurücksetzen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset All Settings…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer todos los ajustes…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser tous les réglages…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina tutte le impostazioni…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての設定をリセット…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir todos os ajustes…"
+          }
+        }
+      }
+    },
+    "reset.done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Einstellungen sind zurückgesetzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your settings are reset."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus ajustes se han restablecido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos réglages sont réinitialisés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le impostazioni sono state ripristinate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定をリセットしました。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus ajustes foram redefinidos."
+          }
+        }
+      }
+    },
+    "reset.question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Einstellungen zurücksetzen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset all settings?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer todos los ajustes?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser tous les réglages ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristinare tutte le impostazioni?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての設定をリセットしますか？"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir todos os ajustes?"
+          }
+        }
+      }
+    },
+    "reset.sync" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Synchronisierung wird auf diesem Gerät ausgeschaltet. iCloud und deine anderen Geräte behalten ihre Einstellungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync turns off on this device. iCloud and your other devices keep their settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sincronización se desactiva en este dispositivo. iCloud y tus otros dispositivos conservan sus ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La synchronisation est désactivée sur cet appareil. iCloud et vos autres appareils gardent leurs réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sincronizzazione si disattiva su questo dispositivo. iCloud e gli altri tuoi dispositivi mantengono le loro impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスの同期はオフになります。iCloudとほかのデバイスの設定は残ります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sincronização é desativada neste dispositivo. O iCloud e seus outros dispositivos mantêm os ajustes."
+          }
+        }
+      }
+    },
+    "reset.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch deine Regeln, Listen und pausierten Websites werden entfernt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your rules, lists and paused websites are removed too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También se eliminan tus reglas, listas y sitios en pausa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos règles, vos listes et les sites en pause sont aussi supprimés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vengono rimossi anche le tue regole, le liste e i siti in pausa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ルール、リスト、一時停止中のWebサイトも削除されます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas regras, listas e sites pausados também são removidos."
           }
         }
       }
@@ -1842,43 +2594,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zusätzliche Funktionen für einzelne Websites in Safari. Jede ist aus, bis du sie einschaltest, und auf ihrer Seite steht, welchen Server sie fragt. Sie funktionieren nur, solange „Aspis: Extra“ in Safari an ist."
+            "value" : "Extras für einzelne Websites in Safari. Sie brauchen Aspis: Extra, und jede Seite sagt, welchen Server sie fragt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extra features for single websites in Safari. Each one is off until you turn it on, and its page says which server it asks. They work only while Aspis: Extra is on in Safari."
+            "value" : "Extras for single websites in Safari. They need Aspis: Extra, and each page says which server it asks."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Funciones adicionales para sitios web concretos en Safari. Cada una está desactivada hasta que la actives, y su página indica a qué servidor consulta. Solo funcionan mientras Aspis: Extra está activado en Safari."
+            "value" : "Extras para sitios concretos en Safari. Necesitan Aspis: Extra, y cada página dice a qué servidor pregunta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des fonctions supplémentaires pour certains sites web dans Safari. Chacune est désactivée tant que vous ne l’activez pas, et sa page indique quel serveur elle interroge. Elles ne fonctionnent que si Aspis: Extra est activé dans Safari."
+            "value" : "Des extras pour certains sites dans Safari. Ils ont besoin d’Aspis: Extra, et chaque page indique quel serveur est interrogé."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Funzioni aggiuntive per singoli siti web in Safari. Ognuna è disattivata finché non la attivi, e la sua pagina indica quale server interroga. Funzionano solo se Aspis: Extra è attivo in Safari."
+            "value" : "Funzioni extra per singoli siti in Safari. Richiedono Aspis: Extra, e ogni pagina dice a quale server si rivolge."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safariで特定のWebサイトに使える追加機能です。どれもオンにするまではオフで、問い合わせ先のサーバーはそれぞれのページに書かれています。SafariでAspis: Extraがオンのときだけ動きます。"
+            "value" : "Safariの特定のWebサイト向けの追加機能です。Aspis: Extraが必要です。問い合わせ先のサーバは各ページに書かれています。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recursos extras para sites específicos no Safari. Cada um fica desativado até você ativá-lo, e a página dele informa qual servidor é consultado. Eles só funcionam enquanto o Aspis: Extra está ativado no Safari."
+            "value" : "Extras para sites específicos no Safari. Eles precisam do Aspis: Extra, e cada página diz a qual servidor pergunta."
           }
         }
       }
@@ -6009,43 +6761,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt in Safari neben dem Knopf „Mag ich nicht“ eines YouTube-Videos, wie viele ihn gedrückt haben. YouTube verbirgt die Zahl, deshalb ist sie eine Schätzung von Return YouTube Dislike. Dafür ist „Aspis: Extra“ nötig."
+            "value" : "Zeigt, wie vielen ein YouTube-Video nicht gefällt. YouTube verbirgt die Zahl, daher ist sie eine Schätzung von Return YouTube Dislike."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows next to a YouTube video's dislike button in Safari how many people pressed it. YouTube hides the number, so this is an estimate by Return YouTube Dislike. This needs Aspis: Extra."
+            "value" : "Shows how many people disliked a YouTube video. YouTube hides the number, so it is an estimate by Return YouTube Dislike."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra en Safari, junto al botón «No me gusta» de un vídeo de YouTube, cuántas personas lo han pulsado. YouTube oculta el número, así que es una estimación de Return YouTube Dislike. Necesita Aspis: Extra."
+            "value" : "Muestra a cuántas personas no les gusta un vídeo de YouTube. YouTube oculta el número, así que es una estimación de Return YouTube Dislike."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche dans Safari, à côté du bouton « Je n’aime pas » d’une vidéo YouTube, combien de personnes ont appuyé dessus. YouTube cache ce nombre : il s’agit donc d’une estimation de Return YouTube Dislike. Aspis: Extra est nécessaire."
+            "value" : "Affiche combien de personnes n’aiment pas une vidéo YouTube. YouTube cache ce nombre : c’est donc une estimation de Return YouTube Dislike."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra in Safari, accanto al pulsante Non mi piace di un video di YouTube, quante persone l'hanno premuto. YouTube nasconde il numero, quindi è una stima di Return YouTube Dislike. Serve Aspis: Extra."
+            "value" : "Mostra a quante persone non piace un video di YouTube. YouTube nasconde il numero, quindi è una stima di Return YouTube Dislike."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SafariでYouTube動画の低評価ボタンの横に、押した人の数を表示します。YouTubeはこの数を公開していないため、Return YouTube Dislikeによる推定値です。「Aspis: Extra」が必要です。"
+            "value" : "YouTube動画の低評価の数を表示します。YouTubeが数を隠しているため、Return YouTube Dislikeによる推定です。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra no Safari, ao lado do botão “Não gostei” de um vídeo do YouTube, quantas pessoas o tocaram. O YouTube esconde esse número, então é uma estimativa do Return YouTube Dislike. Precisa do Aspis: Extra."
+            "value" : "Mostra quantas pessoas não gostaram de um vídeo do YouTube. O YouTube esconde o número, então é uma estimativa do Return YouTube Dislike."
           }
         }
       }
@@ -6056,43 +6808,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für jedes Video, das du öffnest, fragt Aspis den Server von Return YouTube Dislike (returnyoutubedislikeapi.com). Er sieht deine IP-Adresse und welches Video es ist."
+            "value" : "Aspis fragt Return YouTube Dislike (returnyoutubedislikeapi.com) nach jedem Video, das du öffnest. Der Server sieht deine IP-Adresse und welches Video es ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For each video you open, Aspis asks the server of Return YouTube Dislike (returnyoutubedislikeapi.com). It sees your IP address and which video it is."
+            "value" : "Aspis asks Return YouTube Dislike (returnyoutubedislikeapi.com) about each video you open. It sees your IP address and which video it is."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Por cada vídeo que abres, Aspis pregunta al servidor de Return YouTube Dislike (returnyoutubedislikeapi.com). Este ve tu dirección IP y de qué vídeo se trata."
+            "value" : "Aspis pregunta a Return YouTube Dislike (returnyoutubedislikeapi.com) por cada vídeo que abres. Ve tu dirección IP y qué vídeo es."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour chaque vidéo que vous ouvrez, Aspis interroge le serveur de Return YouTube Dislike (returnyoutubedislikeapi.com). Il voit votre adresse IP et de quelle vidéo il s’agit."
+            "value" : "Aspis interroge Return YouTube Dislike (returnyoutubedislikeapi.com) sur chaque vidéo que vous ouvrez. Le serveur voit votre adresse IP et de quelle vidéo il s’agit."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per ogni video che apri, Aspis chiede al server di Return YouTube Dislike (returnyoutubedislikeapi.com). Il server vede il tuo indirizzo IP e di quale video si tratta."
+            "value" : "Aspis chiede a Return YouTube Dislike (returnyoutubedislikeapi.com) di ogni video che apri. Il server vede il tuo indirizzo IP e di quale video si tratta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開いた動画ごとに、AspisがReturn YouTube Dislikeのサーバ（returnyoutubedislikeapi.com）に問い合わせます。サーバにはIPアドレスと、どの動画かが見えます。"
+            "value" : "Aspisは、開く動画ごとにReturn YouTube Dislike（returnyoutubedislikeapi.com）に問い合わせます。サーバにはIPアドレスと、どの動画かが見えます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para cada vídeo que você abre, o Aspis consulta o servidor do Return YouTube Dislike (returnyoutubedislikeapi.com). Ele vê seu endereço IP e qual é o vídeo."
+            "value" : "O Aspis pergunta ao Return YouTube Dislike (returnyoutubedislikeapi.com) sobre cada vídeo que você abre. Ele vê seu endereço IP e qual é o vídeo."
           }
         }
       }
@@ -6244,43 +6996,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Systemerweiterung prüft jeden Servernamen, den dieser Mac abfragt. Abfragen für den DNS-Server eines VPN, zum Beispiel von Tailscale, gehen weiter dorthin."
+            "value" : "Eine Systemerweiterung prüft jeden Servernamen, den dieser Mac abfragt. Abfragen für den DNS-Server eines VPNs gehen weiter dorthin."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A system extension checks every server name this Mac looks up. Lookups meant for a VPN's DNS server, such as Tailscale's, still go there."
+            "value" : "A system extension checks every server name this Mac looks up. Lookups for a VPN's own DNS server still go there."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una extensión del sistema comprueba cada nombre de servidor que consulta este Mac. Las consultas destinadas al servidor DNS de una VPN, como el de Tailscale, siguen yendo allí."
+            "value" : "Una extensión del sistema comprueba cada nombre de servidor que consulta este Mac. Las consultas al servidor DNS de una VPN siguen yendo allí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une extension système vérifie chaque nom de serveur demandé par ce Mac. Les requêtes destinées au serveur DNS d’un VPN, comme celui de Tailscale, continuent d’y aller."
+            "value" : "Une extension système vérifie chaque nom de serveur que ce Mac recherche. Les requêtes destinées au serveur DNS d’un VPN y vont toujours."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un'estensione di sistema controlla ogni nome di server cercato da questo Mac. Le ricerche destinate al server DNS di una VPN, come quello di Tailscale, continuano ad andare lì."
+            "value" : "Un'estensione di sistema controlla ogni nome di server cercato da questo Mac. Le ricerche per il server DNS di una VPN continuano ad andare lì."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "システム機能拡張が、このMacが調べるサーバ名をすべて確認します。TailscaleなどのVPNのDNSサーバ宛ての問い合わせは、引き続きそちらに送られます。"
+            "value" : "システム機能拡張が、このMacが調べるすべてのサーバ名を確認します。VPNのDNSサーバ宛ての問い合わせは、そのままそこへ送られます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma extensão do sistema verifica cada nome de servidor que este Mac consulta. As consultas destinadas ao servidor DNS de uma VPN, como o do Tailscale, continuam indo para lá."
+            "value" : "Uma extensão do sistema verifica cada nome de servidor que este Mac consulta. As consultas ao servidor DNS de uma VPN continuam indo para lá."
           }
         }
       }
@@ -6714,43 +7466,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was Apps hören, wenn sie einen blockierten Namen abfragen. Eine leere Adresse funktioniert am besten. Bei „Abgelehnt“ fragen manche Apps einen anderen Server."
+            "value" : "Was Apps zu einem blockierten Namen hören. Eine leere Adresse funktioniert am besten. Nach „Abgelehnt“ fragen manche einen anderen Server."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What apps hear when they look up a blocked name. An empty address works best. With Refused, some apps ask another server."
+            "value" : "What apps hear about a blocked name. An empty address works best. After Refused, some ask another server."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo que reciben las apps cuando consultan un nombre bloqueado. Una dirección vacía es lo que mejor funciona. Con «Rechazado», algunas apps preguntan a otro servidor."
+            "value" : "Lo que reciben las apps sobre un nombre bloqueado. Una dirección vacía es lo mejor. Con «Rechazado», algunas preguntan a otro servidor."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que les apps reçoivent quand elles demandent un nom bloqué. Une adresse vide fonctionne le mieux. Avec « Refusé », certaines apps interrogent un autre serveur."
+            "value" : "Ce que les apps reçoivent pour un nom bloqué. Une adresse vide fonctionne le mieux. Après « Refusé », certaines interrogent un autre serveur."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Che cosa ricevono le app quando cercano un nome bloccato. Un indirizzo vuoto funziona meglio. Con Rifiutata, alcune app chiedono a un altro server."
+            "value" : "Che cosa ricevono le app per un nome bloccato. Un indirizzo vuoto funziona meglio. Dopo Rifiutata, alcune chiedono a un altro server."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アプリがブロックされた名前を調べたときに返す応答です。空のアドレスが最もうまく動きます。「拒否」にすると、別のサーバに問い合わせるアプリもあります。"
+            "value" : "ブロックされた名前についてアプリに返す応答です。空のアドレスが最もうまく動きます。「拒否」では、別のサーバに問い合わせるアプリもあります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que os apps recebem quando consultam um nome bloqueado. Um endereço vazio funciona melhor. Com “Recusado”, alguns apps perguntam a outro servidor."
+            "value" : "O que os apps recebem sobre um nome bloqueado. Um endereço vazio funciona melhor. Com “Recusado”, alguns perguntam a outro servidor."
           }
         }
       }
@@ -6996,43 +7748,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der zweite Dienst ist Cloudflare oder Quad9. Das DNS des Netzwerks hilft dort, wo verschlüsseltes DNS blockiert ist, zum Beispiel im Hotel-WLAN vor der Anmeldung. Werbung bleibt blockiert, aber das Netzwerk sieht die abgefragten Namen."
+            "value" : "Der zweite Dienst ist Cloudflare oder Quad9. Das DNS des Netzwerks ist unverschlüsselt, hilft aber, wo verschlüsseltes DNS blockiert ist, etwa in Hotels."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The second service is Cloudflare or Quad9. The network's own DNS helps where encrypted DNS is blocked, such as hotel Wi-Fi before you log in. Ads stay blocked, but that network can see the names you look up."
+            "value" : "The second service is Cloudflare or Quad9. The network's own DNS is unencrypted, but helps where encrypted DNS is blocked, as in hotels."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El segundo servicio es Cloudflare o Quad9. El DNS de la red ayuda donde el DNS cifrado está bloqueado, como en el Wi-Fi de un hotel antes de iniciar sesión. Los anuncios se siguen bloqueando, pero esa red puede ver los nombres que consultas."
+            "value" : "El segundo servicio es Cloudflare o Quad9. El DNS de la red no va cifrado, pero ayuda donde se bloquea el DNS cifrado, como en hoteles."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le second service est Cloudflare ou Quad9. Le DNS du réseau est utile là où le DNS chiffré est bloqué, comme sur le Wi-Fi d’un hôtel avant la connexion. Les publicités restent bloquées, mais ce réseau peut voir les noms demandés."
+            "value" : "Le second service est Cloudflare ou Quad9. Le DNS du réseau n’est pas chiffré, mais aide là où le DNS chiffré est bloqué, comme à l’hôtel."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il secondo servizio è Cloudflare o Quad9. Il DNS della rete aiuta dove il DNS cifrato è bloccato, come nel Wi-Fi di un hotel prima dell'accesso. Le pubblicità restano bloccate, ma quella rete può vedere i nomi che cerchi."
+            "value" : "Il secondo servizio è Cloudflare o Quad9. Il DNS della rete non è cifrato, ma aiuta dove il DNS cifrato è bloccato, come negli hotel."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2つ目のサービスはCloudflareまたはQuad9です。ネットワークのDNSは、ログイン前のホテルのWi-Fiなど、暗号化DNSがブロックされる場所で役立ちます。広告は引き続きブロックされますが、そのネットワークには調べた名前が見えます。"
+            "value" : "2つ目のサービスはCloudflareまたはQuad9です。ネットワーク自身のDNSは暗号化されませんが、ホテルなど暗号化DNSが使えない場所で役立ちます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O segundo serviço é a Cloudflare ou o Quad9. O DNS da rede ajuda onde o DNS criptografado é bloqueado, como no Wi-Fi de um hotel antes do login. Os anúncios continuam bloqueados, mas essa rede pode ver os nomes que você consulta."
+            "value" : "O segundo serviço é a Cloudflare ou o Quad9. O DNS da rede não é criptografado, mas ajuda onde o DNS criptografado é bloqueado, como em hotéis."
           }
         }
       }
@@ -7466,43 +8218,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur die letzten Abfragen und nur im Arbeitsspeicher. Sie werden nie auf die Festplatte geschrieben und verschwinden, wenn der DNS-Schutz stoppt."
+            "value" : "Nur die letzten und nur im Arbeitsspeicher. Sie verschwinden, wenn der DNS-Schutz stoppt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only the latest lookups, and only in memory. They are never written to disk and are gone when the DNS Shield stops."
+            "value" : "Only the latest, and only in memory. They are gone when the DNS Shield stops."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo las últimas consultas y solo en la memoria. Nunca se escriben en el disco y desaparecen cuando se detiene el Escudo DNS."
+            "value" : "Solo las últimas y solo en la memoria. Desaparecen cuando se detiene el Escudo DNS."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seulement les dernières requêtes, et seulement en mémoire. Elles ne sont jamais écrites sur le disque et disparaissent quand le Bouclier DNS s’arrête."
+            "value" : "Seulement les dernières, et seulement en mémoire. Elles disparaissent quand le Bouclier DNS s’arrête."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo le ultime ricerche e solo in memoria. Non vengono mai scritte su disco e spariscono quando lo Scudo DNS si ferma."
+            "value" : "Solo le ultime e solo in memoria. Spariscono quando lo Scudo DNS si ferma."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近の問い合わせだけをメモリに残します。ディスクには書き込まれず、DNSシールドが停止すると消えます。"
+            "value" : "最近のものだけをメモリに残します。DNSシールドが停止すると消えます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Só as consultas mais recentes, e só na memória. Elas nunca são gravadas no disco e somem quando o Escudo DNS para."
+            "value" : "Só as mais recentes, e só na memória. Elas somem quando o Escudo DNS para."
           }
         }
       }
@@ -7842,43 +8594,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für eine Domain zu Hause oder in der Firma, die nur der DNS-Server deines Netzwerks kennt. Ihre Namen gehen dann unverschlüsselt dorthin, und Werbung bleibt blockiert. Für Namen in deinem lokalen Netzwerk ist das in den meisten WLANs nicht nötig."
+            "value" : "Für Namen, die nur der DNS-Server deines Netzwerks kennt. Sie gehen unverschlüsselt dorthin, und Werbung bleibt blockiert."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For a home or company domain that only your network's own DNS server can look up. Its names then go there, unencrypted, and ads are still blocked. Names on your local network do not need this on most Wi-Fi networks."
+            "value" : "For names that only your network's own DNS server knows. They go there unencrypted, and ads stay blocked."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para un dominio de casa o de la empresa que solo conoce el servidor DNS de tu red. Sus nombres van entonces allí, sin cifrar, y los anuncios se siguen bloqueando. En la mayoría de las redes Wi-Fi, los nombres de la red local no lo necesitan."
+            "value" : "Para nombres que solo conoce el servidor DNS de tu red. Van allí sin cifrar, y los anuncios siguen bloqueados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour un domaine de la maison ou de l’entreprise que seul le serveur DNS de votre réseau connaît. Ses noms vont alors vers lui, sans chiffrement, et les publicités restent bloquées. Sur la plupart des réseaux Wi-Fi, les noms du réseau local n’en ont pas besoin."
+            "value" : "Pour les noms que seul le serveur DNS de votre réseau connaît. Ils y vont sans chiffrement, et les pubs restent bloquées."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per un dominio di casa o aziendale che solo il server DNS della tua rete può risolvere. I suoi nomi vanno lì, non cifrati, e le pubblicità restano bloccate. Sulla maggior parte delle reti Wi-Fi, i nomi della rete locale non ne hanno bisogno."
+            "value" : "Per i nomi che conosce solo il server DNS della tua rete. Vanno lì non cifrati, e le pubblicità restano bloccate."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ネットワークのDNSサーバでしか調べられない、自宅や会社のドメイン用です。その名前は暗号化されずにそのサーバへ送られますが、広告は引き続きブロックされます。ほとんどのWi-Fiネットワークでは、ローカルネットワークの名前に設定は必要ありません。"
+            "value" : "ネットワーク自身のDNSサーバだけが知っている名前に使います。暗号化されずにそこへ送られますが、広告はブロックされたままです。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para um domínio de casa ou da empresa que só o servidor DNS da sua rede conhece. Os nomes dele vão então para lá, sem criptografia, e os anúncios continuam bloqueados. Na maioria das redes Wi-Fi, os nomes da rede local não precisam disso."
+            "value" : "Para nomes que só o servidor DNS da sua rede conhece. Eles vão para lá sem criptografia, e os anúncios continuam bloqueados."
           }
         }
       }
@@ -8641,43 +9393,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fragt jeden Namen, der nicht blockiert ist, verschlüsselt ab. Cloudflare ist für seine Geschwindigkeit bekannt."
+            "value" : "Verschlüsselt. Bekannt für seine Geschwindigkeit."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Looks up every name that is not blocked, encrypted. Cloudflare is known for its speed."
+            "value" : "Encrypted. Known for its speed."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consulta, con cifrado, todos los nombres que no se bloquean. Cloudflare es conocido por su rapidez."
+            "value" : "Cifrado. Conocido por su rapidez."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Traite, avec chiffrement, chaque nom qui n’est pas bloqué. Cloudflare est connu pour sa rapidité."
+            "value" : "Chiffré. Connu pour sa rapidité."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerca, in modo cifrato, tutti i nomi non bloccati. Cloudflare è noto per la sua velocità."
+            "value" : "Cifrato. Noto per la sua velocità."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ブロックされない名前をすべて暗号化して調べます。Cloudflareは速さで知られています。"
+            "value" : "暗号化されます。速さで知られています。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consulta, com criptografia, todos os nomes que não são bloqueados. A Cloudflare é conhecida pela velocidade."
+            "value" : "Criptografado. Conhecido pela velocidade."
           }
         }
       }
@@ -8688,43 +9440,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fragt jeden Namen ab, der nicht blockiert ist. Der Dienst muss DNS über HTTPS unterstützen."
+            "value" : "Der Dienst muss DNS über HTTPS unterstützen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Looks up every name that is not blocked. It has to support DNS over HTTPS."
+            "value" : "It has to support DNS over HTTPS."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consulta todos los nombres que no se bloquean. Tiene que ser compatible con DNS sobre HTTPS."
+            "value" : "Tiene que ser compatible con DNS sobre HTTPS."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Traite chaque nom qui n’est pas bloqué. Le service doit prendre en charge le DNS sur HTTPS."
+            "value" : "Le service doit prendre en charge le DNS sur HTTPS."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerca tutti i nomi non bloccati. Deve supportare DNS over HTTPS."
+            "value" : "Deve supportare DNS over HTTPS."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ブロックされない名前をすべて調べます。DNS over HTTPSに対応している必要があります。"
+            "value" : "DNS over HTTPSに対応している必要があります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consulta todos os nomes que não são bloqueados. Precisa ser compatível com DNS sobre HTTPS."
+            "value" : "Precisa ser compatível com DNS sobre HTTPS."
           }
         }
       }
@@ -9064,43 +9816,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fragt jeden Namen, der nicht blockiert ist, verschlüsselt ab. Quad9 sitzt in der Schweiz und weist auch bekannte gefährliche Websites ab."
+            "value" : "Verschlüsselt. Sitz in der Schweiz, lehnt auch bekannte gefährliche Websites ab."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Looks up every name that is not blocked, encrypted. Quad9 is based in Switzerland and also refuses known dangerous websites."
+            "value" : "Encrypted. Based in Switzerland, and also refuses known dangerous websites."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consulta, con cifrado, todos los nombres que no se bloquean. Quad9 tiene su sede en Suiza y también rechaza sitios web peligrosos conocidos."
+            "value" : "Cifrado. Tiene su sede en Suiza y también rechaza sitios web peligrosos conocidos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Traite, avec chiffrement, chaque nom qui n’est pas bloqué. Quad9 est basé en Suisse et refuse aussi les sites web dangereux connus."
+            "value" : "Chiffré. Basé en Suisse, il refuse aussi les sites web dangereux connus."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerca, in modo cifrato, tutti i nomi non bloccati. Quad9 ha sede in Svizzera e rifiuta anche i siti pericolosi noti."
+            "value" : "Cifrato. Ha sede in Svizzera e rifiuta anche i siti pericolosi noti."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ブロックされない名前をすべて暗号化して調べます。Quad9はスイスに拠点があり、危険と知られているWebサイトも拒否します。"
+            "value" : "暗号化されます。スイスに拠点があり、危険と知られているWebサイトも拒否します。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consulta, com criptografia, todos os nomes que não são bloqueados. O Quad9 fica na Suíça e também recusa sites perigosos conhecidos."
+            "value" : "Criptografado. Fica na Suíça e também recusa sites perigosos conhecidos."
           }
         }
       }
@@ -9299,43 +10051,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tailscale ist an. Wenn du das hier einschaltest, geht Tailscale wahrscheinlich aus, denn iOS lässt meist nur ein solches VPN gleichzeitig laufen."
+            "value" : "Tailscale ist an. Wenn du das hier einschaltest, geht es wahrscheinlich aus, denn iOS erlaubt meist nur ein solches VPN."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tailscale is on. Turning this on will probably turn Tailscale off, because iOS usually runs only one such VPN at a time."
+            "value" : "Tailscale is on. Turning this on will probably turn it off, because iOS usually runs only one such VPN."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tailscale está activado. Si activas esto, Tailscale probablemente se desactivará, porque iOS suele permitir solo una VPN de este tipo a la vez."
+            "value" : "Tailscale está activado. Si activas esto, probablemente se desactivará, porque iOS suele permitir solo una VPN así."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tailscale est activé. Activer ceci désactivera probablement Tailscale, car iOS n’autorise en général qu’un seul VPN de ce type à la fois."
+            "value" : "Tailscale est activé. Activer ceci le désactivera probablement, car iOS n’autorise en général qu’un seul VPN de ce type."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tailscale è attiva. Attivando questa opzione probabilmente Tailscale si disattiverà, perché iOS di solito consente una sola VPN di questo tipo alla volta."
+            "value" : "Tailscale è attiva. Attivando questa opzione probabilmente si disattiverà, perché iOS di solito consente una sola VPN di questo tipo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tailscaleがオンです。iOSでは通常、この種類のVPNは同時に1つしか使えないため、これをオンにするとTailscaleはオフになる可能性があります。"
+            "value" : "Tailscaleがオンです。iOSでは通常この種類のVPNは1つしか使えないため、これをオンにするとオフになる可能性があります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Tailscale está ativado. Ativar isto provavelmente desativará o Tailscale, porque o iOS costuma permitir só uma VPN desse tipo por vez."
+            "value" : "O Tailscale está ativado. Ativar isto provavelmente o desativará, porque o iOS costuma permitir só uma VPN desse tipo."
           }
         }
       }
@@ -9816,43 +10568,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scriptlets sind kleine Skripte gegen Werbung, die andere Regeln nicht erreichen, zum Beispiel in Videos. Alle werden mit Aspis geliefert. Filterlisten können nur unter ihnen auswählen und nie Code hinzufügen."
+            "value" : "Scriptlets sind kleine Skripte gegen Werbung, die andere Regeln nicht erreichen, etwa in Videos. Alle gehören zu Aspis; Filterlisten können keine hinzufügen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scriptlets are small scripts that stop ads other rules cannot reach, such as those in videos. All of them come with Aspis. Filter lists can only choose among them, never add code."
+            "value" : "Scriptlets are small scripts that stop ads other rules cannot reach, as in videos. All come with Aspis; filter lists cannot add any."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los scriptlets son pequeños scripts que detienen anuncios a los que otras reglas no llegan, como los de los vídeos. Todos vienen con Aspis. Las listas de filtros solo pueden elegir entre ellos, nunca añadir código."
+            "value" : "Los scriptlets son pequeños scripts contra anuncios que otras reglas no alcanzan, como en los vídeos. Todos vienen con Aspis; las listas no pueden añadir ninguno."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les scriptlets sont de petits scripts qui arrêtent les publicités hors de portée des autres règles, comme celles des vidéos. Ils sont tous fournis avec Aspis. Les listes de filtres peuvent seulement choisir parmi eux, jamais ajouter de code."
+            "value" : "Les scriptlets sont de petits scripts contre les pubs que les autres règles n’atteignent pas, comme dans les vidéos. Tous sont fournis avec Aspis ; les listes ne peuvent pas en ajouter."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gli scriptlet sono piccoli script che fermano la pubblicità che le altre regole non raggiungono, come quella nei video. Sono tutti inclusi in Aspis. Le liste di filtri possono solo scegliere tra questi, mai aggiungere codice."
+            "value" : "Gli scriptlet sono piccoli script contro gli annunci che le altre regole non raggiungono, come nei video. Fanno tutti parte di Aspis; le liste non possono aggiungerne."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スクリプトレットは、動画の広告など、ほかのルールでは届かない広告を止める小さなスクリプトです。すべてAspisに付属しています。フィルタリストはその中から選ぶだけで、コードを追加することはできません。"
+            "value" : "スクリプトレットは、動画内など、ほかのルールが届かない広告を止める小さなスクリプトです。すべてAspisに付属し、フィルタリストが追加することはできません。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scriptlets são pequenos scripts que impedem anúncios que outras regras não alcançam, como os dos vídeos. Todos vêm com o Aspis. As listas de filtros só podem escolher entre eles, nunca adicionar código."
+            "value" : "Scriptlets são pequenos scripts contra anúncios que outras regras não alcançam, como em vídeos. Todos vêm com o Aspis; as listas não podem adicionar nenhum."
           }
         }
       }
@@ -11461,43 +12213,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Regelhilfe arbeitet nur auf diesem Gerät und sendet nichts an einen Server. Aspis prüft jede Regel, bevor du sie hinzufügen kannst."
+            "value" : "Arbeitet nur auf diesem Gerät. Aspis prüft jede Regel, bevor du sie hinzufügen kannst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The helper works on this device only and sends nothing to a server. Aspis checks every rule before you can add it."
+            "value" : "Works on this device only. Aspis checks every rule before you can add it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El asistente funciona solo en este dispositivo y no envía nada a ningún servidor. Aspis comprueba cada regla antes de que puedas añadirla."
+            "value" : "Funciona solo en este dispositivo. Aspis comprueba cada regla antes de que puedas añadirla."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’assistant fonctionne uniquement sur cet appareil et n’envoie rien à un serveur. Aspis vérifie chaque règle avant que vous puissiez l’ajouter."
+            "value" : "Fonctionne uniquement sur cet appareil. Aspis vérifie chaque règle avant que vous puissiez l’ajouter."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'assistente funziona solo su questo dispositivo e non invia nulla a un server. Aspis controlla ogni regola prima che tu possa aggiungerla."
+            "value" : "Funziona solo su questo dispositivo. Aspis controlla ogni regola prima che tu possa aggiungerla."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アシスタントはこのデバイス上だけで動き、サーバには何も送りません。追加する前に、Aspisがすべてのルールを確認します。"
+            "value" : "このデバイス上だけで動きます。追加する前に、Aspisがすべてのルールを確認します。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O assistente funciona só neste dispositivo e não envia nada a um servidor. O Aspis verifica cada regra antes de você poder adicioná-la."
+            "value" : "Funciona só neste dispositivo. O Aspis verifica cada regra antes de você poder adicioná-la."
           }
         }
       }
@@ -12432,43 +13184,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stoppt bekannte Werbe- und Tracking-Server in anderen Apps, direkt auf diesem Gerät. iOS zeigt das als VPN an, und es kann immer nur eines an sein."
+            "value" : "Stoppt bekannte Werbe- und Tracking-Server in anderen Apps. iOS zeigt es als VPN an, und nur eines kann gleichzeitig an sein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stops known ad and tracking servers in other apps, right on this device. iOS shows it as a VPN, and only one can be on at a time."
+            "value" : "Stops known ad and tracking servers in other apps. iOS shows it as a VPN, and only one can be on at a time."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detiene los servidores de anuncios y de rastreo conocidos en otras apps, en este mismo dispositivo. iOS lo muestra como una VPN, y solo puede haber una activada a la vez."
+            "value" : "Detiene servidores conocidos de anuncios y rastreo en otras apps. iOS lo muestra como una VPN, y solo puede haber una activada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrête les serveurs publicitaires et de pistage connus dans les autres apps, directement sur cet appareil. iOS l’affiche comme un VPN, et un seul peut être activé à la fois."
+            "value" : "Arrête les serveurs de pub et de suivi connus dans les autres apps. iOS l’affiche comme un VPN, et un seul peut être activé à la fois."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ferma i server noti di pubblicità e tracciamento nelle altre app, direttamente su questo dispositivo. iOS lo mostra come VPN, e può essercene solo una attiva alla volta."
+            "value" : "Ferma i server noti di pubblicità e tracciamento nelle altre app. iOS lo mostra come VPN, e può esserne attiva solo una alla volta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ほかのアプリで、広告やトラッキングで知られているサーバをこのデバイス上で止めます。iOSではVPNとして表示され、同時にオンにできるVPNは1つだけです。"
+            "value" : "ほかのアプリの既知の広告サーバとトラッキングサーバを止めます。iOSではVPNとして表示され、同時に使えるのは1つだけです。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impede servidores de anúncios e de rastreamento conhecidos em outros apps, direto neste dispositivo. O iOS mostra isso como uma VPN, e só uma pode estar ativada por vez."
+            "value" : "Para servidores conhecidos de anúncios e rastreamento em outros apps. O iOS o mostra como uma VPN, e só uma pode estar ativa por vez."
           }
         }
       }
@@ -15064,43 +15816,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du „‚Mag ich nicht‘ anzeigen“ einschaltest, fragt Aspis bei jedem YouTube-Video, das du in Safari öffnest, den Server von Return YouTube Dislike. Er sieht deine IP-Adresse und welches Video es ist."
+            "value" : "„Mag ich nicht“ anzeigen fragt den Server von Return YouTube Dislike nach jedem YouTube-Video, das du öffnest. Er sieht deine IP-Adresse und welches Video es ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If you turn on Show Dislikes, Aspis asks the server of Return YouTube Dislike about each YouTube video you open in Safari. It sees your IP address and which video it is."
+            "value" : "Show Dislikes asks the server of Return YouTube Dislike about each YouTube video you open. It sees your IP address and which video it is."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si activas «Mostrar los “No me gusta”», Aspis pregunta al servidor de Return YouTube Dislike por cada vídeo de YouTube que abres en Safari. Este ve tu dirección IP y de qué vídeo se trata."
+            "value" : "Mostrar los «No me gusta» pregunta al servidor de Return YouTube Dislike por cada vídeo de YouTube que abres. Ve tu dirección IP y qué vídeo es."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si vous activez l’affichage des « Je n’aime pas », Aspis interroge le serveur de Return YouTube Dislike pour chaque vidéo YouTube que vous ouvrez dans Safari. Il voit votre adresse IP et de quelle vidéo il s’agit."
+            "value" : "Afficher les « Je n’aime pas » interroge le serveur de Return YouTube Dislike sur chaque vidéo YouTube que vous ouvrez. Il voit votre adresse IP et de quelle vidéo il s’agit."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se attivi Mostra i Non mi piace, Aspis chiede al server di Return YouTube Dislike per ogni video di YouTube che apri in Safari. Il server vede il tuo indirizzo IP e di quale video si tratta."
+            "value" : "Mostra i Non mi piace chiede al server di Return YouTube Dislike di ogni video di YouTube che apri. Il server vede il tuo indirizzo IP e di quale video si tratta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「低評価数を表示」をオンにすると、Safariで開くYouTube動画ごとに、AspisがReturn YouTube Dislikeのサーバに問い合わせます。サーバにはIPアドレスと、どの動画かが見えます。"
+            "value" : "「低評価数を表示」は、開くYouTube動画ごとにReturn YouTube Dislikeのサーバに問い合わせます。サーバにはIPアドレスと、どの動画かが見えます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se você ativar “Mostrar os ‘Não gostei’”, o Aspis consulta o servidor do Return YouTube Dislike para cada vídeo do YouTube que você abre no Safari. Ele vê seu endereço IP e qual é o vídeo."
+            "value" : "Mostrar os “Não gostei” pergunta ao servidor do Return YouTube Dislike sobre cada vídeo do YouTube que você abre. Ele vê seu endereço IP e qual é o vídeo."
           }
         }
       }
@@ -15111,43 +15863,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solange „Werbung in anderen Apps blockieren“ an ist, gehen nicht blockierte Adressabfragen verschlüsselt an einen DNS-Dienst: Quad9, wenn du keinen anderen wählst. Antwortet er nicht, gehen sie an einen zweiten, Cloudflare oder Quad9. Das kannst du im erweiterten Modus unter „DNS-Dienst“ ausschalten."
+            "value" : "„Werbung in anderen Apps blockieren“ schickt Adressabfragen, die es nicht blockiert, verschlüsselt an einen DNS-Dienst: Quad9, wenn du keinen anderen wählst. Antwortet er nicht, springt Cloudflare oder Quad9 ein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "While Block Ads in Other Apps is on, address lookups that are not blocked go encrypted to a DNS service: Quad9, unless you choose another. If it does not answer, they go to a second one, Cloudflare or Quad9. You can turn this off in advanced mode, under DNS Service."
+            "value" : "Block Ads in Other Apps sends address lookups it does not block, encrypted, to a DNS service: Quad9, unless you choose another. If it does not answer, Cloudflare or Quad9 fills in."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mientras «Bloquear anuncios en otras apps» está activado, las consultas de direcciones que no se bloquean van cifradas a un servicio DNS: Quad9, si no eliges otro. Si no responde, van a un segundo servicio, Cloudflare o Quad9. Puedes desactivarlo en el modo avanzado, en «Servicio DNS»."
+            "value" : "«Bloquear anuncios en otras apps» envía las consultas de direcciones que no bloquea, cifradas, a un servicio DNS: Quad9, si no eliges otro. Si no responde, lo sustituye Cloudflare o Quad9."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quand « Bloquer les pubs dans les autres apps » est activé, les recherches d’adresses qui ne sont pas bloquées vont, chiffrées, à un service DNS : Quad9, sauf si vous en choisissez un autre. S’il ne répond pas, elles vont à un second service, Cloudflare ou Quad9. Vous pouvez désactiver cela en mode avancé, dans « Service DNS »."
+            "value" : "« Bloquer les pubs dans les autres apps » envoie les recherches d’adresses non bloquées, chiffrées, à un service DNS : Quad9, sauf si vous en choisissez un autre. S’il ne répond pas, Cloudflare ou Quad9 prend le relais."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando “Blocca la pubblicità nelle altre app” è attivo, le ricerche di indirizzi non bloccate vanno, cifrate, a un servizio DNS: Quad9, se non ne scegli un altro. Se non risponde, vanno a un secondo servizio, Cloudflare o Quad9. Puoi disattivarlo in modalità avanzata, in Servizio DNS."
+            "value" : "“Blocca la pubblicità nelle altre app” invia le ricerche di indirizzi non bloccate, cifrate, a un servizio DNS: Quad9, se non ne scegli un altro. Se non risponde, lo sostituisce Cloudflare o Quad9."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「ほかのアプリの広告をブロック」がオンの間、ブロックされないアドレスの問い合わせは、暗号化してDNSサービスに送られます。別のものを選ばなければQuad9です。応答がなければ、2つ目のサービス（CloudflareまたはQuad9）に送られます。これは詳細モードの「DNSサービス」でオフにできます。"
+            "value" : "「ほかのアプリの広告をブロック」は、ブロックしないアドレスの問い合わせを暗号化してDNSサービスに送ります。別のものを選ばなければQuad9です。応答がなければ、CloudflareまたはQuad9が代わります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enquanto “Bloquear anúncios em outros apps” está ativado, as consultas de endereços que não são bloqueadas vão criptografadas para um serviço DNS: o Quad9, se você não escolher outro. Se ele não responder, elas vão para um segundo, a Cloudflare ou o Quad9. Você pode desativar isso no modo avançado, em “Serviço DNS”."
+            "value" : "“Bloquear anúncios em outros apps” envia as consultas de endereços que não bloqueia, criptografadas, para um serviço DNS: o Quad9, se você não escolher outro. Se ele não responder, a Cloudflare ou o Quad9 assume."
           }
         }
       }
@@ -15158,43 +15910,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es lädt Filterlisten von den Websites, die sie veröffentlichen. Wie jede Website sehen diese deine IP-Adresse, aber nicht, was du besuchst."
+            "value" : "Filterlisten kommen von den Websites, die sie veröffentlichen. Diese sehen deine IP-Adresse, aber nicht, was du besuchst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It downloads filter lists from the websites that publish them. Like every website, they see your IP address, but not what you visit."
+            "value" : "Filter lists come from the websites that publish them. Those see your IP address, but not what you visit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Descarga listas de filtros de los sitios web que las publican. Como cualquier sitio web, ven tu dirección IP, pero no lo que visitas."
+            "value" : "Las listas de filtros vienen de los sitios web que las publican. Estos ven tu dirección IP, pero no lo que visitas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il télécharge les listes de filtres depuis les sites web qui les publient. Comme tout site web, ils voient votre adresse IP, mais pas ce que vous consultez."
+            "value" : "Les listes de filtres viennent des sites qui les publient. Ceux-ci voient votre adresse IP, mais pas ce que vous visitez."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scarica le liste di filtri dai siti che le pubblicano. Come ogni sito, vedono il tuo indirizzo IP, ma non che cosa visiti."
+            "value" : "Le liste di filtri arrivano dai siti che le pubblicano. Questi vedono il tuo indirizzo IP, ma non ciò che visiti."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フィルタリストを、公開しているWebサイトからダウンロードします。ほかのWebサイトと同じくIPアドレスは相手に見えますが、閲覧内容は見えません。"
+            "value" : "フィルタリストは、公開元のWebサイトから取得します。公開元にはIPアドレスが見えますが、閲覧先は見えません。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ele baixa listas de filtros dos sites que as publicam. Como qualquer site, eles veem seu endereço IP, mas não o que você visita."
+            "value" : "As listas de filtros vêm dos sites que as publicam. Eles veem seu endereço IP, mas não o que você visita."
           }
         }
       }
@@ -15299,43 +16051,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du „Sponsoren überspringen“ einschaltest, fragt Aspis bei jedem YouTube-Video, das du in Safari abspielst, den Server von SponsorBlock. Er sieht deine IP-Adresse und einen kurzen Code, den sich viele Videos teilen, aber nicht Name oder Adresse des Videos."
+            "value" : "„Sponsoren überspringen“ fragt den Server von SponsorBlock nach jedem YouTube-Video, das du abspielst. Er sieht deine IP-Adresse und einen Code, den viele Videos teilen, nicht das Video selbst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If you turn on Skip Sponsors, Aspis asks SponsorBlock's server about each YouTube video you play in Safari. It sees your IP address and a short code that many videos share, but not the video's name or address."
+            "value" : "Skip Sponsors asks SponsorBlock's server about each YouTube video you play. It sees your IP address and a code that many videos share, not the video itself."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si activas «Omitir patrocinios», Aspis pregunta al servidor de SponsorBlock por cada vídeo de YouTube que reproduces en Safari. Este ve tu dirección IP y un código corto que comparten muchos vídeos, pero no el nombre ni la dirección del vídeo."
+            "value" : "«Omitir patrocinios» pregunta al servidor de SponsorBlock por cada vídeo de YouTube que reproduces. Ve tu dirección IP y un código que comparten muchos vídeos, no el vídeo en sí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si vous activez « Passer les parties sponsorisées », Aspis interroge le serveur de SponsorBlock pour chaque vidéo YouTube que vous lisez dans Safari. Il voit votre adresse IP et un code court que partagent de nombreuses vidéos, mais pas le nom ni l’adresse de la vidéo."
+            "value" : "« Passer les parties sponsorisées » interroge le serveur de SponsorBlock sur chaque vidéo YouTube que vous lisez. Il voit votre adresse IP et un code partagé par beaucoup de vidéos, pas la vidéo elle-même."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se attivi Salta gli sponsor, Aspis chiede al server di SponsorBlock per ogni video di YouTube che riproduci in Safari. Il server vede il tuo indirizzo IP e un breve codice comune a molti video, ma non il nome o l'indirizzo del video."
+            "value" : "Salta gli sponsor chiede al server di SponsorBlock di ogni video di YouTube che riproduci. Il server vede il tuo indirizzo IP e un codice condiviso da molti video, non il video stesso."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「スポンサー部分をスキップ」をオンにすると、Safariで再生するYouTube動画ごとに、AspisがSponsorBlockのサーバに問い合わせます。サーバに見えるのはIPアドレスと、多くの動画に共通する短いコードだけで、動画の名前やアドレスは見えません。"
+            "value" : "「スポンサー部分をスキップ」は、再生するYouTube動画ごとにSponsorBlockのサーバに問い合わせます。サーバに見えるのはIPアドレスと、多くの動画に共通するコードで、動画そのものではありません。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se você ativar “Pular patrocínios”, o Aspis consulta o servidor do SponsorBlock para cada vídeo do YouTube que você reproduz no Safari. Ele vê seu endereço IP e um código curto que muitos vídeos compartilham, mas não o nome nem o endereço do vídeo."
+            "value" : "“Pular patrocínios” pergunta ao servidor do SponsorBlock sobre cada vídeo do YouTube que você reproduz. Ele vê seu endereço IP e um código que muitos vídeos têm em comum, não o vídeo em si."
           }
         }
       }
@@ -15393,43 +16145,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du „Bessere Titel“ einschaltest, fragt Aspis den Server von DeArrow nach den YouTube-Videos, die in Safari auf oder nahe deinem Bildschirm sind, auch nach denen, die du nicht abspielst. Er sieht deine IP-Adresse und kurze Codes, die sich viele Videos teilen. Aus vielen Codes zusammen könnte er erraten, was du dir ansiehst."
+            "value" : "„Bessere Titel“ fragt den Server von DeArrow nach YouTube-Videos auf deinem Bildschirm und in der Nähe. Er sieht deine IP-Adresse und Codes, die viele Videos teilen. Aus vielen Codes könnte er erraten, was du ansiehst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If you turn on Better Titles, Aspis asks DeArrow's server about the YouTube videos on or near your screen in Safari, also those you do not play. It sees your IP address and short codes that many videos share. From many codes together it could guess what you look at."
+            "value" : "Better Titles asks DeArrow's server about YouTube videos on or near your screen. It sees your IP address and codes that many videos share. From many codes it could guess what you look at."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si activas «Mejores títulos», Aspis pregunta al servidor de DeArrow por los vídeos de YouTube que están en tu pantalla o cerca en Safari, también por los que no reproduces. Este ve tu dirección IP y códigos cortos que comparten muchos vídeos. A partir de muchos códigos juntos podría adivinar qué miras."
+            "value" : "«Mejores títulos» pregunta al servidor de DeArrow por los vídeos de YouTube que están en pantalla o cerca. Ve tu dirección IP y códigos que comparten muchos vídeos. Con muchos códigos podría adivinar qué miras."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si vous activez « Meilleurs titres », Aspis interroge le serveur de DeArrow sur les vidéos YouTube affichées à l’écran ou juste à côté dans Safari, même celles que vous ne lisez pas. Il voit votre adresse IP et des codes courts que partagent de nombreuses vidéos. À partir de nombreux codes, il pourrait deviner ce que vous regardez."
+            "value" : "« Meilleurs titres » interroge le serveur de DeArrow sur les vidéos YouTube à l’écran ou proches. Il voit votre adresse IP et des codes partagés par beaucoup de vidéos. Avec beaucoup de codes, il pourrait deviner ce que vous regardez."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se attivi Titoli migliori, Aspis chiede al server di DeArrow dei video di YouTube sullo schermo o vicini in Safari, anche di quelli che non riproduci. Il server vede il tuo indirizzo IP e brevi codici comuni a molti video. Da molti codici insieme potrebbe indovinare che cosa guardi."
+            "value" : "Titoli migliori chiede al server di DeArrow dei video di YouTube sullo schermo o vicini. Il server vede il tuo indirizzo IP e codici condivisi da molti video. Da molti codici potrebbe intuire che cosa guardi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「わかりやすいタイトル」をオンにすると、Safariで画面とその近くにあるYouTube動画について、再生しないものも含め、AspisがDeArrowのサーバに問い合わせます。サーバに見えるのはIPアドレスと、多くの動画に共通する短いコードです。多くのコードを合わせると、見ている内容を推測される可能性があります。"
+            "value" : "「わかりやすいタイトル」は、画面上とその近くのYouTube動画についてDeArrowのサーバに問い合わせます。サーバにはIPアドレスと、多くの動画に共通するコードが見えます。多くのコードから、見ているものを推測される可能性があります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se você ativar “Títulos melhores”, o Aspis consulta o servidor do DeArrow sobre os vídeos do YouTube na tela ou perto dela no Safari, mesmo os que você não reproduz. Ele vê seu endereço IP e códigos curtos que muitos vídeos compartilham. Com muitos códigos juntos, ele poderia adivinhar o que você vê."
+            "value" : "“Títulos melhores” pergunta ao servidor do DeArrow sobre os vídeos do YouTube na tela ou perto dela. Ele vê seu endereço IP e códigos que muitos vídeos têm em comum. Com muitos códigos, poderia adivinhar o que você vê."
           }
         }
       }
@@ -15534,43 +16286,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Aspis: Extra“ kann Websites lesen und ändern, weil es Werbung innerhalb der Seite entfernt. Es arbeitet auf diesem Gerät und sendet niemandem etwas, außer du schaltest ein Add-on ein."
+            "value" : "Aspis: Extra kann Websites lesen und ändern, um Werbung in der Seite zu entfernen. Es sendet niemandem etwas, außer du schaltest ein Add-on ein."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis: Extra can read and change websites, because it removes ads from inside the page. It works on this device and sends nothing to anyone, unless you turn on an add-on."
+            "value" : "Aspis: Extra can read and change websites, to remove ads inside the page. It sends nothing to anyone, unless you turn on an add-on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis: Extra puede leer y cambiar los sitios web, porque quita los anuncios desde dentro de la página. Funciona en este dispositivo y no envía nada a nadie, salvo que actives un complemento."
+            "value" : "Aspis: Extra puede leer y modificar sitios web para quitar anuncios dentro de la página. No envía nada a nadie, salvo que actives un complemento."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis: Extra peut lire et modifier les sites web, car il retire les publicités à l’intérieur de la page. Il fonctionne sur cet appareil et n’envoie rien à personne, sauf si vous activez un module."
+            "value" : "Aspis: Extra peut lire et modifier les sites web pour retirer les pubs dans la page. Il n’envoie rien à personne, sauf si vous activez un module."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis: Extra può leggere e modificare i siti web, perché rimuove la pubblicità dall'interno della pagina. Funziona su questo dispositivo e non invia nulla a nessuno, a meno che tu non attivi un componente aggiuntivo."
+            "value" : "Aspis: Extra può leggere e modificare i siti web per togliere gli annunci dalla pagina. Non invia nulla a nessuno, a meno che tu non attivi un componente aggiuntivo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「Aspis: Extra」はページの中から広告を取り除くため、Webサイトを読み取り、変更できます。このデバイス上で動き、アドオンをオンにしない限り、誰にも何も送りません。"
+            "value" : "Aspis: Extraは、ページ内の広告を取り除くためにWebサイトを読み取り、変更できます。アドオンをオンにしない限り、どこにも何も送りません。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Aspis: Extra pode ler e alterar sites, porque remove os anúncios de dentro da página. Ele funciona neste dispositivo e não envia nada a ninguém, a menos que você ative um complemento."
+            "value" : "O Aspis: Extra pode ler e alterar sites para remover anúncios dentro da página. Não envia nada a ninguém, a menos que você ative um complemento."
           }
         }
       }
@@ -17428,43 +18180,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn eine Website nicht funktioniert, schalte dies aus, um zu sehen, ob es daran liegt. Nichts wird gelöscht. Eine neue Regel schaltet es wieder ein."
+            "value" : "Schalte das aus, um zu sehen, ob eine davon eine Website stört. Nichts wird gelöscht."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If a website does not work, turn this off to see whether one of them is the cause. Nothing is deleted. Adding a rule turns it on again."
+            "value" : "Turn this off to see whether one of them breaks a website. Nothing is deleted."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si un sitio web no funciona, desactívalo para ver si la causa es una de ellas. No se elimina nada. Al añadir una regla se vuelve a activar."
+            "value" : "Desactívalo para ver si alguna estropea un sitio web. No se elimina nada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si un site web ne fonctionne pas, désactivez cette option pour voir si l’une d’elles en est la cause. Rien n’est supprimé. Ajouter une règle la réactive."
+            "value" : "Désactivez ceci pour voir si l’une d’elles perturbe un site. Rien n’est supprimé."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se un sito non funziona, disattiva questa opzione per capire se la causa è una di queste. Non viene eliminato nulla. Aggiungere una regola la riattiva."
+            "value" : "Disattiva per capire se una di queste rovina un sito. Non viene eliminato nulla."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Webサイトが正しく動かないときは、オフにして原因かどうかを確かめられます。何も削除されません。ルールを追加するとオンに戻ります。"
+            "value" : "オフにすると、どれかがWebサイトの不具合の原因か確かめられます。何も削除されません。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se um site não funcionar, desative para ver se a causa é uma delas. Nada é apagado. Adicionar uma regra ativa de novo."
+            "value" : "Desative para ver se alguma delas atrapalha um site. Nada é apagado."
           }
         }
       }
@@ -17569,43 +18321,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari konnte die neuen Regeln nicht laden und verwendet noch die alten. Aspis versucht es beim nächsten Öffnen erneut."
+            "value" : "Safari konnte die neuen Regeln nicht laden und nutzt noch die alten. Aspis versucht es beim nächsten Öffnen erneut."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari could not load the new rules, so it still uses the old ones. Aspis tries again the next time you open it."
+            "value" : "Safari could not load the new rules and still uses the old ones. Aspis tries again when you next open it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari no ha podido cargar las reglas nuevas y sigue usando las antiguas. Aspis lo intentará de nuevo la próxima vez que lo abras."
+            "value" : "Safari no ha podido cargar las reglas nuevas y sigue con las antiguas. Aspis lo intentará de nuevo cuando lo abras."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari n’a pas pu charger les nouvelles règles et utilise encore les anciennes. Aspis réessaiera à la prochaine ouverture."
+            "value" : "Safari n’a pas pu charger les nouvelles règles et garde les anciennes. Aspis réessaiera à la prochaine ouverture."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safari non ha potuto caricare le nuove regole e usa ancora quelle vecchie. Aspis riproverà alla prossima apertura."
+            "value" : "Safari non ha potuto caricare le nuove regole e usa ancora le vecchie. Aspis riproverà alla prossima apertura."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safariが新しいルールを読み込めなかったため、まだ古いルールを使っています。次にAspisを開いたときにもう一度試します。"
+            "value" : "Safariが新しいルールを読み込めず、まだ古いルールを使っています。次にAspisを開いたときにもう一度試します。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Safari não conseguiu carregar as novas regras e ainda usa as antigas. O Aspis tenta de novo na próxima vez que você o abrir."
+            "value" : "O Safari não conseguiu carregar as novas regras e ainda usa as antigas. O Aspis tenta de novo quando você o abrir."
           }
         }
       }
@@ -18697,43 +19449,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Überspringt bezahlte Werbung innerhalb von YouTube-Videos in Safari. Freiwillige bei SponsorBlock markieren sie, bei neuen oder selten gesehenen Videos fehlt sie daher vielleicht. Dafür ist „Aspis: Extra“ nötig."
+            "value" : "Überspringt bezahlte Werbung in YouTube-Videos. Freiwillige bei SponsorBlock markieren sie, bei neuen Videos fehlt sie daher manchmal noch."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skips paid promotions inside YouTube videos in Safari. Volunteers at SponsorBlock mark them, so new or rarely watched videos may have none. This needs Aspis: Extra."
+            "value" : "Skips paid promotions in YouTube videos. Volunteers at SponsorBlock mark them, so new videos may have none."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omite las promociones pagadas dentro de los vídeos de YouTube en Safari. Las marcan voluntarios de SponsorBlock, así que los vídeos nuevos o poco vistos pueden no tener ninguna. Necesita Aspis: Extra."
+            "value" : "Omite las promociones pagadas en los vídeos de YouTube. Las marcan voluntarios de SponsorBlock, así que en los vídeos nuevos pueden faltar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passe les promotions payées à l’intérieur des vidéos YouTube dans Safari. Des bénévoles de SponsorBlock les signalent : les vidéos récentes ou peu regardées peuvent donc ne pas en avoir. Aspis: Extra est nécessaire."
+            "value" : "Passe les promotions payées dans les vidéos YouTube. Des bénévoles de SponsorBlock les marquent : les vidéos récentes peuvent ne pas en avoir."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salta le promozioni a pagamento dentro i video di YouTube in Safari. Le segnano i volontari di SponsorBlock, quindi nei video nuovi o poco visti possono mancare. Serve Aspis: Extra."
+            "value" : "Salta le promozioni a pagamento nei video di YouTube. Le segnano i volontari di SponsorBlock, quindi nei video nuovi possono mancare."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SafariでYouTube動画の中の有料プロモーションをスキップします。SponsorBlockのボランティアが印を付けているため、新しい動画や再生の少ない動画には付いていないことがあります。「Aspis: Extra」が必要です。"
+            "value" : "YouTube動画内の有料プロモーションをスキップします。SponsorBlockのボランティアが印を付けるため、新しい動画にはないことがあります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pula as promoções pagas dentro dos vídeos do YouTube no Safari. Voluntários do SponsorBlock as marcam, então vídeos novos ou pouco vistos podem não ter nenhuma. Precisa do Aspis: Extra."
+            "value" : "Pula promoções pagas em vídeos do YouTube. Voluntários do SponsorBlock as marcam, então vídeos novos podem não ter nenhuma."
           }
         }
       }
@@ -18838,43 +19590,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für jedes Video, das du abspielst, fragt Aspis den Server von SponsorBlock (api.sponsor.ajay.app). Er sieht deine IP-Adresse und einen kurzen Code, den sich viele Videos teilen, aber nicht Name oder Adresse des Videos."
+            "value" : "Aspis fragt den Server von SponsorBlock (api.sponsor.ajay.app) nach jedem Video, das du abspielst. Er sieht deine IP-Adresse und einen Code, den viele Videos teilen, nicht das Video selbst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For each video you play, Aspis asks SponsorBlock's server (api.sponsor.ajay.app). It sees your IP address and a short code that many videos share, but not the video's name or address."
+            "value" : "Aspis asks SponsorBlock's server (api.sponsor.ajay.app) about each video you play. It sees your IP address and a code that many videos share, not the video itself."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Por cada vídeo que reproduces, Aspis pregunta al servidor de SponsorBlock (api.sponsor.ajay.app). Este ve tu dirección IP y un código corto que comparten muchos vídeos, pero no el nombre ni la dirección del vídeo."
+            "value" : "Aspis pregunta al servidor de SponsorBlock (api.sponsor.ajay.app) por cada vídeo que reproduces. Ve tu dirección IP y un código que comparten muchos vídeos, no el vídeo en sí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour chaque vidéo que vous lisez, Aspis interroge le serveur de SponsorBlock (api.sponsor.ajay.app). Il voit votre adresse IP et un code court que partagent de nombreuses vidéos, mais pas le nom ni l’adresse de la vidéo."
+            "value" : "Aspis interroge le serveur de SponsorBlock (api.sponsor.ajay.app) sur chaque vidéo que vous lisez. Il voit votre adresse IP et un code partagé par beaucoup de vidéos, pas la vidéo elle-même."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per ogni video che riproduci, Aspis chiede al server di SponsorBlock (api.sponsor.ajay.app). Il server vede il tuo indirizzo IP e un breve codice comune a molti video, ma non il nome o l'indirizzo del video."
+            "value" : "Aspis chiede al server di SponsorBlock (api.sponsor.ajay.app) di ogni video che riproduci. Il server vede il tuo indirizzo IP e un codice condiviso da molti video, non il video stesso."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "再生する動画ごとに、AspisがSponsorBlockのサーバ（api.sponsor.ajay.app）に問い合わせます。サーバに見えるのはIPアドレスと、多くの動画に共通する短いコードだけで、動画の名前やアドレスは見えません。"
+            "value" : "Aspisは、再生する動画ごとにSponsorBlockのサーバ（api.sponsor.ajay.app）に問い合わせます。サーバに見えるのはIPアドレスと、多くの動画に共通するコードで、動画そのものではありません。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para cada vídeo que você reproduz, o Aspis consulta o servidor do SponsorBlock (api.sponsor.ajay.app). Ele vê seu endereço IP e um código curto que muitos vídeos compartilham, mas não o nome nem o endereço do vídeo."
+            "value" : "O Aspis pergunta ao servidor do SponsorBlock (api.sponsor.ajay.app) sobre cada vídeo que você reproduz. Ele vê seu endereço IP e um código que muitos vídeos têm em comum, não o vídeo em si."
           }
         }
       }
@@ -19208,190 +19960,49 @@
         }
       }
     },
-    "sync.earlier" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frühere Einstellungen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Earlier Settings"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustes anteriores"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglages précédents"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impostazioni precedenti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "以前の設定"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustes anteriores"
-          }
-        }
-      }
-    },
-    "sync.earlier.question" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zu den Einstellungen vor dieser Änderung zurückkehren?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Go back to the settings from before this change?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Volver a los ajustes de antes de este cambio?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revenir aux réglages d’avant ce changement ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tornare alle impostazioni di prima di questa modifica?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この変更の前の設定に戻しますか？"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voltar aos ajustes de antes desta mudança?"
-          }
-        }
-      }
-    },
-    "sync.earlier.restored" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine früheren Einstellungen sind wieder da."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your earlier settings are back."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Has recuperado tus ajustes anteriores."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos réglages précédents sont de retour."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le impostazioni precedenti sono tornate."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "以前の設定に戻しました。"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seus ajustes anteriores estão de volta."
-          }
-        }
-      }
-    },
     "sync.help" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hält Einstellungen, Listen und Regeln auf all deinen Geräten gleich, über deine eigene iCloud. Der Entwickler kann sie nicht sehen. Ein anderes Gerät bekommt eine Änderung, wenn du Aspis dort öffnest oder Aspis im Hintergrund aktualisiert."
+            "value" : "Hält deine Geräte über deine eigene iCloud gleich. Jedes bekommt Änderungen, wenn Aspis dort geöffnet wird oder im Hintergrund aktualisiert."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keeps your settings, lists and rules the same on all your devices, through your own iCloud. The developer cannot see them. Another device gets a change when you open Aspis there, or when Aspis updates in the background."
+            "value" : "Keeps your devices the same through your own iCloud. Each one gets changes when Aspis opens there or updates in the background."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantiene iguales tus ajustes, listas y reglas en todos tus dispositivos, a través de tu propio iCloud. El desarrollador no puede verlos. Otro dispositivo recibe un cambio cuando abres Aspis en él o cuando Aspis se actualiza en segundo plano."
+            "value" : "Mantiene iguales tus dispositivos con tu propio iCloud. Cada uno recibe los cambios cuando Aspis se abre en él o se actualiza en segundo plano."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garde vos réglages, vos listes et vos règles identiques sur tous vos appareils, par votre propre iCloud. Le développeur ne peut pas les voir. Un autre appareil reçoit un changement quand vous y ouvrez Aspis ou quand Aspis se met à jour en arrière-plan."
+            "value" : "Garde vos appareils identiques via votre propre iCloud. Chacun reçoit les changements quand Aspis s’y ouvre ou se met à jour en arrière-plan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantiene uguali impostazioni, liste e regole su tutti i tuoi dispositivi, tramite il tuo iCloud. Lo sviluppatore non può vederle. Un altro dispositivo riceve una modifica quando vi apri Aspis o quando Aspis si aggiorna in background."
+            "value" : "Mantiene uguali i tuoi dispositivi tramite il tuo iCloud. Ognuno riceve le modifiche quando vi si apre Aspis o quando si aggiorna in background."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自分のiCloudを使って、設定、リスト、ルールをすべてのデバイスで同じに保ちます。開発者が見ることはできません。ほかのデバイスには、そこでAspisを開いたとき、またはAspisがバックグラウンドでアップデートしたときに反映されます。"
+            "value" : "自分のiCloudで、すべてのデバイスを同じ設定に保ちます。変更は、そのデバイスでAspisを開いたとき、またはバックグラウンドで更新したときに届きます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantém seus ajustes, listas e regras iguais em todos os seus dispositivos, pelo seu próprio iCloud. O desenvolvedor não pode vê-los. Outro dispositivo recebe uma mudança quando você abre o Aspis nele ou quando o Aspis se atualiza em segundo plano."
+            "value" : "Mantém seus dispositivos iguais pelo seu próprio iCloud. Cada um recebe as mudanças quando o Aspis é aberto nele ou atualiza em segundo plano."
           }
         }
       }
@@ -20060,43 +20671,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausierte Websites verraten etwas darüber, was du besuchst. Deshalb haben sie einen eigenen Schalter. Auch deine eigenen Regeln können Namen von Websites enthalten."
+            "value" : "Pausierte Websites verraten etwas darüber, was du besuchst, daher entscheidest du. Auch deine Regeln können Websites nennen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paused websites say something about what you visit, so they have a switch of their own. Your own rules can also contain names of websites."
+            "value" : "Paused websites say something about what you visit, so this is up to you. Your own rules can also name websites."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los sitios web en pausa dicen algo sobre lo que visitas, por eso tienen su propio interruptor. Tus propias reglas también pueden contener nombres de sitios web."
+            "value" : "Los sitios en pausa dicen algo sobre lo que visitas, así que tú decides. Tus reglas también pueden nombrar sitios web."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les sites web suspendus en disent un peu sur ce que vous consultez. Ils ont donc leur propre interrupteur. Vos propres règles peuvent aussi contenir des noms de sites web."
+            "value" : "Les sites en pause disent quelque chose de ce que vous visitez : c’est donc à vous de choisir. Vos règles peuvent aussi nommer des sites."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I siti in pausa dicono qualcosa su ciò che visiti, quindi hanno un interruttore a parte. Anche le tue regole possono contenere nomi di siti web."
+            "value" : "I siti in pausa dicono qualcosa su ciò che visiti, quindi scegli tu. Anche le tue regole possono nominare siti web."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一時停止中のWebサイトからは閲覧先の一部が分かるため、別のスイッチにしています。自分のルールにもWebサイトの名前が含まれることがあります。"
+            "value" : "一時停止中のWebサイトからは閲覧先の一部がわかるため、自分で選べます。自分のルールにもWebサイト名が含まれることがあります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os sites pausados dizem algo sobre o que você visita, por isso têm um botão próprio. Suas próprias regras também podem conter nomes de sites."
+            "value" : "Os sites pausados dizem algo sobre o que você visita, então a escolha é sua. Suas regras também podem citar sites."
           }
         }
       }
@@ -20436,43 +21047,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ändert auch das App-Symbol. Wenn die Symbole auf deinem Home-Bildschirm eingefärbt oder transparent sind, siehst du die Farbe nur in Aspis und in Safari."
+            "value" : "Ändert auch das App-Symbol, außer die Symbole auf deinem Home-Bildschirm sind eingefärbt oder transparent."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Also changes the app icon. If your Home Screen icons are tinted or clear, you see the colour only in Aspis and in Safari."
+            "value" : "Also changes the app icon, unless the icons on your Home Screen are tinted or clear."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "También cambia el icono de la app. Si los iconos de tu pantalla de inicio están teñidos o son transparentes, solo ves el color en Aspis y en Safari."
+            "value" : "También cambia el icono de la app, salvo que los de tu pantalla de inicio estén teñidos o sean transparentes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Change aussi l’icône de l’app. Si les icônes de votre écran d’accueil sont teintées ou transparentes, vous ne voyez la couleur que dans Aspis et dans Safari."
+            "value" : "Change aussi l’icône de l’app, sauf si celles de votre écran d’accueil sont teintées ou transparentes."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambia anche l'icona dell'app. Se le icone della schermata Home sono colorate o trasparenti, vedi il colore solo in Aspis e in Safari."
+            "value" : "Cambia anche l'icona dell'app, a meno che quelle della schermata Home siano colorate o trasparenti."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アプリのアイコンも変わります。ホーム画面のアイコンが色合い調整またはクリアの場合、この色はAspisとSafariの中だけで見えます。"
+            "value" : "アプリのアイコンも変わります。ホーム画面のアイコンが色合い調整またはクリアの場合は変わりません。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Também muda o ícone do app. Se os ícones da sua Tela de Início estiverem coloridos por igual ou transparentes, você só vê a cor no Aspis e no Safari."
+            "value" : "Também muda o ícone do app, a menos que os da sua Tela de Início estejam coloridos por igual ou transparentes."
           }
         }
       }
@@ -20671,43 +21282,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ersetzt YouTube-Titel, die zu viel versprechen, durch solche, die Freiwillige bei DeArrow geschrieben und gewählt haben. Viele Videos haben keinen und behalten ihren Titel. Auf dem Mac zeigt der Zeiger über einem Titel das Original. Dafür ist „Aspis: Extra“ nötig."
+            "value" : "Ersetzt YouTube-Titel, die zu viel versprechen, durch solche von Freiwilligen bei DeArrow. Auf dem Mac zeigt der Zeiger über einem Titel das Original."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replaces YouTube titles that promise too much with ones that volunteers at DeArrow wrote and voted for. Many videos have none and keep their title. On a Mac, hold the pointer over a title to see the original. This needs Aspis: Extra."
+            "value" : "Replaces YouTube titles that promise too much with ones written by volunteers at DeArrow. On a Mac, hold the pointer over a title to see the original."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sustituye los títulos de YouTube que prometen demasiado por otros que han escrito y votado voluntarios de DeArrow. Muchos vídeos no tienen ninguno y conservan su título. En un Mac, deja el puntero sobre un título para ver el original. Necesita Aspis: Extra."
+            "value" : "Sustituye los títulos de YouTube que prometen demasiado por otros escritos por voluntarios de DeArrow. En un Mac, pasa el puntero sobre un título para ver el original."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remplace les titres YouTube trop racoleurs par des titres écrits et choisis par des bénévoles de DeArrow. Beaucoup de vidéos n’en ont pas et gardent leur titre. Sur un Mac, laissez le pointeur sur un titre pour voir l’original. Aspis: Extra est nécessaire."
+            "value" : "Remplace les titres YouTube trop prometteurs par ceux de bénévoles de DeArrow. Sur Mac, placez le pointeur sur un titre pour voir l’original."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sostituisce i titoli di YouTube che promettono troppo con quelli scritti e votati dai volontari di DeArrow. Molti video non ne hanno e tengono il loro titolo. Su un Mac, tieni il puntatore su un titolo per vedere l'originale. Serve Aspis: Extra."
+            "value" : "Sostituisce i titoli di YouTube che promettono troppo con quelli scritti dai volontari di DeArrow. Su Mac, tieni il puntatore su un titolo per vedere l'originale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "大げさなYouTubeのタイトルを、DeArrowのボランティアが書いて投票で選んだものに置き換えます。ないものも多く、その場合は元のタイトルのままです。Macではタイトルにポインタを合わせると元のタイトルが表示されます。「Aspis: Extra」が必要です。"
+            "value" : "大げさなYouTubeのタイトルを、DeArrowのボランティアが書いたものに置き換えます。Macでは、タイトルにポインタを合わせると元のタイトルが見えます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Troca títulos do YouTube que prometem demais por outros que voluntários do DeArrow escreveram e escolheram por voto. Muitos vídeos não têm nenhum e mantêm o título. No Mac, deixe o ponteiro sobre um título para ver o original. Precisa do Aspis: Extra."
+            "value" : "Substitui títulos do YouTube que prometem demais por outros escritos por voluntários do DeArrow. No Mac, mantenha o ponteiro sobre um título para ver o original."
           }
         }
       }
@@ -20718,43 +21329,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis fragt den Server von DeArrow (api.sponsor.ajay.app) nach den Videos auf oder nahe deinem Bildschirm, auch nach denen, die du nicht abspielst. Er sieht deine IP-Adresse und kurze Codes, die sich viele Videos teilen, aber nicht Namen oder Adressen der Videos. Aus vielen Codes zusammen könnte er erraten, was du dir ansiehst."
+            "value" : "Aspis fragt den Server von DeArrow (api.sponsor.ajay.app) nach Videos auf deinem Bildschirm und in der Nähe. Er sieht deine IP-Adresse und Codes, die viele Videos teilen. Aus vielen Codes könnte er erraten, was du ansiehst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis asks DeArrow's server (api.sponsor.ajay.app) about the videos on or near your screen, also those you do not play. It sees your IP address and short codes that many videos share, but not the videos' names or addresses. From many codes together it could guess what you look at."
+            "value" : "Aspis asks DeArrow's server (api.sponsor.ajay.app) about videos on or near your screen. It sees your IP address and codes that many videos share. From many codes it could guess what you look at."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis pregunta al servidor de DeArrow (api.sponsor.ajay.app) por los vídeos que están en tu pantalla o cerca, también por los que no reproduces. Este ve tu dirección IP y códigos cortos que comparten muchos vídeos, pero no los nombres ni las direcciones de los vídeos. A partir de muchos códigos juntos podría adivinar qué miras."
+            "value" : "Aspis pregunta al servidor de DeArrow (api.sponsor.ajay.app) por los vídeos que están en pantalla o cerca. Ve tu dirección IP y códigos que comparten muchos vídeos. Con muchos códigos podría adivinar qué miras."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis interroge le serveur de DeArrow (api.sponsor.ajay.app) sur les vidéos affichées à l’écran ou juste à côté, même celles que vous ne lisez pas. Il voit votre adresse IP et des codes courts que partagent de nombreuses vidéos, mais pas leurs noms ni leurs adresses. À partir de nombreux codes, il pourrait deviner ce que vous regardez."
+            "value" : "Aspis interroge le serveur de DeArrow (api.sponsor.ajay.app) sur les vidéos à l’écran ou proches. Il voit votre adresse IP et des codes partagés par beaucoup de vidéos. Avec beaucoup de codes, il pourrait deviner ce que vous regardez."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis chiede al server di DeArrow (api.sponsor.ajay.app) dei video sullo schermo o vicini, anche di quelli che non riproduci. Il server vede il tuo indirizzo IP e brevi codici comuni a molti video, ma non i nomi o gli indirizzi dei video. Da molti codici insieme potrebbe indovinare che cosa guardi."
+            "value" : "Aspis chiede al server di DeArrow (api.sponsor.ajay.app) dei video sullo schermo o vicini. Il server vede il tuo indirizzo IP e codici condivisi da molti video. Da molti codici potrebbe intuire che cosa guardi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "画面とその近くにある動画について、再生しないものも含め、AspisがDeArrowのサーバ（api.sponsor.ajay.app）に問い合わせます。サーバに見えるのはIPアドレスと、多くの動画に共通する短いコードだけで、動画の名前やアドレスは見えません。ただし、多くのコードを合わせると、見ている内容を推測される可能性があります。"
+            "value" : "Aspisは、画面上とその近くの動画についてDeArrowのサーバ（api.sponsor.ajay.app）に問い合わせます。サーバにはIPアドレスと、多くの動画に共通するコードが見えます。多くのコードから、見ているものを推測される可能性があります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Aspis consulta o servidor do DeArrow (api.sponsor.ajay.app) sobre os vídeos na tela ou perto dela, mesmo os que você não reproduz. Ele vê seu endereço IP e códigos curtos que muitos vídeos compartilham, mas não os nomes nem os endereços dos vídeos. Com muitos códigos juntos, ele poderia adivinhar o que você vê."
+            "value" : "O Aspis pergunta ao servidor do DeArrow (api.sponsor.ajay.app) sobre os vídeos na tela ou perto dela. Ele vê seu endereço IP e códigos que muitos vídeos têm em comum. Com muitos códigos, poderia adivinhar o que você vê."
           }
         }
       }
@@ -21939,43 +22550,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Verbindung ist langsam: bisher %1$lld von %2$lld Listen. So lange gelten deine jetzigen Regeln weiter."
+            "value" : "Die Verbindung ist langsam: bisher %1$lld von %2$lld Listen. Deine jetzigen Regeln gelten weiter."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The connection is slow: %1$lld of %2$lld lists so far. Until then, your current rules keep working."
+            "value" : "The connection is slow: %1$lld of %2$lld lists so far. Your current rules keep working."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La conexión es lenta: %1$lld de %2$lld listas hasta ahora. Mientras tanto, tus reglas actuales siguen funcionando."
+            "value" : "La conexión es lenta: %1$lld de %2$lld listas hasta ahora. Tus reglas actuales siguen funcionando."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La connexion est lente : %1$lld listes sur %2$lld pour l'instant. En attendant, vos règles actuelles restent actives."
+            "value" : "La connexion est lente : %1$lld listes sur %2$lld pour l’instant. Vos règles actuelles restent actives."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La connessione è lenta: finora %1$lld liste su %2$lld. Nel frattempo le regole attuali restano attive."
+            "value" : "La connessione è lenta: finora %1$lld liste su %2$lld. Le regole attuali restano attive."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接続が遅くなっています。現在 %2$lld 件中 %1$lld 件のリストを取得済みです。それまでは今のルールが有効です。"
+            "value" : "接続が遅くなっています。現在 %2$lld 件中 %1$lld 件のリストを取得済みです。今のルールは有効なままです。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A conexão está lenta: %1$lld de %2$lld listas até agora. Enquanto isso, suas regras atuais continuam valendo."
+            "value" : "A conexão está lenta: %1$lld de %2$lld listas até agora. Suas regras atuais continuam valendo."
           }
         }
       }
@@ -22409,43 +23020,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis blockiert dann auf dieser Website nichts, bis du es dort fortsetzt. In Safari kannst du auch die Aspis-Taste auf der Website selbst nehmen."
+            "value" : "Aspis blockiert auf dieser Website nichts, bis du sie fortsetzt. Das geht auch mit der Aspis-Taste in Safari."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis then blocks nothing on this website until you resume it. In Safari, you can also use the Aspis button on the website itself."
+            "value" : "Aspis blocks nothing on this website until you resume it. The Aspis button in Safari can do the same."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis no bloqueará nada en ese sitio web hasta que lo reanudes. En Safari también puedes usar el botón de Aspis en el propio sitio web."
+            "value" : "Aspis no bloquea nada en este sitio hasta que lo reanudes. El botón de Aspis en Safari hace lo mismo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis ne bloque alors plus rien sur ce site web jusqu’à ce que vous le repreniez. Dans Safari, vous pouvez aussi utiliser le bouton Aspis sur le site web lui-même."
+            "value" : "Aspis ne bloque rien sur ce site jusqu’à ce que vous le repreniez. Le bouton Aspis dans Safari permet la même chose."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aspis non blocca più nulla su quel sito finché non lo riprendi. In Safari puoi anche usare il pulsante di Aspis direttamente sul sito."
+            "value" : "Aspis non blocca nulla su questo sito finché non lo riprendi. Lo stesso si può fare con il pulsante di Aspis in Safari."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "再開するまで、そのサイトでは何もブロックしません。Safariでは、Webサイト上のAspisボタンも使えます。"
+            "value" : "再開するまで、このWebサイトではAspisは何もブロックしません。SafariのAspisボタンでも同じことができます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Aspis não bloqueia nada nesse site até você retomar. No Safari, você também pode usar o botão do Aspis no próprio site."
+            "value" : "O Aspis não bloqueia nada neste site até você retomá-lo. O botão do Aspis no Safari faz o mesmo."
           }
         }
       }

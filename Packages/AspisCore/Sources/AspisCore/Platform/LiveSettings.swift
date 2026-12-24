@@ -27,6 +27,8 @@ public final class LiveSettings {
     /// Rules that were typed and not saved. They stay when someone leaves the page.
     public var rulesDraft: RulesDraft?
 
+    public private(set) var earlierSettings: [EarlierSettings]
+
     @ObservationIgnored private let store: AspisStore
     @ObservationIgnored private let describe: (ConfigurationRecovery) -> String
     @ObservationIgnored private var unsaved: [(id: Int, change: Change)] = []
@@ -39,6 +41,7 @@ public final class LiveSettings {
         self.store = store
         self.describe = describe
         configuration = stored ?? AspisConfiguration()
+        earlierSettings = EarlierSettings.all(in: store.container)
         showRecovery(configuration.pendingRecovery)
     }
 
@@ -52,6 +55,12 @@ public final class LiveSettings {
     /// Reads what is stored after something else wrote it, such as an update.
     public func reload() async {
         show(await store.loadConfiguration())
+        lookForEarlierSettings()
+    }
+
+    private func lookForEarlierSettings() {
+        let found = EarlierSettings.all(in: store.container)
+        if earlierSettings != found { earlierSettings = found }
     }
 
     private func show(_ stored: AspisConfiguration) {
@@ -101,6 +110,14 @@ public final class LiveSettings {
     /// Replaces the settings with those of a backup.
     public func restore(_ backup: Data) async throws {
         show(try await store.importBackup(backup))
+        lookForEarlierSettings()
+    }
+
+    /// Sets the settings back to the defaults.
+    public func reset(_ reset: SettingsReset) async throws {
+        show(try await store.reset(reset))
+        lookForEarlierSettings()
+        rulesDraft = nil
     }
 
     // MARK: - Messages
