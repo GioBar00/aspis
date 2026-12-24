@@ -5,7 +5,7 @@
 # Starts Aspis in an iPhone simulator that is on, with one of the simulated devices in `Aspis/App/Scenario.swift`, and takes a picture.
 # Build and install a Debug build first (scripts/check-build.sh ios personal, then scripts/launch-test.sh).
 #
-#   scripts/try-scenario.sh allOn|setupNeeded|safariSilent|updateFails|updateSlow PICTURE.png [SECONDS] [ARGUMENT...]
+#   scripts/try-scenario.sh allOn|setupNeeded|safariSilent|updateFails|updateSlow|syncOn|updated|switchOff|changed PICTURE.png [SECONDS] [ARGUMENT...]
 #
 # More arguments go to the app, for example: -AspisPage websites -AspisAdvanced YES -AppleLanguages "(it)"
 # DEVICE=SIMULATOR_ID chooses the simulator.

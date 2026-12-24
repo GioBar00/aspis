@@ -20,5 +20,10 @@ INFOPLIST_KEY_CFBundleDisplayName = Aspis
 INFOPLIST_KEY_NSHumanReadableCopyright = © 2026 Giovanni Barbiero
 INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
 
+// iCloud keeps the data of the two apart. Without this, it depends on who signed: Aspis from Xcode on an iPhone and
+// Aspis from the Mac image would never see each other's settings.
+ASPIS_ICLOUD_ENVIRONMENT = Development
+ASPIS_ICLOUD_ENVIRONMENT[config=Release*] = Production
+
 // On the Mac, Aspis lives in the menu bar. MacAppDelegate puts it in the Dock while a window is open.
 INFOPLIST_KEY_LSUIElement[sdk=macosx*] = YES

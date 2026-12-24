@@ -110,7 +110,7 @@ private extension AspisConfiguration.CodingKeys {
         case .customRulesText: .customRules
         case .allowlistedDomains: .allowlist
         case .updatePolicy, .webExtensionSettings, .dnsShieldSettings, .aiSettings, .interfaceSettings, .addOns: .settings
-        case .schemaVersion, .isBlockingOn, .pendingRecovery: nil
+        case .schemaVersion, .isBlockingOn, .usesOwnRules, .pendingRecovery: nil
         }
     }
 }

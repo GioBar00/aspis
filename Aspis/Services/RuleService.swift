@@ -99,6 +99,13 @@ final class RuleService {
         await finish(update, isAskedFor: false)
     }
 
+    /// After other settings took the place of the old ones, which may name lists that are not here yet. Someone wants those, so
+    /// they come even if Aspis does not update by itself.
+    func getMissingLists() async {
+        guard let update = await jobs.updateMissing() else { return }
+        await finish(update, isAskedFor: false)
+    }
+
     /// The update someone asked for, on the home screen or with Siri and Shortcuts. It asks the servers even if the lists
     /// were checked a moment ago. If another one is running, this one comes after it.
     @discardableResult

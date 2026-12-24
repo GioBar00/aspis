@@ -90,8 +90,8 @@ public enum DNSSinkholeMode: String, CaseIterable, Codable, Sendable, Identifiab
 
 /// Encrypted DNS-over-HTTPS (RFC 8484) upstream resolver presets for non-blocked queries.
 public enum DNSUpstreamPreset: String, CaseIterable, Codable, Sendable, Identifiable {
-    case quad9DoH
     case cloudflareDoH
+    case quad9DoH
     case customDoH
 
     public var id: String { rawValue }
@@ -152,7 +152,7 @@ public struct DNSShieldSettings: Codable, Equatable, Sendable {
 
     public init(
         isEnabled: Bool = false,
-        upstreamPreset: DNSUpstreamPreset = .quad9DoH,
+        upstreamPreset: DNSUpstreamPreset = Self.defaultPreset,
         customDoHURLString: String = "",
         customDoHBootstrapIP: String = "",
         allowFallbackToSecondaryDoH: Bool = true,
@@ -182,8 +182,8 @@ public struct DNSShieldSettings: Codable, Equatable, Sendable {
         // Mullvad shut its public resolver down in 2026; whoever had chosen it moves to the default.
         let storedPreset = try c.decodeIfPresent(String.self, forKey: .upstreamPreset)
         self.upstreamPreset = try storedPreset == "mullvadDoH"
-            ? .quad9DoH
-            : c.decodeIfPresent(DNSUpstreamPreset.self, forKey: .upstreamPreset) ?? .quad9DoH
+            ? Self.defaultPreset
+            : c.decodeIfPresent(DNSUpstreamPreset.self, forKey: .upstreamPreset) ?? Self.defaultPreset
         self.customDoHURLString = try c.decodeIfPresent(String.self, forKey: .customDoHURLString) ?? ""
         self.customDoHBootstrapIP = try c.decodeIfPresent(String.self, forKey: .customDoHBootstrapIP) ?? ""
         self.allowFallbackToSecondaryDoH = try c.decodeIfPresent(Bool.self, forKey: .allowFallbackToSecondaryDoH) ?? true
@@ -215,7 +215,7 @@ public struct DNSShieldSettings: Codable, Equatable, Sendable {
     /// Takes over while the chosen resolver does not answer.
     public var fallbackEndpoint: DNSUpstreamEndpoint? {
         guard allowFallbackToSecondaryDoH else { return nil }
-        return primaryEndpoint == Self.defaultEndpoint ? DNSUpstreamPreset.cloudflareDoH.endpoint : Self.defaultEndpoint
+        return primaryEndpoint == Self.defaultEndpoint ? DNSUpstreamPreset.quad9DoH.endpoint : Self.defaultEndpoint
     }
 
     /// Host name of the custom resolver. The shield has to answer lookups for it without using it.
@@ -228,7 +228,9 @@ public struct DNSShieldSettings: Codable, Equatable, Sendable {
         customDoHBootstrapIP.split(whereSeparator: { $0 == "," || $0.isWhitespace }).map(String.init)
     }
 
-    public static let defaultEndpoint = DNSUpstreamPreset.quad9DoH.endpoint!
+    /// Whoever already uses Aspis keeps the service that is stored.
+    public static let defaultPreset = DNSUpstreamPreset.cloudflareDoH
+    public static let defaultEndpoint = defaultPreset.endpoint!
 }
 
 /// Ephemeral in-memory DNS query record (never persisted to disk).

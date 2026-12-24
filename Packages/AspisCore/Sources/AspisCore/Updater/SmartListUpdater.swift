@@ -83,12 +83,22 @@ public actor SmartListUpdater {
         guard let config = try? await store.loadConfigurationStrictly(),
               config.updatePolicy.backgroundRefreshEnabled
         else { return false }
-        let ids = catalog.map(\.id).filter(config.enabledListIDs.contains)
-            + config.customSubscriptions.filter { $0.isEnabled && $0.url != nil }.map { "custom-\($0.id)" }
-        return ids.contains { id in
+        return enabledIDs(in: config).contains { id in
             guard let state = config.listStates[id] else { return true }
             return !state.isFresh(at: now) && !state.isInFailureBackoff(at: now)
         }
+    }
+
+    /// Whether an enabled list was never downloaded.
+    func listsAreMissing() async -> Bool {
+        guard let config = try? await store.loadConfigurationStrictly() else { return false }
+        return enabledIDs(in: config).contains { config.listStates[$0]?.lastUpdatedAt == nil }
+    }
+
+    /// Of the lists that come from a server.
+    private func enabledIDs(in config: AspisConfiguration) -> [String] {
+        catalog.map(\.id).filter(config.enabledListIDs.contains)
+            + config.activeSubscriptions.filter { $0.url != nil }.map { "custom-\($0.id)" }
     }
 
     /// Compiles all currently enabled local/bundled lists, custom rules, and allowlist into
@@ -146,7 +156,7 @@ public actor SmartListUpdater {
                 defaultIntervalSeconds: TimeInterval($0.defaultRefreshIntervalHours * 3_600),
                 isBuiltIn: true
             )
-        } + initialConfig.customSubscriptions.filter(\.isEnabled).compactMap { custom in
+        } + initialConfig.activeSubscriptions.compactMap { custom in
             custom.url.map {
                 FetchTarget(
                     id: "custom-\(custom.id)",
@@ -569,7 +579,7 @@ public actor SmartListUpdater {
         }
 
         // 2. Enabled custom subscriptions
-        for custom in config.customSubscriptions where custom.isEnabled {
+        for custom in config.activeSubscriptions {
             let key = "custom-\(custom.id)"
             if let text = await store.loadRawFilterList(listID: key) {
                 texts.append((text, key, custom.slot))
@@ -577,7 +587,7 @@ public actor SmartListUpdater {
         }
 
         // 3. The user's own uBO rules, in the Custom slot
-        let trimmedCustom = config.customRulesText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedCustom = config.activeRulesText
         if !trimmedCustom.isEmpty {
             texts.append((trimmedCustom, "user-custom-rules", .custom))
         }
@@ -602,12 +612,13 @@ public actor SmartListUpdater {
         var combinedDNSDomains = output.dnsDomains
         for customBlocked in config.dnsShieldSettings.customBlockedDomains {
             let clean = DNSDomainListCodec.normalizeDomain(customBlocked)
-            if !clean.isEmpty { combinedDNSDomains.insert(clean) }
+            // The extensions read names with a `*` from the settings; the table is only for whole names.
+            if !clean.isEmpty, !DNSNames.isPattern(clean) { combinedDNSDomains.insert(clean) }
         }
         let allowedDNSSet = Set(
             (config.allowlistedDomains + config.dnsShieldSettings.customAllowedDomains)
                 .map(DNSDomainListCodec.normalizeDomain)
-                .filter { !$0.isEmpty }
+                .filter { !$0.isEmpty && !DNSNames.isPattern($0) }
         ).union(output.dnsAllowedDomains)
 
         let binaryTable = DNSBlocklistMatcher.serializeBinaryTable(

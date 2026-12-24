@@ -253,7 +253,7 @@ struct SafariSwitchMonitorTests {
 
     @Test("A question Safari never answers ends as unknown, and a late answer does no harm")
     func silenceIsUnknown() async {
-        let state = await SafariServicesBlockerCoordinator.answer(within: .milliseconds(20)) { answer in
+        let state = await firstAnswer(within: .milliseconds(20), otherwise: SlotExtensionState.unknown("silent")) { answer in
             Task {
                 try? await Task.sleep(for: .milliseconds(200))
                 answer(.enabled)
@@ -262,7 +262,7 @@ struct SafariSwitchMonitorTests {
         #expect(state != .enabled && state != .disabled)
         try? await Task.sleep(for: .milliseconds(400))
 
-        let quick = await SafariServicesBlockerCoordinator.answer(within: .seconds(30)) { $0(.enabled) }
+        let quick = await firstAnswer(within: .seconds(30), otherwise: SlotExtensionState.disabled) { $0(.enabled) }
         #expect(quick == .enabled)
     }
 }

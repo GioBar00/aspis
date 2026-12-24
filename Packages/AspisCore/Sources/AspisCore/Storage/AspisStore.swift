@@ -4,11 +4,6 @@
 
 import AspisModel
 import Foundation
-#if canImport(Darwin)
-import Darwin
-#elseif canImport(Glibc)
-import Glibc
-#endif
 
 public enum AspisStoreError: Error, LocalizedError, Equatable, Sendable {
     case readFailed(String)
@@ -56,6 +51,7 @@ public protocol AspisStoring: Sendable {
     func recordReloadedSlots(_ slots: [ContentBlockerSlot], served: AspisConfiguration) async throws
     func exportBackup() async throws -> Data
     func importBackup(_ data: Data) async throws -> AspisConfiguration
+    func reset(_ reset: SettingsReset) async throws -> AspisConfiguration
 }
 
 /// Atomic, local-only file store backed by the shared App Group container,
@@ -276,6 +272,26 @@ public actor AspisStore: AspisStoring {
         } catch {
             throw AspisStoreError.invalidBackupData(error.localizedDescription)
         }
+        let change = try Self.changes(of: backup)
+        return try await replaceSettings { change(&$0) }
+    }
+
+    public func reset(_ reset: SettingsReset) async throws -> AspisConfiguration {
+        try await replaceSettings { $0 = $0.resetting(reset) }
+    }
+
+    /// Keeps a copy of the settings from before.
+    private func replaceSettings(_ change: @Sendable (inout AspisConfiguration) -> Void) async throws -> AspisConfiguration {
+        try await mutateConfiguration { [container] current in
+            try EarlierSettings.keep(current, in: container)
+            change(&current)
+            current.reloadedSlotHashes.removeAll() // So that Safari surely loads the rules again.
+            return current
+        }
+    }
+
+    /// Checks and cleans what a backup or another device brings, and returns what it changes in the settings.
+    static func changes(of backup: AspisBackup) throws -> @Sendable (inout AspisConfiguration) -> Void {
         guard (1...AspisConfiguration.currentSchemaVersion).contains(backup.schemaVersion) else {
             throw AspisStoreError.unsupportedBackupSchema(backup.schemaVersion)
         }
@@ -284,7 +300,7 @@ public actor AspisStore: AspisStoring {
         }
 
         // Validate & normalize domains
-        let sanitizedAllowlist = Self.sanitizeDomains(backup.allowlistedDomains, allowIPv4: true)
+        let sanitizedAllowlist = Self.sanitizeDomains(backup.allowlistedDomains) { DomainNormalizer.normalizeDomain($0, stripSchemeAndPath: true, allowIPv4: true) }
         guard sanitizedAllowlist.count <= Self.maxDomainOverrideCount else {
             throw AspisStoreError.invalidBackupData(String(localized: "backup.too_many_websites", defaultValue: "It has too many paused websites.", bundle: .module))
         }
@@ -305,7 +321,7 @@ public actor AspisStore: AspisStoring {
             savedInVersion: backup.schemaVersion
         )
 
-        return try await mutateConfiguration { [updatePolicy] current in
+        return { [updatePolicy] current in
             current.enabledListIDs = enabledIDs
             current.customSubscriptions = subscriptions
             current.customRulesText = backup.customRulesText
@@ -320,9 +336,6 @@ public actor AspisStore: AspisStoring {
             current.aiSettings = backup.aiSettings ?? current.aiSettings
             current.addOns = backup.addOns ?? current.addOns
             current.interfaceSettings = backup.interfaceSettings ?? current.interfaceSettings
-            // Invalidate reloaded hashes so restored rules are guaranteed to reload into Safari
-            current.reloadedSlotHashes.removeAll()
-            return current
         }
     }
 
@@ -466,10 +479,7 @@ public actor AspisStore: AspisStoring {
             let address = sub.urlString.trimmingCharacters(in: .whitespacesAndNewlines)
             let id = sub.id.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !name.isEmpty,
-                  let url = URL(string: address),
-                  url.scheme?.lowercased() == "https",
-                  let host = url.host,
-                  !EphemeralHTTPSClient.isDisallowedHost(host),
+                  EphemeralHTTPSClient.publicURL(from: address) != nil,
                   !id.isEmpty, seenIDs.insert(id).inserted
             else { return nil }
             return CustomSubscription(
@@ -485,8 +495,9 @@ public actor AspisStore: AspisStoring {
 
     private static func sanitizeDNSSettings(_ raw: DNSShieldSettings) -> DNSShieldSettings {
         var dns = raw
-        dns.customBlockedDomains = sanitizeDomains(dns.customBlockedDomains, allowIPv4: false)
-        dns.customAllowedDomains = sanitizeDomains(dns.customAllowedDomains, allowIPv4: false)
+        dns.customBlockedDomains = sanitizeDomains(dns.customBlockedDomains, DomainNormalizer.serverName)
+        dns.customAllowedDomains = sanitizeDomains(dns.customAllowedDomains, DomainNormalizer.serverName)
+        dns.networkDNSDomains = sanitizeDomains(dns.networkDNSDomains, DomainNormalizer.serverName)
         let address = dns.customDoHURLString.trimmingCharacters(in: .whitespacesAndNewlines)
         if !address.isEmpty {
             let url = URL(string: address)
@@ -496,17 +507,11 @@ public actor AspisStore: AspisStoring {
         return dns
     }
 
-    private static func sanitizeDomains(_ raw: [String], allowIPv4: Bool) -> [String] {
+    private static func sanitizeDomains(_ raw: [String], _ clean: (String) -> String?) -> [String] {
         var unique: Set<String> = []
         unique.reserveCapacity(min(raw.count, maxDomainOverrideCount))
         for item in raw.prefix(maxDomainOverrideCount) {
-            if let clean = DomainNormalizer.normalizeDomain(
-                item,
-                stripSchemeAndPath: true,
-                allowIPv4: allowIPv4
-            ) {
-                unique.insert(clean)
-            }
+            if let name = clean(item) { unique.insert(name) }
         }
         return unique.sorted()
     }

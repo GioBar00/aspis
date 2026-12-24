@@ -118,6 +118,11 @@ public final class RuleJobs {
         return await update(wasUpdatedBefore ? .automatic : .missing)
     }
 
+    /// Downloads the enabled lists that never were, or does what is due if there are none.
+    public func updateMissing() async -> Update? {
+        await updater.listsAreMissing() ? await update(.missing) : await updateIfDue()
+    }
+
     /// Waits until nothing is left to do.
     public func waitUntilDone() async {
         while true {

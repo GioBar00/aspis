@@ -126,6 +126,10 @@ public struct UpdatePolicy: Codable, Equatable, Sendable {
     /// What automatic updates may use. Low Data Mode is the user's word for the whole device, so it always counts.
     var networks: AllowedNetworks { usesCellularData ? .allButLowData : .unmetered }
 
+    func hasSameSchedule(as other: UpdatePolicy) -> Bool {
+        backgroundRefreshEnabled == other.backgroundRefreshEnabled && intervalSeconds == other.intervalSeconds
+    }
+
     public static let minRefreshHours = 1
     public static let maxRefreshHours = 720 // 30 days
 
@@ -204,6 +208,9 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
     public var schemaVersion: Int = Self.currentSchemaVersion
     /// The switch for all blocking. The add-ons work without it. Not part of a backup, as it is about now and not a preference.
     public var isBlockingOn = true
+    /// Off to see whether an own rule or list breaks a website. Like the switch above, it is about now, so neither
+    /// a backup nor another device brings it. Adding a rule turns it on again.
+    public var usesOwnRules = true
     public var enabledListIDs: Set<String>
     public var customSubscriptions: [CustomSubscription] = []
     public var customRulesText: String = ""
@@ -240,7 +247,7 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case schemaVersion, isBlockingOn, enabledListIDs, customSubscriptions, customRulesText
+        case schemaVersion, isBlockingOn, usesOwnRules, enabledListIDs, customSubscriptions, customRulesText
         case allowlistedDomains, updatePolicy, webExtensionSettings, dnsShieldSettings, aiSettings
         case interfaceSettings, addOns, pendingRecovery
     }
@@ -254,6 +261,7 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
             savedInVersion: savedVersion
         )
         isBlockingOn = try c.decodeIfPresent(Bool.self, forKey: .isBlockingOn) ?? true
+        usesOwnRules = try c.decodeIfPresent(Bool.self, forKey: .usesOwnRules) ?? true
         customSubscriptions = try c.decodeIfPresent([CustomSubscription].self, forKey: .customSubscriptions) ?? []
         customRulesText = try c.decodeIfPresent(String.self, forKey: .customRulesText) ?? ""
         allowlistedDomains = try c.decodeIfPresent([String].self, forKey: .allowlistedDomains) ?? []
@@ -279,6 +287,8 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
             let stripsTrackingParameters: Bool
             let dnsBlocked: [String]
             let dnsAllowed: [String]
+            /// Absent while it is on, so that nothing is compiled again just because the switch exists.
+            let ownRulesAreOff: Bool?
         }
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
@@ -289,10 +299,17 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
             allowlist: allowlistedDomains,
             stripsTrackingParameters: webExtensionSettings.enableTrackingParamStripping,
             dnsBlocked: dnsShieldSettings.customBlockedDomains,
-            dnsAllowed: dnsShieldSettings.customAllowedDomains
+            dnsAllowed: dnsShieldSettings.customAllowedDomains,
+            ownRulesAreOff: usesOwnRules ? nil : true
         ))
         return (data ?? Data()).sha256Hex
     }
+
+    /// The own lists that apply now.
+    var activeSubscriptions: [CustomSubscription] { usesOwnRules ? customSubscriptions.filter(\.isEnabled) : [] }
+
+    /// The own rules that apply now.
+    var activeRulesText: String { usesOwnRules ? customRulesText.trimmingCharacters(in: .whitespacesAndNewlines) : "" }
 
     /// The slots that just changed and those an earlier reload failed for. While blocking is off, new rules change nothing.
     public func slotsToReload(changed: [ContentBlockerSlot]) -> [ContentBlockerSlot] {

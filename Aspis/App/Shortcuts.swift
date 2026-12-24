@@ -3,6 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 import AppIntents
+import AspisCore
 
 /// What Siri and the Shortcuts app can do with Aspis. It all runs in the app itself, without opening it.
 ///
@@ -65,6 +66,34 @@ struct ResumeWebsiteIntent: AppIntent {
     }
 }
 
+struct TurnOnIntent: AppIntent {
+    static let title = LocalizedStringResource("intent.on.title", defaultValue: "Turn On Blocking")
+    static let description = IntentDescription(
+        LocalizedStringResource("intent.on.description", defaultValue: "Turns on everything Aspis blocks.")
+    )
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let services = AppServices.shared
+        try await services.runForShortcut { await services.switchBlocking(to: true) }
+        return .result(dialog: IntentDialog(.intentOnDone))
+    }
+}
+
+struct TurnOffIntent: AppIntent {
+    static let title = LocalizedStringResource("intent.off.title", defaultValue: "Turn Off Blocking")
+    static let description = IntentDescription(
+        LocalizedStringResource("intent.off.description", defaultValue: "Turns off everything Aspis blocks, until you turn it on again.")
+    )
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let services = AppServices.shared
+        try await services.runForShortcut { await services.switchBlocking(to: false) }
+        return .result(dialog: IntentDialog(.intentOffDone))
+    }
+}
+
 struct UpdateRulesIntent: AppIntent {
     static let title = LocalizedStringResource("intent.update.title", defaultValue: "Update Rules")
     static let description = IntentDescription(
@@ -99,6 +128,18 @@ struct AspisShortcuts: AppShortcutsProvider {
             systemImageName: "play.circle"
         )
         AppShortcut(
+            intent: TurnOnIntent(),
+            phrases: ["Turn on \(.applicationName)"],
+            shortTitle: LocalizedStringResource("intent.on.title", defaultValue: "Turn On Blocking"),
+            systemImageName: "checkmark.shield"
+        )
+        AppShortcut(
+            intent: TurnOffIntent(),
+            phrases: ["Turn off \(.applicationName)"],
+            shortTitle: LocalizedStringResource("intent.off.title", defaultValue: "Turn Off Blocking"),
+            systemImageName: "shield.slash"
+        )
+        AppShortcut(
             intent: UpdateRulesIntent(),
             phrases: ["Update \(.applicationName)", "Update the rules of \(.applicationName)"],
             shortTitle: LocalizedStringResource("intent.update.title", defaultValue: "Update Rules"),
@@ -118,7 +159,7 @@ struct ShortcutError: Error, CustomLocalizedStringResourceConvertible {
 
 @MainActor
 private func websiteDomain(from text: String) throws -> String {
-    guard let domain = PausedWebsites.domain(from: text) else {
+    guard let domain = DomainNormalizer.website(from: text) else {
         throw ShortcutError(.domainInvalid)
     }
     return domain

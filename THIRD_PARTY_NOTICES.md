@@ -1,7 +1,7 @@
 # Third-party notices
 
 The code of Aspis is under the GNU GPL, version 3 or later ([COPYRIGHT.md](COPYRIGHT.md)). This file lists what comes from others. The
-same projects are in the app under Settings → Acknowledgements (`Aspis/Views/Settings/HelpView.swift`) and in
+same projects are in the app under Settings → Acknowledgements (`Aspis/Features/Settings/Help/HelpView.swift`) and in
 `WebExtension/NOTICE.txt`, which ships with Aspis: Extra: change them together.
 
 Aspis uses no third-party library, font or image. Its icons and artwork are its own and not under the GPL: [ARTWORK.md](ARTWORK.md).

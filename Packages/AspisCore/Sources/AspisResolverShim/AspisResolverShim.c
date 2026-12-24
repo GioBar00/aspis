@@ -33,3 +33,22 @@ int aspis_system_dns_servers(char *out, size_t size) {
     res_ndestroy(&state);
     return written;
 }
+
+int aspis_system_search_domains(char *out, size_t size) {
+    if (size == 0) return 0;
+    out[0] = '\0';
+
+    struct __res_state state;
+    memset(&state, 0, sizeof(state));
+    if (res_ninit(&state) != 0) return 0;
+
+    int written = 0;
+    for (int i = 0; i < MAXDNSRCH && state.dnsrch[i] != NULL; i++) {
+        if (strlen(out) + strlen(state.dnsrch[i]) + 2 > size) break;
+        strlcat(out, state.dnsrch[i], size);
+        strlcat(out, "\n", size);
+        written++;
+    }
+    res_ndestroy(&state);
+    return written;
+}

@@ -17,6 +17,8 @@ final class SafariService {
 
     @ObservationIgnored private let coordinator: any SafariBlockerCoordinating
     @ObservationIgnored private let settings: LiveSettings
+    /// Safari answered.
+    @ObservationIgnored var didCheck: @MainActor () -> Void = {}
     /// Read at the start, because the shield replaces it with what Safari says first. A device restored from a backup has it
     /// too, but no compiled rules, and it really has to be set up again.
     @ObservationIgnored private let shieldSaidOn: Bool
@@ -66,6 +68,7 @@ final class SafariService {
         } else if !settings.configuration.extraRunsOnEveryWebsite, switches.states[.extra] != .disabled {
             await settings.reload() // Aspis: Extra saves this when it first runs on every website.
         }
+        didCheck()
     }
 
     /// Versions before 1.1 did not store which switches were on, only what the shield last said.

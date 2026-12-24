@@ -20,11 +20,11 @@ struct RuleIntent: Equatable, Sendable {
     func rules(for request: NaturalLanguageRuleRequest) -> [(String, String)] {
         let prompt = request.prompt.lowercased()
         let named = HeuristicLocalAIEngine.extractDomains(from: request.prompt, fallback: nil)
-        let given = request.defaultDomain.map(HeuristicLocalAIEngine.cleanDomain) ?? ""
+        let given = request.defaultDomain.flatMap(DomainNormalizer.website) ?? ""
 
         switch action {
         case .blockServer, .allowServer:
-            let wanted = HeuristicLocalAIEngine.cleanDomain(server)
+            let wanted = DomainNormalizer.website(from: server) ?? ""
             guard let target = named.first(where: { $0 == wanted }) ?? (named.count == 1 ? named.first : nil) else { return [] }
             let site = named.first { $0 != target } ?? (given == target ? "" : given)
             var options: [String] = []

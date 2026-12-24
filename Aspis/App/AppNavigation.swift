@@ -19,8 +19,16 @@ final class AppNavigation {
     #endif
     /// Counted up each time a link leads to the settings. Each time, they start from their first page.
     private(set) var settingsRequests = 0
+    /// Counted up to open the main window on the Mac.
+    private(set) var mainWindowRequests = 0
     /// The settings should show where Advanced Mode is.
     var pointsAtAdvancedMode = false
+
+    /// Someone clicked a notification.
+    func showHome() {
+        section = .home
+        mainWindowRequests += 1
+    }
 
     /// Opens a link of Aspis: `aspis://settings/advanced`, from the button in Safari. Any website can hold such a link too,
     /// so it may only ever show a page and never change anything.

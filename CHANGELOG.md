@@ -9,7 +9,19 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **Better Titles is off in every build** until DeArrow's author has allowed it for browser extensions.
 - Fixed: the privacy page in the app says that Aspis: Extra sends something for each add-on that is on, not only for Skip Sponsors.
 - Fixed: the connections Aspis shows to Little Snitch name HaGeZi's list.
+- **Sync your settings with iCloud**, if you turn it on. Paused websites have a switch of their own, and earlier settings can be brought back.
+- **Reset all settings**, or only those of Advanced Mode. A short line below the switch says when changes from Advanced Mode still apply while it is off.
+- **A notification when protection stops**, if you turn it on: when Safari has switched off a part of Aspis. There are no others.
+- **Turn Aspis on and off** with Siri and in the Shortcuts app. **What Is New** is shown once after an update, and stays in the settings.
+- In Advanced Mode, **Use My Own Rules and Lists** shows quickly whether one of them breaks a website, technical details can be copied for a message
+  about a fault, and Aspis suggests the domain of your home or company network.
 - **Cancel an update** that takes long, and see how far it is. Slow connections get more time, and changes no longer wait for a running update.
+- While rules are updated, the main page says so instead of "You're Protected", and that Safari keeps blocking meanwhile.
+- **Add a rule without knowing how rules are written**: Your Rules has a form to block, allow or hide something. It also names the lines that have no effect,
+  and shows Safari's version of your rules in full, like code.
+- In the DNS Shield, a `*` in a domain stands for any characters, as in `ads*.example.com`. Its page says when your network uses a domain of its own.
+- Cloudflare is now the DNS Shield's default service, and Quad9 fills in for it. If you already use Aspis, your service stays as it is.
+- Mac: the settings window is wide enough for the titles in its sidebar and shows the version there, and buttons that delete something are red.
 - **Tidier pages**: the Ads tile uses its whole row, setup names the switches that are still off, and Your Rules can discard changes.
 - **Clearer texts**: warnings now call blocking in other apps by the name of its switch, and less is written in technical words.
 - **Easier to use** with VoiceOver, Switch Control, very large text and the keyboard, also when hiding part of a page.
@@ -20,6 +32,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - Fixed: a change made during an update or while other rules were being prepared could get lost until Aspis was opened again.
 - Fixed: a tap on a tile that is partly on turns all of it on, not off.
 - Fixed: Aspis no longer calls every other VPN Tailscale.
+- Fixed: a rule or list you add counts at once, even if you had turned off your own rules.
+- The number on the button in Safari has the colour you chose for Aspis.
 
 ## [1.1.0] - 2026-12-23
 

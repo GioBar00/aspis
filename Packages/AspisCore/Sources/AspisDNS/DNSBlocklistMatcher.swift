@@ -168,8 +168,8 @@ public struct DNSBlocklistMatcher: Sendable, Equatable {
     }
 
     private let binaryTable: DNSBinaryBlocklistTable?
-    private let blockedDomains: Set<String>
-    private let allowedDomains: Set<String>
+    private let blockedDomains: DNSNames
+    private let allowedDomains: DNSNames
     private let extraProtectedHosts: Set<String>
     public let sha256: String
 
@@ -180,8 +180,8 @@ public struct DNSBlocklistMatcher: Sendable, Equatable {
         sha256: String? = nil
     ) {
         self.binaryTable = nil
-        self.blockedDomains = DNSDomainListCodec.normalizedSet(blockedDomains)
-        self.allowedDomains = DNSDomainListCodec.normalizedSet(allowedDomains)
+        self.blockedDomains = DNSNames(blockedDomains)
+        self.allowedDomains = DNSNames(allowedDomains)
         self.extraProtectedHosts = DNSDomainListCodec.normalizedSet(extraProtectedHosts)
         self.sha256 = sha256 ?? hexadecimal(Self.computeSHA256(blocked: blockedDomains, allowed: allowedDomains))
     }
@@ -194,8 +194,8 @@ public struct DNSBlocklistMatcher: Sendable, Equatable {
         extraProtectedHosts: Set<String> = []
     ) {
         self.binaryTable = binaryTable
-        self.blockedDomains = DNSDomainListCodec.normalizedSet(overlayBlocked)
-        self.allowedDomains = DNSDomainListCodec.normalizedSet(overlayAllowed)
+        self.blockedDomains = DNSNames(overlayBlocked)
+        self.allowedDomains = DNSNames(overlayAllowed)
         self.extraProtectedHosts = DNSDomainListCodec.normalizedSet(extraProtectedHosts)
         self.sha256 = binaryTable.sha256Hex
     }
@@ -233,7 +233,7 @@ public struct DNSBlocklistMatcher: Sendable, Equatable {
     /// Makes a string only for the sets, which are mostly empty next to a table.
     private static func isListed(
         _ name: ArraySlice<UInt8>,
-        in domains: Set<String>,
+        in domains: DNSNames,
         or tableContains: ((UnsafeBufferPointer<UInt8>) -> Bool)?
     ) -> Bool {
         if let tableContains, name.withUnsafeBufferPointer(tableContains) { return true }

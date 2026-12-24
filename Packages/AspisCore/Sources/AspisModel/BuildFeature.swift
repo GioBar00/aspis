@@ -12,6 +12,8 @@ import Foundation
 public enum BuildFeature: String, CaseIterable, Sendable {
     /// Also needs its extension, which only the app target `Aspis` embeds.
     case dnsShield
+    /// Also needs the entitlement for iCloud: without it, the app crashes when someone turns sync on.
+    case iCloudSync
     case skipSponsors
     case showDislikes
     /// In no build yet: DeArrow allows its data in a browser extension only with its author's permission.

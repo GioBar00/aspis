@@ -11,7 +11,7 @@ import Foundation
 /// switch is on, and nobody can make a download fail when they want to. Only in Debug builds (`scripts/check-build.sh`
 /// checks that). `scripts/try-scenario.sh` starts one:
 ///
-///     -AspisScenario allOn|setupNeeded|safariSilent|updateFails|updateSlow
+///     -AspisScenario allOn|setupNeeded|safariSilent|updateFails|updateSlow|syncOn|updated|switchOff|changed
 ///     -AspisPage websites -AspisAdvanced YES      (both optional)
 ///
 /// It starts from the same state each time, in a folder of its own, and never touches the real settings or the network.
@@ -26,6 +26,14 @@ enum Scenario: String, CaseIterable {
     case updateFails
     /// Everything works, but the connection is slow.
     case updateSlow
+    /// Everything works, and settings of another device wait in iCloud: another colour and a paused website more.
+    case syncOn
+    /// Aspis has just been updated, and says what is new.
+    case updated
+    /// Safari switched one of the switches off.
+    case switchOff
+    /// Someone changed settings in Advanced Mode and turned it off again.
+    case changed
 
     static let current = UserDefaults.standard.string(forKey: "AspisScenario").map { name in
         guard let scenario = Scenario(rawValue: name) else {
@@ -39,33 +47,57 @@ enum Scenario: String, CaseIterable {
 
     @MainActor
     func dependencies() -> AppDependencies {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "Scenario", directoryHint: .isDirectory)
-        try? FileManager.default.removeItem(at: folder)
-        let container = AppGroupContainer(baseURL: folder)
-        save(startingConfiguration, in: container)
-
         let suite = "aspis.scenario"
         let memory = UserDefaults(suiteName: suite)!
         memory.removePersistentDomain(forName: suite)
+        return dependencies(
+            in: FileManager.default.temporaryDirectory.appending(path: "Scenario", directoryHint: .isDirectory), memory: memory
+        )
+    }
+
+    /// For tests, which run at the same time and need a folder each.
+    @MainActor
+    func dependencies(in folder: URL, memory: UserDefaults) -> AppDependencies {
+        try? FileManager.default.removeItem(at: folder)
+        let container = AppGroupContainer(baseURL: folder)
+        save(startingConfiguration, in: container)
+        if self == .syncOn { turnSyncOn(in: container) }
 
         let store = AspisStore(container: container)
         return AppDependencies(
             store: store,
             memory: memory,
             http: SimulatedServer(isReachable: self != .updateFails, delay: self == .updateSlow ? .seconds(6) : .milliseconds(200)),
-            safari: SimulatedSafari(store: store, answers: self != .safariSilent, turnedOn: self == .setupNeeded ? [] : SafariSwitch.allCases),
+            safari: SimulatedSafari(store: store, answers: self != .safariSilent, turnedOn: turnedOn),
             dnsTunnel: SimulatedDNSTunnel(store: store),
             loginItem: SimulatedLoginItem(),
             otherVPN: { nil },
-            dnsServiceAnswers: { _ in true }
+            dnsServiceAnswers: { _ in true },
+            cloud: SimulatedCloud(isReachable: self != .updateFails, hasOtherDevice: self == .syncOn),
+            notifier: SimulatedNotifier(),
+            networkDomains: { ["home.example"] }
         )
+    }
+
+    private var turnedOn: [SafariSwitch] {
+        switch self {
+        case .setupNeeded: []
+        case .switchOff: SafariSwitch.allCases.filter { $0 != .extra }
+        default: SafariSwitch.allCases
+        }
     }
 
     private var startingConfiguration: AspisConfiguration {
         var configuration = AspisConfiguration()
+        if self == .updated { configuration.compilerRevision = 1 }
         configuration.interfaceSettings.isAdvanced = UserDefaults.standard.bool(forKey: "AspisAdvanced")
         guard self != .setupNeeded else { return configuration }
         configuration.allowlistedDomains = ["example.com", "example.org"]
+        configuration.customRulesText = "example.com##.promo"
+        if self == .changed {
+            configuration.customRulesText += "\n||ads.example^"
+            configuration.webExtensionSettings.showBadgeCounts = false
+        }
         let updatedAt = Date.now.addingTimeInterval(self == .updateFails ? -3 * 86_400 : -3_600)
         configuration.updatePolicy.lastSuccessfulSyncAt = updatedAt
         // Not due, or an update would start by itself and change what is on the screen.
@@ -79,6 +111,12 @@ enum Scenario: String, CaseIterable {
         configuration.extraRunsOnEveryWebsite = true
         if self != .safariSilent { configuration.safariSwitchesSeenOn = Set(SafariSwitch.allCases) }
         return configuration
+    }
+
+    /// As if someone had turned it on a moment ago.
+    private func turnSyncOn(in container: AppGroupContainer) {
+        let state = #"{"isOn":true,"includesWebsites":true,"isJoining":true,"seen":{}}"#
+        try? Data(state.utf8).write(to: container.baseURL.appending(path: "icloud.json"))
     }
 
     /// Written here and not by the store, which would answer only after the first screen has been drawn.
@@ -192,6 +230,59 @@ private actor SimulatedDNSTunnel: DNSTunnelCoordinating {
     }
 
     func clearLiveLog() async {}
+}
+
+/// Forgets everything when the app is closed.
+private actor SimulatedCloud: SettingsCloud {
+    private let isReachable: Bool
+    private var hasOtherDevice: Bool
+    private var place: [SyncedPart: CloudCopy]?
+
+    init(isReachable: Bool, hasOtherDevice: Bool) {
+        self.isReachable = isReachable
+        self.hasOtherDevice = hasOtherDevice
+    }
+
+    func account() async throws -> String {
+        try await Task.sleep(for: .milliseconds(400))
+        guard isReachable else { throw SyncProblem.unreachable }
+        if hasOtherDevice {
+            hasOtherDevice = false
+            try await syncOtherDevice()
+        }
+        return "simulated"
+    }
+
+    private func syncOtherDevice() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "ScenarioOtherDevice", directoryHint: .isDirectory)
+        try? FileManager.default.removeItem(at: folder)
+        let store = AspisStore(container: AppGroupContainer(baseURL: folder))
+        _ = try await store.mutateConfiguration {
+            $0.interfaceSettings.theme = .bronze
+            $0.allowlistedDomains = ["other-device.example"]
+        }
+        let sync = SettingsSync(store: store, cloud: self)
+        try await sync.setOn(true)
+        try await sync.setIncludesWebsites(true)
+        try await sync.sync()
+    }
+
+    func load(_ parts: [SyncedPart]) -> [SyncedPart: CloudCopy]? { place?.filter { parts.contains($0.key) } }
+    func createPlace() { place = [:] }
+    func deleteEverything() { place = nil }
+
+    func save(_ data: Data, as part: SyncedPart, replacing old: CloudCopy?) -> Bool {
+        guard place?[part]?.version == old?.version else { return false }
+        place?[part] = CloudCopy(data: data, version: Data(UUID().uuidString.utf8))
+        return true
+    }
+}
+
+/// Always allowed, and shows nothing.
+private struct SimulatedNotifier: Notifying {
+    func requestPermission() async -> Bool { true }
+    func show(title: String, text: String) async {}
+    func remove() {}
 }
 
 /// Only the Mac has one.

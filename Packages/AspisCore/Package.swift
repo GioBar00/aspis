@@ -69,6 +69,10 @@ let package = Package(
             dependencies: ["AspisModel", "AspisCore", "AspisDNS"]
         ),
         .testTarget(
+            name: "AspisAddOnTests",
+            dependencies: ["AspisModel", "AspisCore"]
+        ),
+        .testTarget(
             name: "AspisUpdaterTests",
             dependencies: ["AspisModel", "AspisCore", "AspisDNS", "AspisExtensionKit"]
         ),

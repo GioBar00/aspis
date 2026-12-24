@@ -52,7 +52,7 @@ public actor DNSResolverPipeline {
 
     private var matcher: DNSBlocklistMatcher
     private var settings: DNSShieldSettings
-    private var networkDomains: Set<String> = []
+    private var networkDomains = DNSNames([])
     private let upstream: any DNSUpstreamResolving
     private let directBypass: any DirectDNSBypassResolving
     private let transport: DNSProtectionTransport
@@ -64,7 +64,7 @@ public actor DNSResolverPipeline {
     /// The network's own servers, for queries that do not say which server they were meant for (iOS).
     private var networkServers: [String] = []
     /// Domains that a VPN or a system DNS setting assigns to a specific server (macOS).
-    private var assignedDomains: Set<String> = []
+    private var assignedDomains = DNSNames([])
     private var vpnServerCache: [String: Bool] = [:]
 
     private var inFlightCount = 0
@@ -92,7 +92,7 @@ public actor DNSResolverPipeline {
     ) {
         self.matcher = matcher
         self.settings = settings
-        self.networkDomains = DNSDomainListCodec.normalizedSet(settings.networkDNSDomains)
+        self.networkDomains = DNSNames(settings.networkDNSDomains)
         self.upstream = upstream
         self.directBypass = directBypass
         self.transport = transport
@@ -109,7 +109,7 @@ public actor DNSResolverPipeline {
             || settings.fallbackEndpoint != self.settings.fallbackEndpoint
         self.matcher = matcher
         self.settings = settings
-        networkDomains = DNSDomainListCodec.normalizedSet(settings.networkDNSDomains)
+        networkDomains = DNSNames(settings.networkDNSDomains)
         if resolversChanged { forgetResolverState() }
         if !settings.enableInMemoryQueryLog {
             logEntries.removeAll()
@@ -125,7 +125,7 @@ public actor DNSResolverPipeline {
     }
 
     public func setAssignedDomains(_ domains: [String]) {
-        assignedDomains = DNSDomainListCodec.normalizedSet(domains)
+        assignedDomains = DNSNames(domains)
         vpnServerCache.removeAll() // Called when a VPN comes or goes.
     }
 
@@ -201,7 +201,7 @@ public actor DNSResolverPipeline {
             if isVPN(server) {
                 return await ask(servers, query, answeredBy: .vpnDNS)
             }
-            if route == .localName || Self.matches(name, networkDomains) || Self.matches(name, assignedDomains) {
+            if route == .localName || networkDomains.covers(name) || assignedDomains.covers(name) {
                 return await ask(servers, query)
             }
         }
@@ -458,16 +458,5 @@ public actor DNSResolverPipeline {
                 latencyMs: max(0, Int(elapsed / .milliseconds(1)))
             )
         )
-    }
-
-    /// Whether `name` is one of `domains` or below one of them.
-    private static func matches(_ name: String, _ domains: Set<String>) -> Bool {
-        guard !domains.isEmpty else { return false }
-        var rest = name[...]
-        while true {
-            if domains.contains(String(rest)) { return true }
-            guard let dot = rest.firstIndex(of: ".") else { return false }
-            rest = rest[rest.index(after: dot)...]
-        }
     }
 }

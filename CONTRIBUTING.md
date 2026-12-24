@@ -9,7 +9,10 @@ in a real WebKit view:
 
 ```bash
 swift test --package-path Packages/AspisCore
+xcodebuild test -project Aspis.xcodeproj -scheme Aspis-Personal -destination 'platform=macOS'
 ```
+
+The second line tests the app's services and view models, in `AspisTests`. It needs no signing either and starts no app.
 
 `scripts/check-build.sh macos|ios personal|appStore` builds one variant without signing and checks it. GitHub runs the tests and all four builds for every
 pull request, with Xcode 27. `scripts/launch-test.sh` starts an iPhone build in a simulator, which GitHub does not do: run it if you changed what happens at launch.
@@ -20,24 +23,24 @@ connection. `scripts/try-scenario.sh` starts one and takes a picture. A new stat
 
 1. Put `DEVELOPMENT_TEAM = YOURTEAMID` into `Config/Local.xcconfig`, which Git ignores.
 2. Replace `dev.barbiero` with an ID of your own. It is in `Config/`, in Swift, JavaScript, the property lists and the Xcode project.
-3. Your team needs the capabilities App Groups and, for the DNS Shield, Network Extensions and System Extension.
+3. Your team needs the capabilities App Groups, iCloud (CloudKit) and, for the DNS Shield, Network Extensions and System Extension.
 4. On the Mac, copy the finished app to `/Applications` before you turn on the DNS Shield: macOS loads its extension only from there.
 
 ## What to know about the code
 
 - **The logic is in the package**, the app only shows it: no logic in views, and a view model for each page.
-- **Nothing leaves the device**: no telemetry, no statistics, no crash reports, no server of ours.
+- **Nothing leaves the device** except into the user's own iCloud, if they turn sync on: no telemetry, no statistics, no crash reports, no server of ours.
 - **Never run code from a filter list.** Lists choose a scriptlet by name and give it values; the code ships with Aspis.
 - **Two variants**: `Config/Personal.xcconfig` and `Config/AppStore.xcconfig` say what each includes.
 - **Texts are in seven languages.** Give a new one an ID and add it to the catalogue in every language you can write, and say in the pull request which are
   missing.
-- **Corners, distances and colours have names** in `Aspis/Views/Parts/Design.swift`. Use the name, not the number.
+- **Corners, distances and colours have names** in `Aspis/Shared/Design.swift`. Use the name, not the number.
 - **When the compiled rules change**, a test fails. If you meant to change them, raise `RuleCompilerRevision.current` and copy the new fingerprint
   into the test, so that installed copies compile their rules again.
 - Write for people: say in `CHANGELOG.md` in a line what a user notices.
 
 **A new filter list** goes into `FilterListCatalog.all`. Check that its licence allows the use, and name it in `THIRD_PARTY_NOTICES.md` and in
-`Aspis/Views/Settings/HelpView.swift`.
+`Aspis/Features/Settings/Help/HelpView.swift`.
 
 **A new scriptlet** needs a case in `AuditedScriptlet` (`WebExtensionCompiler.swift`), its code in `WebExtension/page-scriptlets.js`, tests in
 `WebExtensionRuntimeTests`, and a run of `scripts/refresh-scriptlet-snapshot.sh`. Follow uBlock Origin's behaviour, but write it from the documentation, not

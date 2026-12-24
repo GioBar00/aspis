@@ -116,6 +116,14 @@ final class DNSShieldService {
         if goal != nil { await reachGoal() }
     }
 
+    /// After other settings took the place of the old ones. It never starts by itself, because the system asks about that.
+    func stopIfUnwanted() async {
+        guard isIncluded, !isSwitching, !settings.configuration.dnsShieldSettings.isEnabled else { return }
+        waitsForBlocking = false
+        if await coordinator.status().isActive { await coordinator.stop() }
+        await refresh()
+    }
+
     // MARK: - Status
 
     func observeStatus() {
@@ -201,8 +209,13 @@ final class DNSShieldService {
         }
     }
 
+    /// Lets the network's own DNS server answer for this name and those below it.
+    func addNetworkDomain(_ domain: String) async {
+        await change { $0.networkDNSDomains = Set($0.networkDNSDomains + [domain]).sorted() }
+    }
+
     /// What someone typed as the name of a server, or nothing if it is none.
     static func domain(from text: String) -> String? {
-        DomainNormalizer.normalizeDomain(text, stripSchemeAndPath: true, allowIPv4: false)
+        DomainNormalizer.serverName(from: text)
     }
 }
