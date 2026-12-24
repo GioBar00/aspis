@@ -8,6 +8,8 @@
 	<string>$(ASPIS_BUILD_FLAVOR)</string>
 	<key>AspisFeatures</key>
 	<string>$(ASPIS_FEATURES)</string>
+	<key>AspisPrivacyPolicy</key>
+	<string>$(ASPIS_PRIVACY_POLICY)</string>
 	<key>AspisDNSProxyMachServiceName</key>
 	<string>$(ASPIS_APP_GROUP_ID).dns-proxy</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>

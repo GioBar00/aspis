@@ -90,6 +90,7 @@ private struct PrivacyView: View {
         Form {
             Section {
                 Text(.privacyNothingCollected)
+                if let policy = PublicLinks.current.privacyPolicy { WebLink(title: .privacyPolicy, address: policy) }
             }
             Section(.privacyInternetTitle) {
                 Text(.privacyInternetLists)
@@ -121,7 +122,7 @@ private struct AcknowledgementsView: View {
                 Text(verbatim: "Aspis © 2026 Giovanni Barbiero")
                 Text(.creditsFreeSoftware)
                 NavigationLink(.creditsLicenceText) { LicenceTextView() }
-                WebLink(title: .creditsSourceCode, address: "https://github.com/GioBar00/aspis")
+                WebLink(title: .creditsSourceCode, address: PublicLinks.current.sourceCode)
             }
             Section {
                 project("uBlock Origin", about: .creditsUblock, homepage: "https://github.com/uBlockOrigin/uAssets", licence: "https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE")
