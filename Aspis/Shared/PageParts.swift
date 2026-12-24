@@ -206,6 +206,15 @@ extension View {
             #endif
     }
 
+    /// The ground of a form, for a page that is none. On white, one would not see where the sidebar ends.
+    func formGround() -> some View {
+        #if os(iOS)
+        background(Color(.systemGroupedBackground))
+        #else
+        self
+        #endif
+    }
+
     /// A field for a sentence in a form. The Mac puts a form's text at the right edge, which suits a number, not a sentence.
     func labelAboveOnMac(_ title: LocalizedStringResource) -> some View {
         #if os(macOS)

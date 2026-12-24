@@ -32,8 +32,8 @@ struct RootNavigationView: View {
             switch section {
             case .home: NavigationStack { HomeView(services: services, protection: model.protection) }
             case .websites: NavigationStack { WebsitesView(services: services) }
-            case .filters: FilterListsView(services: services) // With columns of its own, like the settings.
-            case .dnsShield: NavigationStack { DNSShieldView(services: services) }
+            case .filters: FilterListsView(services: services) // With columns of their own, like the next two.
+            case .dnsShield: DNSShieldView(services: services)
             case .settings:
                 #if os(iOS)
                 SettingsView(services: services, navigation: navigation)

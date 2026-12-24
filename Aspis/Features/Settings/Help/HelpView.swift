@@ -182,6 +182,7 @@ private struct LicenceTextView: View {
             .textSelection(.enabled)
             .padding()
         }
+        .formGround()
         .pageTitle(.creditsLicenceText, isInline: true)
     }
 }

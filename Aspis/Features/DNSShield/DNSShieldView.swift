@@ -5,10 +5,18 @@
 import AspisCore
 import SwiftUI
 
+/// The pages of the DNS Shield on iPhone and iPad. On the Mac they open from one page.
+private enum DNSPage: Hashable {
+    case general, lookups, service, overrides, network
+}
+
 /// Advanced mode: whether the DNS Shield works, what it did, and the way to its settings.
 struct DNSShieldView: View {
     let services: AppServices
     @State private var model: DNSShieldViewModel
+    #if os(iOS)
+    @State private var page: DNSPage?
+    #endif
 
     init(services: AppServices) {
         self.services = services
@@ -16,74 +24,106 @@ struct DNSShieldView: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                DNSShieldSwitch(model: model)
-            } footer: {
-                VStack(alignment: .leading, spacing: Space.s) {
-                    DNSShieldNotes(model: model)
-                    #if os(macOS)
-                    Text(.dnsAboutMac)
-                    #else
-                    Text(.dnsAboutIos)
-                    #endif
-                }
-            }
+        content
+            .onAppear(perform: model.lookForNetworkDomain)
+            .task { await model.watch() }
+    }
 
-            if let domain = model.newNetworkDomain {
+    #if os(iOS)
+    private var content: some View {
+        TwoColumns(title: .tabDns, page: $page, firstPage: .general) {
+            List(selection: $page) {
                 Section {
-                    Notice(.dnsNetworkDomainsHint(domain), isProblem: false)
-                    HStack(spacing: Space.m) {
-                        Button(.commonAdd) { model.addNetworkDomain(domain) }
-                        Button(.dnsNetworkDomainsIgnore) { model.ignoreNetworkDomain(domain) }
+                    NavigationLink(value: DNSPage.general) { Label(.settingsGeneral, systemImage: "gearshape") }
+                    if model.snapshot != nil {
+                        NavigationLink(value: DNSPage.lookups) { Label(.dnsLookupsTitle, systemImage: "clock") }
                     }
-                    .buttonStyle(.bordered)
+                }
+                Section {
+                    NavigationLink(value: DNSPage.service) { Label(.dnsServiceTitle, systemImage: "network") }
+                    NavigationLink(value: DNSPage.overrides) { Label(.dnsOverridesTitle, systemImage: "hand.raised") }
+                    NavigationLink(value: DNSPage.network) { Label(.dnsNetworkDomainsTitle, systemImage: "house") }
                 }
             }
-
-            if let snapshot = model.snapshot {
-                Section(.dnsActivityTitle) {
-                    LabeledContent(.dnsActivityBlocked) { Text(.commonSomeOf(snapshot.blockedQueries, snapshot.totalQueries)).monospacedDigit() }
-                    LabeledContent(.dnsActivityServers) { Text(snapshot.activeDomainCount, format: .number).monospacedDigit() }
-                    NavigationLink { DNSLookupsView(services: services) } label: {
-                        Label(.dnsLookupsTitle, systemImage: "clock").labelStyle(.themed)
-                    }
+        } detail: { page in
+            switch page {
+            case .general:
+                Form {
+                    switchSection
+                    networkDomainHint
+                    if let snapshot = model.snapshot { Section(.dnsActivityTitle) { numbers(snapshot) } }
                 }
+                .pageTitle(.settingsGeneral, isInline: true)
+            case .lookups: DNSLookupsView(services: services)
+            case .service: DNSServiceView(services: services)
+            case .overrides: DNSOverridesView(services: services)
+            case .network: NetworkDomainsView(services: services)
             }
-
-            Section {
-                NavigationLink {
-                    DNSServiceView(services: services)
-                } label: {
-                    LabeledContent { Text(verbatim: model.serviceName) } label: {
-                        Label(.dnsServiceTitle, systemImage: "network")
+        }
+    }
+    #else
+    private var content: some View {
+        NavigationStack {
+            Form {
+                switchSection
+                networkDomainHint
+                if let snapshot = model.snapshot {
+                    Section(.dnsActivityTitle) {
+                        numbers(snapshot)
+                        NavigationLink { DNSLookupsView(services: services) } label: { Label(.dnsLookupsTitle, systemImage: "clock") }
                     }
                 }
-                NavigationLink {
-                    DNSOverridesView(services: services)
-                } label: {
-                    LabeledContent { Text(verbatim: model.overrides) } label: {
-                        Label(.dnsOverridesTitle, systemImage: "hand.raised")
+                Section(.dnsSettings) {
+                    NavigationLink { DNSServiceView(services: services) } label: {
+                        LabeledContent { Text(verbatim: model.serviceName) } label: { Label(.dnsServiceTitle, systemImage: "network") }
+                    }
+                    NavigationLink { DNSOverridesView(services: services) } label: {
+                        LabeledContent { Text(verbatim: model.overrides) } label: { Label(.dnsOverridesTitle, systemImage: "hand.raised") }
+                    }
+                    NavigationLink { NetworkDomainsView(services: services) } label: {
+                        LabeledContent { Text(verbatim: model.networkDomains) } label: { Label(.dnsNetworkDomainsTitle, systemImage: "house") }
                     }
                 }
-                NavigationLink {
-                    NetworkDomainsView(services: services)
-                } label: {
-                    LabeledContent { Text(verbatim: model.networkDomains) } label: {
-                        Label(.dnsNetworkDomainsTitle, systemImage: "house")
-                    }
-                }
-            } header: {
-                Text(.dnsSettings)
             }
             .labelStyle(.themed)
+            .pageTitle(.tabDns)
+            .toolbar { SettingsToolbarButton() }
         }
-        .pageTitle(.tabDns)
-        #if os(macOS)
-        .toolbar { SettingsToolbarButton() }
-        #endif
-        .onAppear(perform: model.lookForNetworkDomain)
-        .task { await model.watch() }
+    }
+    #endif
+
+    private var switchSection: some View {
+        Section {
+            DNSShieldSwitch(model: model)
+        } footer: {
+            VStack(alignment: .leading, spacing: Space.s) {
+                DNSShieldNotes(model: model)
+                #if os(macOS)
+                Text(.dnsAboutMac)
+                #else
+                Text(.dnsAboutIos)
+                #endif
+            }
+        }
+    }
+
+    @ViewBuilder private var networkDomainHint: some View {
+        if let domain = model.newNetworkDomain {
+            Section {
+                Notice(.dnsNetworkDomainsHint(domain), isProblem: false)
+                    .labelStyle(.automatic)
+                HStack(spacing: Space.m) {
+                    Button(.commonAdd) { model.addNetworkDomain(domain) }
+                    Button(.dnsNetworkDomainsIgnore) { model.ignoreNetworkDomain(domain) }
+                }
+                .buttonStyle(.bordered)
+            }
+        }
+    }
+
+    @ViewBuilder private func numbers(_ snapshot: DNSShieldSnapshot) -> some View {
+        LabeledContent(.dnsActivityBlocked) { Text(.commonSomeOf(snapshot.blockedQueries, snapshot.totalQueries)).monospacedDigit() }
+        LabeledContent(.dnsActivityServers) { Text(snapshot.activeDomainCount, format: .number).monospacedDigit() }
     }
 }
 

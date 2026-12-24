@@ -21,6 +21,7 @@ struct WhatIsNewView: View {
                 .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .formGround()
     }
 }
 
