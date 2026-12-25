@@ -228,6 +228,12 @@ PLIST
       exit 1
     fi
 
+    # With nobody's certificate, but with the entitlements: whoever signs the app again needs them.
+    if [[ "${UNSIGNED}" == "true" ]]; then
+      echo "==> Signing ad hoc, to keep the entitlements…"
+      "${ROOT_DIR}/scripts/sign-ad-hoc.py" "${CONFIG}" "${APP_PATH}"
+    fi
+
     PAYLOAD_DIR="${WORK_DIR}/ipa-stage/Payload"
     mkdir -p "${PAYLOAD_DIR}"
     cp -R "${APP_PATH}" "${PAYLOAD_DIR}/Aspis.app"
