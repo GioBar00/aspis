@@ -2,6 +2,10 @@
 
 What changed for people who use Aspis. Version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- Fixed, on the Mac: the chosen entry of a menu has the colour of your theme. It was always teal.
+
 ## [1.2.1] - 2026-12-24
 
 - **Settings, Filters and DNS Shield are laid out like the system's own settings**: one list of pages on iPhone, and on iPad and an open iPhone Duo the page

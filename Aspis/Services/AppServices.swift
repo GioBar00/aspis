@@ -116,7 +116,7 @@ final class AppServices {
         }
         #if os(macOS)
         safari.watchSwitchesForMenuBar()
-        await matchIconToTheme() // The Dock starts with the app's own icon each time.
+        await matchSystemToTheme() // The Dock starts with the app's own icon each time, and menus with teal.
         #endif
         applyUpdatePolicy()
         await rules.catchUp()
@@ -144,7 +144,7 @@ final class AppServices {
             return
         }
         await refreshSystemStates()
-        await matchIconToTheme()
+        await matchSystemToTheme()
         // A change made while the app was away (in the popup of Aspis: Extra) or cut off when it was closed.
         await rules.catchUp()
         Task { await rules.updateIfDue() }
@@ -196,12 +196,16 @@ final class AppServices {
 
     func setInterface(_ change: @escaping @Sendable (inout InterfaceSettings) -> Void) {
         settings.set { change(&$0.interfaceSettings) } then: {
-            await self.matchIconToTheme()
+            await self.matchSystemToTheme()
             await self.safari.notifyExtra() // Its popup follows the theme and the mode.
         }
     }
 
-    private func matchIconToTheme() async {
+    /// What the system draws: the app's icon, and on the Mac the colour of menus.
+    private func matchSystemToTheme() async {
+        #if os(macOS)
+        AppKitTheme.show(settings.configuration.interfaceSettings.theme)
+        #endif
         do {
             try await AppIcon.show(settings.configuration.interfaceSettings.theme)
         } catch {
@@ -234,7 +238,7 @@ final class AppServices {
 
     private func useNewSettings() async {
         applyUpdatePolicy()
-        await matchIconToTheme()
+        await matchSystemToTheme()
         await rules.build(tellsExtensions: true)
         Task { await rules.getMissingLists() } // Not waited for: a download can take long.
     }
