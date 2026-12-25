@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+import AppKit
 import AspisCore
 import Foundation
+import SwiftUI
 import Testing
 
 @Suite("Home")
@@ -204,5 +206,27 @@ struct SettingsTests {
         let details = AdvancedSettingsViewModel(services).details
         #expect(details.contains("easylist") && details.contains("paused websites=2"))
         for secret in ["example.com", "example.org", "promo", "lists.example", "My list"] { #expect(!details.contains(secret)) }
+    }
+}
+
+@Suite("What the Mac draws itself")
+@MainActor
+struct AppKitThemeTests {
+    @Test("An open menu has the theme's colour, and nothing else changes",
+          .enabled(if: UserDefaults.standard.object(forKey: "AppleAccentColor") == nil, "A colour chosen for all apps goes first"))
+    func menuColour() {
+        // Nothing here waits, so no other test can show its theme in between.
+        let center = NotificationCenter.default
+        let usual = NSColor.controlAccentColor
+        for theme in AppTheme.allCases {
+            AppKitTheme.show(theme)
+            #expect(NSColor.controlAccentColor == usual)
+            center.post(name: NSMenu.didBeginTrackingNotification, object: nil)
+            let color = NSColor.controlAccentColor
+            #expect(color.usingColorSpace(.sRGB) == NSColor(theme.color).usingColorSpace(.sRGB))
+            #expect(color != NSColor(theme.color), "Switches with this tint would lose it")
+            center.post(name: NSMenu.didEndTrackingNotification, object: nil)
+            #expect(NSColor.controlAccentColor == usual)
+        }
     }
 }
