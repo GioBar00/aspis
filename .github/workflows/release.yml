@@ -69,7 +69,7 @@ jobs:
             --unsigned \
             --out dist
 
-      - name: Package unsigned iOS IPA (for re-signing)
+      - name: Package iOS IPA without a certificate, with its entitlements (for re-signing)
         run: |
           ./scripts/package-release.sh \
             --target ios-ipa \
