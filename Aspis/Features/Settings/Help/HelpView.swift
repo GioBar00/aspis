@@ -92,6 +92,11 @@ private struct PrivacyView: View {
             Section(.privacyInternetTitle) {
                 Text(.privacyInternetLists)
                 Text(.privacyInternetOwnLists)
+                if BuildFlavor.current == .appStore {
+                    Text(.privacyInternetVersion)
+                } else if let server = AddressVersions.server(of: Bundle.main.updateAddress) {
+                    Text(.privacyInternetVersionServer(server))
+                }
                 if features.contains(.iCloudSync) { Text(.privacyInternetSync) }
                 if features.contains(.skipSponsors) { Text(.privacyInternetSponsors) }
                 if features.contains(.showDislikes) { Text(.privacyInternetDislikes) }

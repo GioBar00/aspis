@@ -69,11 +69,18 @@ final class ProtectionViewModel {
 
     func cancelUpdate() { services.rules.cancelDownload() }
 
-    /// Says how far a slow download is.
-    var slowDownload: LocalizedStringResource? {
-        guard let download = services.rules.download, download.pace == .slow else { return nil }
-        return .updateSlow(download.finishedLists, download.listCount)
+    /// Whether the button and the text below it speak of an update. Not while Safari only loads rules that are here already.
+    var isShowingListUpdate: Bool { shield.isShowingUpdate && services.rules.latestWork == .updating }
+
+    /// How far the update is. The lists come first; building the rules from them often takes longer, and nobody can count it.
+    var updateProgress: LocalizedStringResource? {
+        guard isShowingListUpdate else { return nil }
+        guard let download = services.rules.download else { return .updatePreparing }
+        // Before the first answer there is nothing to say yet.
+        return download.listCount > 0 ? .updateChecked(download.finishedLists, download.listCount) : nil
     }
+
+    var isDownloadSlow: Bool { services.rules.download?.pace == .slow }
 
     // MARK: - The shield
 
@@ -114,6 +121,9 @@ final class ProtectionViewModel {
     /// Says so for as long as the shield shows it. What is wrong in Safari is more important and stays.
     var isUpdating: Bool { shield.isShowingUpdate && !isOff && state == .on }
 
+    /// The line below the title meanwhile. After blocking was off, Safari blocks nothing until it has loaded the rules.
+    var updatingText: LocalizedStringResource { services.rules.latestWork == .updating ? .homeUpdatingText : .homeLoadingText }
+
     /// While the shield turns on, the text waits for its sign.
     var state: SafariProtection {
         guard safari.protection == .on else { return safari.protection }
@@ -127,7 +137,8 @@ final class ProtectionViewModel {
     var title: LocalizedStringResource {
         if isOff { return .homeSwitchedOffTitle }
         return switch state {
-        case .on: isUpdating ? .homeUpdatingTitle : .homeOnTitle
+        case .on:
+            if !isUpdating { .homeOnTitle } else if services.rules.latestWork == .updating { .homeUpdatingTitle } else { .homeLoadingTitle }
         case .partlyOn: safari.switchesGoneOff.isEmpty ? .homePartlyTitle : .homeGoneOffTitle
         case .off: .homeOffTitle
         case .checking: .homeCheckingTitle

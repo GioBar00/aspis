@@ -33,6 +33,7 @@ struct HomeView: View {
                     } else if model.needsSetup {
                         SetupSection(model: model)
                     }
+                    if let version = model.newVersion { NewVersionSection(model: model, version: version) }
                     if model.hasDNSShield { DNSShieldCard(model: dnsShield) }
                     HomeSection(title: .homeBlocks) { CategoryTiles(model: model) }
                         .disabled(!model.isBlockingOn)
@@ -53,6 +54,7 @@ struct HomeView: View {
         }
         .animation(.default, value: model.needsSetup)
         .animation(.default, value: model.switchesGoneOff)
+        .animation(.default, value: model.newVersion)
         .task(id: scenePhase == .background) {
             if scenePhase != .background { await model.watchSafari() }
         }
@@ -180,6 +182,36 @@ private struct GoneOffSection: View {
             .padding(Space.l)
             .card()
         }
+    }
+}
+
+/// There is a newer Aspis. Below what is wrong, and gone for good once someone skips it.
+private struct NewVersionSection: View {
+    let model: HomeViewModel
+    let version: NewVersion
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        HomeSection(title: .versionAvailable(model.newVersionName)) {
+            VStack(alignment: .leading, spacing: Space.m) {
+                Text(.versionInstalled(model.installedVersion))
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Space.m) { buttons }
+                    VStack(alignment: .leading, spacing: Space.m) { buttons }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Space.l)
+            .card()
+        }
+    }
+
+    @ViewBuilder private var buttons: some View {
+        Button(model.isNewVersionInAppStore ? .versionOpenStore : .versionOpenPage, systemImage: "arrow.up.forward.app") { openURL(version.page) }
+            .labelStyle(.titleAndIcon)
+            .secondaryButton()
+        Button(.versionSkip) { model.skipNewVersion() }
+            .secondaryButton()
     }
 }
 

@@ -2,8 +2,13 @@
 
 What changed for people who use Aspis. Version numbers follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.2] - 2026-12-26
 
+- **Turning Aspis back on** shows the tick only when Safari has loaded the rules, and says "Loading Protection…" until then instead of "Updating Protection…".
+- **An update says how far it is**: how many lists are checked, and when the rules are being prepared.
+- **The link to Advanced Mode** in Aspis: Extra lights up its switch for a moment.
+- **Aspis says when a newer version of itself is available.** Once a day, the version from the App Store asks Apple, and the Mac version from GitHub asks
+  GitHub. You can turn it off. An Aspis you built yourself asks nobody.
 - Fixed, on the Mac: the chosen entry of a menu has the colour of your theme. It was always teal.
 
 ## [1.2.1] - 2026-12-24

@@ -24,6 +24,11 @@ INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPo
 // `//` starts a comment in this file, so there is a $() in between.
 ASPIS_PRIVACY_POLICY = https:/$()/aspis.barbiero.dev/privacy
 
+// Where this copy asks once a day whether there is a newer version. Empty: it asks nobody, which is right for a build of your own.
+// Whoever gives Aspis to others outside the App Store can set it (`package-release.sh --update-address`), or write it into the Info.plist
+// before signing. `AddressVersions` says what has to be there. The App Store version asks the App Store and ignores this.
+ASPIS_UPDATE_ADDRESS =
+
 // iCloud keeps the data of the two apart. Without this, it depends on who signed: Aspis from Xcode on an iPhone and
 // Aspis from the Mac image would never see each other's settings.
 ASPIS_ICLOUD_ENVIRONMENT = Development

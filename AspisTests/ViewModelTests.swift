@@ -46,6 +46,46 @@ struct HomeTests {
         #expect(model.title == before)
     }
 
+    @Test("Turning blocking on speaks of loading, and an update of updating, with its progress below the button")
+    func loadingIsNoUpdate() async throws {
+        let server = HeldServer(), safari = HeldSafari()
+        let services = makeServices { $0.http = server; $0.safari = safari }
+        await services.safari.checkSwitches()
+        let model = ProtectionViewModel(services)
+        model.showShield(isWatched: true, reduceMotion: true)
+        services.setBlocking(false)
+        try await wait { !services.settings.configuration.isBlockingOn && !services.rules.isWorking }
+        await safari.hold()
+        services.setBlocking(true)
+        try await wait { services.rules.isWorking }
+        model.showShield(isWatched: true, reduceMotion: true)
+        model.followWork(reduceMotion: true)
+        try await wait { model.isUpdating }
+        #expect(model.title == .homeLoadingTitle && model.updatingText == .homeLoadingText)
+        #expect(!model.isShowingListUpdate && model.updateProgress == nil)
+        #expect(await server.requests == 0)
+        await safari.goOn()
+        try await wait { !model.isUpdating }
+
+        let update = Task { await model.update(reduceMotion: true) }
+        try await wait { services.rules.download?.listCount ?? 0 > 0 }
+        #expect(model.title == .homeUpdatingTitle && model.isShowingListUpdate)
+        #expect(model.updateProgress == .updateChecked(0, services.settings.configuration.enabledListIDs.count))
+        await server.open()
+        await update.value
+        try await wait { !model.shield.isShowingUpdate }
+        #expect(model.updateProgress == nil && model.title == .homeOnTitle)
+    }
+
+    @Test("The link in Aspis: Extra leads to Advanced Mode and points at it, and no other link does anything")
+    func link() {
+        let navigation = AppNavigation()
+        navigation.open(URL(string: "aspis://settings/other")!)
+        #expect(!navigation.pointsAtAdvancedMode && navigation.settingsRequests == 0)
+        navigation.open(AspisLink.advancedMode)
+        #expect(navigation.pointsAtAdvancedMode && navigation.settingsRequests == 1)
+    }
+
     @Test("The first tap on a category that is partly on turns all of it on")
     func partlyOn() async throws {
         let services = makeServices()

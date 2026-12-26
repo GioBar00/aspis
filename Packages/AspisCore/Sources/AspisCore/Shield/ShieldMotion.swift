@@ -141,6 +141,8 @@ public struct ShieldMotion: Equatable, Sendable {
     private static let calm = 0.28
 
     private let from: ShieldLook
+    /// What the sign will be, while the shield defends and nobody knows yet when it comes.
+    private var awaited: ShieldLook?
     private(set) var phases: [Phase] = []
     private let categories: [ProtectionCategory]
     private var takeover: Takeover?
@@ -184,8 +186,8 @@ public struct ShieldMotion: Equatable, Sendable {
     }
 
     /// Someone switched blocking on again: the shield is taken up and lights up.
-    public static func switchedOn(to look: ShieldLook) -> ShieldMotion {
-        var motion = ShieldMotion(from: .switchedOff)
+    public static func switchedOn(to look: ShieldLook, against categories: [ProtectionCategory] = []) -> ShieldMotion {
+        var motion = ShieldMotion(from: .switchedOff, categories: categories)
         motion.phases = [
             Phase(kind: .open(.switchedOff), start: 0, duration: 0.42),
             Phase(kind: .drain, start: 0.3, duration: 0.45, isBackwards: true),
@@ -200,6 +202,22 @@ public struct ShieldMotion: Equatable, Sendable {
         var motion = ShieldMotion(from: from)
         motion.change(to: to, after: 0, reduceMotion: reduceMotion)
         return motion
+    }
+
+    /// When the shield that was taken up turns to its sign. Until then, it can still go on without it.
+    var signTime: Double? {
+        guard phases.contains(where: { $0.kind == .raise }) else { return nil }
+        return phases.first { if case .open = $0.kind { $0.isBackwards } else { false } }?.start
+    }
+
+    /// Lets the shield that was taken up defend first, as in an update. Its sign comes with `finish`.
+    mutating func postponeSign(at time: Double) {
+        guard let signTime else { return }
+        awaited = to
+        phases.removeAll { $0.start >= signTime }
+        let start = max(signTime, time)
+        phases.append(Phase(kind: .lean, start: start, duration: 0.45))
+        phases.append(Phase(kind: .defend, start: start + 0.45, duration: .infinity))
     }
 
     /// Ends an update. What is already in the air still hits, and even the shortest update shows a few hits.
@@ -265,7 +283,7 @@ public struct ShieldMotion: Equatable, Sendable {
     }
 
     /// The look at the end, as far as it is known.
-    public var to: ShieldLook { arrivals.last?.look ?? from }
+    public var to: ShieldLook { arrivals.last?.look ?? awaited ?? from }
 
     private var phaseEnd: Double { phases.map(\.end).max() ?? 0 }
 

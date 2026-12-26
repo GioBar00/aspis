@@ -34,6 +34,7 @@ public extension AspisConfiguration {
         result.customRulesText = rulesOfHiddenParts
         result.updatePolicy.backgroundRefreshEnabled = updatePolicy.backgroundRefreshEnabled
         result.updatePolicy.preferUnmeteredNetwork = updatePolicy.preferUnmeteredNetwork
+        result.updatePolicy.checksForNewVersions = updatePolicy.checksForNewVersions
         result.dnsShieldSettings.isEnabled = dnsShieldSettings.isEnabled
         result.interfaceSettings = interfaceSettings
         result.addOns = addOns

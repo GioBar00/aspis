@@ -5,6 +5,7 @@
 import AspisCore
 import AspisDNS
 import Foundation
+import StoreKit
 
 /// Everything outside the app that its services talk to: the disk, the network, Safari and the system. `AppServices` gets it
 /// once, so that a simulated device can take its place.
@@ -22,6 +23,8 @@ struct AppDependencies {
     var notifier: any Notifying
     /// The domains the network gives its devices.
     var networkDomains: @Sendable () -> [String]
+    /// Nil if this build does not know where its new versions come from.
+    var newVersions: (any NewVersionSource)?
 
     @MainActor static var live: AppDependencies {
         let store = AspisStore()
@@ -36,8 +39,22 @@ struct AppDependencies {
             dnsServiceAnswers: { await DNSUpstreamProbe.answers($0) },
             cloud: CloudKitSettingsCloud(),
             notifier: SystemNotifier(),
-            networkDomains: { NetworkDNS.searchDomains() }
+            networkDomains: { NetworkDNS.searchDomains() },
+            newVersions: newVersionSource
         )
+    }
+
+    /// The App Store for the version from there, and otherwise the address this copy came with. A build of one's own has none.
+    @MainActor private static var newVersionSource: (any NewVersionSource)? {
+        guard BuildFlavor.current == .appStore else {
+            return AddressVersions(http: EphemeralHTTPSClient(), address: Bundle.main.updateAddress)
+        }
+        return Bundle.main.bundleIdentifier.map {
+            AppStoreVersions(http: EphemeralHTTPSClient(), bundleID: $0) {
+                // TestFlight and Apple's reviewers have `sandbox`, Xcode has `xcode`.
+                try await AppTransaction.shared.payloadValue.environment == .production
+            }
+        }
     }
 
     /// Those of the app that runs now.

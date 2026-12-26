@@ -47,7 +47,7 @@ The app lists every connection it makes under Settings → Privacy. The [privacy
 
 ## Get it
 
-Version 1.2.1, a hobby project. It is not in the App Store.
+Version 1.2.2, a hobby project. It is not in the App Store.
 
 | | Needs | How |
 |---|---|---|

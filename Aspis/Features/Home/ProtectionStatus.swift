@@ -48,7 +48,7 @@ struct ProtectionStatus: View {
                             Text(model.subtitle)
                                 .opacity(isAsking || model.isUpdating ? 0 : 1)
                                 .accessibilityHidden(isAsking || model.isUpdating)
-                            Text(.homeUpdatingText)
+                            Text(model.updatingText)
                                 .opacity(model.isUpdating ? 1 : 0)
                                 .accessibilityHidden(!model.isUpdating)
                         }
@@ -112,7 +112,15 @@ struct ProtectionStatus: View {
     private var updateColumn: some View {
         CaptionLayout {
             updateButton
-            if model.slowDownload == nil { lastUpdated }
+            if let progress = model.updateProgress {
+                Text(progress)
+                    .monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } else {
+                lastUpdated
+            }
         }
     }
 
@@ -135,7 +143,7 @@ struct ProtectionStatus: View {
     private var readableTint: Color { theme.color.mix(with: .primary, by: 0.25) }
 
     private var updateButton: some View {
-        let isUpdating = model.shield.isShowingUpdate, canCancel = isUpdating && model.canCancelUpdate
+        let isUpdating = model.isShowingListUpdate, canCancel = isUpdating && model.canCancelUpdate
         return Button {
             if canCancel { model.cancelUpdate() } else { Task { await model.update(reduceMotion: reduceMotion) } }
         } label: {
@@ -145,7 +153,9 @@ struct ProtectionStatus: View {
                 Label {
                     Text(canCancel ? .commonCancel : isUpdating ? .updateRunning : .updateNow)
                 } icon: {
-                    if isUpdating {
+                    if canCancel {
+                        Image(systemName: "xmark") // What a tap does. The shield and the text below say that work goes on.
+                    } else if isUpdating {
                         Spinner()
                     } else {
                         Image(systemName: "arrow.clockwise")
@@ -186,8 +196,8 @@ struct ProtectionStatus: View {
     /// Whole sentences, so they have the whole width.
     @ViewBuilder private var updateProblem: some View {
         Group {
-            if let slow = model.slowDownload {
-                Text(slow)
+            if model.isDownloadSlow {
+                Text(.updateSlow)
             } else if model.lastUpdateFailed {
                 Text(.updateFailed)
             }

@@ -181,3 +181,82 @@ struct SyncServiceTests {
         #expect(model.problem == nil && !model.isOn)
     }
 }
+
+@Suite("New versions of Aspis")
+@MainActor
+struct NewVersionServiceTests {
+    private func service(_ source: FakeVersions?, in services: AppServices, installed: String = "1.2.1", build: String = "29") -> NewVersionService {
+        NewVersionService(source: source, settings: services.settings, memory: services.memory, installed: installed, installedBuild: build)
+    }
+
+    @Test("It asks once a day, and keeps what it found until it is installed")
+    func onceADay() async {
+        let services = makeServices(), source = FakeVersions("1.3.0")
+        let service = service(source, in: services)
+        await service.look()
+        #expect(service.offer?.version == "1.3.0")
+        await service.look()
+        #expect(await source.questions == 1)
+        await service.look(now: .now.addingTimeInterval(90_000))
+        #expect(await source.questions == 2)
+        let later = self.service(source, in: services, installed: "1.3.0")
+        await later.look()
+        #expect(later.offer == nil)
+    }
+
+    @Test("A version someone skipped does not come back, and the next one does")
+    func skipping() async {
+        let services = makeServices()
+        let first = service(FakeVersions("1.3.0"), in: services)
+        await first.look()
+        first.skip()
+        #expect(first.offer == nil)
+        await first.look(now: .now.addingTimeInterval(90_000))
+        #expect(first.offer == nil)
+        let second = service(FakeVersions("1.4.0"), in: services)
+        await second.look(now: .now.addingTimeInterval(200_000))
+        #expect(second.offer?.version == "1.4.0")
+    }
+
+    @Test("The same version again counts if its build is new, and skipping one build does not skip the next")
+    func newBuild() async {
+        let services = makeServices()
+        let same = service(FakeVersions("1.2.1", build: "29"), in: services)
+        await same.look()
+        #expect(same.offer == nil && !same.isOnlyNewBuild)
+        let next = service(FakeVersions("1.2.1", build: "30"), in: services)
+        await next.look(now: .now.addingTimeInterval(90_000))
+        #expect(next.offer?.build == "30" && next.isOnlyNewBuild)
+        next.skip()
+        await next.look(now: .now.addingTimeInterval(90_001))
+        #expect(next.offer == nil)
+        let later = service(FakeVersions("1.2.1", build: "31"), in: services)
+        await later.look(now: .now.addingTimeInterval(200_000))
+        #expect(later.offer?.build == "31")
+    }
+
+    @Test("No answer is no news: it asks again without a connection, and once a day if there is nothing")
+    func nothing() async {
+        let services = makeServices(), source = FakeVersions(nil)
+        let service = service(source, in: services)
+        await service.look()
+        await service.look()
+        #expect(await source.questions == 1)
+        await source.disconnect()
+        await service.look(now: .now.addingTimeInterval(90_000))
+        await service.look(now: .now.addingTimeInterval(90_001))
+        #expect(await source.questions == 3)
+        #expect(service.offer == nil)
+    }
+
+    @Test("Turned off, it asks nobody and shows nothing")
+    func turnedOff() async {
+        let services = makeServices(), source = FakeVersions("1.3.0")
+        let service = service(source, in: services)
+        await service.look()
+        await services.settings.save { $0.updatePolicy.checksForNewVersions = false }
+        await service.look(now: .now.addingTimeInterval(90_000))
+        #expect(await source.questions == 1)
+        #expect(service.offer == nil)
+    }
+}

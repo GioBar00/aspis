@@ -6,8 +6,8 @@ set -euo pipefail
 
 # Aspis local release packaging script (macOS DMG & iOS IPA)
 # Usage:
-#   ./scripts/package-release.sh --target macos-dmg [--flavor personal|appstore] [--out dist] [--unsigned] [--sign-identity "Developer ID Application: ..."] [--notarize-profile PROFILE] [--allow-provisioning-updates]
-#   ./scripts/package-release.sh --target ios-ipa   [--flavor personal|appstore] [--out dist] [--unsigned]
+#   ./scripts/package-release.sh --target macos-dmg [--flavor personal|appstore] [--out dist] [--unsigned] [--sign-identity "Developer ID Application: ..."] [--notarize-profile PROFILE] [--allow-provisioning-updates] [--update-address https://...]
+#   ./scripts/package-release.sh --target ios-ipa   [--flavor personal|appstore] [--out dist] [--unsigned] [--update-address https://...]
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET="macos-dmg"
@@ -18,6 +18,8 @@ SIGN_IDENTITY=""
 NOTARIZE_PROFILE=""
 # Lets Xcode make missing profiles at Apple, and add missing capabilities to the App IDs.
 PROVISIONING_FLAGS=()
+# Where the app asks for new versions of itself (ASPIS_UPDATE_ADDRESS in Config/App.xcconfig). Without it, it asks nobody.
+UPDATE_ADDRESS=""
 
 VERSION="$("${ROOT_DIR}/scripts/check-version.sh")"
 
@@ -53,6 +55,10 @@ while [[ $# -gt 0 ]]; do
     --allow-provisioning-updates)
       PROVISIONING_FLAGS=(-allowProvisioningUpdates)
       shift
+      ;;
+    --update-address)
+      UPDATE_ADDRESS="$2"
+      shift 2
       ;;
     -h|--help)
       sed -n '6,10p' "$0"
@@ -122,6 +128,7 @@ case "${TARGET}" in
         -configuration "${CONFIG}" \
         -destination 'platform=macOS' \
         -derivedDataPath "${WORK_DIR}/dd" \
+        "ASPIS_UPDATE_ADDRESS=${UPDATE_ADDRESS}" \
         CODE_SIGNING_ALLOWED=NO \
         CODE_SIGNING_REQUIRED=NO \
         build
@@ -159,6 +166,7 @@ PLIST
         -destination 'generic/platform=macOS' \
         -archivePath "${ARCHIVE_PATH}" \
         -derivedDataPath "${WORK_DIR}/dd" \
+        "ASPIS_UPDATE_ADDRESS=${UPDATE_ADDRESS}" \
         ${PROVISIONING_FLAGS[@]+"${PROVISIONING_FLAGS[@]}"} \
         archive
 
@@ -219,6 +227,7 @@ PLIST
       -configuration "${CONFIG}" \
       -destination 'generic/platform=iOS' \
       -derivedDataPath "${WORK_DIR}/dd" \
+      "ASPIS_UPDATE_ADDRESS=${UPDATE_ADDRESS}" \
       ${SIGN_FLAGS[@]+"${SIGN_FLAGS[@]}"} \
       build
 
