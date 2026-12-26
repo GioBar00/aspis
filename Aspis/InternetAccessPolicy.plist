@@ -204,7 +204,7 @@
 			<key>IsIncoming</key>
 			<false/>
 			<key>Host</key>
-			<string>api.github.com</string>
+			<string>github.com, release-assets.githubusercontent.com</string>
 			<key>NetworkProtocol</key>
 			<string>TCP</string>
 			<key>Port</key>
@@ -212,9 +212,9 @@
 			<key>Relevance</key>
 			<string>Useful</string>
 			<key>Purpose</key>
-			<string>Only in the version from GitHub: asks once a day which version of Aspis is the newest. Can be turned off in the settings.</string>
+			<string>Only in the Mac version from GitHub: asks once a day which version of Aspis is the newest, which can be turned off in the settings, and downloads it when you install it.</string>
 			<key>DenyConsequences</key>
-			<string>Aspis does not say when a newer version is on GitHub.</string>
+			<string>Aspis does not say when a newer version is on GitHub, and cannot install it.</string>
 		</dict>
 	</array>
 </dict>

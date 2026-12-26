@@ -94,6 +94,9 @@ private struct PrivacyView: View {
                 Text(.privacyInternetOwnLists)
                 if BuildFlavor.current == .appStore {
                     Text(.privacyInternetVersion)
+                } else if let server = AddressVersions.server(of: Bundle.main.updateFeed) {
+                    Text(.privacyInternetVersionServer(server))
+                    Text(.privacyInternetVersionInstall)
                 } else if let server = AddressVersions.server(of: Bundle.main.updateAddress) {
                     Text(.privacyInternetVersionServer(server))
                 }
@@ -136,6 +139,12 @@ private struct AcknowledgementsView: View {
             } footer: {
                 Text(.creditsThanks)
             }
+            #if os(macOS) && ASPIS_PERSONAL
+            Section(.versionInstallTitle) {
+                project("Sparkle", about: .creditsSparkle, homepage: "https://sparkle-project.org/")
+                NavigationLink(.creditsLicence) { LicenceTextView(file: "Sparkle-LICENSE") }
+            }
+            #endif
             Section(.addOnsTitle) {
                 project("SponsorBlock", about: .creditsSponsorblock, homepage: "https://sponsor.ajay.app/", licence: "https://creativecommons.org/licenses/by-nc-sa/4.0/")
                 project("Return YouTube Dislike", about: .creditsDislikes, homepage: "https://returnyoutubedislike.com/")
@@ -163,22 +172,26 @@ private struct AcknowledgementsView: View {
     }
 }
 
-/// The licence as it ships in the app (`Aspis/LICENSE.txt`), so that it can be read offline. The text is only valid in English.
+/// A licence as it ships in the app (`Aspis/LICENSE.txt`), so that it can be read offline. The text is only valid in English.
 private struct LicenceTextView: View {
-    private static let paragraphs: [String] = {
-        guard let url = Bundle.main.url(forResource: "LICENSE", withExtension: "txt"),
+    private let paragraphs: [String]
+
+    init(file: String = "LICENSE") { paragraphs = Self.paragraphs(of: file) }
+
+    private static func paragraphs(of file: String) -> [String] {
+        guard let url = Bundle.main.url(forResource: file, withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
         // The file breaks its lines at 70 characters, which looks torn on an iPhone: let each paragraph flow.
         return text.components(separatedBy: "\n\n").map { paragraph in
             paragraph.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         }
-    }()
+    }
 
     var body: some View {
         ScrollView {
             // One text per paragraph: a single one of 35,000 characters is slow to lay out.
             LazyVStack(alignment: .leading, spacing: Space.m) {
-                ForEach(Array(Self.paragraphs.enumerated()), id: \.offset) { _, paragraph in
+                ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
                     Text(verbatim: paragraph)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }

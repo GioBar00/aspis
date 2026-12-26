@@ -58,7 +58,7 @@ jobs:
       - name: Check project files, versions and scripts
         run: |
           plutil -lint Aspis.xcodeproj/project.pbxproj
-          for f in Aspis/*.entitlements Extensions/*/*.entitlements Aspis/Info.plist Extensions/*/Info.plist; do
+          for f in Aspis/*.entitlements Extensions/*/*.entitlements Aspis/Info.plist Config/*.plist Extensions/*/Info.plist; do
             plutil -lint "$f"
           done
           python3 -m json.tool WebExtension/manifest.json >/dev/null

@@ -45,6 +45,10 @@ final class HomeViewModel {
     }
     var installedVersion: String { services.newVersions.isOnlyNewBuild ? Bundle.main.versionAndBuild : Bundle.main.version }
     var isNewVersionInAppStore: Bool { BuildFlavor.current == .appStore }
+    var canInstallNewVersion: Bool { services.newVersions.canInstall }
+    var installation: NewVersionInstallation? { services.newVersions.installation }
+    func installNewVersion() async { await services.newVersions.install() }
+    func cancelInstallation() { services.newVersions.cancelInstallation() }
     func skipNewVersion() { services.newVersions.skip() }
 
     // MARK: - Setting up Safari

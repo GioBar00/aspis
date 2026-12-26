@@ -6,7 +6,7 @@ set -euo pipefail
 
 # Aspis local release packaging script (macOS DMG & iOS IPA)
 # Usage:
-#   ./scripts/package-release.sh --target macos-dmg [--flavor personal|appstore] [--out dist] [--unsigned] [--sign-identity "Developer ID Application: ..."] [--notarize-profile PROFILE] [--allow-provisioning-updates] [--update-address https://...]
+#   ./scripts/package-release.sh --target macos-dmg [--flavor personal|appstore] [--out dist] [--unsigned] [--sign-identity "Developer ID Application: ..."] [--notarize-profile PROFILE] [--allow-provisioning-updates] [--update-address https://...] [--update-feed https://... --update-key PUBLIC_KEY]
 #   ./scripts/package-release.sh --target ios-ipa   [--flavor personal|appstore] [--out dist] [--unsigned] [--update-address https://...]
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,6 +20,8 @@ NOTARIZE_PROFILE=""
 PROVISIONING_FLAGS=()
 # Where the app asks for new versions of itself (ASPIS_UPDATE_ADDRESS in Config/App.xcconfig). Without it, it asks nobody.
 UPDATE_ADDRESS=""
+# The same for Sparkle on the Mac, which also installs them (ASPIS_UPDATE_FEED and ASPIS_UPDATE_KEY).
+UPDATE_FEED="" UPDATE_KEY=""
 
 VERSION="$("${ROOT_DIR}/scripts/check-version.sh")"
 
@@ -60,6 +62,14 @@ while [[ $# -gt 0 ]]; do
       UPDATE_ADDRESS="$2"
       shift 2
       ;;
+    --update-feed)
+      UPDATE_FEED="$2"
+      shift 2
+      ;;
+    --update-key)
+      UPDATE_KEY="$2"
+      shift 2
+      ;;
     -h|--help)
       sed -n '6,10p' "$0"
       exit 0
@@ -70,6 +80,16 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+# With only one of the two, Sparkle would not start or would install nothing.
+if [[ -n "${UPDATE_FEED}" && -z "${UPDATE_KEY}" || -z "${UPDATE_FEED}" && -n "${UPDATE_KEY}" ]]; then
+  echo "--update-feed and --update-key belong together." >&2
+  exit 1
+fi
+if [[ -n "${UPDATE_FEED}" && ( "${TARGET}" != "macos-dmg" || "${FLAVOR}" != "personal" ) ]]; then
+  echo "Only the Mac app outside the App Store has Sparkle." >&2
+  exit 1
+fi
 
 # Only what people install needs a new build number. Unsigned files are also built to try something between two releases.
 if [[ "${UNSIGNED}" != "true" ]]; then
@@ -129,6 +149,8 @@ case "${TARGET}" in
         -destination 'platform=macOS' \
         -derivedDataPath "${WORK_DIR}/dd" \
         "ASPIS_UPDATE_ADDRESS=${UPDATE_ADDRESS}" \
+        "ASPIS_UPDATE_FEED=${UPDATE_FEED}" \
+        "ASPIS_UPDATE_KEY=${UPDATE_KEY}" \
         CODE_SIGNING_ALLOWED=NO \
         CODE_SIGNING_REQUIRED=NO \
         build
@@ -167,6 +189,8 @@ PLIST
         -archivePath "${ARCHIVE_PATH}" \
         -derivedDataPath "${WORK_DIR}/dd" \
         "ASPIS_UPDATE_ADDRESS=${UPDATE_ADDRESS}" \
+        "ASPIS_UPDATE_FEED=${UPDATE_FEED}" \
+        "ASPIS_UPDATE_KEY=${UPDATE_KEY}" \
         ${PROVISIONING_FLAGS[@]+"${PROVISIONING_FLAGS[@]}"} \
         archive
 

@@ -78,7 +78,7 @@ enum Scenario: String, CaseIterable {
             cloud: SimulatedCloud(isReachable: self != .updateFails, hasOtherDevice: self == .syncOn),
             notifier: SimulatedNotifier(),
             networkDomains: { ["home.example"] },
-            newVersions: self == .newVersion ? SimulatedVersions() : nil
+            newVersions: self == .newVersion ? simulatedVersions : nil
         )
     }
 
@@ -283,6 +283,42 @@ private actor SimulatedCloud: SettingsCloud {
         return true
     }
 }
+
+/// On the Mac outside the App Store, it can also be installed.
+@MainActor private var simulatedVersions: any NewVersionSource {
+    #if os(macOS)
+    if BuildFlavor.current == .personal { return SimulatedInstaller() }
+    #endif
+    return SimulatedVersions()
+}
+
+#if os(macOS)
+/// Goes through every step and fails at the end, so that all of them can be seen.
+@Observable
+@MainActor
+private final class SimulatedInstaller: NewVersionSource, NewVersionInstalling {
+    private(set) var installation: NewVersionInstallation?
+    @ObservationIgnored private var isCancelled = false
+
+    func newest(now: Date) async throws -> NewVersion? { try await SimulatedVersions().newest(now: now) }
+
+    func install() async {
+        isCancelled = false
+        for step in 0...20 {
+            installation = .downloading(step == 0 ? nil : Double(step) / 20)
+            try? await Task.sleep(for: .milliseconds(300))
+            if isCancelled { return installation = nil }
+        }
+        installation = .preparing
+        try? await Task.sleep(for: .seconds(3))
+        installation = .reopening
+        try? await Task.sleep(for: .seconds(3))
+        installation = .failed("This is only a simulation.")
+    }
+
+    func cancel() { isCancelled = true }
+}
+#endif
 
 private struct SimulatedVersions: NewVersionSource {
     func newest(now: Date) async throws -> NewVersion? {

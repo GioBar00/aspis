@@ -54,6 +54,24 @@ if [ "$FLAVOR" = appStore ]; then
   if grep -qa AspisScenario "$EXECUTABLE"; then fail "The App Store variant contains the simulated devices."; fi
 fi
 
+# Sparkle installs new versions on the Mac outside the App Store. Apple allows no other installer in the App Store, not even one that never starts.
+SPARKLE="$CONTENTS/Frameworks/Sparkle.framework"
+if [ "$PLATFORM" = macos ] && [ "$FLAVOR" = personal ]; then
+  [ -d "$SPARKLE" ] || fail "Sparkle is missing."
+  [ -f "$CONTENTS/Resources/Sparkle-LICENSE.txt" ] || fail "Sparkle's licence has to be in the app."
+  for key in SURequireSignedFeed SUVerifyUpdateBeforeExtraction; do
+    [ "$(value "$key")" = true ] || fail "Sparkle would install what nobody signed ($key)."
+  done
+  [ -z "$(value SUFeedURL)" ] || fail "A build of one's own must not look for new versions."
+else
+  [ -z "$(find "$APP" -iname '*sparkle*' -print -quit)" ] || fail "This variant must not contain Sparkle."
+  KEYS="$(plutil -p "$CONTENTS/Info.plist")"
+  if grep -q '"SU[A-Z]' <<<"$KEYS"; then fail "This variant has settings for Sparkle."; fi
+  EXECUTABLE="$CONTENTS/Aspis"
+  if [ "$PLATFORM" = macos ]; then EXECUTABLE="$CONTENTS/MacOS/Aspis"; fi
+  must_not_link "$EXECUTABLE" "Sparkle"
+fi
+
 TUNNEL="$CONTENTS/PlugIns/AspisDNSTunnel.appex"
 PROXY="$CONTENTS/Library/SystemExtensions/dev.barbiero.aspis.dns-proxy.systemextension"
 if [ "$FLAVOR" = appStore ] && [ "$PLATFORM" = ios ]; then

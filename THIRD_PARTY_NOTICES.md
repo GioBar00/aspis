@@ -4,9 +4,15 @@ The code of Aspis is under the GNU GPL, version 3 or later ([COPYRIGHT.md](COPYR
 same projects are in the app under Settings → Acknowledgements (`Aspis/Features/Settings/Help/HelpView.swift`) and in
 `WebExtension/NOTICE.txt`, which ships with Aspis: Extra: change them together.
 
-Aspis uses no third-party library, font or image. Its icons and artwork are its own and not under the GPL: [ARTWORK.md](ARTWORK.md).
+Aspis uses one library, Sparkle, and only on the Mac outside the App Store. It uses no third-party font or image. Its icons and artwork are its own and not under the GPL: [ARTWORK.md](ARTWORK.md).
 
 ## Shipped inside the app
+
+### Sparkle
+
+Installs new versions of Aspis on the Mac ([Sparkle](https://sparkle-project.org) 2.11.1, unchanged, from its own release). Not in the versions for the App
+Store and the iPhone. Copyright © 2006-2017 Andy Matuschak, Elgato Systems GmbH, Kornel Lesiński, Mayur Pawashe and others. MIT, with parts under similar
+licences: the full text is in `Aspis/Sparkle-LICENSE.txt` and in the app. Source: <https://github.com/sparkle-project/Sparkle>
 
 ### uBlock Origin
 

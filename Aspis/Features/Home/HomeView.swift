@@ -55,6 +55,7 @@ struct HomeView: View {
         .animation(.default, value: model.needsSetup)
         .animation(.default, value: model.switchesGoneOff)
         .animation(.default, value: model.newVersion)
+        .animation(.default, value: model.installation)
         .task(id: scenePhase == .background) {
             if scenePhase != .background { await model.watchSafari() }
         }
@@ -190,11 +191,22 @@ private struct NewVersionSection: View {
     let model: HomeViewModel
     let version: NewVersion
     @Environment(\.openURL) private var openURL
+    @Environment(\.theme) private var theme
 
     var body: some View {
         HomeSection(title: .versionAvailable(model.newVersionName)) {
             VStack(alignment: .leading, spacing: Space.m) {
-                Text(.versionInstalled(model.installedVersion))
+                switch model.installation {
+                case nil: Text(.versionInstalled(model.installedVersion))
+                case .downloading(let part):
+                    ProgressView(value: part) { Text(.versionDownloading) }
+                        .tint(theme.color)
+                case .preparing: Label { Text(.versionPreparing) } icon: { Spinner() }
+                case .reopening: Label { Text(.versionReopening) } icon: { Spinner() }
+                case .failed(let reason):
+                    Text(.versionFailed)
+                    Text(reason).font(.footnote).foregroundStyle(.secondary)
+                }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: Space.m) { buttons }
                     VStack(alignment: .leading, spacing: Space.m) { buttons }
@@ -207,12 +219,38 @@ private struct NewVersionSection: View {
     }
 
     @ViewBuilder private var buttons: some View {
-        Button(model.isNewVersionInAppStore ? .versionOpenStore : .versionOpenPage, systemImage: "arrow.up.forward.app") { openURL(version.page) }
+        switch model.installation {
+        case .downloading: Button(.commonCancel) { model.cancelInstallation() }.secondaryButton()
+        case .preparing, .reopening: EmptyView() // Nothing can stop it any more, and it takes a moment.
+        case nil where !model.canInstallNewVersion:
+            openButton(model.isNewVersionInAppStore ? .versionOpenStore : .versionOpenPage)
+            skipButton
+        case nil:
+            installButton
+            openButton(.versionWhatsNew)
+            skipButton
+        case .failed: // The page has the file to install by hand.
+            installButton
+            openButton(.versionOpenPage)
+            skipButton
+        }
+    }
+
+    private var installButton: some View {
+        Button { Task { await model.installNewVersion() } } label: {
+            Label(.versionInstall, systemImage: "arrow.down.circle").foregroundStyle(.onTheme)
+        }
+        .labelStyle(.titleAndIcon)
+        .primaryButton()
+    }
+
+    private func openButton(_ title: LocalizedStringResource) -> some View {
+        Button(title, systemImage: "arrow.up.forward.app") { openURL(version.page) }
             .labelStyle(.titleAndIcon)
             .secondaryButton()
-        Button(.versionSkip) { model.skipNewVersion() }
-            .secondaryButton()
     }
+
+    private var skipButton: some View { Button(.versionSkip) { model.skipNewVersion() }.secondaryButton() }
 }
 
 /// Before iOS 26.2 no app can open Safari's extension settings, so the step says where they are.

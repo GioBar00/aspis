@@ -47,6 +47,9 @@ struct AppDependencies {
     /// The App Store for the version from there, and otherwise the address this copy came with. A build of one's own has none.
     @MainActor private static var newVersionSource: (any NewVersionSource)? {
         guard BuildFlavor.current == .appStore else {
+            #if os(macOS) && ASPIS_PERSONAL
+            if let feed = Bundle.main.updateFeed { return SparkleVersions(feed: feed) }
+            #endif
             return AddressVersions(http: EphemeralHTTPSClient(), address: Bundle.main.updateAddress)
         }
         return Bundle.main.bundleIdentifier.map {

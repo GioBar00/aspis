@@ -7,7 +7,8 @@ ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
 ENABLE_USER_SELECTED_FILES = readwrite
 INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*] = YES
 LD_RUNPATH_SEARCH_PATHS = @executable_path/Frameworks
-INFOPLIST_FILE = Aspis/Info.plist
+INFOPLIST_FILE = $(ASPIS_INFOPLIST)
+EXCLUDED_SOURCE_FILE_NAMES = $(ASPIS_LEFT_OUT)
 TARGETED_DEVICE_FAMILY = 1,2
 INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*] = YES
 INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.utilities
@@ -28,6 +29,12 @@ ASPIS_PRIVACY_POLICY = https:/$()/aspis.barbiero.dev/privacy
 // Whoever gives Aspis to others outside the App Store can set it (`package-release.sh --update-address`), or write it into the Info.plist
 // before signing. `AddressVersions` says what has to be there. The App Store version asks the App Store and ignores this.
 ASPIS_UPDATE_ADDRESS =
+
+// The same for the Mac outside the App Store, which can also install the new version itself, with Sparkle. The feed is the address of an
+// appcast (https://sparkle-project.org/documentation/publishing/), and the key the public half of the one that signs it and the image.
+// `package-release.sh --update-feed --update-key` sets both. Empty: Sparkle never starts.
+ASPIS_UPDATE_FEED =
+ASPIS_UPDATE_KEY =
 
 // iCloud keeps the data of the two apart. Without this, it depends on who signed: Aspis from Xcode on an iPhone and
 // Aspis from the Mac image would never see each other's settings.

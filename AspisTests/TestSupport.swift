@@ -110,6 +110,16 @@ actor FakeVersions: NewVersionSource {
     }
 }
 
+/// Can also install what it finds.
+@MainActor
+final class FakeInstaller: NewVersionSource, NewVersionInstalling {
+    var installation: NewVersionInstallation?
+
+    func newest(now: Date) async throws -> NewVersion? { try await FakeVersions("1.3.0").newest(now: now) }
+    func install() async { installation = .downloading(nil) }
+    func cancel() { installation = nil }
+}
+
 /// Answers only once it is allowed to.
 actor HeldServer: HTTPFetching {
     private var isOpen = false

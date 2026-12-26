@@ -9,6 +9,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **The link to Advanced Mode** in Aspis: Extra lights up its switch for a moment.
 - **Aspis says when a newer version of itself is available.** Once a day, the version from the App Store asks Apple, and the Mac version from GitHub asks
   GitHub. You can turn it off. An Aspis you built yourself asks nobody.
+- **The Mac version from GitHub updates itself**: click Install and Reopen, and Aspis downloads the new version, checks its signature, and opens again.
 - Fixed, on the Mac: the chosen entry of a menu has the colour of your theme. It was always teal.
 
 ## [1.2.1] - 2026-12-24

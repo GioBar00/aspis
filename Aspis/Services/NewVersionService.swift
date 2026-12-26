@@ -6,7 +6,29 @@ import AspisCore
 import Foundation
 import Observation
 
-/// Looks once a day whether there is a newer Aspis. It only says so and opens the page: people install it there.
+/// Puts a new version in the place of this one.
+@MainActor
+protocol NewVersionInstalling: AnyObject {
+    /// Nil while nothing goes on.
+    var installation: NewVersionInstallation? { get }
+    func install() async
+    func cancel()
+}
+
+/// How far the installation of a new version is.
+enum NewVersionInstallation: Equatable {
+    /// With the part that is here already, once the size is known.
+    case downloading(Double?)
+    case preparing
+    case reopening
+    /// In words for people.
+    case failed(String)
+
+    var canCancel: Bool { if case .downloading = self { true } else { false } }
+}
+
+/// Looks once a day whether there is a newer Aspis, and says so. Where the source can install it too, it does when someone asks for it.
+/// Otherwise people install it from its page.
 @Observable
 @MainActor
 final class NewVersionService {
@@ -19,6 +41,10 @@ final class NewVersionService {
     /// Whether this build knows where its new versions come from.
     var isAvailable: Bool { source != nil }
 
+    var canInstall: Bool { installer != nil }
+    var installation: NewVersionInstallation? { installer?.installation }
+
+    @ObservationIgnored private var installer: (any NewVersionInstalling)? { source as? any NewVersionInstalling }
     @ObservationIgnored private let source: (any NewVersionSource)?
     @ObservationIgnored private let settings: LiveSettings
     @ObservationIgnored private let memory: UserDefaults
@@ -59,6 +85,9 @@ final class NewVersionService {
         }
         showFound()
     }
+
+    func install() async { await installer?.install() }
+    func cancelInstallation() { installer?.cancel() }
 
     func skip() {
         memory.set(offer.map(Self.name(of:)), forKey: Self.skippedKey)

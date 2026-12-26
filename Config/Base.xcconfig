@@ -11,6 +11,10 @@ CODE_SIGN_STYLE = Automatic
 ENABLE_APP_SANDBOX = YES
 ENABLE_HARDENED_RUNTIME = YES
 GENERATE_INFOPLIST_FILE = YES
+// Of the app. Personal.xcconfig has another for the Mac.
+ASPIS_INFOPLIST = Aspis/Info.plist
+// Files of the app that belong only to the one with Sparkle.
+ASPIS_LEFT_OUT = Sparkle-LICENSE.txt
 REGISTER_APP_GROUPS = YES
 SWIFT_VERSION = 6.0
 // `Aspis/Localizable.xcstrings` has an ID for each text, and Xcode a Swift symbol for each ID: `home.on.title` is `.homeOnTitle`.

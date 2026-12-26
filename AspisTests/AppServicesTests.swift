@@ -185,7 +185,7 @@ struct SyncServiceTests {
 @Suite("New versions of Aspis")
 @MainActor
 struct NewVersionServiceTests {
-    private func service(_ source: FakeVersions?, in services: AppServices, installed: String = "1.2.1", build: String = "29") -> NewVersionService {
+    private func service(_ source: any NewVersionSource?, in services: AppServices, installed: String = "1.2.1", build: String = "29") -> NewVersionService {
         NewVersionService(source: source, settings: services.settings, memory: services.memory, installed: installed, installedBuild: build)
     }
 
@@ -247,6 +247,39 @@ struct NewVersionServiceTests {
         await service.look(now: .now.addingTimeInterval(90_001))
         #expect(await source.questions == 3)
         #expect(service.offer == nil)
+    }
+
+    @Test("Only a source that can install offers to, and cancelling keeps the offer")
+    func installing() async {
+        let services = makeServices()
+        #expect(!service(FakeVersions("1.3.0"), in: services).canInstall)
+        let service = service(FakeInstaller(), in: services)
+        await service.look()
+        #expect(service.canInstall && service.installation == nil)
+        await service.install()
+        #expect(service.installation == .downloading(nil))
+        service.cancelInstallation()
+        #expect(service.installation == nil && service.offer?.version == "1.3.0")
+    }
+
+    @Test("The Mac version with Sparkle has the same Info.plist and entitlements as the others, and only Sparkle's more")
+    func sparkleFiles() throws {
+        let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        func read(_ path: String) throws -> NSDictionary {
+            try NSDictionary(contentsOf: root.appending(path: path), error: ())
+        }
+        func onlyIn(_ more: NSDictionary, not less: NSDictionary) throws -> Set<String> {
+            let extra = NSMutableDictionary(dictionary: more)
+            for (key, value) in less {
+                #expect((more[key] as? NSObject) == (value as? NSObject), "\(key) is not the same")
+                extra.removeObject(forKey: key)
+            }
+            return try Set(#require(extra.allKeys as? [String]))
+        }
+        let keys = try onlyIn(read("Config/Info-Mac-Personal.plist"), not: read("Aspis/Info.plist"))
+        #expect(!keys.isEmpty && keys.allSatisfy { $0.hasPrefix("SU") })
+        let entitlements = try onlyIn(read("Aspis/Aspis-macOS-Personal.entitlements"), not: read("Aspis/Aspis-macOS.entitlements"))
+        #expect(entitlements == ["com.apple.security.temporary-exception.mach-lookup.global-name"])
     }
 
     @Test("Turned off, it asks nobody and shows nothing")
