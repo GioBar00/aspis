@@ -58,6 +58,16 @@ public final class RuleJobs {
     public private(set) var isBuilding = false
     public var isWorking: Bool { isUpdating || isBuilding }
 
+    public enum Work: Sendable {
+        /// Safari gets rules that are on this device already, for example after blocking was turned on.
+        case loading
+        /// Lists are looked for on the internet, and everything that follows from it.
+        case updating
+    }
+
+    /// What goes on now, or was the last thing that did. It stays, because the shield says a moment later that it is done.
+    public private(set) var latestWork = Work.loading
+
     /// Called after each build, before those who asked for it hear of it. For an app that shows the settings, which now name other rules.
     @ObservationIgnored public var didBuild: @MainActor () async -> Void = {}
 
@@ -107,7 +117,8 @@ public final class RuleJobs {
     /// Updates the lists and then the rules.
     @discardableResult
     public func update(_ kind: ListUpdate) async -> Update {
-        await updates.run(kind) { await self.perform($0) }
+        latestWork = .updating // At once: the button someone just pressed says it.
+        return await updates.run(kind) { await self.perform($0) }
     }
 
     /// Updates the lists that are due, unless an update is running already.
@@ -188,6 +199,7 @@ public final class RuleJobs {
     private func perform(_ order: BuildOrder) async -> Build {
         isBuilding = true
         defer { isBuilding = false }
+        if updates.last == nil { latestWork = .loading }
         var result = Build()
         do {
             let compiled = order.isFromScratch

@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A55A0001000000000000000A /* Sparkle in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = A55A0002000000000000000A /* Sparkle */; };
+		A55A0001000000000000000B /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = A55A0002000000000000000B /* Sparkle */; };
 		A5AS00410000000000000041 /* dev.barbiero.aspis.dns-proxy.systemextension in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = A5DP00020000000000000002 /* dev.barbiero.aspis.dns-proxy.systemextension */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A516A4246645EFE723E1D00C /* AspisDNSTunnel.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5568A6354DB58532528F6B1 /* AspisDNSTunnel.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A51B26EEA4D88010DF2FDBCC /* AspisExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = A50F0785753AE22887E8A545 /* AspisExtensionKit */; };
@@ -362,6 +364,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A55A0001000000000000000A /* Sparkle in Frameworks */,
 				A5DD5BF2E27C8F63A12BED70 /* AspisDNS in Frameworks */,
 				A59D6F13B27F6898595E9536 /* AspisCore in Frameworks */,
 			);
@@ -436,6 +439,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A55A0001000000000000000B /* Sparkle in Frameworks */,
 				A57E57000000000000000011 /* AspisDNS in Frameworks */,
 				A57E57000000000000000012 /* AspisCore in Frameworks */,
 			);
@@ -646,6 +650,7 @@
 			packageProductDependencies = (
 				A5DD7702531FE4849A9A8D5F /* AspisDNS */,
 				A550F13AE04D6818D8666D4C /* AspisCore */,
+				A55A0002000000000000000A /* Sparkle */,
 			);
 			productName = Aspis;
 			productReference = A59777B948DDC136FFFF6D76 /* Aspis.app */;
@@ -796,6 +801,7 @@
 			packageProductDependencies = (
 				A57E57000000000000000021 /* AspisDNS */,
 				A57E57000000000000000022 /* AspisCore */,
+				A55A0002000000000000000B /* Sparkle */,
 			);
 			productName = AspisTests;
 			productReference = A57E57000000000000000002 /* AspisTests.xctest */;
@@ -864,6 +870,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */,
+				A55A00030000000000000003 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A500C45FD35CB0F9C5F764F0 /* Products */;
@@ -1240,7 +1247,7 @@
 			buildSettings = {
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Aspis/Aspis-Personal.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Aspis/Aspis-Personal.entitlements";
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-macOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-macOS-Personal.entitlements";
 				ENABLE_PREVIEWS = YES;
 			};
 			name = "Debug-Personal";
@@ -1275,7 +1282,7 @@
 			baseConfigurationReference = A5CF00000000000000000005 /* App.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "Aspis/Aspis-AppStore.entitlements";
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-macOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-macOS-Personal.entitlements";
 				ENABLE_PREVIEWS = YES;
 				PRODUCT_MODULE_NAME = Aspis;
 				PRODUCT_NAME = Aspis;
@@ -1287,7 +1294,7 @@
 			baseConfigurationReference = A5CF00000000000000000005 /* App.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "Aspis/Aspis-AppStore.entitlements";
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-macOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-macOS-Personal.entitlements";
 				ENABLE_PREVIEWS = NO;
 				PRODUCT_MODULE_NAME = Aspis;
 				PRODUCT_NAME = Aspis;
@@ -1450,7 +1457,7 @@
 			buildSettings = {
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "Aspis/Aspis-Personal.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "Aspis/Aspis-Personal.entitlements";
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-macOS.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Aspis/Aspis-macOS-Personal.entitlements";
 				ENABLE_PREVIEWS = NO;
 			};
 			name = "Release-Personal";
@@ -1627,7 +1634,28 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		A55A00030000000000000003 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.11.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
+		A55A0002000000000000000A /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A55A00030000000000000003 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+		A55A0002000000000000000B /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A55A00030000000000000003 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
 		A50F0785753AE22887E8A545 /* AspisExtensionKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;

@@ -16,6 +16,7 @@ final class RuleService {
     var isWorking: Bool { jobs.isWorking }
     var isUpdating: Bool { jobs.isUpdating }
     var isBuilding: Bool { jobs.isBuilding }
+    var latestWork: RuleJobs.Work { jobs.latestWork }
     /// The download that goes on, if any.
     var download: RuleJobs.Progress? { jobs.download }
 

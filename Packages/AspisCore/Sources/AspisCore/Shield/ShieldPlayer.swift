@@ -35,6 +35,8 @@ public final class ShieldPlayer {
     private var playback: Task<Void, Never>?
     private var taps: Task<Void, Never>?
     private var watch: Task<Void, Never>?
+    /// Whether the work that `watch` follows still goes on.
+    private var isFollowedWorkGoingOn: (@MainActor () -> Bool)?
 
     /// What the shield last said. iOS may close Aspis while its switches are turned on in Safari's settings, so this has
     /// to outlast the app.
@@ -101,15 +103,18 @@ public final class ShieldPlayer {
         worked: @escaping @MainActor (_ isAskedFor: Bool) -> Bool
     ) {
         guard watch == nil, isWorking() else { return }
+        isFollowedWorkGoingOn = isWorking
+        // A shield that already defends for this work needs its end, even if the work is over by now.
+        let isNeeded = { isWorking() || self.motion?.isDefending == true }
         watch = Task {
-            defer { watch = nil }
+            defer { (watch, isFollowedWorkGoingOn) = (nil, nil) }
             try? await Task.sleep(for: delay)
             // Another animation ends first, and nothing would bounce off a shield that is down.
             while isUpdating || playback != nil || current == .switchedOff {
-                guard isWorking() else { return }
+                guard isNeeded() else { return }
                 try? await Task.sleep(for: .milliseconds(50))
             }
-            guard isWorking() else { return }
+            guard isNeeded() else { return }
             await showUpdate(reduceMotion: reduceMotion) {
                 // One change is often two pieces of work, with a short gap between them.
                 var idle = 0
@@ -124,12 +129,18 @@ public final class ShieldPlayer {
 
     private func showUpdate(reduceMotion: Bool, _ work: @MainActor () async -> Bool) async {
         isUpdating = true
-        if reduceMotion { stop() } else { start(.update(from: look, against: categories), isQuiet: !isAskedFor) }
+        // Someone turned blocking on, and the shield went over from rising to defending. It goes on, and says when it is done.
+        let isTurningOn = motion?.isDefending == true
+        if reduceMotion {
+            stop()
+        } else if !isTurningOn {
+            start(.update(from: look, against: categories), isQuiet: !isAskedFor)
+        }
         let worked = await work()
         isUpdating = false
         // Someone switched blocking meanwhile, and that animation goes to the state by itself.
         guard playback == nil else { return }
-        isQuiet = !isAskedFor
+        isQuiet = !isAskedFor && !isTurningOn
 
         // The old rules still protect, so the warning goes away again. The text below the button stays.
         if reduceMotion {
@@ -162,7 +173,7 @@ public final class ShieldPlayer {
             } else if current == .switchedOff {
                 play(.switchedOff(from: look), reduceMotion)
             } else {
-                play(.switchedOn(to: current), reduceMotion)
+                play(.switchedOn(to: current, against: categories), reduceMotion)
             }
             return
         }
@@ -190,6 +201,11 @@ public final class ShieldPlayer {
     /// Goes along with a motion whose end is known, and then to the state, which may have changed meanwhile.
     private func playOut(reduceMotion: Bool) {
         playback = Task {
+            if let signTime = motion?.signTime {
+                await sleep(until: signTime)
+                guard !Task.isCancelled else { return }
+                if isUpdating || isFollowedWorkGoingOn?() == true { return defendBeforeSign() }
+            }
             for arrival in motion?.arrivals ?? [] {
                 await sleep(until: arrival.time)
                 guard !Task.isCancelled else { return }
@@ -208,6 +224,14 @@ public final class ShieldPlayer {
                 settle(isWatched: true, reduceMotion: reduceMotion)
             }
         }
+    }
+
+    /// Safari does not have the rules yet. A tick now, followed by an update, would look as if Aspis were done twice.
+    private func defendBeforeSign() {
+        motion?.postponeSign(at: Date.now.timeIntervalSince(startedAt))
+        look = current // It has its colour again, and the words say that the protection is being updated.
+        isAwaitingSign = true
+        playback = nil
     }
 
     /// Whatever moves now goes over into it without a jump.

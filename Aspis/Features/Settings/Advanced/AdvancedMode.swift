@@ -10,6 +10,9 @@ import SwiftUI
 struct AdvancedModeSection: View {
     nonisolated static let symbol = "gearshape.2"
     @Bindable var model: SettingsViewModel
+    var navigation = AppNavigation.shared
+    /// Someone came here from the link in Aspis: Extra.
+    @State private var highlights = 0
 
     var body: some View {
         Section {
@@ -17,6 +20,8 @@ struct AdvancedModeSection: View {
                 Text(.advancedToggle)
                 Text(.advancedSummary)
             }
+            .highlightsRow(trigger: highlights)
+            .task(id: navigation.settingsRequests) { await pointOut() }
             // The switch moves when the page is gone, so that it can be seen.
             .sheet(isPresented: $model.isIntroducingAdvanced, onDismiss: model.introductionClosed) {
                 AdvancedModeIntroduction(hasDNSShield: model.hasDNSShield, turnOn: model.agreeToAdvanced)
@@ -35,6 +40,15 @@ struct AdvancedModeSection: View {
                 }
             }
         }
+    }
+}
+
+extension AdvancedModeSection {
+    private func pointOut() async {
+        guard navigation.pointsAtAdvancedMode else { return }
+        navigation.pointsAtAdvancedMode = false
+        try? await Task.sleep(for: .milliseconds(500)) // The page is still sliding in.
+        highlights += 1
     }
 }
 

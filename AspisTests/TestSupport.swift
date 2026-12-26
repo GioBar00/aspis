@@ -76,6 +76,50 @@ actor FakeSafari: SafariBlockerCoordinating {
     @MainActor func openWebExtensionSettings() async -> Bool { true }
 }
 
+/// Everything is on, and it loads rules only while nobody holds it.
+actor HeldSafari: SafariBlockerCoordinating {
+    private var isHeld = false
+
+    func hold() { isHeld = true }
+    func goOn() { isHeld = false }
+
+    func state(for slot: ContentBlockerSlot) async -> SlotExtensionState { .enabled }
+    func allStates() async -> [ContentBlockerSlot: SlotExtensionState] {
+        Dictionary(uniqueKeysWithValues: ContentBlockerSlot.allCases.map { ($0, .enabled) })
+    }
+    func webExtensionState() async -> SlotExtensionState { .enabled }
+    func reload(slots: [ContentBlockerSlot]) async -> [ContentBlockerSlot: String] {
+        while isHeld { try? await Task.sleep(for: .milliseconds(20)) }
+        return [:]
+    }
+    @MainActor func openExtensionSettings(for slots: [ContentBlockerSlot]) async -> Bool { true }
+    @MainActor func openWebExtensionSettings() async -> Bool { true }
+}
+
+/// Counts how often it is asked.
+actor FakeVersions: NewVersionSource {
+    private var answer: Result<NewVersion?, URLError>
+    private(set) var questions = 0
+
+    init(_ version: String?, build: String? = nil) { answer = .success(version.map { NewVersion(version: $0, build: build, page: URL(string: "https://example.com")!) }) }
+
+    func disconnect() { answer = .failure(URLError(.notConnectedToInternet)) }
+    func newest(now: Date) async throws -> NewVersion? {
+        questions += 1
+        return try answer.get()
+    }
+}
+
+/// Can also install what it finds.
+@MainActor
+final class FakeInstaller: NewVersionSource, NewVersionInstalling {
+    var installation: NewVersionInstallation?
+
+    func newest(now: Date) async throws -> NewVersion? { try await FakeVersions("1.3.0").newest(now: now) }
+    func install() async { installation = .downloading(nil) }
+    func cancel() { installation = nil }
+}
+
 /// Answers only once it is allowed to.
 actor HeldServer: HTTPFetching {
     private var isOpen = false

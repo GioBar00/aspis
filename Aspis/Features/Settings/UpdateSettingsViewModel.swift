@@ -21,6 +21,14 @@ final class UpdateSettingsViewModel {
         set { services.settings.set { $0.updatePolicy[keyPath: field] = newValue } then: { self.services.applyUpdatePolicy() } }
     }
 
+    /// Whether this build knows where its new versions come from.
+    var canCheckForNewVersions: Bool { services.newVersions.isAvailable }
+
+    var checksForNewVersions: Bool {
+        get { services.settings.configuration.updatePolicy.checksForNewVersions }
+        set { services.settings.set { $0.updatePolicy.checksForNewVersions = newValue } then: { await self.services.newVersions.look() } }
+    }
+
     #if os(macOS)
     var opensAtLogin: Bool {
         get { services.loginItem.isOn }

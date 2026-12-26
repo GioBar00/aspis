@@ -29,6 +29,7 @@ struct UpdatesSection: View {
                 }
             }
             .disabled(!model[\.backgroundRefreshEnabled])
+            if model.canCheckForNewVersions { Toggle(.versionToggle, isOn: $model.checksForNewVersions) }
             #if os(macOS)
             Toggle(.loginItemToggle, isOn: $model.opensAtLogin)
             if model.needsApprovalForLogin {

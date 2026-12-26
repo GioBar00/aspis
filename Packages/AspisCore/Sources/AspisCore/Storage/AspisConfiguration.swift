@@ -114,6 +114,8 @@ public struct UpdatePolicy: Codable, Equatable, Sendable {
     public var backgroundRefreshEnabled: Bool = true
     public var minimumRefreshIntervalHours: Int = 12
     public var preferUnmeteredNetwork: Bool = true
+    /// Whether Aspis may ask if there is a newer version of itself.
+    public var checksForNewVersions: Bool = true
     public var lastSyncAttemptAt: Date?
     public var lastSuccessfulSyncAt: Date?
 
@@ -148,6 +150,7 @@ extension UpdatePolicy {
         backgroundRefreshEnabled = try c.decodeIfPresent(Bool.self, forKey: .backgroundRefreshEnabled) ?? backgroundRefreshEnabled
         minimumRefreshIntervalHours = try c.decodeIfPresent(Int.self, forKey: .minimumRefreshIntervalHours) ?? minimumRefreshIntervalHours
         preferUnmeteredNetwork = try c.decodeIfPresent(Bool.self, forKey: .preferUnmeteredNetwork) ?? preferUnmeteredNetwork
+        checksForNewVersions = try c.decodeIfPresent(Bool.self, forKey: .checksForNewVersions) ?? checksForNewVersions
         lastSyncAttemptAt = try c.decodeIfPresent(Date.self, forKey: .lastSyncAttemptAt)
         lastSuccessfulSyncAt = try c.decodeIfPresent(Date.self, forKey: .lastSuccessfulSyncAt)
     }

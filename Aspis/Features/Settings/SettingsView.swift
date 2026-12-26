@@ -49,7 +49,6 @@ struct SettingsView: View {
         }
         .onAppear {
             if navigation.pointsAtAdvancedMode { pane = .advanced }
-            navigation.pointsAtAdvancedMode = false
         }
     }
 }

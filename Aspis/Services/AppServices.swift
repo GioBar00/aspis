@@ -24,6 +24,7 @@ final class AppServices {
     let ruleHelper: RuleHelperService
     let sync: SyncService
     let notice: ProtectionNoticeService
+    let newVersions: NewVersionService
     /// The domains the network gives its devices.
     private let networkDomains: @Sendable () -> [String]
     #if os(macOS)
@@ -63,6 +64,7 @@ final class AppServices {
         }
         safari = SafariService(settings: settings, coordinator: dependencies.safari, memory: memory)
         notice = ProtectionNoticeService(safari: safari, settings: settings, notifier: notifier, memory: memory)
+        newVersions = NewVersionService(source: dependencies.newVersions, settings: settings, memory: memory)
         safari.didCheck = { [notice] in notice.look() }
         background = BackgroundRefreshCoordinator(
             store: store, jobs: jobs,
@@ -130,6 +132,7 @@ final class AppServices {
         Task { await rules.updateIfDue() }
         Task { await sync.catchUp() }
         Task { await removeLeftovers() }
+        Task { await newVersions.look() }
     }
 
     /// The app comes to the front: what changed in Safari's popup, in the background or in the system meanwhile is read again.
@@ -149,6 +152,7 @@ final class AppServices {
         await rules.catchUp()
         Task { await rules.updateIfDue() }
         Task { await sync.catchUp() }
+        Task { await newVersions.look() }
         if !isSwitchingBlocking { await dnsShield.followBlocking() }
     }
 

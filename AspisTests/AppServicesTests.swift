@@ -181,3 +181,115 @@ struct SyncServiceTests {
         #expect(model.problem == nil && !model.isOn)
     }
 }
+
+@Suite("New versions of Aspis")
+@MainActor
+struct NewVersionServiceTests {
+    private func service(_ source: any NewVersionSource?, in services: AppServices, installed: String = "1.2.1", build: String = "29") -> NewVersionService {
+        NewVersionService(source: source, settings: services.settings, memory: services.memory, installed: installed, installedBuild: build)
+    }
+
+    @Test("It asks once a day, and keeps what it found until it is installed")
+    func onceADay() async {
+        let services = makeServices(), source = FakeVersions("1.3.0")
+        let service = service(source, in: services)
+        await service.look()
+        #expect(service.offer?.version == "1.3.0")
+        await service.look()
+        #expect(await source.questions == 1)
+        await service.look(now: .now.addingTimeInterval(90_000))
+        #expect(await source.questions == 2)
+        let later = self.service(source, in: services, installed: "1.3.0")
+        await later.look()
+        #expect(later.offer == nil)
+    }
+
+    @Test("A version someone skipped does not come back, and the next one does")
+    func skipping() async {
+        let services = makeServices()
+        let first = service(FakeVersions("1.3.0"), in: services)
+        await first.look()
+        first.skip()
+        #expect(first.offer == nil)
+        await first.look(now: .now.addingTimeInterval(90_000))
+        #expect(first.offer == nil)
+        let second = service(FakeVersions("1.4.0"), in: services)
+        await second.look(now: .now.addingTimeInterval(200_000))
+        #expect(second.offer?.version == "1.4.0")
+    }
+
+    @Test("The same version again counts if its build is new, and skipping one build does not skip the next")
+    func newBuild() async {
+        let services = makeServices()
+        let same = service(FakeVersions("1.2.1", build: "29"), in: services)
+        await same.look()
+        #expect(same.offer == nil && !same.isOnlyNewBuild)
+        let next = service(FakeVersions("1.2.1", build: "30"), in: services)
+        await next.look(now: .now.addingTimeInterval(90_000))
+        #expect(next.offer?.build == "30" && next.isOnlyNewBuild)
+        next.skip()
+        await next.look(now: .now.addingTimeInterval(90_001))
+        #expect(next.offer == nil)
+        let later = service(FakeVersions("1.2.1", build: "31"), in: services)
+        await later.look(now: .now.addingTimeInterval(200_000))
+        #expect(later.offer?.build == "31")
+    }
+
+    @Test("No answer is no news: it asks again without a connection, and once a day if there is nothing")
+    func nothing() async {
+        let services = makeServices(), source = FakeVersions(nil)
+        let service = service(source, in: services)
+        await service.look()
+        await service.look()
+        #expect(await source.questions == 1)
+        await source.disconnect()
+        await service.look(now: .now.addingTimeInterval(90_000))
+        await service.look(now: .now.addingTimeInterval(90_001))
+        #expect(await source.questions == 3)
+        #expect(service.offer == nil)
+    }
+
+    @Test("Only a source that can install offers to, and cancelling keeps the offer")
+    func installing() async {
+        let services = makeServices()
+        #expect(!service(FakeVersions("1.3.0"), in: services).canInstall)
+        let service = service(FakeInstaller(), in: services)
+        await service.look()
+        #expect(service.canInstall && service.installation == nil)
+        await service.install()
+        #expect(service.installation == .downloading(nil))
+        service.cancelInstallation()
+        #expect(service.installation == nil && service.offer?.version == "1.3.0")
+    }
+
+    @Test("The Mac version with Sparkle has the same Info.plist and entitlements as the others, and only Sparkle's more")
+    func sparkleFiles() throws {
+        let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        func read(_ path: String) throws -> NSDictionary {
+            try NSDictionary(contentsOf: root.appending(path: path), error: ())
+        }
+        func onlyIn(_ more: NSDictionary, not less: NSDictionary) throws -> Set<String> {
+            let extra = NSMutableDictionary(dictionary: more)
+            for (key, value) in less {
+                #expect((more[key] as? NSObject) == (value as? NSObject), "\(key) is not the same")
+                extra.removeObject(forKey: key)
+            }
+            return try Set(#require(extra.allKeys as? [String]))
+        }
+        let keys = try onlyIn(read("Config/Info-Mac-Personal.plist"), not: read("Aspis/Info.plist"))
+        #expect(!keys.isEmpty && keys.allSatisfy { $0.hasPrefix("SU") })
+        let entitlements = try onlyIn(read("Aspis/Aspis-macOS-Personal.entitlements"), not: read("Aspis/Aspis-macOS.entitlements"))
+        #expect(entitlements == ["com.apple.security.temporary-exception.mach-lookup.global-name"])
+    }
+
+    @Test("Turned off, it asks nobody and shows nothing")
+    func turnedOff() async {
+        let services = makeServices(), source = FakeVersions("1.3.0")
+        let service = service(source, in: services)
+        await service.look()
+        await services.settings.save { $0.updatePolicy.checksForNewVersions = false }
+        await service.look(now: .now.addingTimeInterval(90_000))
+        #expect(await source.questions == 1)
+        #expect(service.offer == nil)
+    }
+}

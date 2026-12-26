@@ -166,6 +166,52 @@ struct ShieldPlayerTests {
         #expect(player.look == .on)
     }
 
+    @Test("Turned on while Safari still loads the rules, the shield defends at once and shows its tick only when that is done")
+    func turnedOnWhileLoading() async {
+        show(.switchedOff)
+        #expect(await wait { player.motion == nil && player.look == .switchedOff })
+        var looks: [ShieldLook] = []
+        show(.on)
+        follow()
+        #expect(await wait {
+            if let sign = player.motion?.arrivals.last?.look, player.motion?.signTime == nil { looks.append(sign) }
+            return player.isUpdating
+        })
+        #expect(looks.isEmpty, "No tick before the rules are there")
+        #expect(player.motion?.isDefending == true && player.motion?.to == .on)
+        #expect(player.look == .on && player.isShowingUpdate, "The words speak of the work, and no longer of Aspis being off")
+        let start = player.startedAt
+        work.isGoingOn = false
+        #expect(await wait { !player.isUpdating })
+        #expect(player.startedAt == start, "One movement from the ground to the tick")
+        #expect(player.motion?.arrivals.map(\.look) == [.on])
+        #expect(await wait { player.motion == nil })
+        #expect(player.look == .on && !player.isShowingUpdate && player.results == 2)
+    }
+
+    @Test("Turned on with nothing left to load, the tick comes with the shield")
+    func turnedOnWithoutWork() async {
+        show(.switchedOff)
+        #expect(await wait { player.motion == nil })
+        show(.on)
+        #expect(await wait { player.motion == nil })
+        #expect(player.look == .on && !player.isUpdating)
+    }
+
+    @Test("Switching off while the shield waits for the rules lays it down at once")
+    func switchedOffWhileLoading() async {
+        show(.switchedOff)
+        #expect(await wait { player.motion == nil })
+        show(.on)
+        follow()
+        #expect(await wait { player.motion?.isDefending == true })
+        show(.switchedOff)
+        #expect(player.motion?.to == .switchedOff)
+        work.isGoingOn = false
+        #expect(await wait { player.motion == nil && !player.isUpdating })
+        #expect(player.look == .switchedOff && !player.isShowingUpdate)
+    }
+
     @Test("With Reduce Motion the button still says that an update runs")
     func reduceMotion() async {
         follow(reduceMotion: true)

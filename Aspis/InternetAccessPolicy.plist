@@ -184,6 +184,38 @@
 			<key>DenyConsequences</key>
 			<string>Aspis automatically falls back to TCP/443 TLS for Cloudflare DoH.</string>
 		</dict>
+		<dict>
+			<key>IsIncoming</key>
+			<false/>
+			<key>Host</key>
+			<string>itunes.apple.com</string>
+			<key>NetworkProtocol</key>
+			<string>TCP</string>
+			<key>Port</key>
+			<string>443</string>
+			<key>Relevance</key>
+			<string>Useful</string>
+			<key>Purpose</key>
+			<string>Only in the version from the App Store: asks once a day which version of Aspis is the newest. Can be turned off in the settings.</string>
+			<key>DenyConsequences</key>
+			<string>Aspis does not say when a newer version is in the App Store.</string>
+		</dict>
+		<dict>
+			<key>IsIncoming</key>
+			<false/>
+			<key>Host</key>
+			<string>github.com, release-assets.githubusercontent.com</string>
+			<key>NetworkProtocol</key>
+			<string>TCP</string>
+			<key>Port</key>
+			<string>443</string>
+			<key>Relevance</key>
+			<string>Useful</string>
+			<key>Purpose</key>
+			<string>Only in the Mac version from GitHub: asks once a day which version of Aspis is the newest, which can be turned off in the settings, and downloads it when you install it.</string>
+			<key>DenyConsequences</key>
+			<string>Aspis does not say when a newer version is on GitHub, and cannot install it.</string>
+		</dict>
 	</array>
 </dict>
 </plist>

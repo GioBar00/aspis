@@ -77,6 +77,22 @@ struct ShieldMotionTests {
         }
     }
 
+    @Test("A shield that is taken up can defend before it shows its sign, without a jump", arguments: [0.5, 0.8, 0.86])
+    func postponedSign(at time: Double) throws {
+        let plain = ShieldMotion.switchedOn(to: .on, against: everything)
+        var motion = plain
+        motion.postponeSign(at: time)
+        #expect(motion.isDefending && motion.to == .on && motion.duration == nil)
+        #expect(isSmooth(plain.frame(at: max(time, 0.8)), motion.frame(at: max(time, 0.8))))
+        motion.finish(at: 3, as: .on)
+        let end = try #require(motion.duration)
+        let frames = times(end).map(motion.frame)
+        #expect(zip(frames, frames.dropFirst()).allSatisfy(isSmooth))
+        #expect(times(3).map(motion.frame).allSatisfy { $0.tick * $0.signOpacity < 0.01 })
+        #expect(motion.frame(at: end) == ShieldFrame(resting: .on))
+        #expect(motion.arrivals.map(\.look) == [.on])
+    }
+
     @Test("Switching off during an update lays the shield down at once, and what flew at it fades")
     func takesOverFromUpdate() throws {
         let update = ShieldMotion.update(from: .on, against: everything)
