@@ -119,16 +119,35 @@ OUT_DIR="$(cd "${OUT_DIR}" && pwd)"
 
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aspis-pkg.XXXXXX")"
 
-# Building an app registers it with macOS. A second copy with the same IDs can make Safari switch off the extensions of the
-# installed one, so forget these copies before they are deleted.
+# Building an app for the Mac registers it with macOS, and no setting prevents that. The new copy has the IDs of the installed Aspis and a higher version, so
+# Safari turns to it. When archiving, Xcode moves the copy away a second later: Safari does not find it and switches off the extension of the installed
+# Aspis too. So forget each copy as soon as Xcode has written down that it registered it, and all of them again at the end.
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+WATCHER=""
+forget_copies_while_building() {
+  local record app
+  while [ -d "${WORK_DIR}" ]; do
+    while IFS= read -r record; do
+      while IFS= read -r app; do "${LSREGISTER}" -u "${app}" >/dev/null 2>&1 || true; done <"${record}"
+      rm -f "${record}"
+    done < <(find "${WORK_DIR}/dd/Build" "${WORK_DIR}/dd/Build/Intermediates.noindex/ArchiveIntermediates" -maxdepth 5 \
+      -name registered-launchservices.txt -size +0 2>/dev/null)
+    sleep 0.05
+  done
+}
 clean_up() {
-  local lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
-  if [ -x "${lsregister}" ]; then
-    find "${WORK_DIR}" -name Aspis.app -type d -prune -exec "${lsregister}" -u {} \; >/dev/null 2>&1 || true
+  if [ -n "${WATCHER}" ]; then
+    kill "${WATCHER}" 2>/dev/null || true
+    wait "${WATCHER}" 2>/dev/null || true
   fi
+  find "${WORK_DIR}" -name Aspis.app -type d -prune -exec "${LSREGISTER}" -u {} \; >/dev/null 2>&1 || true
   rm -rf "${WORK_DIR}"
 }
 trap clean_up EXIT
+if [ "${TARGET}" = macos-dmg ]; then
+  forget_copies_while_building &
+  WATCHER=$!
+fi
 
 SUFFIX=""
 if [[ "${UNSIGNED}" == "true" ]]; then
