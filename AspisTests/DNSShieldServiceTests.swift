@@ -30,7 +30,7 @@ struct DNSShieldServiceTests {
         try await wait { services.dnsShield.status == .connected && !services.dnsShield.isSwitching }
         _ = await services.switchBlocking(to: false)
         #expect(!services.dnsShield.status.isActive)
-        #expect(DNSShieldViewModel(services).label == String(localized: .dnsPaused))
+        #expect(DNSShieldViewModel(services).label == String(localized: .DNSShield.dnsPaused))
         _ = await services.switchBlocking(to: true)
         #expect(services.dnsShield.status == .connected)
     }
@@ -41,7 +41,7 @@ struct DNSShieldServiceTests {
         let model = DNSShieldViewModel(services)
         await services.dnsShield.refresh()
         #expect(model.isOn && model.isFailing)
-        #expect(model.notice == String(localized: .dnsNoticeSilent))
+        #expect(model.notice == String(localized: .DNSShield.dnsNoticeSilent))
         services.dnsShield.isOn = false
         try await wait { !model.isFailing && !services.dnsShield.isSwitching }
         #expect(!model.isOn)
@@ -52,21 +52,21 @@ struct DNSShieldServiceTests {
 
     @Test("If it cannot start, its switch goes off again and the app says why")
     func failedStart() async throws {
-        let services = makeServices { $0.dnsTunnel = RefusedTunnel() }
+        let services = makeServices { $0.shieldControl = RefusedTunnel() }
         let model = DNSShieldViewModel(services)
         services.dnsShield.isOn = true
         #expect(model.isOn)
         try await wait { !model.isOn }
         #expect(!model.isFailing)
-        #expect(services.settings.messages[.error] == DNSTunnelError.startFailed("no").localizedDescription)
+        #expect(services.settings.messages[.error] == DNSShieldError.startFailed("no").localizedDescription)
     }
 
     @Test("Another VPN is mentioned until the DNS Shield is on")
     func otherVPN() async throws {
-        let services = makeServices { $0.isOtherVPNOn = { true } }
+        let services = makeServices { $0.shieldControl = CrowdedTunnel(tunnel: $0.shieldControl) }
         let model = DNSShieldViewModel(services)
         await services.dnsShield.refresh()
-        #expect(model.otherVPNNotice == .dnsOtherVpn)
+        #expect(model.otherVPNNotice == .DNSShield.dnsOtherVpn)
         services.dnsShield.isOn = true
         try await wait { services.dnsShield.status == .connected }
         #expect(model.otherVPNNotice == nil)
@@ -96,7 +96,7 @@ struct DNSShieldServiceTests {
         model.address = address
         model.save()
         try await wait { model.problem != nil }
-        #expect(model.problem == String(localized: .dnsServiceAddressInvalid))
+        #expect(model.problem == String(localized: .DNSShield.dnsServiceAddressInvalid))
         #expect(services.settings.configuration.dnsShieldSettings.upstreamPreset != .customDoH)
     }
 
@@ -138,11 +138,25 @@ struct DNSShieldServiceTests {
     }
 }
 
+/// Another VPN is on.
+private struct CrowdedTunnel: DNSShieldCoordinating {
+    let tunnel: any DNSShieldCoordinating
+    func status() async -> DNSShieldStatus { await tunnel.status() }
+    func statusUpdates() -> AsyncStream<DNSShieldStatus> { tunnel.statusUpdates() }
+    func start() async throws { try await tunnel.start() }
+    func stop() async { await tunnel.stop() }
+    func reloadRulesIfRunning() async { await tunnel.reloadRulesIfRunning() }
+    func updateExtensionIfNeeded() async throws -> Bool { try await tunnel.updateExtensionIfNeeded() }
+    func fetchLiveSnapshot() async -> DNSShieldSnapshot? { await tunnel.fetchLiveSnapshot() }
+    func clearLiveLog() async { await tunnel.clearLiveLog() }
+    func replacesAnother() -> Bool { true }
+}
+
 /// The system does not allow the extension, as for a copy of the app outside the folder Applications.
-private struct RefusedTunnel: DNSTunnelCoordinating {
-    func status() async -> DNSTunnelStatus { .disconnected }
-    func statusUpdates() -> AsyncStream<DNSTunnelStatus> { AsyncStream { $0.finish() } }
-    func start() async throws { throw DNSTunnelError.startFailed("no") }
+private struct RefusedTunnel: DNSShieldCoordinating {
+    func status() async -> DNSShieldStatus { .disconnected }
+    func statusUpdates() -> AsyncStream<DNSShieldStatus> { AsyncStream { $0.finish() } }
+    func start() async throws { throw DNSShieldError.startFailed("no") }
     func stop() async {}
     func reloadRulesIfRunning() async {}
     func updateExtensionIfNeeded() async throws -> Bool { false }

@@ -8,7 +8,9 @@ import SwiftUI
 /// The DNS Shield's switch on the main page, a tile like the others but right below the shield: it is the only thing that blocks ads in
 /// other apps, and it has to be switched on by hand.
 struct DNSShieldCard: View {
-    let model: DNSShieldViewModel
+    @State private var model: DNSShieldViewModel
+
+    init(services: AppServices) { _model = State(initialValue: DNSShieldViewModel(services)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
@@ -17,9 +19,9 @@ struct DNSShieldCard: View {
             VStack(alignment: .leading, spacing: Space.s) {
                 DNSShieldNotes(model: model)
                 #if os(iOS)
-                Text(.homeDnsIos)
+                Text(.DNSShield.homeDnsIos)
                 #else
-                Text(.homeDnsMac)
+                Text(.DNSShield.homeDnsMac)
                 #endif
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -35,7 +37,7 @@ struct DNSShieldSwitch: View {
 
     var body: some View {
         Toggle(isOn: $model.isOn) {
-            Text(.dnsToggle)
+            Text(.DNSShield.dnsToggle)
             Text(model.label)
         }
         .disabled(!model.canSwitch)
@@ -55,4 +57,3 @@ struct DNSShieldNotes: View {
         }
     }
 }
-

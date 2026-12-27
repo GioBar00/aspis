@@ -61,3 +61,10 @@ public enum XPCPeerRequirement {
     }
 }
 #endif
+
+/// IPC command sent from the Aspis app to the running DNS NetworkExtension.
+public enum DNSShieldIPCRequest: String, Codable, Sendable {
+    case getSnapshot
+    case reloadRules
+    case clearLog
+}

@@ -116,7 +116,7 @@ private struct DNSShieldPanelCard: View {
 
     var body: some View {
         PanelCard {
-            PanelSwitch(title: .dnsToggle, detail: model.label, systemImage: "square.grid.2x2", isOn: $model.isOn)
+            PanelSwitch(title: .DNSShield.dnsToggle, detail: model.label, systemImage: "square.grid.2x2", isOn: $model.isOn)
                 .disabled(!model.canSwitch)
             if let notice = model.notice, model.isNoticeAProblem {
                 Notice(notice)

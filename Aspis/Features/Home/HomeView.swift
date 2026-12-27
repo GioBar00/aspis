@@ -10,7 +10,6 @@ struct HomeView: View {
     let services: AppServices
     let protection: ProtectionViewModel
     @State private var model: HomeViewModel
-    @State private var dnsShield: DNSShieldViewModel
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -20,7 +19,6 @@ struct HomeView: View {
         self.services = services
         self.protection = protection
         _model = State(initialValue: HomeViewModel(services))
-        _dnsShield = State(initialValue: DNSShieldViewModel(services))
     }
 
     var body: some View {
@@ -34,7 +32,9 @@ struct HomeView: View {
                         SetupSection(model: model)
                     }
                     if let version = model.newVersion { NewVersionSection(model: model, version: version) }
-                    if model.hasDNSShield { DNSShieldCard(model: dnsShield) }
+                    #if ASPIS_DNS_SHIELD
+                    if model.hasDNSShield { DNSShieldCard(services: services) }
+                    #endif
                     HomeSection(title: .homeBlocks) { CategoryTiles(model: model) }
                         .disabled(!model.isBlockingOn)
                     if model.isAdvanced { detailsLink }

@@ -63,22 +63,6 @@ public enum DNSRecordType: Equatable, Sendable, Hashable, Codable {
     }
 }
 
-/// How the DNS Shield gets to see the lookups.
-public enum DNSProtectionTransport: String, Codable, Equatable, Sendable {
-    /// macOS `NEDNSProxyProvider` System Extension (native TCP/UDP/IPv6, works beside a VPN).
-    case dnsProxySystemExtension
-    /// iOS/iPadOS `NEPacketTunnelProvider` DNS-only split tunnel (`198.18.0.53/32`).
-    case packetTunnelSplitDNS
-
-    public static var platformDefault: DNSProtectionTransport {
-        #if os(macOS)
-        return .dnsProxySystemExtension
-        #else
-        return .packetTunnelSplitDNS
-        #endif
-    }
-}
-
 /// How Aspis responds locally to blocked DNS queries.
 public enum DNSSinkholeMode: String, CaseIterable, Codable, Sendable, Identifiable {
     case nullIP
@@ -307,7 +291,7 @@ public enum DNSUpstreamState: String, Codable, Equatable, Sendable {
     case chosenResolver
     case backupResolver
     /// A VPN's own DNS server, which is the only one that knows the names behind that VPN.
-    case vpnDNS
+    case privateDNS
     /// Unencrypted, because no encrypted resolver can be reached.
     case networkDNS
     case unreachable
@@ -322,7 +306,6 @@ public struct DNSShieldSnapshot: Codable, Equatable, Sendable {
     public let upstreamName: String
     public let blocklistSHA256: String
     public let recentEntries: [DNSQueryLogEntry]
-    public let transport: DNSProtectionTransport
     public let upstreamState: DNSUpstreamState
 
     public init(
@@ -333,7 +316,6 @@ public struct DNSShieldSnapshot: Codable, Equatable, Sendable {
         upstreamName: String,
         blocklistSHA256: String,
         recentEntries: [DNSQueryLogEntry],
-        transport: DNSProtectionTransport = .platformDefault,
         upstreamState: DNSUpstreamState = .chosenResolver
     ) {
         self.startedAt = startedAt
@@ -343,7 +325,6 @@ public struct DNSShieldSnapshot: Codable, Equatable, Sendable {
         self.upstreamName = upstreamName
         self.blocklistSHA256 = blocklistSHA256
         self.recentEntries = recentEntries
-        self.transport = transport
         self.upstreamState = upstreamState
     }
 
@@ -356,16 +337,9 @@ public struct DNSShieldSnapshot: Codable, Equatable, Sendable {
         self.upstreamName = try c.decode(String.self, forKey: .upstreamName)
         self.blocklistSHA256 = try c.decode(String.self, forKey: .blocklistSHA256)
         self.recentEntries = try c.decode([DNSQueryLogEntry].self, forKey: .recentEntries)
-        self.transport = try c.decodeIfPresent(DNSProtectionTransport.self, forKey: .transport) ?? .platformDefault
-        self.upstreamState = try c.decodeIfPresent(DNSUpstreamState.self, forKey: .upstreamState) ?? .chosenResolver
+        // An extension of another version may know other states.
+        self.upstreamState = (try? c.decode(DNSUpstreamState.self, forKey: .upstreamState)) ?? .chosenResolver
     }
-}
-
-/// IPC command sent from the Aspis app to the running DNS NetworkExtension.
-public enum DNSTunnelIPCRequest: String, Codable, Sendable {
-    case getSnapshot
-    case reloadRules
-    case clearLog
 }
 
 /// Writes and reads the names for the DNS Shield: `dns-blocklist.txt` with one in each line, and `dns-blocklist.bin`, which can be

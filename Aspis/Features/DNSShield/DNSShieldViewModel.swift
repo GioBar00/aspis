@@ -30,9 +30,9 @@ final class DNSShieldViewModel {
 
     /// The state in a few words.
     var label: String {
-        if !isBlockingOn, settings.isEnabled { return String(localized: .dnsPaused) }
+        if !isBlockingOn, settings.isEnabled { return String(localized: .DNSShield.dnsPaused) }
         return switch shield.status {
-        case .disconnected, .notConfigured: String(localized: isOn ? .dnsStarting : .commonOff)
+        case .disconnected, .notConfigured: String(localized: isOn ? .DNSShield.dnsStarting : .commonOff)
         default: shield.status.label
         }
     }
@@ -40,19 +40,19 @@ final class DNSShieldViewModel {
     /// What the user should know when the shield is on but not working as chosen.
     var notice: String? {
         switch shield.status {
-        case .notFiltering(.notAnswering): return String(localized: .dnsNoticeSilent)
-        case .notFiltering(.rulesNotLoaded): return String(localized: .dnsNoticeOldRules)
-        case .awaitingSystemApproval: return DNSTunnelError.awaitingSystemApproval.localizedDescription
+        case .notFiltering(.notAnswering): return String(localized: .DNSShield.dnsNoticeSilent)
+        case .notFiltering(.rulesNotLoaded): return String(localized: .DNSShield.dnsNoticeOldRules)
+        case .awaitingSystemApproval: return DNSShieldError.awaitingSystemApproval.localizedDescription
         case .connected: break
         default: return nil
         }
         guard let snapshot = shield.snapshot else { return nil }
         return switch snapshot.upstreamState {
         case .chosenResolver: nil
-        case .backupResolver: String(localized: .dnsNoticeBackupService(snapshot.upstreamName))
-        case .vpnDNS: String(localized: .dnsNoticeVpn(snapshot.upstreamName))
-        case .networkDNS: String(localized: .dnsNoticeUnencrypted(snapshot.upstreamName))
-        case .unreachable: String(localized: .dnsNoticeUnreachable)
+        case .backupResolver: String(localized: .DNSShield.dnsNoticeBackupService(snapshot.upstreamName))
+        case .privateDNS: String(localized: .DNSShield.dnsNoticeVpn(snapshot.upstreamName))
+        case .networkDNS: String(localized: .DNSShield.dnsNoticeUnencrypted(snapshot.upstreamName))
+        case .unreachable: String(localized: .DNSShield.dnsNoticeUnreachable)
         }
     }
 
@@ -63,11 +63,11 @@ final class DNSShieldViewModel {
     #endif
 
     /// A VPN with a DNS server of its own is worth knowing but nothing to fix.
-    var isNoticeAProblem: Bool { !(shield.status == .connected && shield.snapshot?.upstreamState == .vpnDNS) }
+    var isNoticeAProblem: Bool { !(shield.status == .connected && shield.snapshot?.upstreamState == .privateDNS) }
 
     /// iOS runs one VPN of this kind at a time, and the shield would take the other's place.
     var otherVPNNotice: LocalizedStringResource? {
-        shield.isOtherVPNOn && !isActive ? .dnsOtherVpn : nil
+        shield.replacesAnother && !isActive ? .DNSShield.dnsOtherVpn : nil
     }
 
     // MARK: - The network's own domain
@@ -102,7 +102,7 @@ final class DNSShieldViewModel {
     var overrides: String { count(settings.customBlockedDomains.count + settings.customAllowedDomains.count) }
     var networkDomains: String { count(settings.networkDNSDomains.count) }
 
-    private func count(_ count: Int) -> String { count == 0 ? String(localized: .dnsOverridesNone) : count.formatted() }
+    private func count(_ count: Int) -> String { count == 0 ? String(localized: .DNSShield.dnsOverridesNone) : count.formatted() }
 
     /// Keeps the numbers current until cancelled.
     func watch() async {

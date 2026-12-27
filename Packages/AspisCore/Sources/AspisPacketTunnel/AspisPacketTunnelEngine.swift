@@ -4,6 +4,7 @@
 
 @_exported import AspisDNS
 @_exported import AspisModel
+import AspisShieldRuntime
 import Foundation
 import Network
 import NetworkExtension
@@ -36,7 +37,7 @@ public final class AspisPacketTunnelEngine: Sendable {
     public convenience init(container: AppGroupContainer = .shared()) {
         self.init(
             container: container,
-            pipeline: DNSResolverPipeline(transport: .packetTunnelSplitDNS),
+            pipeline: DNSResolverPipeline(source: .packets),
             systemServers: NetworkDNS.systemServers
         )
     }
@@ -166,7 +167,7 @@ public final class AspisPacketTunnelEngine: Sendable {
     }
 
     public func handleAppMessage(_ messageData: Data) async -> Data? {
-        guard let request = try? JSONDecoder().decode(DNSTunnelIPCRequest.self, from: messageData) else {
+        guard let request = try? JSONDecoder().decode(DNSShieldIPCRequest.self, from: messageData) else {
             return nil
         }
 

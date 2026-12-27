@@ -74,7 +74,7 @@ public final class RuleJobs {
     @ObservationIgnored private let store: any AspisStoring
     @ObservationIgnored private let updater: SmartListUpdater
     @ObservationIgnored private let safari: any SafariBlockerCoordinating
-    @ObservationIgnored private let dnsTunnel: any DNSTunnelCoordinating
+    @ObservationIgnored private let shieldControl: any DNSShieldCoordinating
     @ObservationIgnored private let paces: [(after: Duration, pace: Pace)]
     @ObservationIgnored private let builds = Queue<BuildOrder, Build>()
     @ObservationIgnored private let updates = Queue<ListUpdate, Update>()
@@ -91,14 +91,14 @@ public final class RuleJobs {
         store: any AspisStoring,
         updater: SmartListUpdater,
         safari: any SafariBlockerCoordinating,
-        dnsTunnel: any DNSTunnelCoordinating,
+        shieldControl: any DNSShieldCoordinating,
         longAfter: Duration = .seconds(3),
         slowAfter: Duration = .seconds(10)
     ) {
         self.store = store
         self.updater = updater
         self.safari = safari
-        self.dnsTunnel = dnsTunnel
+        self.shieldControl = shieldControl
         paces = [(longAfter, .long), (slowAfter, .slow)]
     }
 
@@ -210,9 +210,9 @@ public final class RuleJobs {
             let failures = await safari.reload(latest.slotsToReload(changed: compiled?.changedSlots ?? []), recordingIn: store)
             result.refusedSlots = ContentBlockerSlot.allCases.filter { failures[$0] != nil }
             if compiled != nil || order.tellsExtensions {
-                await waiting(atMost: Self.handOverLimit) { [safari, dnsTunnel] in
+                await waiting(atMost: Self.handOverLimit) { [safari, shieldControl] in
                     await safari.notifyWebExtensionRulesChanged()
-                    await dnsTunnel.reloadRulesIfRunning()
+                    await shieldControl.reloadRulesIfRunning()
                 }
             }
         } catch {

@@ -73,9 +73,8 @@ enum Scenario: String, CaseIterable {
             memory: memory,
             http: SimulatedServer(isReachable: self != .updateFails, delay: self == .updateSlow ? .seconds(6) : .milliseconds(200)),
             safari: SimulatedSafari(store: store, answers: self != .safariSilent, turnedOn: turnedOn, delay: self == .updateSlow ? .seconds(3) : .milliseconds(300)),
-            dnsTunnel: SimulatedDNSTunnel(store: store, isSilent: self == .shieldSilent),
+            shieldControl: SimulatedDNSShield(store: store, isSilent: self == .shieldSilent),
             loginItem: SimulatedLoginItem(),
-            isOtherVPNOn: { false },
             dnsServiceAnswers: { _ in true },
             cloud: SimulatedCloud(isReachable: self != .updateFails, hasOtherDevice: self == .syncOn),
             notifier: SimulatedNotifier(),
@@ -199,7 +198,7 @@ private actor SimulatedSafari: SafariBlockerCoordinating {
     @MainActor func openWebExtensionSettings() async -> Bool { await turnOn([.extra]) }
 }
 
-private actor SimulatedDNSTunnel: DNSTunnelCoordinating {
+private actor SimulatedDNSShield: DNSShieldCoordinating {
     private let store: AspisStore
     private let isSilent: Bool
     private var startedAt: Date?
@@ -210,12 +209,12 @@ private actor SimulatedDNSTunnel: DNSTunnelCoordinating {
         startedAt = isSilent ? .now : nil
     }
 
-    func status() async -> DNSTunnelStatus {
+    func status() async -> DNSShieldStatus {
         startedAt == nil ? .disconnected : isSilent ? .notFiltering(.notAnswering) : .connected
     }
 
     /// It changes only when the app asks, and the app looks then.
-    nonisolated func statusUpdates() -> AsyncStream<DNSTunnelStatus> { AsyncStream { $0.finish() } }
+    nonisolated func statusUpdates() -> AsyncStream<DNSShieldStatus> { AsyncStream { $0.finish() } }
 
     func start() async throws {
         try await Task.sleep(for: .milliseconds(800))

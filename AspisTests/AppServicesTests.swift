@@ -70,8 +70,8 @@ struct AppServicesTests {
 
     @Test("Settings from another device leave a DNS Shield running that was turned on in the system's settings, and a reset stops it")
     func shieldTurnedOnElsewhere() async throws {
-        var tunnel: (any DNSTunnelCoordinating)?
-        let services = makeServices { tunnel = $0.dnsTunnel }
+        var tunnel: (any DNSShieldCoordinating)?
+        let services = makeServices { tunnel = $0.shieldControl }
         await services.start()
         try await tunnel?.start()
         #expect(!services.settings.configuration.dnsShieldSettings.isEnabled)

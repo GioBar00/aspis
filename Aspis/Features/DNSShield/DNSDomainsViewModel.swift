@@ -28,7 +28,7 @@ final class DNSDomainsViewModel {
 
     /// Returns what is wrong with the text, or nothing.
     func add(_ text: String, isBlocked: Bool) async -> String? {
-        guard let domain = DNSShieldService.domain(from: text) else { return String(localized: .domainInvalidTracker) }
+        guard let domain = DNSShieldService.domain(from: text) else { return String(localized: .DNSShield.domainInvalidTracker) }
         await services.dnsShield.decide(domain, isBlocked: isBlocked)
         return nil
     }
@@ -37,7 +37,7 @@ final class DNSDomainsViewModel {
 
     /// Returns what is wrong with the text, or nothing.
     func addNetworkDomain(_ text: String) async -> String? {
-        guard let domain = DNSShieldService.domain(from: text) else { return String(localized: .domainInvalidHome) }
+        guard let domain = DNSShieldService.domain(from: text) else { return String(localized: .DNSShield.domainInvalidHome) }
         await services.dnsShield.addNetworkDomain(domain)
         return nil
     }

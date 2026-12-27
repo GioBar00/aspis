@@ -16,11 +16,6 @@ public struct DNSQuestion: Equatable, Sendable {
     public let questionEndOffset: Int
     /// Client-advertised EDNS0 UDP payload size (RFC 6891), or `nil` when no OPT RR was present.
     public let ednsPayloadSize: UInt16?
-
-    /// Effective UDP payload limit to enforce before setting `TC=1` (RFC 6891 / MTU-safe).
-    public var effectiveUDPPayloadLimit: Int {
-        min(max(Int(ednsPayloadSize ?? 0), 512), IPv4UDPPacketCodec.maxUDPPayloadSize)
-    }
 }
 
 /// Pure Swift, bounds-checked RFC 1035 / RFC 2308 / RFC 6891 / RFC 8467 DNS wire codec.
@@ -91,11 +86,11 @@ public enum DNSWireCodec {
     }
 
     /// The result code of a reply that `validateUpstreamResponse` accepted.
-    static func responseCode(of response: Data) -> UInt8 { response[response.startIndex + 3] & 0x0F }
+    package static func responseCode(of response: Data) -> UInt8 { response[response.startIndex + 3] & 0x0F }
 
-    static let serverFailure: UInt8 = 2
+    package static let serverFailure: UInt8 = 2
     /// "Not implemented" and "refused": the server does not want to answer, whatever the name is.
-    static let refusals: Set<UInt8> = [4, 5]
+    package static let refusals: Set<UInt8> = [4, 5]
 
     // The answers below are written on the device, without asking anyone. Those without a record carry a synthetic SOA
     // (RFC 2308), so that `mDNSResponder` caches the negative result for as long. All echo an EDNS0 OPT RR if the client

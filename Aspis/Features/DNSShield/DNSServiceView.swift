@@ -13,7 +13,7 @@ struct DNSServiceView: View {
     init(services: AppServices) { _model = State(initialValue: DNSServiceViewModel(services)) }
 
     var body: some View {
-        Subpage(title: .dnsServiceTitle) {
+        Subpage(title: .DNSShield.dnsServiceTitle) {
             serviceSection
             if model.showsOwnService { ownServiceSection }
             fallbackSection
@@ -25,11 +25,11 @@ struct DNSServiceView: View {
         Section {
             choice(.cloudflareDoH, Text(verbatim: "Cloudflare"))
             choice(.quad9DoH, Text(verbatim: "Quad9"))
-            choice(.customDoH, Text(.dnsServiceOther))
+            choice(.customDoH, Text(.DNSShield.dnsServiceOther))
         } footer: {
             switch model.selection {
-            case .quad9DoH: Text(.dnsServiceQuad9)
-            case .cloudflareDoH: Text(.dnsServiceCloudflare)
+            case .quad9DoH: Text(.DNSShield.dnsServiceQuad9)
+            case .cloudflareDoH: Text(.DNSShield.dnsServiceCloudflare)
             case .customDoH: EmptyView() // What it needs is below its address.
             }
         }
@@ -43,7 +43,7 @@ struct DNSServiceView: View {
                 Spacer()
                 WhileBusy(isBusy: model.isChecking(preset)) { isShown in
                     BusySymbol(systemImage: "checkmark", isBusy: isShown)
-                        .accessibilityLabel(.dnsServiceChecking)
+                        .accessibilityLabel(.DNSShield.dnsServiceChecking)
                         .accessibilityHidden(!isShown)
                 }
                 .fontWeight(.semibold)
@@ -58,10 +58,10 @@ struct DNSServiceView: View {
 
     private var ownServiceSection: some View {
         Section {
-            TextField(.dnsServiceAddress, text: $model.address, prompt: Text(verbatim: "https://dns.example.com/dns-query"))
+            TextField(.DNSShield.dnsServiceAddress, text: $model.address, prompt: Text(verbatim: "https://dns.example.com/dns-query"))
                 .forWebAddress()
                 .onSubmit(model.save)
-            TextField(.dnsServiceIp, text: $model.ipAddress, prompt: Text(.dnsServiceIpPrompt))
+            TextField(.DNSShield.dnsServiceIp, text: $model.ipAddress, prompt: Text(.DNSShield.dnsServiceIpPrompt))
                 #if os(iOS)
                 .keyboardType(.numbersAndPunctuation)
                 .textInputAutocapitalization(.never)
@@ -73,42 +73,42 @@ struct DNSServiceView: View {
                     .font(.footnote)
                     .foregroundStyle(.bad)
             } else if !model.isOwnServiceInUse {
-                Text(.dnsServiceNotInUse)
+                Text(.DNSShield.dnsServiceNotInUse)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
             Button(.commonSave, action: model.save)
                 .disabled(!model.canSave)
         } header: {
-            Text(.dnsServiceOwn)
+            Text(.DNSShield.dnsServiceOwn)
         } footer: {
-            Text(.dnsServiceCustom)
+            Text(.DNSShield.dnsServiceCustom)
         }
     }
 
     private var fallbackSection: some View {
         Section {
-            Toggle(.dnsFallbackSecondService, isOn: $model[\.allowFallbackToSecondaryDoH])
-            Toggle(.dnsFallbackNetwork, isOn: $model[\.useNetworkDNSWhenBlocked])
+            Toggle(.DNSShield.dnsFallbackSecondService, isOn: $model[\.allowFallbackToSecondaryDoH])
+            Toggle(.DNSShield.dnsFallbackNetwork, isOn: $model[\.useNetworkDNSWhenBlocked])
         } header: {
-            Text(.dnsFallbackTitle)
+            Text(.DNSShield.dnsFallbackTitle)
         } footer: {
-            Text(.dnsFallbackHelp)
+            Text(.DNSShield.dnsFallbackHelp)
         }
     }
 
     private var answerSection: some View {
         Section {
-            Picker(.dnsAnswer, selection: $model[\.sinkholeMode]) {
-                Text(.dnsAnswerEmpty).tag(DNSSinkholeMode.nullIP)
-                Text(.dnsAnswerNxdomain).tag(DNSSinkholeMode.nxdomain)
-                Text(.dnsAnswerRefused).tag(DNSSinkholeMode.refused)
+            Picker(.DNSShield.dnsAnswer, selection: $model[\.sinkholeMode]) {
+                Text(.DNSShield.dnsAnswerEmpty).tag(DNSSinkholeMode.nullIP)
+                Text(.DNSShield.dnsAnswerNxdomain).tag(DNSSinkholeMode.nxdomain)
+                Text(.DNSShield.dnsAnswerRefused).tag(DNSSinkholeMode.refused)
             }
             .id(theme) // The menu keeps its old colour otherwise.
         } header: {
-            Text(.dnsAnswerTitle)
+            Text(.DNSShield.dnsAnswerTitle)
         } footer: {
-            Text(.dnsAnswerHelp)
+            Text(.DNSShield.dnsAnswerHelp)
         }
     }
 }

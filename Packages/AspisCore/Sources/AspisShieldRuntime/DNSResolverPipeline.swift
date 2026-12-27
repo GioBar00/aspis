@@ -2,7 +2,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+import AspisDNS
+import AspisModel
 import Foundation
+
+/// How the DNS Shield gets to see the lookups.
+public enum DNSLookupSource: Equatable, Sendable {
+    /// The Mac's DNS proxy: TCP and IPv6 as well, and beside a VPN.
+    case proxy
+    /// Single packets, on iPhone and iPad.
+    case packets
+}
 
 /// Decides how each DNS query is answered. Shared by the iOS tunnel and the macOS DNS proxy.
 ///
@@ -59,7 +69,7 @@ public actor DNSResolverPipeline {
     private var networkDomains = DNSNames([])
     private let upstream: any DNSUpstreamResolving
     private let directBypass: any DirectDNSBypassResolving
-    private let transport: DNSProtectionTransport
+    private let source: DNSLookupSource
     /// Each plain lookup has a connection of its own. More than about 64 at once slow each other down until some fail.
     private let plainPlaces: LookupPlaces
     /// Encrypted ones share a connection.
@@ -91,7 +101,7 @@ public actor DNSResolverPipeline {
         settings: DNSShieldSettings = DNSShieldSettings(),
         upstream: any DNSUpstreamResolving = DoHUpstreamResolver(),
         directBypass: any DirectDNSBypassResolving = DirectDNSForwarder(),
-        transport: DNSProtectionTransport = .platformDefault,
+        source: DNSLookupSource,
         maxPlain: Int = 64,
         maxEncrypted: Int = 128,
         timing: Timing = Timing(),
@@ -102,13 +112,13 @@ public actor DNSResolverPipeline {
         self.networkDomains = DNSNames(settings.networkDNSDomains)
         self.upstream = upstream
         self.directBypass = directBypass
-        self.transport = transport
+        self.source = source
         plainPlaces = LookupPlaces(count: maxPlain, maxWaiting: Self.maxWaiting)
         encryptedPlaces = LookupPlaces(count: maxEncrypted, maxWaiting: Self.maxWaiting)
         self.timing = timing
         // On iOS the shield takes the only VPN slot, so no other VPN can be up.
         self.isVPNServer = isVPNServer ?? { server in
-            transport == .dnsProxySystemExtension && NetworkDNS.isVPNServer(server)
+            source == .proxy && NetworkDNS.isVPNServer(server)
         }
     }
 
@@ -150,16 +160,6 @@ public actor DNSResolverPipeline {
         checks.removeAll()
         lastState = .chosenResolver
         lastUpstreamName = nil
-    }
-
-    /// Answers a raw IPv4 packet from the iOS tunnel. A TCP packet gets a reset, so that the sender gives
-    /// up at once instead of waiting for a timeout.
-    public func handleIPv4UDPPacket(_ packetData: Data) async -> Data? {
-        guard let packet = IPv4UDPPacketCodec.parse(packetData) else {
-            return IPv4UDPPacketCodec.buildTCPResetResponse(for: packetData)
-        }
-        guard packet.destinationPort == 53, let reply = await handleDNSQuery(packet.payload) else { return nil }
-        return IPv4UDPPacketCodec.buildResponse(for: packet, payload: reply)
     }
 
     /// - Parameter originalServer: The server the query was sent to, where the system tells (macOS).
@@ -204,7 +204,7 @@ public actor DNSResolverPipeline {
 
         if let server = servers.first {
             if isVPN(server) {
-                return await ask(servers, query, answeredBy: .vpnDNS)
+                return await ask(servers, query, answeredBy: .privateDNS)
             }
             if route == .localName || networkDomains.covers(name) || assignedDomains.covers(name) {
                 return await ask(servers, query)
@@ -222,7 +222,6 @@ public actor DNSResolverPipeline {
             upstreamName: lastUpstreamName ?? settings.primaryEndpoint.name,
             blocklistSHA256: matcher.sha256,
             recentEntries: logEntries.reversed(),
-            transport: transport,
             upstreamState: lastState
         )
     }
@@ -445,7 +444,7 @@ public actor DNSResolverPipeline {
             for: query.packet,
             question: query.question,
             maxPayloadSize: query.question.effectiveUDPPayloadLimit,
-            canRetryOverTCP: transport == .dnsProxySystemExtension
+            canRetryOverTCP: source == .proxy
         )
     }
 
@@ -462,4 +461,9 @@ public actor DNSResolverPipeline {
             )
         )
     }
+}
+
+private extension DNSQuestion {
+    /// What an answer over UDP may weigh (RFC 6891), but never more than fits into one packet of 1,500 bytes after the headers of IPv4 and UDP.
+    var effectiveUDPPayloadLimit: Int { min(max(Int(ednsPayloadSize ?? 0), 512), 1500 - 20 - 8) }
 }

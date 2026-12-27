@@ -14,28 +14,28 @@ struct DNSLookupsView: View {
 
     var body: some View {
         let shown = model.shown
-        Subpage(title: .dnsLookupsTitle) {
+        Subpage(title: .DNSShield.dnsLookupsTitle) {
             Section {
                 #if os(iOS)
                 filter
                 #endif
                 if shown.isEmpty {
                     ContentUnavailableView {
-                        Label(model.isEmpty ? .dnsLookupsEmpty : .dnsLookupsNothingFound, systemImage: "magnifyingglass")
+                        Label(model.isEmpty ? .DNSShield.dnsLookupsEmpty : .DNSShield.dnsLookupsNothingFound, systemImage: "magnifyingglass")
                     }
                     .frame(maxWidth: .infinity)
                 }
                 ForEach(shown) { row($0) }
             }
             Section {
-                Toggle(.dnsLookupsKeep, isOn: $model.keepsLog)
-                DestructiveButton(title: .dnsLookupsClear, systemImage: "trash") { isAskingToClear = true }
+                Toggle(.DNSShield.dnsLookupsKeep, isOn: $model.keepsLog)
+                DestructiveButton(title: .DNSShield.dnsLookupsClear, systemImage: "trash") { isAskingToClear = true }
                     .disabled(model.isEmpty)
-                    .confirmationDialog(.dnsLookupsClearQuestion, isPresented: $isAskingToClear, titleVisibility: .visible) {
-                        Button(.dnsLookupsClear, role: .destructive, action: model.clear)
+                    .confirmationDialog(.DNSShield.dnsLookupsClearQuestion, isPresented: $isAskingToClear, titleVisibility: .visible) {
+                        Button(.DNSShield.dnsLookupsClear, role: .destructive, action: model.clear)
                     }
             } footer: {
-                Text(.dnsLookupsHelp)
+                Text(.DNSShield.dnsLookupsHelp)
             }
         }
         .searchable(text: $model.search)
@@ -43,7 +43,7 @@ struct DNSLookupsView: View {
             #if os(macOS)
             filter
             #endif
-            Button(.dnsLookupsRefresh, systemImage: "arrow.clockwise") {
+            Button(.DNSShield.dnsLookupsRefresh, systemImage: "arrow.clockwise") {
                 Task { await model.refresh() }
             }
         }
@@ -54,9 +54,9 @@ struct DNSLookupsView: View {
     }
 
     private var filter: some View {
-        Picker(.dnsLookupsShow, selection: $model.showsOnlyBlocked) {
-            Text(.dnsLookupsAll).tag(false)
-            Text(.dnsLookupsBlocked).tag(true)
+        Picker(.DNSShield.dnsLookupsShow, selection: $model.showsOnlyBlocked) {
+            Text(.DNSShield.dnsLookupsAll).tag(false)
+            Text(.DNSShield.dnsLookupsBlocked).tag(true)
         }
         .pickerStyle(.segmented)
         .labelsHidden()
@@ -79,19 +79,19 @@ struct DNSLookupsView: View {
     private func decision(for lookup: DNSLookup) -> some View {
         Group {
             if model.isAlwaysBlocked(lookup) != nil {
-                Button(.dnsUndo) { model.decide(lookup, isBlocked: nil) }
-                    .accessibilityLabel(.dnsUndoLabel(lookup.domain))
+                Button(.DNSShield.dnsUndo) { model.decide(lookup, isBlocked: nil) }
+                    .accessibilityLabel(.DNSShield.dnsUndoLabel(lookup.domain))
             } else {
                 let isBlocked = lookup.action == .blocked
                 Button(isBlocked ? .dnsAllow : .dnsBlock) { model.decide(lookup, isBlocked: !isBlocked) }
-                    .accessibilityLabel(isBlocked ? .dnsAllowLabel(lookup.domain) : .dnsBlockLabel(lookup.domain))
+                    .accessibilityLabel(isBlocked ? .DNSShield.dnsAllowLabel(lookup.domain) : .DNSShield.dnsBlockLabel(lookup.domain))
             }
         }
         .buttonStyle(.row)
     }
 
     private func details(of lookup: DNSLookup) -> String {
-        let decided = model.isAlwaysBlocked(lookup).map { $0 ? String(localized: .dnsAlwaysBlocked) : String(localized: .dnsAlwaysAllowed) }
+        let decided = model.isAlwaysBlocked(lookup).map { $0 ? String(localized: .DNSShield.dnsAlwaysBlocked) : String(localized: .DNSShield.dnsAlwaysAllowed) }
         return [
             decided ?? (lookup.count > 1 ? "\(lookup.action.label) ×\(lookup.count)" : lookup.action.label),
             lookup.lastSeen.formatted(date: .omitted, time: .standard),
@@ -123,11 +123,11 @@ private extension DNSQueryLogEntry.Action {
 
     var label: String {
         switch self {
-        case .blocked: String(localized: .dnsLookupsBlocked)
-        case .allowed: String(localized: .dnsLookupsAllowed)
-        case .bypass: String(localized: .dnsLookupsLocal)
-        case .networkDNS: String(localized: .dnsLookupsUnencrypted)
-        case .upstreamError: String(localized: .dnsLookupsError)
+        case .blocked: String(localized: .DNSShield.dnsLookupsBlocked)
+        case .allowed: String(localized: .DNSShield.dnsLookupsAllowed)
+        case .bypass: String(localized: .DNSShield.dnsLookupsLocal)
+        case .networkDNS: String(localized: .DNSShield.dnsLookupsUnencrypted)
+        case .upstreamError: String(localized: .DNSShield.dnsLookupsError)
         }
     }
 }
