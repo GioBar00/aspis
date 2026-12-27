@@ -22,7 +22,8 @@ public final class AspisPacketTunnelEngine: Sendable {
         var rulesRetry: Task<Void, Never>?
     }
 
-    private static let maxRunningQueries = 64
+    /// Most of these only wait for a place in the pipeline, which asks fewer at once.
+    private static let maxRunningQueries = 512
 
     private let container: AppGroupContainer
     private let pipeline: DNSResolverPipeline

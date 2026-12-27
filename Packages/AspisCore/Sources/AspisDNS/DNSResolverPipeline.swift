@@ -14,6 +14,8 @@ import Foundation
 ///    user allows it, to the network's own DNS server.
 public actor DNSResolverPipeline {
     private static let maxLogEntries = 200
+    /// More than these wait only if a program floods the shield.
+    private static let maxWaiting = 512
 
     public struct Timing: Sendable {
         /// How long the chosen resolver may stay silent before the backup is asked as well.
@@ -22,6 +24,8 @@ public actor DNSResolverPipeline {
         public var deadline: Duration = .seconds(3)
         /// How long a resolver that is down is left alone before it is checked again.
         public var retryAfter: Duration = .seconds(15)
+        /// How long a query may wait until fewer others are being asked.
+        public var placeWait: Duration = .seconds(2)
 
         public init() {}
 
@@ -56,7 +60,10 @@ public actor DNSResolverPipeline {
     private let upstream: any DNSUpstreamResolving
     private let directBypass: any DirectDNSBypassResolving
     private let transport: DNSProtectionTransport
-    private let maxInFlight: Int
+    /// Each plain lookup has a connection of its own. More than about 64 at once slow each other down until some fail.
+    private let plainPlaces: LookupPlaces
+    /// Encrypted ones share a connection.
+    private let encryptedPlaces: LookupPlaces
     private let timing: Timing
     private let isVPNServer: @Sendable (String) -> Bool
     private let startedAt = Date.now
@@ -67,7 +74,6 @@ public actor DNSResolverPipeline {
     private var assignedDomains = DNSNames([])
     private var vpnServerCache: [String: Bool] = [:]
 
-    private var inFlightCount = 0
     private var totalQueries = 0
     private var blockedQueries = 0
     /// The oldest first.
@@ -86,7 +92,8 @@ public actor DNSResolverPipeline {
         upstream: any DNSUpstreamResolving = DoHUpstreamResolver(),
         directBypass: any DirectDNSBypassResolving = DirectDNSForwarder(),
         transport: DNSProtectionTransport = .platformDefault,
-        maxInFlight: Int = 64,
+        maxPlain: Int = 64,
+        maxEncrypted: Int = 128,
         timing: Timing = Timing(),
         isVPNServer: (@Sendable (String) -> Bool)? = nil
     ) {
@@ -96,7 +103,8 @@ public actor DNSResolverPipeline {
         self.upstream = upstream
         self.directBypass = directBypass
         self.transport = transport
-        self.maxInFlight = max(1, maxInFlight)
+        plainPlaces = LookupPlaces(count: maxPlain, maxWaiting: Self.maxWaiting)
+        encryptedPlaces = LookupPlaces(count: maxEncrypted, maxWaiting: Self.maxWaiting)
         self.timing = timing
         // On iOS the shield takes the only VPN slot, so no other VPN can be up.
         self.isVPNServer = isVPNServer ?? { server in
@@ -230,10 +238,6 @@ public actor DNSResolverPipeline {
 
     /// - Parameter state: Set when this is how ordinary names are being answered at the moment.
     private func ask(_ servers: [String], _ query: Query, answeredBy state: DNSUpstreamState? = nil) async -> Data {
-        guard inFlightCount < maxInFlight else { return fail(query) }
-        inFlightCount += 1
-        defer { inFlightCount -= 1 }
-
         let generation = generation
         guard let (reply, server) = await plainAnswer(from: servers, to: query) else { return fail(query) }
         if let state, generation == self.generation { record(state, server: server) }
@@ -242,6 +246,8 @@ public actor DNSResolverPipeline {
 
     /// Asks one server after another until one answers.
     private func plainAnswer(from servers: [String], to query: Query) async -> (reply: Data, server: String)? {
+        guard !servers.isEmpty, await plainPlaces.take(within: timing.placeWait) else { return nil }
+        defer { plainPlaces.giveBack() }
         for server in servers {
             if let reply = try? await directBypass.resolve(queryPacket: query.packet, server: server),
                DNSWireCodec.validateUpstreamResponse(reply, for: query.question)
@@ -259,13 +265,12 @@ public actor DNSResolverPipeline {
         _ resolvers: [Resolver],
         networkServers: [String]
     ) async -> Data {
-        guard inFlightCount < maxInFlight else { return fail(query) }
-        inFlightCount += 1
-        defer { inFlightCount -= 1 }
-
         let generation = generation
+        guard await encryptedPlaces.take(within: timing.placeWait) else { return fail(query) }
         let plainServers = settings.useNetworkDNSWhenBlocked ? networkServers : []
-        switch await encryptedAnswer(to: query, from: resolvers, hasAlternative: !plainServers.isEmpty) {
+        let result = await encryptedAnswer(to: query, from: resolvers, hasAlternative: !plainServers.isEmpty)
+        encryptedPlaces.giveBack()
+        switch result {
         case .answer(let reply, let resolver):
             if generation == self.generation { record(resolver.state, server: resolver.endpoint.name) }
             return finish(query, reply: reply, action: .allowed)
@@ -295,6 +300,7 @@ public actor DNSResolverPipeline {
         from resolvers: [Resolver],
         hasAlternative: Bool
     ) async -> EncryptedResult {
+        let start = ContinuousClock.now
         let wireQuery = DNSWireCodec.padQueryForDoH(query.packet)
 
         // Nobody waits for a resolver that is known to be down. It is checked again in the background.
@@ -369,7 +375,7 @@ public actor DNSResolverPipeline {
             if pending == 0 { break wait }
         }
         let works = candidates.contains { resolver in
-            (health[resolver.endpoint.name]?.lastAnswer).map { $0 >= query.start } ?? false
+            (health[resolver.endpoint.name]?.lastAnswer).map { $0 >= start } ?? false
         }
         return works ? .nameFailed : .resolversUnreachable
     }

@@ -5,6 +5,7 @@
 @testable import AspisDNS
 @testable import AspisCore
 import Foundation
+import Synchronization
 import Testing
 
 private actor MockDoHUpstream: DNSUpstreamResolving {
@@ -75,12 +76,18 @@ private actor MockDirectBypass: DirectDNSBypassResolving {
     }
 
     var calls: [Call] = []
+    var delay: Duration = .zero
+
+    func setDelay(_ delay: Duration) {
+        self.delay = delay
+    }
 
     func resolve(queryPacket: Data, server: String) async throws -> Data {
         guard let question = DNSWireCodec.parseQuery(queryPacket) else {
             throw DNSUpstreamError.emptyResponse
         }
         calls.append(Call(server: server, domain: question.domain))
+        if delay > .zero { try await Task.sleep(for: delay) }
         return DNSWireCodec.makeSinkholeResponse(for: queryPacket, question: question, mode: .nullIP)
     }
 }
@@ -420,30 +427,129 @@ struct AspisDNSTests {
         #expect((await pipeline.snapshot()).recentEntries.isEmpty)
     }
 
-    @Test("DNSResolverPipeline enforces bounded in-flight concurrency under burst load")
-    func boundedInFlightBackpressure() async throws {
+    @Test("More lookups than may run at once wait for their turn, and all are answered", arguments: [false, true])
+    func burstWaits(throughVPN: Bool) async throws {
         let upstream = MockDoHUpstream()
-        await upstream.setDelayNanoseconds(150_000_000) // 150ms
+        await upstream.setDelayNanoseconds(5_000_000)
+        let plain = MockDirectBypass()
+        await plain.setDelay(.milliseconds(5))
+        var timing = DNSResolverPipeline.Timing(headStart: .seconds(20), deadline: .seconds(30), retryAfter: .seconds(15))
+        timing.placeWait = .seconds(30)
         let pipeline = DNSResolverPipeline(
-            matcher: .empty,
+            settings: DNSShieldSettings(isEnabled: true, allowFallbackToSecondaryDoH: false),
+            upstream: upstream,
+            directBypass: plain,
+            maxPlain: 4,
+            maxEncrypted: 4,
+            timing: timing,
+            isVPNServer: { _ in throughVPN }
+        )
+        let codes = await withTaskGroup(of: UInt8?.self) { group in
+            for number in 0..<60 {
+                group.addTask {
+                    let query = DNSWireCodec.makeQueryPacket(domain: "site\(number).example.org", transactionID: UInt16(number))
+                    return await pipeline.handleDNSQuery(query, originalServer: "192.0.2.53").map { [UInt8]($0)[3] & 0x0F }
+                }
+            }
+            return await group.reduce(into: []) { $0.append($1) }
+        }
+        #expect(codes == Array(repeating: 0, count: 60))
+        #expect(await upstream.requested.count == (throughVPN ? 0 : 60))
+        #expect(await plain.calls.count == (throughVPN ? 60 : 0))
+    }
+
+    @Test("A lookup that waited too long gets a failure, so that nobody waits forever")
+    func waitingEnds() async throws {
+        let upstream = MockDoHUpstream()
+        await upstream.setDelayNanoseconds(1_000_000_000)
+        var timing = DNSResolverPipeline.Timing(headStart: .seconds(20), deadline: .seconds(30), retryAfter: .seconds(15))
+        timing.placeWait = .milliseconds(50)
+        let pipeline = DNSResolverPipeline(
             settings: DNSShieldSettings(isEnabled: true, allowFallbackToSecondaryDoH: false),
             upstream: upstream,
             directBypass: MockDirectBypass(),
-            maxInFlight: 1
+            maxEncrypted: 1,
+            timing: timing
         )
+        async let first = pipeline.handleDNSQuery(DNSWireCodec.makeQueryPacket(domain: "one.example.org", transactionID: 1))
+        for _ in 0..<500 where await upstream.requested.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
+        let second = await pipeline.handleDNSQuery(DNSWireCodec.makeQueryPacket(domain: "two.example.org", transactionID: 2))
+        #expect([UInt8](try #require(second))[3] & 0x0F == 2)
+        #expect([UInt8](try #require(await first))[3] & 0x0F == 0)
+    }
+}
 
-        let q1 = DNSWireCodec.makeQueryPacket(domain: "one.example.com", transactionID: 0x1001)
-        let q2 = DNSWireCodec.makeQueryPacket(domain: "two.example.com", transactionID: 0x1002)
+@Suite("Places for lookups")
+struct LookupPlacesTests {
+    private func waitUntil(_ count: Int, waitIn places: LookupPlaces) async throws {
+        for _ in 0..<1000 where places.waitingCount != count { try await Task.sleep(for: .milliseconds(5)) }
+        try #require(places.waitingCount == count)
+    }
 
-        async let r1 = pipeline.handleDNSQuery(q1)
-        // Small yield so r1 acquires the single in-flight slot first
-        try await Task.sleep(nanoseconds: 20_000_000)
-        async let r2 = pipeline.handleDNSQuery(q2)
+    @Test("Who waits longest is next, and a place nobody waits for is free again")
+    func order() async throws {
+        let places = LookupPlaces(count: 1, maxWaiting: 10)
+        #expect(await places.take(within: .zero))
+        let turns = Mutex<[Int]>([])
+        await withTaskGroup(of: Void.self) { group in
+            for number in 0..<5 {
+                group.addTask {
+                    #expect(await places.take(within: .seconds(30)))
+                    turns.withLock { $0.append(number) }
+                    places.giveBack()
+                }
+                try? await waitUntil(number + 1, waitIn: places)
+            }
+            places.giveBack()
+        }
+        #expect(turns.withLock { $0 } == [0, 1, 2, 3, 4])
+        #expect(await places.take(within: .zero))
+    }
 
-        let (reply1, reply2) = await (r1, r2)
-        let b1 = [UInt8](try #require(reply1))
-        let b2 = [UInt8](try #require(reply2))
-        #expect((b1[3] & 0x0F) == 0) // First succeeds
-        #expect((b2[3] & 0x0F) == 2) // Second gets fast-SERVFAIL back-pressure
+    @Test("Waiting ends after its time, when the task is cancelled, and at once if too many wait")
+    func refusals() async throws {
+        let places = LookupPlaces(count: 1, maxWaiting: 1)
+        #expect(await places.take(within: .zero))
+        #expect(await !places.take(within: .milliseconds(20)))
+
+        let waiting = Task { await places.take(within: .seconds(30)) }
+        try await waitUntil(1, waitIn: places)
+        let start = ContinuousClock.now
+        #expect(await !places.take(within: .seconds(30)))
+        #expect(start.duration(to: .now) < .seconds(15))
+        waiting.cancel()
+        #expect(await !waiting.value)
+
+        let cancelledBefore = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return await places.take(within: .seconds(30))
+        }
+        #expect(await !cancelledBefore.value)
+        #expect(start.duration(to: .now) < .seconds(15))
+
+        // None of them took the place with it.
+        places.giveBack()
+        #expect(await places.take(within: .zero))
+    }
+
+    @Test("Never more at once than there are places, and none gets lost")
+    func manyAtOnce() async {
+        let places = LookupPlaces(count: 8, maxWaiting: 5_000)
+        let running = Mutex((now: 0, most: 0, done: 0))
+        await withTaskGroup(of: Void.self) { group in
+            for number in 0..<3_000 {
+                group.addTask {
+                    // Some give up early, just when a place may be handed to them.
+                    guard await places.take(within: number % 3 == 0 ? .milliseconds(1) : .seconds(60)) else { return }
+                    running.withLock { $0.now += 1; $0.most = max($0.most, $0.now) }
+                    await Task.yield()
+                    running.withLock { $0.now -= 1; $0.done += 1 }
+                    places.giveBack()
+                }
+            }
+        }
+        #expect(running.withLock { $0.most } <= 8 && running.withLock { $0.done } >= 2_000)
+        for _ in 0..<8 { #expect(await places.take(within: .zero)) }
+        #expect(await !places.take(within: .zero))
     }
 }
