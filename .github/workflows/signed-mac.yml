@@ -21,7 +21,7 @@ on:
         description: "Tag of the release, such as v1.2.0"
         required: true
       file:
-        description: "Address of the signed file (.tar.gz)"
+        description: "Address of the signed file (.tar.gz): Aspis.app, or image.dmg and appcast.xml"
         required: true
       sha256:
         description: "Its SHA-256"
@@ -91,6 +91,7 @@ jobs:
         if: inputs.step == 'release'
         run: |
           NAME="Aspis-${RELEASE_TAG#v}-macOS-Personal.dmg"
+          mv "${RUNNER_TEMP}/signed/image.dmg" "${RUNNER_TEMP}/signed/${NAME}"
           scripts/check-mac-release.sh image "${RUNNER_TEMP}/signed/${NAME}" "${RUNNER_TEMP}/signed/appcast.xml"
           cp "${RUNNER_TEMP}/signed/${NAME}" "${RUNNER_TEMP}/signed/appcast.xml" out/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
