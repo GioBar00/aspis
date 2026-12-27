@@ -7,8 +7,28 @@ import Foundation
 import BackgroundTasks
 #endif
 
+/// What iOS should run while Aspis is not open, and in how many seconds at the earliest. iOS decides when it really does.
+struct BackgroundPlan: Equatable {
+    /// Short: patches for the lists, and a look at Safari's switches.
+    let refresh: TimeInterval?
+    /// Long: whole lists and new rules.
+    let processing: TimeInterval?
+
+    /// - Parameter checksSafari: Someone wants to hear when Safari turns a part of Aspis off, also without automatic updates.
+    init(_ policy: UpdatePolicy, checksSafari: Bool) {
+        let often: TimeInterval = 6 * 3_600
+        if policy.backgroundRefreshEnabled {
+            refresh = min(policy.intervalSeconds, often)
+            processing = policy.intervalSeconds
+        } else {
+            refresh = checksSafari ? often : nil
+            processing = nil
+        }
+    }
+}
+
 /// Schedules smart, battery-friendly background filter list updates on iOS/iPadOS (`BGTaskScheduler`)
-/// and macOS (`NSBackgroundActivityScheduler`).
+/// and macOS (`NSBackgroundActivityScheduler`). On iOS/iPadOS it is also the only chance to look at Safari's switches.
 public final class BackgroundRefreshCoordinator: @unchecked Sendable {
     public static let refreshTaskIdentifier = "\(ContentBlockerSlot.appBundleIdentifier).refresh"
     public static let processingTaskIdentifier = "\(ContentBlockerSlot.appBundleIdentifier).compile"
@@ -17,7 +37,10 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
     private let jobs: RuleJobs
     /// Before each update, so that it builds the rules from the newest settings.
     private let willUpdate: @Sendable () async -> Void
-    private let didUpdate: @Sendable () async -> Void
+    /// Whether to look at Safari's switches even if Aspis does not update by itself.
+    private let checksSafari: @Sendable () async -> Bool
+    /// On iOS each time it runs, after the update if there is one. On the Mac, Aspis looks all the time while it is open.
+    private let checkSafari: @Sendable () async -> Void
 
     #if os(macOS)
     private let lock = NSLock()
@@ -25,11 +48,12 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
     #endif
 
     public init(store: any AspisStoring, jobs: RuleJobs, willUpdate: @escaping @Sendable () async -> Void = {},
-                didUpdate: @escaping @Sendable () async -> Void = {}) {
+                checksSafari: @escaping @Sendable () async -> Bool = { false }, checkSafari: @escaping @Sendable () async -> Void = {}) {
         self.store = store
         self.jobs = jobs
         self.willUpdate = willUpdate
-        self.didUpdate = didUpdate
+        self.checksSafari = checksSafari
+        self.checkSafari = checkSafari
     }
 
     /// Call once during app launch to register background task handlers.
@@ -67,24 +91,25 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
     }
 
     /// Schedules or cancels background refreshes according to the user's `UpdatePolicy`.
-    public func applyPolicy(_ policy: UpdatePolicy) {
+    /// - Parameter checksSafari: Only for iOS, see `BackgroundPlan`.
+    public func applyPolicy(_ policy: UpdatePolicy, checksSafari: Bool = false) {
         #if os(iOS)
         BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.refreshTaskIdentifier)
         BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.processingTaskIdentifier)
 
-        guard policy.backgroundRefreshEnabled else { return }
-
-        // BGAppRefreshTask: fast, low-bandwidth differential-only patch check
-        let refreshRequest = BGAppRefreshTaskRequest(identifier: Self.refreshTaskIdentifier)
-        refreshRequest.earliestBeginDate = Date(timeIntervalSinceNow: min(policy.intervalSeconds, 6 * 3_600))
-        try? BGTaskScheduler.shared.submit(refreshRequest)
-
-        // BGProcessingTask: full list sync + recompile when longer runtime budget is available
-        let processingRequest = BGProcessingTaskRequest(identifier: Self.processingTaskIdentifier)
-        processingRequest.earliestBeginDate = Date(timeIntervalSinceNow: policy.intervalSeconds)
-        processingRequest.requiresNetworkConnectivity = true
-        processingRequest.requiresExternalPower = false
-        try? BGTaskScheduler.shared.submit(processingRequest)
+        let plan = BackgroundPlan(policy, checksSafari: checksSafari)
+        if let refresh = plan.refresh {
+            let request = BGAppRefreshTaskRequest(identifier: Self.refreshTaskIdentifier)
+            request.earliestBeginDate = Date(timeIntervalSinceNow: refresh)
+            try? BGTaskScheduler.shared.submit(request)
+        }
+        if let processing = plan.processing {
+            let request = BGProcessingTaskRequest(identifier: Self.processingTaskIdentifier)
+            request.earliestBeginDate = Date(timeIntervalSinceNow: processing)
+            request.requiresNetworkConnectivity = true
+            request.requiresExternalPower = false
+            try? BGTaskScheduler.shared.submit(request)
+        }
         #elseif os(macOS)
         let scheduler: NSBackgroundActivityScheduler? = lock.withLock {
             macActivityScheduler?.invalidate()
@@ -166,18 +191,18 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
     private func handleIOSBackgroundTask(_ task: BGTask, isProcessing: Bool) {
         let lockedTask = LockedBGTask(task)
         Task {
-            guard await newestPolicy().backgroundRefreshEnabled else {
-                lockedTask.complete(success: true)
-                return
+            var isComplete = true
+            if await newestPolicy().backgroundRefreshEnabled {
+                let update = await jobs.update(isProcessing ? .automatic : .patchesOnly)
+                if let error = update.error ?? update.build.error {
+                    AspisLog.background.error("iOS background task failed: \(error, privacy: .public)")
+                }
+                isComplete = update.isComplete
             }
-            let update = await jobs.update(isProcessing ? .automatic : .patchesOnly)
-            if let error = update.error ?? update.build.error {
-                AspisLog.background.error("iOS background task failed: \(error, privacy: .public)")
-            }
-            await didUpdate()
+            await checkSafari()
             // Re-schedule next run BEFORE completing the BGTask so iOS never suspends mid-reschedule
             await scheduleNext()
-            lockedTask.complete(success: update.isComplete)
+            lockedTask.complete(success: isComplete)
         }
 
         task.expirationHandler = { [jobs] in
@@ -191,8 +216,7 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
     }
 
     private func scheduleNext() async {
-        let policy = await store.loadConfiguration().updatePolicy
-        if policy.backgroundRefreshEnabled { applyPolicy(policy) }
+        applyPolicy(await store.loadConfiguration().updatePolicy, checksSafari: await checksSafari())
     }
     #endif
 }

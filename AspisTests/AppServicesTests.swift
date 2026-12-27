@@ -147,6 +147,22 @@ struct ProtectionNoticeTests {
         try await wait { !notice.isOn }
         #expect(services.message(.noticeDenied))
     }
+
+    @Test("Each change of the switch is told, because on iPhone the look at Safari has to be planned")
+    func switched() async throws {
+        var changes: [Bool] = []
+        notice.didSwitch = { [notice] in changes.append(notice.isOn) }
+        notice.setOn(true)
+        notice.setOn(true)
+        #expect(changes == [true])
+        notice.setOn(false)
+        #expect(changes == [true, false])
+
+        notifier.isAllowed = false
+        notice.setOn(true)
+        try await wait { !notice.isOn }
+        #expect(changes == [true, false, true, false])
+    }
 }
 
 @Suite("Sync as the app shows it")

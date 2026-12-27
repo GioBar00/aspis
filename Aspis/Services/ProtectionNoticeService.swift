@@ -13,8 +13,12 @@ import UserNotifications
 @MainActor
 final class ProtectionNoticeService {
     private(set) var isOn: Bool {
-        didSet { memory.set(isOn, forKey: Self.onKey) }
+        didSet {
+            memory.set(isOn, forKey: Self.onKey)
+            if isOn != oldValue { didSwitch() }
+        }
     }
+    @ObservationIgnored var didSwitch: @MainActor () -> Void = {}
     private static let onKey = "aspis.tellsWhenProtectionStops"
     private static let toldKey = "aspis.toldThatProtectionStopped"
 

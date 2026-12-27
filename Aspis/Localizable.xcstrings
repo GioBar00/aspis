@@ -2068,6 +2068,112 @@
         }
       }
     },
+    "notice.help.ios" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldet sich, wenn Safari einen Teil von Aspis ausschaltet, manchmal erst nach einigen Stunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tells you if Safari turns off part of Aspis, sometimes a few hours later."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tells you if Safari turns off part of Aspis, sometimes a few hours later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te avisa si Safari desactiva una parte de Aspis, a veces unas horas después."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avertit si Safari désactive une partie d’Aspis, parfois quelques heures plus tard."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti avvisa se Safari disattiva una parte di Aspis, a volte qualche ora dopo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SafariがAspisの一部をオフにするとお知らせします。数時間後になることもあります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisa se o Safari desativar uma parte do Aspis, às vezes algumas horas depois."
+          }
+        }
+      }
+    },
+    "notice.help.mac" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldet sich, wenn Safari einen Teil von Aspis ausschaltet, solange Aspis geöffnet ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tells you if Safari turns off part of Aspis, as long as Aspis is open."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tells you if Safari turns off part of Aspis, as long as Aspis is open."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te avisa si Safari desactiva una parte de Aspis, siempre que Aspis esté abierto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avertit si Safari désactive une partie d’Aspis, tant qu’Aspis est ouvert."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti avvisa se Safari disattiva una parte di Aspis, purché Aspis sia aperto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspisが開いている間、SafariがAspisの一部をオフにするとお知らせします。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisa se o Safari desativar uma parte do Aspis, desde que o Aspis esteja aberto."
+          }
+        }
+      }
+    },
     "notice.text" : {
       "extractionState" : "manual",
       "localizations" : {
