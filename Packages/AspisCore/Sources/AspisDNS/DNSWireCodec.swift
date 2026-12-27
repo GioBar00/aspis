@@ -37,7 +37,7 @@ public enum DNSWireCodec {
 
         let flags = uint16(bytes, at: 2)
 
-        // Strict query validation:
+        // Only an ordinary question:
         // - QR bit (0x8000) == 0 (query)
         // - OPCODE (0x7800) == 0 (standard query)
         // - QDCOUNT == 1 (prevent multi-question smuggling)

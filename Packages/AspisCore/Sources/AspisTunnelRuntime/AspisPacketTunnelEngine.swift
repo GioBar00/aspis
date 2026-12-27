@@ -7,13 +7,21 @@
 import Foundation
 import Network
 import NetworkExtension
+import Synchronization
 
 #if os(iOS) || os(macOS)
-/// Reusable local DNS-only split-tunnel engine invoked by `Extensions/DNSTunnel/PacketTunnelProvider.swift`.
+/// The DNS Shield on iPhone and iPad: a tunnel that takes nothing but DNS lookups. `PacketTunnelProvider` runs it.
 ///
-/// Links ONLY `AspisModel` and `AspisDNS` to keep the NetworkExtension footprint safely within
-/// iOS's 50 MB Jetsam memory budget.
-public final class AspisPacketTunnelEngine: @unchecked Sendable {
+/// iOS stops a tunnel that uses more than 50 MB, so this module must not depend on `AspisCore`.
+public final class AspisPacketTunnelEngine: Sendable {
+    private struct State {
+        var network: NetworkSignature?
+        /// The servers read before the tunnel started, and the network they belong to.
+        var startServers: [String] = []
+        var startNetwork: NetworkSignature?
+        var rulesRetry: Task<Void, Never>?
+    }
+
     private static let maxRunningQueries = 64
 
     private let container: AppGroupContainer
@@ -22,12 +30,7 @@ public final class AspisPacketTunnelEngine: @unchecked Sendable {
     private let retryDelay: Duration
     private let slots = TaskSlots(limit: AspisPacketTunnelEngine.maxRunningQueries)
     private let writeQueue = DispatchQueue(label: "dev.barbiero.aspis.tunnel.write", qos: .userInitiated)
-    private let lock = NSLock()
-    private var network: NetworkSignature?
-    /// The servers read before the tunnel started, and the network they belong to.
-    private var startServers: [String] = []
-    private var startNetwork: NetworkSignature?
-    private var rulesRetry: Task<Void, Never>?
+    private let state = Mutex(State())
 
     public convenience init(container: AppGroupContainer = .shared()) {
         self.init(
@@ -58,7 +61,7 @@ public final class AspisPacketTunnelEngine: @unchecked Sendable {
             addresses: [DNSShieldSettings.virtualTunnelLocalAddress],
             subnetMasks: ["255.255.255.255"]
         )
-        // Split-tunnel ONLY the virtual DNS resolver IP (`198.18.0.53/32`)
+        // Only what is sent to our own DNS server (`198.18.0.53`) goes into the tunnel.
         ipv4.includedRoutes = [
             NEIPv4Route(
                 destinationAddress: DNSShieldSettings.virtualDNSAddress,
@@ -79,10 +82,10 @@ public final class AspisPacketTunnelEngine: @unchecked Sendable {
     /// from then on the system only reports the tunnel as DNS server.
     public func prepare() async {
         let servers = systemServers()
-        lock.withLock {
-            startServers = servers
-            startNetwork = nil
-            network = nil
+        state.withLock { state in
+            state.startServers = servers
+            state.startNetwork = nil
+            state.network = nil
         }
         await pipeline.setNetworkServers(servers)
         await reloadFromAppGroup()
@@ -93,9 +96,9 @@ public final class AspisPacketTunnelEngine: @unchecked Sendable {
     @discardableResult
     public func reloadFromAppGroup() async -> Bool {
         let loaded = await loadRules()
-        lock.withLock {
-            rulesRetry?.cancel()
-            rulesRetry = loaded ? nil : Task { [weak self, retryDelay] in
+        state.withLock { state in
+            state.rulesRetry?.cancel()
+            state.rulesRetry = loaded ? nil : Task { [weak self, retryDelay] in
                 repeat {
                     do { try await Task.sleep(for: retryDelay) } catch { return }
                 } while await self?.loadRules() == false
@@ -129,12 +132,12 @@ public final class AspisPacketTunnelEngine: @unchecked Sendable {
     }
 
     func handleNetwork(_ current: NetworkSignature) async {
-        let (previous, known): (NetworkSignature?, [String]) = lock.withLock {
+        let (previous, known): (NetworkSignature?, [String]) = state.withLock { state in
             // The first report describes the network that `prepare()` already read the servers of.
-            let start = startNetwork ?? current
-            startNetwork = start
-            defer { network = current }
-            return (network, start.identity == current.identity ? startServers : [])
+            let start = state.startNetwork ?? current
+            state.startNetwork = start
+            defer { state.network = current }
+            return (state.network, start.identity == current.identity ? state.startServers : [])
         }
         guard let previous, previous != current else { return }
 
@@ -154,9 +157,9 @@ public final class AspisPacketTunnelEngine: @unchecked Sendable {
 
     public func stop() async {
         slots.closeAndCancelAll()
-        lock.withLock {
-            rulesRetry?.cancel()
-            rulesRetry = nil
+        state.withLock { state in
+            state.rulesRetry?.cancel()
+            state.rulesRetry = nil
         }
         await pipeline.handleNetworkChange()
     }

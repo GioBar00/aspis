@@ -12,10 +12,7 @@ import OSLog
 import AppKit
 #endif
 
-/// Ultra-lightweight, zero-bloat handler called by all five Safari Content Blocker `.appex` targets.
-///
-/// Links only `AspisModel`, Foundation and (on macOS) AppKit — no `AspisCore`, `AspisDNS`,
-/// `FoundationModels`, or `NetworkExtension`, keeping each Content Blocker `.appex` minimal.
+/// Hands Safari the rules of a content blocker. All five use it. It only needs `AspisModel`, so that they stay small.
 public enum ContentBlockerExtensionHandler {
     private static let inertSentinelJSON = Data(
         "[{\"action\":{\"type\":\"block\"},\"trigger\":{\"url-filter\":\"^https?://aspis-noop\\\\.invalid/\"}}]".utf8

@@ -88,11 +88,7 @@ struct DomainField: View {
         layout {
             TextField(.domainField, text: $text, prompt: Text(verbatim: prompt))
                 .labelsHidden()
-                #if os(iOS)
-                .keyboardType(.URL)
-                .textInputAutocapitalization(.never)
-                #endif
-                .autocorrectionDisabled()
+                .forWebAddress()
                 .onSubmit { if actions.count == 1 { run(actions[0].perform) } }
             HStack {
                 ForEach(actions.indices, id: \.self) { index in

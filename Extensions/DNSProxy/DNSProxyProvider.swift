@@ -12,16 +12,11 @@ final class DNSProxyProvider: NEDNSProxyProvider, @unchecked Sendable {
     private var updates: [Task<Void, Never>] = []
     private var settingsObservation: NSKeyValueObservation?
 
-    private final class CompletionBox<Value>: @unchecked Sendable {
-        let handler: (Value) -> Void
-        init(_ handler: @escaping (Value) -> Void) { self.handler = handler }
-    }
-
     override func startProxy(
         options: [String: Any]? = nil,
         completionHandler: @escaping (Error?) -> Void
     ) {
-        let box = CompletionBox(completionHandler)
+        nonisolated(unsafe) let completionHandler = completionHandler // Called once, from the task below.
         let initialConfig = Self.config(from: options)
         // Observed before the first flow arrives, and again whenever a VPN comes or goes.
         let (settings, sink) = AsyncStream.makeStream(of: [NEDNSSettings].self, bufferingPolicy: .bufferingNewest(1))
@@ -39,7 +34,7 @@ final class DNSProxyProvider: NEDNSProxyProvider, @unchecked Sendable {
         ]
         Task {
             await engine.start(initialConfig: initialConfig)
-            box.handler(nil)
+            completionHandler(nil)
         }
     }
 
@@ -62,10 +57,10 @@ final class DNSProxyProvider: NEDNSProxyProvider, @unchecked Sendable {
         updates.forEach { $0.cancel() }
         updates = []
         settingsObservation = nil
-        let box = CompletionBox(completionHandler)
+        nonisolated(unsafe) let completionHandler = completionHandler
         Task {
             await engine.stop()
-            box.handler(())
+            completionHandler()
         }
     }
 

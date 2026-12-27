@@ -10,8 +10,7 @@ public struct PreprocessorEnvironment: Equatable, Sendable {
 
     /// Standard Safari on Apple platforms (macOS desktop vs iOS/iPadOS mobile).
     ///
-    /// Intentionally excludes `adguard_app_*` tokens so AdGuard-specific `$cookie=`,
-    /// `$removeheader=`, and `#%#//scriptlet(...)` branches are NOT enabled for Aspis.
+    /// Without AdGuard's own tokens (`adguard_app_…`): the rules in those branches are written for AdGuard, and Aspis cannot run them.
     public static func safari(isMobile: Bool) -> PreprocessorEnvironment {
         var set: Set<String> = [
             "env_safari",
@@ -54,8 +53,7 @@ public struct FilterPreprocessor: Sendable {
 
     public var environment: PreprocessorEnvironment = .currentPlatformSafari
 
-    /// Fast header-only metadata extraction that stops at the first rule line, avoiding
-    /// allocating an array of 80k+ line strings when only `! Title:` / `! Expires:` / `! Diff-Path:` are needed.
+    /// What the lines at the top of a list say about it. Stops at the first rule, because a list can have 80,000.
     public static func extractMetadata(from rawText: String) -> FilterListMetadata {
         var metadata = FilterListMetadata()
         var inspectedLines = 0

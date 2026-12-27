@@ -7,8 +7,7 @@ import Foundation
 import FoundationModels
 #endif
 
-/// Reports whether on-device Apple Intelligence (`FoundationModels`) is ready for Layer 4
-/// privacy-preserving local rule assistance.
+/// Whether the rule helper can use Apple Intelligence on this device, and if not, why.
 public enum LocalAIReadiness: Equatable, Sendable {
     case available
     case deviceNotEligible

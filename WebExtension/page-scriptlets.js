@@ -1,5 +1,5 @@
-/* Aspis Layer 2 — audited scriptlet runtime (runs in the page's MAIN world)
- * Security boundary: runs ONLY the scriptlet functions bundled below. Filter lists supply a scriptlet
+/* The scriptlets, which run among the page's own scripts.
+ * Only the functions below can run. Filter lists supply a scriptlet
  * name and string arguments; no JavaScript text from a list is ever evaluated.
  *
  * The same `executeScriptlets` function reaches pages two ways:
@@ -909,7 +909,7 @@
       }
     }
 
-    // Audited static scriptlet map (keys match AuditedScriptlet.rawValue in AspisEngine 1:1)
+    // The names are those of `AuditedScriptlet` in Swift. A test compares them.
     const SCRIPTLETS = Object.freeze({
       "abort-on-property-read"(args) {
         if (!args[0]) return false;

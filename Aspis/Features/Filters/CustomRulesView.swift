@@ -168,14 +168,11 @@ private struct RuleFormSection: View {
                 .accessibilityHidden(true)
             TextField(title, text: text, prompt: Text(verbatim: prompt))
                 .labelsHidden()
-                #if os(iOS)
-                .keyboardType(.URL)
-                .textInputAutocapitalization(.never)
-                #else
+                #if os(macOS)
                 .textFieldStyle(.roundedBorder)
                 .multilineTextAlignment(.leading)
                 #endif
-                .autocorrectionDisabled()
+                .forWebAddress()
                 .focused($isFilling)
                 .onSubmit(add)
         }

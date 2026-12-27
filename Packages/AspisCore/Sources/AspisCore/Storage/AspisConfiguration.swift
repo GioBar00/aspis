@@ -156,7 +156,7 @@ extension UpdatePolicy {
     }
 }
 
-/// Settings governing Layer 2 Safari Web Extension ("Aspis Extra") behavior.
+/// Settings of Aspis: Extra.
 public struct WebExtensionSettings: Codable, Equatable, Sendable {
     public var enableScriptlets: Bool = true
     public var enableProceduralCosmetics: Bool = true
@@ -201,7 +201,7 @@ public struct InterfaceSettings: Codable, Equatable, Sendable {
     }
 }
 
-/// Local configuration for Aspis (100% on-device).
+/// What the person chose, as it is in `config.json`.
 ///
 /// `config.json` holds only the user's own settings. The rebuildable part is stored separately
 /// as `DerivedState`; `AspisStore` joins the two on load and splits them on save.

@@ -4,98 +4,8 @@
 
 import AspisDNS
 @_exported import AspisModel
-import Darwin
 import Foundation
-import Network
 @preconcurrency import NetworkExtension
-#if os(macOS)
-@preconcurrency import SystemExtensions
-#endif
-
-/// Why a DNS Shield that is switched on does not filter.
-public enum DNSShieldProblem: Equatable, Sendable {
-    case notAnswering
-    case rulesNotLoaded
-}
-
-public enum DNSTunnelStatus: Equatable, Sendable {
-    /// On, and confirmed to filter with the current rules.
-    case connected
-    /// Switched on, but not filtering as it should.
-    case notFiltering(DNSShieldProblem)
-    case connecting
-    case disconnecting
-    case reasserting
-    case awaitingSystemApproval
-    case disconnected
-    case notConfigured
-    case notInThisBuild
-    case invalid(String)
-
-    /// Whether the shield is switched on. See `isFiltering` for whether it also works.
-    public var isActive: Bool {
-        switch self {
-        case .connected, .notFiltering, .connecting, .reasserting: true
-        default: false
-        }
-    }
-
-    public var isFiltering: Bool {
-        self == .connected
-    }
-
-    /// Status of a shield that the system reports as running, judged by what it says about itself.
-    static func running(snapshot: DNSShieldSnapshot?, expectedBlocklist: String?) -> DNSTunnelStatus {
-        guard let snapshot else { return .notFiltering(.notAnswering) }
-        guard let expectedBlocklist, snapshot.blocklistSHA256 == expectedBlocklist else {
-            return .notFiltering(.rulesNotLoaded)
-        }
-        return .connected
-    }
-
-    public var label: String {
-        switch self {
-        case .connected: String(localized: "dns.status.active", defaultValue: "Active", bundle: .module)
-        case .notFiltering: String(localized: "dns.status.not_filtering", defaultValue: "On, but Not Working", bundle: .module)
-        case .connecting: String(localized: "dns.status.starting", defaultValue: "Starting…", bundle: .module)
-        case .disconnecting: String(localized: "dns.status.stopping", defaultValue: "Stopping…", bundle: .module)
-        case .reasserting: String(localized: "dns.status.reconnecting", defaultValue: "Reconnecting…", bundle: .module)
-        case .awaitingSystemApproval: String(localized: "dns.status.needs_approval", defaultValue: "Approval Needed", bundle: .module)
-        case .disconnected: String(localized: "dns.status.stopped", defaultValue: "Stopped", bundle: .module)
-        case .notConfigured: String(localized: "dns.status.not_set_up", defaultValue: "Not Set Up", bundle: .module)
-        case .notInThisBuild: String(localized: "dns.status.personal_only", defaultValue: "Not in This Version", bundle: .module)
-        case .invalid: String(localized: "dns.status.unavailable", defaultValue: "Unavailable", bundle: .module)
-        }
-    }
-}
-
-/// Whether another VPN is on, judged by the addresses of this device's tunnels: an app gets no list of other VPNs. The system has
-/// tunnels of its own, such as the one to a Mac with Xcode, but those have only IPv6 addresses, so an IPv4 address tells them apart.
-public enum OtherVPN {
-    public static func isOn() -> Bool {
-        var list: UnsafeMutablePointer<ifaddrs>?
-        guard getifaddrs(&list) == 0 else { return false }
-        defer { freeifaddrs(list) }
-
-        var addresses: [String] = []
-        for interface in sequence(first: list, next: { $0?.pointee.ifa_next }) {
-            guard let interface = interface?.pointee else { break }
-            guard Int32(interface.ifa_flags) & (IFF_UP | IFF_RUNNING) == IFF_UP | IFF_RUNNING,
-                  String(cString: interface.ifa_name).hasPrefix("utun"),
-                  let address = interface.ifa_addr
-            else { continue }
-            var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
-            guard getnameinfo(address, socklen_t(address.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0
-            else { continue }
-            addresses.append(String(decoding: host.prefix { $0 != 0 }.map(UInt8.init(bitPattern:)), as: UTF8.self))
-        }
-        return isOn(tunnelAddresses: addresses)
-    }
-
-    static func isOn(tunnelAddresses: [String]) -> Bool {
-        tunnelAddresses.contains { IPv4Address($0) != nil && $0 != DNSShieldSettings.virtualTunnelLocalAddress }
-    }
-}
 
 public protocol DNSTunnelCoordinating: Sendable {
     func status() async -> DNSTunnelStatus
@@ -108,32 +18,6 @@ public protocol DNSTunnelCoordinating: Sendable {
     func updateExtensionIfNeeded() async throws -> Bool
     func fetchLiveSnapshot() async -> DNSShieldSnapshot?
     func clearLiveLog() async
-}
-
-public enum DNSTunnelError: Error, LocalizedError, Equatable, Sendable {
-    case notInThisBuild
-    case missingNetworkExtensionFramework
-    case awaitingSystemApproval
-    case rebootRequired
-    case startedWithoutRules
-    case startFailed(String)
-
-    public var errorDescription: String? {
-        switch self {
-        case .notInThisBuild:
-            String(localized: "dns.error.not_included", defaultValue: "This version of Aspis cannot block ads in other apps.", bundle: .module)
-        case .missingNetworkExtensionFramework:
-            String(localized: "dns.error.unsupported", defaultValue: "Blocking in other apps does not work on this device.", bundle: .module)
-        case .awaitingSystemApproval:
-            String(localized: "dns.error.needs_approval", defaultValue: "Allow Aspis in System Settings → General → Login Items & Extensions, then turn on blocking in other apps again.", bundle: .module)
-        case .rebootRequired:
-            String(localized: "dns.error.restart", defaultValue: "Restart your Mac to finish updating the blocking in other apps.", bundle: .module)
-        case .startedWithoutRules:
-            String(localized: "dns.error.rules_not_loaded", defaultValue: "Blocking in other apps is on but did not load its rules, so it blocks nothing yet. Turn it off and on again.", bundle: .module)
-        case .startFailed(let detail):
-            String(localized: "dns.error.start_failed", defaultValue: "Blocking in other apps could not start: \(detail)", bundle: .module)
-        }
-    }
 }
 
 #if os(iOS)
@@ -167,92 +51,6 @@ private final class LoadedTunnelManager: @unchecked Sendable {
 }
 #endif
 
-private final class ObserverTokenBox: @unchecked Sendable {
-    let token: any NSObjectProtocol
-    init(_ token: any NSObjectProtocol) { self.token = token }
-}
-
-#if os(macOS)
-private final class XPCConnectionBox: @unchecked Sendable {
-    let connection: NSXPCConnection
-    init(_ connection: NSXPCConnection) { self.connection = connection }
-}
-
-/// Bridges `OSSystemExtensionRequestDelegate` into Swift structured concurrency.
-private final class SystemExtensionActivationBridge: NSObject, OSSystemExtensionRequestDelegate, @unchecked Sendable {
-    enum Outcome: Sendable {
-        case completed
-        case willCompleteAfterReboot
-        case needsUserApproval
-        case failed(String)
-        case installed(versions: [String])
-    }
-
-    private let lock = NSLock()
-    private var continuation: CheckedContinuation<Outcome, Never>?
-
-    func activate(bundleIdentifier: String) async -> Outcome {
-        await submit(.activationRequest(forExtensionWithIdentifier: bundleIdentifier, queue: .main))
-    }
-
-    /// Build numbers of the copies of the extension that are switched on. `nil` if macOS does not say.
-    func enabledVersions(bundleIdentifier: String) async -> [String]? {
-        let outcome = await submit(.propertiesRequest(forExtensionWithIdentifier: bundleIdentifier, queue: .main))
-        guard case .installed(let versions) = outcome else { return nil }
-        return versions
-    }
-
-    private func submit(_ request: OSSystemExtensionRequest) async -> Outcome {
-        await withCheckedContinuation { continuation in
-            lock.withLock { self.continuation = continuation }
-            request.delegate = self
-            OSSystemExtensionManager.shared.submitRequest(request)
-        }
-    }
-
-    func request(_ request: OSSystemExtensionRequest, foundProperties properties: [OSSystemExtensionProperties]) {
-        finish(with: .installed(versions: properties.filter(\.isEnabled).map(\.bundleVersion)))
-    }
-
-    func request(
-        _ request: OSSystemExtensionRequest,
-        actionForReplacingExtension existing: OSSystemExtensionProperties,
-        withExtension ext: OSSystemExtensionProperties
-    ) -> OSSystemExtensionRequest.ReplacementAction {
-        .replace
-    }
-
-    func requestNeedsUserApproval(_ request: OSSystemExtensionRequest) {
-        finish(with: .needsUserApproval)
-    }
-
-    func request(
-        _ request: OSSystemExtensionRequest,
-        didFinishWithResult result: OSSystemExtensionRequest.Result
-    ) {
-        switch result {
-        case .completed:
-            finish(with: .completed)
-        case .willCompleteAfterReboot:
-            finish(with: .willCompleteAfterReboot)
-        @unknown default:
-            finish(with: .completed)
-        }
-    }
-
-    func request(_ request: OSSystemExtensionRequest, didFailWithError error: any Error) {
-        finish(with: .failed(error.localizedDescription))
-    }
-
-    private func finish(with outcome: Outcome) {
-        let waiting = lock.withLock {
-            defer { continuation = nil }
-            return continuation
-        }
-        waiting?.resume(returning: outcome)
-    }
-}
-#endif
 
 /// How the macOS DNS extension gets going again after an app update replaced it.
 ///
@@ -275,12 +73,10 @@ enum DNSExtensionUpdate {
     }
 }
 
-/// Manages Layer 3 Local DNS Shield across platforms, in the builds that include it:
-/// - **macOS**: `NEDNSProxyProvider` System Extension (`OSSystemExtensionManager` + `NEDNSProxyManager` + XPC)
-///   for native UDP+TCP+IPv4+IPv6 DNS filtering beside any VPN.
-/// - **iOS / iPadOS**: `NEPacketTunnelProvider` local DNS-only split tunnel (`NETunnelProviderManager` +
-///   `NEOnDemandRuleConnect` + timeout-guarded `sendProviderMessage` IPC).
-public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, @unchecked Sendable {
+/// Switches the DNS Shield on and off, and asks it how it is doing:
+/// - On the Mac it is a DNS proxy in a system extension, which works beside a VPN.
+/// - On iPhone and iPad it is a VPN on the device that only takes the lookups, because a DNS proxy needs a managed device there.
+public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
     private static let ipcTimeoutSeconds: TimeInterval = 3.0
 
     private let features: Set<BuildFeature>
@@ -362,21 +158,19 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, @unchecked S
         let name = Notification.Name.NEVPNStatusDidChange
         #endif
         return AsyncStream { continuation in
-            let tokenBox = ObserverTokenBox(
-                NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { [weak self] notification in
-                    guard let self else { return }
-                    #if os(iOS)
-                    guard let manager = loadedManager.newlyChanged(notification.object as? NEVPNConnection) else { return }
-                    // Invalid: someone removed the settings, so look for them again.
-                    let isRemoved = manager.connection.status == .invalid
-                    Task { continuation.yield(isRemoved ? await self.status() : await self.status(of: manager)) }
-                    #else
-                    Task { continuation.yield(await self.status()) }
-                    #endif
-                }
-            )
+            nonisolated(unsafe) let token = NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { [weak self] notification in
+                guard let self else { return }
+                #if os(iOS)
+                guard let manager = loadedManager.newlyChanged(notification.object as? NEVPNConnection) else { return }
+                // Invalid: someone removed the settings, so look for them again.
+                let isRemoved = manager.connection.status == .invalid
+                Task { continuation.yield(isRemoved ? await self.status() : await self.status(of: manager)) }
+                #else
+                Task { continuation.yield(await self.status()) }
+                #endif
+            }
             continuation.onTermination = { _ in
-                NotificationCenter.default.removeObserver(tokenBox.token)
+                NotificationCenter.default.removeObserver(token)
             }
         }
         #else
@@ -582,14 +376,14 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, @unchecked S
         }
         return await withCheckedContinuation { continuation in
             let box = OneShotContinuation(continuation)
-            let connBox = XPCConnectionBox(NSXPCConnection(machServiceName: machServiceName, options: []))
-            connBox.connection.setCodeSigningRequirement(requirement)
-            connBox.connection.remoteObjectInterface = NSXPCInterface(with: AspisDNSProxyXPCProtocol.self)
+            nonisolated(unsafe) let connection = NSXPCConnection(machServiceName: machServiceName, options: [])
+            connection.setCodeSigningRequirement(requirement)
+            connection.remoteObjectInterface = NSXPCInterface(with: AspisDNSProxyXPCProtocol.self)
 
             let timer = DispatchSource.makeTimerSource(queue: ipcQueue)
             let finish: @Sendable (T) -> Void = { value in
                 timer.cancel()
-                connBox.connection.invalidate()
+                connection.invalidate()
                 box.resume(returning: value)
             }
 
@@ -599,16 +393,16 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, @unchecked S
             }
             timer.resume()
 
-            connBox.connection.interruptionHandler = {
+            connection.interruptionHandler = {
                 finish(defaultValue)
             }
-            connBox.connection.invalidationHandler = {
+            connection.invalidationHandler = {
                 timer.cancel()
                 box.resume(returning: defaultValue)
             }
-            connBox.connection.resume()
+            connection.resume()
 
-            guard let proxy = connBox.connection.remoteObjectProxyWithErrorHandler({ _ in
+            guard let proxy = connection.remoteObjectProxyWithErrorHandler({ _ in
                 finish(defaultValue)
             }) as? AspisDNSProxyXPCProtocol else {
                 finish(defaultValue)

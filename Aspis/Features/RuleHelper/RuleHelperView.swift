@@ -33,11 +33,7 @@ struct RuleHelperView: View {
                 text: $model.request
             )
             TextField(.helperWebsite, text: $model.website, prompt: Text(verbatim: "news.example.com"))
-                #if os(iOS)
-                .textInputAutocapitalization(.never)
-                .keyboardType(.URL)
-                #endif
-                .autocorrectionDisabled()
+                .forWebAddress()
                 .focused($isDescribing)
                 .labelAbove(.helperWebsite, help: .helperWebsiteHelp)
             WhileBusy(isBusy: model.isWorking) { isShown in

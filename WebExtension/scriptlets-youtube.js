@@ -4,7 +4,7 @@
 // The player parameters (`KNOWN_MARKERS` and `builtInWays`) come from the uBlock filters, https://github.com/uBlockOrigin/uAssets:
 // Copyright (C) the uBlock Origin contributors, GPL-3.0. See NOTICE.txt.
 
-/* Aspis Layer 2 — YouTube ad stripper at document_start (MAIN world)
+/* Takes the ads out of YouTube's answers, among the page's own scripts and before them.
  * Registered by the service worker with `scripting.registerContentScripts` for the YouTube domains
  * that are not paused, when scriptlets are on. It runs before YouTube's inline scripts set
  * `ytInitialPlayerResponse`, and strips ad fields from the player, watch, next and Shorts responses.

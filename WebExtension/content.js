@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
-/* Aspis Layer 2 — Isolated Content Script Orchestrator
- * Runs strictly in the ISOLATED world with ZERO page-accessible CustomEvent bridge.
- * Scriptlets are injected directly by the MV3 service worker via `scripting.registerContentScripts`
- * and `webNavigation.onCommitted` -> `scripting.executeScript({ world: "MAIN" })`.
- * This script handles procedural cosmetics, batched activity reporting, and on-demand Smart AI Scan.
+/* Runs in each page, but apart from the page's own scripts, which can neither see it nor talk to it.
+ * It applies the procedural hiding rules, counts what was hidden, and looks for ads when someone asks for it.
+ * The scriptlets do not pass through here: the service worker puts them into the page itself.
  */
 (() => {
   "use strict";

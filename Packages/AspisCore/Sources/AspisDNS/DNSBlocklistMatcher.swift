@@ -6,8 +6,8 @@
 import CryptoKit
 import Foundation
 
-/// Zero-copy binary domain table backed by `mmap`-loaded `dns-blocklist.bin` (`ADNS` v1).
-/// Keeps dirty heap usage near zero inside iOS's 50 MB NetworkExtension Jetsam budget.
+/// The names of `dns-blocklist.bin`, searched in the file itself. iOS ends an extension like this one at 50 MB, and hundreds of
+/// thousands of names as a `Set` would take more.
 public struct DNSBinaryBlocklistTable: Sendable, Equatable {
     private let data: Data
     public let blockedCount: Int
@@ -63,7 +63,7 @@ public struct DNSBinaryBlocklistTable: Sendable, Equatable {
         self.sha256Hex = hexadecimal(data[digestRange])
     }
 
-    /// Loads `dns-blocklist.bin` with `.mappedIfSafe` (`mmap`) so iOS Jetsam treats pages as clean evictable VM.
+    /// Mapped, not read: iOS can drop the pages again and does not count them as memory of the extension.
     public static func loadMapped(from url: URL) -> DNSBinaryBlocklistTable? {
         guard let mapped = try? Data(contentsOf: url, options: .mappedIfSafe) else {
             return nil
@@ -153,14 +153,11 @@ public struct DNSBinaryBlocklistTable: Sendable, Equatable {
     }
 }
 
-/// Memory-compact domain suffix matcher for Layer 3 DNS filtering.
+/// Decides whether the DNS Shield blocks a name.
 ///
-/// Supports either a zero-copy `mmap`-backed `DNSBinaryBlocklistTable` (used inside NetworkExtensions
-/// to stay safely under iOS's 50 MB Jetsam cap) or an in-memory `Set<String>` (used in unit tests),
-/// combined with a small overlay for user custom block/allow overrides and dynamic DoH self-protection.
-///
-/// Walks labels from most-specific (`safe.doubleclick.net`) to apex (`doubleclick.net`):
-/// explicit allowlist entries win at equal or higher specificity over blocklist entries.
+/// It looks for the name itself and then for each one above it: `safe.doubleclick.net`, then `doubleclick.net`. The first it finds
+/// decides, and if one is both blocked and allowed, it is allowed. The names come from the file, and with them those the person
+/// added. Tests give them as a `Set`.
 public struct DNSBlocklistMatcher: Sendable, Equatable {
     public enum Verdict: Equatable, Sendable {
         case blocked(matchedDomain: String)
@@ -186,7 +183,6 @@ public struct DNSBlocklistMatcher: Sendable, Equatable {
         self.sha256 = sha256 ?? hexadecimal(Self.computeSHA256(blocked: blockedDomains, allowed: allowedDomains))
     }
 
-    /// Initializes a zero-copy `mmap`-backed matcher with tiny runtime user-override overlays.
     public init(
         binaryTable: DNSBinaryBlocklistTable,
         overlayBlocked: Set<String> = [],
