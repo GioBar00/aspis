@@ -14,7 +14,7 @@ struct SafariDetailsView: View {
 
     var body: some View {
         let report = model.report
-        Form {
+        Subpage(title: .safariSwitches) {
             Section {
                 ForEach(ContentBlockerSlot.allCases) { slot in
                     row(SafariSwitch(slot), detail: Text(.rulesCount(model.ruleCount(of: slot))))
@@ -40,7 +40,6 @@ struct SafariDetailsView: View {
                 }
             }
         }
-        .subpageTitle(.safariSwitches)
         .task(id: scenePhase == .background) {
             if scenePhase != .background { await model.watchSafari() }
         }

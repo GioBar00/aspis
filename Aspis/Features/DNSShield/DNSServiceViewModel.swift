@@ -17,7 +17,7 @@ final class DNSServiceViewModel {
     var ipAddress: String
     private(set) var problem: String?
     /// The choice while the address of a service of one's own is not saved yet.
-    private var isAddingService = false
+    private(set) var isAddingService = false
     /// The service just chosen, until it has answered and is in use.
     private var chosen: DNSUpstreamPreset?
     @ObservationIgnored private var switching: Task<Void, Never>?
@@ -35,7 +35,11 @@ final class DNSServiceViewModel {
     var isChecking: Bool { services.dnsShield.isCheckingResolver }
     var isOwnServiceInUse: Bool { settings.customUpstreamHost != nil }
     var canSave: Bool { !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-    var selection: DNSUpstreamPreset { isAddingService ? .customDoH : chosen ?? settings.upstreamPreset }
+    /// The one with the tick. A service of one's own gets it when it is in use, not while its address is typed.
+    var selection: DNSUpstreamPreset { chosen ?? settings.upstreamPreset }
+    var showsOwnService: Bool { isAddingService || selection == .customDoH }
+
+    func isChecking(_ preset: DNSUpstreamPreset) -> Bool { isChecking && preset == (isAddingService ? .customDoH : selection) }
 
     subscript<Value: Sendable>(field: WritableKeyPath<DNSShieldSettings, Value> & Sendable) -> Value {
         get { settings[keyPath: field] }
@@ -45,7 +49,7 @@ final class DNSServiceViewModel {
     func select(_ preset: DNSUpstreamPreset) {
         problem = nil
         // A service of one's own is in use once its address is saved, which needs an answer.
-        isAddingService = preset == .customDoH
+        isAddingService = preset == .customDoH && selection != .customDoH
         guard preset != .customDoH else { return }
         chosen = preset
         guard switching == nil else { return } // The loop below goes on until it has done the last choice.

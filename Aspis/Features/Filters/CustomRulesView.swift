@@ -23,7 +23,7 @@ struct CustomRulesView: View {
     }()
 
     var body: some View {
-        Form {
+        Subpage(title: .rulesTitle) {
             RuleFormSection(model: model)
             Section {
                 TextEditor(text: $model.text)
@@ -89,7 +89,6 @@ struct CustomRulesView: View {
                 }
             }
         }
-        .subpageTitle(.rulesTitle)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(.commonSave) {

@@ -23,7 +23,11 @@ final class RuleHelperViewModel {
         suggestions = RuleSuggestionsViewModel(services)
     }
 
-    var canSuggest: Bool { !request.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    /// Every rule from the built-in patterns is for one website: a wrong one for all of them could hide too much.
+    var canSuggest: Bool {
+        guard !request.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        return helper.engine == .foundationModels || helper.website(for: request, website: website) != nil
+    }
 
     func suggest() {
         guard !isWorking else { return }

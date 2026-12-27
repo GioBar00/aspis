@@ -14,14 +14,18 @@ struct WebExtensionSection: View {
 
     var body: some View {
         Section {
-            Toggle(.rulesScriptlets, isOn: $model[extra: \.enableScriptlets])
-            Toggle(.extraProcedural, isOn: $model[extra: \.enableProceduralCosmetics])
+            Toggle(isOn: $model[extra: \.enableScriptlets]) {
+                Text(.rulesScriptlets)
+                Text(.extraHelp)
+            }
+            Toggle(isOn: $model[extra: \.enableProceduralCosmetics]) {
+                Text(.extraProcedural)
+                Text(.extraProceduralHelp)
+            }
             Toggle(.extraTracking, isOn: $model[extra: \.enableTrackingParamStripping])
             Toggle(.extraBadge, isOn: $model[extra: \.showBadgeCounts])
         } header: {
             Text(.commonExtra)
-        } footer: {
-            Text(.extraHelp)
         }
     }
 }

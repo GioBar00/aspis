@@ -12,7 +12,7 @@ struct DNSOverridesView: View {
     init(services: AppServices) { _model = State(initialValue: DNSDomainsViewModel(services)) }
 
     var body: some View {
-        Form {
+        Subpage(title: .dnsOverridesTitle) {
             Section {
                 DomainField(prompt: "ads.example.com", actions: [
                     (.dnsBlock, { await model.add($0, isBlocked: true) }),
@@ -28,7 +28,6 @@ struct DNSOverridesView: View {
                 await model.remove($0)
             }
         }
-        .subpageTitle(.dnsOverridesTitle)
     }
 }
 
@@ -39,7 +38,7 @@ struct NetworkDomainsView: View {
     init(services: AppServices) { _model = State(initialValue: DNSDomainsViewModel(services)) }
 
     var body: some View {
-        Form {
+        Subpage(title: .dnsNetworkDomainsTitle) {
             Section {
                 DomainField(prompt: "home.example.com", actions: [(.commonAdd, { await model.addNetworkDomain($0) })])
             } footer: {
@@ -67,7 +66,6 @@ struct NetworkDomainsView: View {
                 await model.removeNetworkDomain($0)
             }
         }
-        .subpageTitle(.dnsNetworkDomainsTitle)
         .onAppear(perform: model.lookForSuggestions)
     }
 }

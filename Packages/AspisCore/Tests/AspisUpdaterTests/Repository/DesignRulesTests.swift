@@ -56,7 +56,7 @@ struct DesignRulesTests {
         // The Mac's settings and help are windows of their own, without a tab bar.
         let own = try Self.lines(in: "Aspis", ["swift"]) { $0.hasSuffix("/PageParts.swift") || $0.hasSuffix("/SettingsWindow.swift") }
             .filter { $0.contains(/navigationTitle\(|navigationBarTitleDisplayMode/) }
-        #expect(own.isEmpty, "Use pageTitle or subpageTitle")
+        #expect(own.isEmpty, "Use pageTitle or Subpage")
     }
 
     @Test("Corners in Safari come from variables")

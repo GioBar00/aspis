@@ -88,7 +88,7 @@ struct WhatIsNewSheet: View {
                 #endif
         } buttons: {
             Button { dismiss() } label: {
-                Text(.commonContinue).foregroundStyle(.onTheme).frame(maxWidth: .infinity)
+                Text(.commonContinue).onPrimaryButton().frame(maxWidth: .infinity)
             }
             .primaryButton()
             .controlSize(.large)

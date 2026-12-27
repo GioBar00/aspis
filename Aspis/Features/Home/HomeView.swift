@@ -238,7 +238,7 @@ private struct NewVersionSection: View {
 
     private var installButton: some View {
         Button { Task { await model.installNewVersion() } } label: {
-            Label(.versionInstall, systemImage: "arrow.down.circle").foregroundStyle(.onTheme)
+            Label(.versionInstall, systemImage: "arrow.down.circle").onPrimaryButton()
         }
         .labelStyle(.titleAndIcon)
         .primaryButton()
@@ -274,7 +274,7 @@ private struct SafariSettingsButton: View {
                 Label(.setupOpenSettingsButtonMac, systemImage: "arrow.up.forward.app")
                 #endif
             }
-            .foregroundStyle(.onTheme) // The grey of the text around it would win otherwise.
+            .onPrimaryButton()
         }
         .labelStyle(.titleAndIcon)
         .primaryButton()

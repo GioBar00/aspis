@@ -150,7 +150,7 @@ private struct AdvancedModeIntroduction: View {
 
     private var turnOnButton: some View {
         Button(action: turnOn) {
-            Text(.advancedTurnOn).foregroundStyle(.onTheme).frame(maxWidth: .infinity)
+            Text(.advancedTurnOn).onPrimaryButton().frame(maxWidth: .infinity)
         }
         .primaryButton()
         .keyboardShortcut(.defaultAction)

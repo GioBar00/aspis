@@ -8,24 +8,25 @@ import SwiftUI
 /// Turns a description into filter rules.
 struct RuleHelperView: View {
     @State private var model: RuleHelperViewModel
+    @FocusState private var isDescribing: Bool
 
     init(services: AppServices) { _model = State(initialValue: RuleHelperViewModel(services)) }
 
     var body: some View {
-        Form {
+        Subpage(title: .helperTitle) {
             if model.suggestions.isHelperOn {
                 inputSection
                 if let response = model.response { resultSection(response) }
             }
             RuleHelperStatusSection(model: model.suggestions)
         }
-        .subpageTitle(.helperTitle)
     }
 
     private var inputSection: some View {
         Section {
             TextField(.helperRequest, text: $model.request, prompt: Text(.helperRequestPrompt), axis: .vertical)
                 .lineLimit(2...5)
+                .focused($isDescribing)
                 .labelAboveOnMac(.helperRequest)
             ExampleTexts(
                 examples: [.helperExampleCookies, .helperExampleSponsored, .helperExampleNewsletter, .helperExampleScroll],
@@ -37,9 +38,13 @@ struct RuleHelperView: View {
                 .keyboardType(.URL)
                 #endif
                 .autocorrectionDisabled()
-                .labelAboveOnMac(.helperWebsite)
+                .focused($isDescribing)
+                .labelAbove(.helperWebsite, help: .helperWebsiteHelp)
             WhileBusy(isBusy: model.isWorking) { isShown in
-                Button(action: model.suggest) {
+                Button {
+                    isDescribing = false // The keyboard would cover the answer.
+                    model.suggest()
+                } label: {
                     RowButtonLabel(title: isShown ? .helperWorking : .helperSuggest, systemImage: "wand.and.stars")
                 }
                 .prominentOnMac()

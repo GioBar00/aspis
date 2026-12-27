@@ -193,6 +193,33 @@ struct OwnRulesTests {
     }
 }
 
+@Suite("Rule Helper")
+@MainActor
+struct RuleHelperTests {
+    @Test("Every example waits for a website and then gives rules", arguments: [
+        LocalizedStringResource.helperExampleCookies, .helperExampleSponsored, .helperExampleNewsletter, .helperExampleScroll,
+    ])
+    func examples(_ example: LocalizedStringResource) async throws {
+        let model = RuleHelperViewModel(makeServices())
+        model.request = String(localized: example)
+        #expect(!model.canSuggest)
+        model.website = "https://www.example.com/news"
+        #expect(model.canSuggest)
+        model.suggest()
+        try await wait { model.response != nil }
+        #expect(model.response?.suggestions.isEmpty == false)
+    }
+
+    @Test("A description that names the website is enough")
+    func websiteInDescription() {
+        let model = RuleHelperViewModel(makeServices())
+        model.request = "Block ads.example.org"
+        #expect(model.canSuggest)
+        model.request = "Hide div.promo"
+        #expect(!model.canSuggest)
+    }
+}
+
 @Suite("Settings")
 @MainActor
 struct SettingsTests {

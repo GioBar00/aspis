@@ -28,7 +28,8 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// For the content of each window: everything in it takes the colour from there, sheets included.
+    /// For the content of each window: everything in it takes the colour from there, sheets included. A sheet with a
+    /// form needs `formStyle` again.
     func theme(_ theme: AppTheme) -> some View {
         environment(\.theme, theme)
             .tint(theme.color)

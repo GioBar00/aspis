@@ -269,6 +269,7 @@ private struct AddListSheet: View {
                 }
             }
         }
+        .formStyle(.grouped) // A sheet does not take it from its window.
         .interactiveDismissDisabled(!(name + address).isEmpty) // Nothing that was typed goes with a swipe.
         #if os(macOS)
         .frame(minWidth: 520, minHeight: 280)
