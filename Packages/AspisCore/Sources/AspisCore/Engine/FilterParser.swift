@@ -330,9 +330,9 @@ public struct FilterParser: Sendable {
     /// Converts inline `{remove:true;}` or `{prop: value;}` cosmetic blocks into uBO procedural form
     /// so they execute in Layer 2 instead of poisoning Layer 1 WebKit `css-display-none`.
     private func convertInlineBraceCosmetic(_ body: String) -> String? {
-        guard body.hasSuffix("}"), let openBrace = findTopLevelOpenBrace(in: body) else {
-            return nil
-        }
+        guard body.hasSuffix("}") else { return nil }
+        var nesting = SelectorNesting()
+        guard let openBrace = body.firstIndex(where: { nesting.isAtTopLevel($0) && $0 == "{" }) else { return nil }
         let selectorPart = body[..<openBrace].trimmingCharacters(in: .whitespaces)
         let declPart = body[body.index(after: openBrace)..<body.index(before: body.endIndex)]
             .trimmingCharacters(in: .whitespaces)
@@ -343,41 +343,6 @@ public struct FilterParser: Sendable {
             return "\(selectorPart):remove()"
         }
         return "\(selectorPart):style(\(declPart))"
-    }
-
-    private func findTopLevelOpenBrace(in body: String) -> String.Index? {
-        var inSingle = false
-        var inDouble = false
-        var bracketDepth = 0
-        var parenDepth = 0
-        var escaped = false
-        var idx = body.startIndex
-        while idx < body.endIndex {
-            let ch = body[idx]
-            if escaped {
-                escaped = false
-            } else if ch == "\\" {
-                escaped = true
-            } else if inSingle {
-                if ch == "'" { inSingle = false }
-            } else if inDouble {
-                if ch == "\"" { inDouble = false }
-            } else {
-                switch ch {
-                case "'": inSingle = true
-                case "\"": inDouble = true
-                case "[": bracketDepth += 1
-                case "]": bracketDepth = max(0, bracketDepth - 1)
-                case "(": parenDepth += 1
-                case ")": parenDepth = max(0, parenDepth - 1)
-                case "{" where bracketDepth == 0 && parenDepth == 0:
-                    return idx
-                default: break
-                }
-            }
-            idx = body.index(after: idx)
-        }
-        return nil
     }
 
     /// Splits the inside of `+js(...)` the way uBlock Origin's `ArglistParser` does, because the

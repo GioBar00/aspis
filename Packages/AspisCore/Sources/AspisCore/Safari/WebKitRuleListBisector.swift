@@ -55,7 +55,7 @@ public enum WebKitRuleListBisector {
                 dropped.append(rule)
                 continue
             }
-            let parts = splitTopLevelCSSSelectors(rawSelector)
+            let parts = CSSSelectorValidator.splitList(rawSelector)
             let selectors = parts.count > 1 ? parts : [rawSelector]
             let valid = selectors.filter {
                 if CSSSelectorValidator.isValidWebKitSelector($0) { return true }
@@ -92,7 +92,7 @@ public enum WebKitRuleListBisector {
         if slice.count == 1 {
             // If a single offending rule is a chunked `css-display-none`, bisect its selectors
             // so 1 bad selector never drops 249 good selectors!
-            let parts = first.action.type == .cssDisplayNone ? splitTopLevelCSSSelectors(first.action.selector ?? "") : []
+            let parts = first.action.type == .cssDisplayNone ? CSSSelectorValidator.splitList(first.action.selector ?? "") : []
             guard parts.count > 1 else {
                 dropped.append(first)
                 return
@@ -138,50 +138,5 @@ public enum WebKitRuleListBisector {
 
     private static func hiding(_ selector: String, like rule: SafariContentBlockerRule) -> SafariContentBlockerRule {
         SafariContentBlockerRule(trigger: rule.trigger, action: .init(type: .cssDisplayNone, selector: selector))
-    }
-
-    /// Splits a comma-separated CSS selector list while respecting quotes, escapes, `()`, and `[]`.
-    static func splitTopLevelCSSSelectors(_ selector: String) -> [String] {
-        var result: [String] = []
-        var start = selector.startIndex
-        var idx = start
-        var parenDepth = 0
-        var bracketDepth = 0
-        var inSingle = false
-        var inDouble = false
-        var escaped = false
-
-        while idx < selector.endIndex {
-            let ch = selector[idx]
-            if escaped {
-                escaped = false
-            } else if ch == "\\" {
-                escaped = true
-            } else if inSingle {
-                if ch == "'" { inSingle = false }
-            } else if inDouble {
-                if ch == "\"" { inDouble = false }
-            } else {
-                switch ch {
-                case "'": inSingle = true
-                case "\"": inDouble = true
-                case "(": parenDepth += 1
-                case ")": parenDepth = max(0, parenDepth - 1)
-                case "[": bracketDepth += 1
-                case "]": bracketDepth = max(0, bracketDepth - 1)
-                case "," where parenDepth == 0 && bracketDepth == 0:
-                    let piece = selector[start..<idx].trimmingCharacters(in: .whitespacesAndNewlines)
-                    if !piece.isEmpty { result.append(piece) }
-                    start = selector.index(after: idx)
-                default: break
-                }
-            }
-            idx = selector.index(after: idx)
-        }
-        if start < selector.endIndex {
-            let piece = selector[start..<selector.endIndex].trimmingCharacters(in: .whitespacesAndNewlines)
-            if !piece.isEmpty { result.append(piece) }
-        }
-        return result
     }
 }

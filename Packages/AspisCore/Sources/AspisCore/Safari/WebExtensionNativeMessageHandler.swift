@@ -670,18 +670,13 @@ public enum SafariWebExtensionBridge {
         let rawMessage = (requestItem?.userInfo?[SFExtensionMessageKey] as? [String: Any]) ?? [:]
         let sendableMessage = transferableMessage(rawMessage)
 
-        final class LockedContext: @unchecked Sendable {
-            let context: NSExtensionContext
-            init(_ context: NSExtensionContext) { self.context = context }
-        }
-        let boxed = LockedContext(context)
+        nonisolated(unsafe) let context = context // Used once more, for the answer.
 
         Task {
-            // Single-pass direct dictionary handoff (eliminates redundant JSON encode/decode round-trip)
             let response = await sharedHandler.handleMessageResponse(sendableMessage)
             let responseItem = NSExtensionItem()
             responseItem.userInfo = [SFExtensionMessageKey: response.dictionary]
-            boxed.context.completeRequest(returningItems: [responseItem], completionHandler: nil)
+            context.completeRequest(returningItems: [responseItem], completionHandler: nil)
         }
     }
 

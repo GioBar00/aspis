@@ -3,6 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 import Foundation
+import Synchronization
 
 public struct HTTPFetchResult: Sendable, Equatable {
     public let statusCode: Int
@@ -67,10 +68,9 @@ public protocol HTTPFetching: Sendable {
 }
 
 /// Validates HTTP redirects against SSRF, scheme downgrades, redirect loops, and cross-origin header leaks.
-private final class HardenedRedirectDelegate: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+private final class HardenedRedirectDelegate: NSObject, URLSessionTaskDelegate, Sendable {
     private static let maxRedirects = 5
-    private let lock = NSLock()
-    private var redirectCounts: [Int: Int] = [:]
+    private let redirectCounts = Mutex<[Int: Int]>([:])
 
     func urlSession(
         _ session: URLSession,
@@ -84,10 +84,9 @@ private final class HardenedRedirectDelegate: NSObject, URLSessionTaskDelegate, 
             return
         }
 
-        let count = lock.withLock { () -> Int in
-            let next = (redirectCounts[task.taskIdentifier] ?? 0) + 1
-            redirectCounts[task.taskIdentifier] = next
-            return next
+        let count = redirectCounts.withLock { counts in
+            counts[task.taskIdentifier, default: 0] += 1
+            return counts[task.taskIdentifier, default: 0]
         }
         guard count <= Self.maxRedirects else {
             completionHandler(nil)
@@ -105,7 +104,7 @@ private final class HardenedRedirectDelegate: NSObject, URLSessionTaskDelegate, 
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
-        _ = lock.withLock { redirectCounts.removeValue(forKey: task.taskIdentifier) }
+        redirectCounts.withLock { $0[task.taskIdentifier] = nil }
     }
 }
 
@@ -114,7 +113,7 @@ private final class HardenedRedirectDelegate: NSObject, URLSessionTaskDelegate, 
 /// Reuses a single ephemeral `URLSession` for HTTP/2 & TLS session pooling, streams response bodies
 /// with an immediate 25 MB safety abort (preventing gzip-bomb OOM), guards redirects against SSRF
 /// and scheme downgrades, and propagates `CancellationError` cleanly for `BGTaskScheduler`.
-public final class EphemeralHTTPSClient: HTTPFetching, @unchecked Sendable {
+public final class EphemeralHTTPSClient: HTTPFetching, Sendable {
     public static let maxPayloadBytes = 25 * 1_024 * 1_024 // 25 MB safety limit
 
     private let session: URLSession

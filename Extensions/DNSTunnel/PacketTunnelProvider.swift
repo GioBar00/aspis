@@ -11,23 +11,18 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, @unchecked Sendable {
     private let engine = AspisPacketTunnelEngine()
     private var pathUpdates: Task<Void, Never>?
 
-    private final class CompletionBox<Value>: @unchecked Sendable {
-        let handler: (Value) -> Void
-        init(_ handler: @escaping (Value) -> Void) { self.handler = handler }
-    }
-
     override func startTunnel(
         options: [String: NSObject]?,
         completionHandler: @escaping (Error?) -> Void
     ) {
         let settings = AspisPacketTunnelEngine.makeNetworkSettings()
-        let box = CompletionBox(completionHandler)
+        nonisolated(unsafe) let completionHandler = completionHandler // Called once, from the task below.
         Task {
             await engine.prepare()
             do {
                 try await setTunnelNetworkSettings(settings)
             } catch {
-                box.handler(error)
+                completionHandler(error)
                 return
             }
             // One loop, so that changes take effect in the order they happened.
@@ -35,7 +30,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, @unchecked Sendable {
                 for await path in NWPathMonitor() { await engine.handlePathUpdate(path) }
             }
             engine.startPacketLoop(packetFlow: packetFlow)
-            box.handler(nil)
+            completionHandler(nil)
         }
     }
 
@@ -45,10 +40,10 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, @unchecked Sendable {
     ) {
         pathUpdates?.cancel()
         pathUpdates = nil
-        let box = CompletionBox(completionHandler)
+        nonisolated(unsafe) let completionHandler = completionHandler
         Task {
             await engine.stop()
-            box.handler(())
+            completionHandler()
         }
     }
 
@@ -62,10 +57,10 @@ final class PacketTunnelProvider: NEPacketTunnelProvider, @unchecked Sendable {
         _ messageData: Data,
         completionHandler: ((Data?) -> Void)?
     ) {
-        let box = completionHandler.map(CompletionBox.init)
+        nonisolated(unsafe) let completionHandler = completionHandler
         Task {
             let reply = await engine.handleAppMessage(messageData)
-            box?.handler(reply)
+            completionHandler?(reply)
         }
     }
 }

@@ -81,32 +81,12 @@ public enum CSSSelectorValidator {
         return (context.names ?? []).allSatisfy(chunkSafePseudoClasses.contains)
     }
 
-    /// The selectors of a valid list. Commas in quotes, brackets and parentheses do not separate selectors.
+    /// The selectors of a list, without empty ones. Commas in quotes, brackets and parentheses do not separate selectors.
     static func splitList(_ list: String) -> [String] {
-        var parts = [""]
-        var quote: Character?
-        var depth = 0
-        var isEscaped = false
-        for ch in list {
-            if isEscaped {
-                isEscaped = false
-            } else if ch == "\\" {
-                isEscaped = true
-            } else if let open = quote {
-                if ch == open { quote = nil }
-            } else if ch == "\"" || ch == "'" {
-                quote = ch
-            } else if ch == "[" || ch == "(" {
-                depth += 1
-            } else if ch == "]" || ch == ")" {
-                depth -= 1
-            } else if ch == ",", depth == 0 {
-                parts.append("")
-                continue
-            }
-            parts[parts.count - 1].append(ch)
-        }
-        return parts.map { $0.trimmingCharacters(in: .whitespaces) }
+        var nesting = SelectorNesting()
+        return list.split { nesting.isAtTopLevel($0) && $0 == "," }
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
     }
 
     private static func validate(_ selector: String, _ context: inout Context) -> Bool {
