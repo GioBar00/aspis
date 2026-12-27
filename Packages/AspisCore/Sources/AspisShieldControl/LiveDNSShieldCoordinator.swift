@@ -2,23 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+import AspisCore
 import AspisDNS
-@_exported import AspisModel
+import AspisModel
 import Foundation
 @preconcurrency import NetworkExtension
-
-public protocol DNSTunnelCoordinating: Sendable {
-    func status() async -> DNSTunnelStatus
-    func statusUpdates() -> AsyncStream<DNSTunnelStatus>
-    func start() async throws
-    func stop() async
-    /// Hands the current rules and settings to a running shield.
-    func reloadRulesIfRunning() async
-    /// Replaces a running macOS extension that came with another version of the app. Returns whether it had to.
-    func updateExtensionIfNeeded() async throws -> Bool
-    func fetchLiveSnapshot() async -> DNSShieldSnapshot?
-    func clearLiveLog() async
-}
 
 #if os(iOS)
 /// The VPN settings loaded last, and the status last seen for them.
@@ -50,7 +38,6 @@ private final class LoadedTunnelManager: @unchecked Sendable {
     }
 }
 #endif
-
 
 /// How the macOS DNS extension gets going again after an app update replaced it.
 ///
@@ -96,7 +83,10 @@ enum DNSExtensionLookup {
 /// Switches the DNS Shield on and off, and asks it how it is doing:
 /// - On the Mac it is a DNS proxy in a system extension, which works beside a VPN.
 /// - On iPhone and iPad it is a VPN on the device that only takes the lookups, because a DNS proxy needs a managed device there.
-public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
+public final class LiveDNSShieldCoordinator: DNSShieldCoordinating, Sendable {
+    #if os(iOS)
+    private static let tunnelBundleIdentifier = "\(ContentBlockerSlot.appBundleIdentifier).dns-tunnel"
+    #endif
     private static let ipcTimeoutSeconds: TimeInterval = 3.0
 
     private let features: Set<BuildFeature>
@@ -114,7 +104,7 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
         self.store = store
     }
 
-    public func status() async -> DNSTunnelStatus {
+    public func status() async -> DNSShieldStatus {
         guard features.contains(.dnsShield) else {
             return .notInThisBuild
         }
@@ -135,7 +125,7 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
     }
 
     /// The system only knows that the extension runs. Whether it filters, only the extension can tell.
-    private func verifiedStatus() async -> DNSTunnelStatus {
+    private func verifiedStatus() async -> DNSShieldStatus {
         .running(
             snapshot: await fetchLiveSnapshot(),
             expectedBlocklist: await store.loadConfiguration().dnsBlocklistHash
@@ -156,14 +146,14 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
             isFiltering: { await self.pushRulesUntilFiltering(startedSince: replacedAt) },
             restart: { try await self.restartMacOSDNSProxy() }
         )
-        if !isFiltering, await macOSProxyIsEnabled() { throw DNSTunnelError.startedWithoutRules }
+        if !isFiltering, await macOSProxyIsEnabled() { throw DNSShieldError.startedWithoutRules }
         return true
         #else
         return false
         #endif
     }
 
-    public func statusUpdates() -> AsyncStream<DNSTunnelStatus> {
+    public func statusUpdates() -> AsyncStream<DNSShieldStatus> {
         guard features.contains(.dnsShield) else {
             return AsyncStream { continuation in
                 continuation.yield(.notInThisBuild)
@@ -199,7 +189,7 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
 
     public func start() async throws {
         guard features.contains(.dnsShield) else {
-            throw DNSTunnelError.notInThisBuild
+            throw DNSShieldError.notInThisBuild
         }
         #if os(macOS)
         try await startMacOSDNSProxy()
@@ -215,10 +205,10 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
         do {
             try manager.connection.startVPNTunnel()
         } catch {
-            throw DNSTunnelError.startFailed(error.localizedDescription)
+            throw DNSShieldError.startFailed(error.localizedDescription)
         }
         #else
-        throw DNSTunnelError.missingNetworkExtensionFramework
+        throw DNSShieldError.notOnThisSystem
         #endif
     }
 
@@ -270,6 +260,10 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
         #endif
     }
 
+    #if os(iOS)
+    public func replacesAnother() -> Bool { features.contains(.dnsShield) && OtherVPN.isOn() }
+    #endif
+
     // MARK: - macOS `NEDNSProxyProvider` System Extension + XPC
 
     #if os(macOS)
@@ -280,7 +274,7 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
         return manager.providerProtocol?.providerBundleIdentifier == ContentBlockerSlot.dnsProxyBundleIdentifier ? manager : nil
     }
 
-    private func macOSDNSProxyStatus() async -> DNSTunnelStatus {
+    private func macOSDNSProxyStatus() async -> DNSShieldStatus {
         do {
             guard let manager = try await loadProxyManager() else { return .notConfigured }
             return manager.isEnabled ? await verifiedStatus() : .disconnected
@@ -311,11 +305,11 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
         case .completed, .installed:
             break
         case .needsUserApproval:
-            throw DNSTunnelError.awaitingSystemApproval
+            throw DNSShieldError.awaitingSystemApproval
         case .willCompleteAfterReboot:
-            throw DNSTunnelError.rebootRequired
+            throw DNSShieldError.rebootRequired
         case .failed(let detail):
-            throw DNSTunnelError.startFailed(detail)
+            throw DNSShieldError.startFailed(detail)
         }
     }
 
@@ -344,11 +338,11 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
         do {
             try await manager.saveToPreferences()
         } catch {
-            throw DNSTunnelError.startFailed(error.localizedDescription)
+            throw DNSShieldError.startFailed(error.localizedDescription)
         }
 
         // 3. Push the compiled binary blocklist + config to the freshly launched System Extension over XPC
-        guard await pushRulesUntilFiltering() else { throw DNSTunnelError.startedWithoutRules }
+        guard await pushRulesUntilFiltering() else { throw DNSShieldError.startedWithoutRules }
     }
 
     /// The extension needs a moment to launch, so this tries for a few seconds until it reports the rules.
@@ -361,7 +355,7 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
                   DNSExtensionUpdate.isNew(snapshot, replacedAt: startedSince)
             else { continue }
             let expected = await store.loadConfiguration().dnsBlocklistHash
-            if DNSTunnelStatus.running(snapshot: snapshot, expectedBlocklist: expected) == .connected { return true }
+            if DNSShieldStatus.running(snapshot: snapshot, expectedBlocklist: expected) == .connected { return true }
         }
         return false
     }
@@ -379,7 +373,7 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
                 if !isEnabled { try? await Task.sleep(for: .seconds(1)) }
             }
         } catch {
-            throw DNSTunnelError.startFailed(error.localizedDescription)
+            throw DNSShieldError.startFailed(error.localizedDescription)
         }
     }
 
@@ -475,12 +469,12 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
     // MARK: - iOS `NETunnelProviderManager` + Timeout-Guarded IPC
 
     #if os(iOS)
-    private func status(of manager: NETunnelProviderManager) async -> DNSTunnelStatus {
+    private func status(of manager: NETunnelProviderManager) async -> DNSShieldStatus {
         let status = mapVPNStatus(manager.connection.status)
         return status == .connected ? await verifiedStatus() : status
     }
 
-    private func sendIOSIPC(_ request: DNSTunnelIPCRequest) async -> Data? {
+    private func sendIOSIPC(_ request: DNSShieldIPCRequest) async -> Data? {
         if loadedManager.current == nil { _ = try? await loadExistingTunnelManager() }
         guard let manager = loadedManager.current,
               manager.connection.status == .connected,
@@ -516,7 +510,7 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
         let managers = try await NETunnelProviderManager.loadAllFromPreferences()
         let ours = managers.first { manager in
             let proto = manager.protocolConfiguration as? NETunnelProviderProtocol
-            return proto?.providerBundleIdentifier == ContentBlockerSlot.dnsTunnelBundleIdentifier
+            return proto?.providerBundleIdentifier == Self.tunnelBundleIdentifier
         }
         loadedManager.replace(with: ours)
         return ours
@@ -528,7 +522,7 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
         }
         let manager = NETunnelProviderManager()
         let proto = NETunnelProviderProtocol()
-        proto.providerBundleIdentifier = ContentBlockerSlot.dnsTunnelBundleIdentifier
+        proto.providerBundleIdentifier = Self.tunnelBundleIdentifier
         proto.serverAddress = "Aspis Local DNS (\(DNSShieldSettings.virtualDNSAddress))"
         manager.protocolConfiguration = proto
         manager.localizedDescription = "Aspis Local DNS Shield"
@@ -537,7 +531,7 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
         return manager
     }
 
-    private func mapVPNStatus(_ status: NEVPNStatus) -> DNSTunnelStatus {
+    private func mapVPNStatus(_ status: NEVPNStatus) -> DNSShieldStatus {
         switch status {
         case .connected: .connected
         case .connecting: .connecting

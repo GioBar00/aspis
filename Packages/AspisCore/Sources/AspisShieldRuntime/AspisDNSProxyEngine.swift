@@ -38,7 +38,7 @@ public final class AspisDNSProxyEngine: NSObject, NSXPCListenerDelegate, AspisDN
         self.init(
             stateDirectory: (support ?? FileManager.default.temporaryDirectory)
                 .appendingPathComponent(ContentBlockerSlot.dnsProxyBundleIdentifier, isDirectory: true),
-            pipeline: DNSResolverPipeline(transport: .dnsProxySystemExtension),
+            pipeline: DNSResolverPipeline(source: .proxy),
             clientRequirement: XPCPeerRequirement.sameTeam(identifier: ContentBlockerSlot.appBundleIdentifier)
         )
     }
@@ -52,7 +52,7 @@ public final class AspisDNSProxyEngine: NSObject, NSXPCListenerDelegate, AspisDN
     }
 
     /// - Parameter initialConfig: Settings from the proxy configuration, used until the app has pushed any.
-    public func start(initialConfig: DNSTunnelConfigSlice? = nil) async {
+    public func start(initialConfig: DNSShieldConfigSlice? = nil) async {
         await rules.load(fallback: initialConfig)
         slots.open()
         startXPCListener()
@@ -252,7 +252,7 @@ actor DNSProxyRuleStore {
     private var binaryURL: URL { directory.appendingPathComponent("dns-blocklist.bin", isDirectory: false) }
     private var configURL: URL { directory.appendingPathComponent("config.json", isDirectory: false) }
 
-    func load(fallback: DNSTunnelConfigSlice?) async {
+    func load(fallback: DNSShieldConfigSlice?) async {
         do {
             rules = try DNSRules(configURL: configURL, binaryURL: binaryURL)
         } catch {
@@ -285,7 +285,7 @@ actor DNSProxyRuleStore {
         return true
     }
 
-    private func save(blocklistBinary: Data?, config: DNSTunnelConfigSlice?) throws {
+    private func save(blocklistBinary: Data?, config: DNSShieldConfigSlice?) throws {
         try FileManager.default.createDirectory(
             at: directory,
             withIntermediateDirectories: true,

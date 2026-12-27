@@ -11,9 +11,10 @@ import Observation
 @Observable
 @MainActor
 final class DNSShieldService {
-    private(set) var status = DNSTunnelStatus.disconnected
+    private(set) var status = DNSShieldStatus.disconnected
     private(set) var snapshot: DNSShieldSnapshot?
-    private(set) var isOtherVPNOn = false
+    /// Another app would have to make room for it.
+    private(set) var replacesAnother = false
     private(set) var isSwitching = false
     private(set) var isCheckingResolver = false
 
@@ -21,9 +22,8 @@ final class DNSShieldService {
 
     @ObservationIgnored private let settings: LiveSettings
     @ObservationIgnored private let rules: RuleService
-    @ObservationIgnored private let coordinator: any DNSTunnelCoordinating
+    @ObservationIgnored private let coordinator: any DNSShieldCoordinating
     @ObservationIgnored private let memory: UserDefaults
-    @ObservationIgnored private let checkForOtherVPN: @Sendable () -> Bool
     @ObservationIgnored private let answers: @Sendable (DNSUpstreamEndpoint) async -> Bool
     @ObservationIgnored private var observation: Task<Void, Never>?
 
@@ -31,9 +31,8 @@ final class DNSShieldService {
         self.settings = settings
         self.rules = rules
         self.isIncluded = isIncluded
-        coordinator = dependencies.dnsTunnel
+        coordinator = dependencies.shieldControl
         memory = dependencies.memory
-        checkForOtherVPN = dependencies.isOtherVPNOn
         answers = dependencies.dnsServiceAnswers
     }
 
@@ -82,7 +81,7 @@ final class DNSShieldService {
         do {
             try await coordinator.start()
             status = await coordinator.status()
-        } catch let error as DNSTunnelError where error == .awaitingSystemApproval {
+        } catch let error as DNSShieldError where error == .awaitingSystemApproval {
             status = .awaitingSystemApproval
             settings.messages[.status] = error.localizedDescription
         } catch {
@@ -138,12 +137,12 @@ final class DNSShieldService {
     }
 
     func refresh() async {
-        isOtherVPNOn = checkForOtherVPN()
+        replacesAnother = coordinator.replacesAnother()
         await show(await coordinator.status())
     }
 
     /// Shows the status, after one attempt to repair a shield that runs without the current rules.
-    private func show(_ newStatus: DNSTunnelStatus) async {
+    private func show(_ newStatus: DNSShieldStatus) async {
         var newStatus = newStatus
         if newStatus == .notFiltering(.rulesNotLoaded), settings.configuration.dnsBlocklistHash != nil, !isSwitching {
             await coordinator.reloadRulesIfRunning()

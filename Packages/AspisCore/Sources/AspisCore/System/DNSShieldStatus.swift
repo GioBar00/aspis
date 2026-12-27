@@ -12,7 +12,7 @@ public enum DNSShieldProblem: Equatable, Sendable {
     case rulesNotLoaded
 }
 
-public enum DNSTunnelStatus: Equatable, Sendable {
+public enum DNSShieldStatus: Equatable, Sendable {
     /// On, and confirmed to filter with the current rules.
     case connected
     /// Switched on, but not filtering as it should.
@@ -39,7 +39,7 @@ public enum DNSTunnelStatus: Equatable, Sendable {
     }
 
     /// Status of a shield that the system reports as running, judged by what it says about itself.
-    static func running(snapshot: DNSShieldSnapshot?, expectedBlocklist: String?) -> DNSTunnelStatus {
+    package static func running(snapshot: DNSShieldSnapshot?, expectedBlocklist: String?) -> DNSShieldStatus {
         guard let snapshot else { return .notFiltering(.notAnswering) }
         guard let expectedBlocklist, snapshot.blocklistSHA256 == expectedBlocklist else {
             return .notFiltering(.rulesNotLoaded)
@@ -63,9 +63,9 @@ public enum DNSTunnelStatus: Equatable, Sendable {
     }
 }
 
-public enum DNSTunnelError: Error, LocalizedError, Equatable, Sendable {
+public enum DNSShieldError: Error, LocalizedError, Equatable, Sendable {
     case notInThisBuild
-    case missingNetworkExtensionFramework
+    case notOnThisSystem
     case awaitingSystemApproval
     case rebootRequired
     case startedWithoutRules
@@ -75,7 +75,7 @@ public enum DNSTunnelError: Error, LocalizedError, Equatable, Sendable {
         switch self {
         case .notInThisBuild:
             String(localized: "dns.error.not_included", defaultValue: "This version of Aspis cannot block ads in other apps.", bundle: .module)
-        case .missingNetworkExtensionFramework:
+        case .notOnThisSystem:
             String(localized: "dns.error.unsupported", defaultValue: "Blocking in other apps does not work on this device.", bundle: .module)
         case .awaitingSystemApproval:
             String(localized: "dns.error.needs_approval", defaultValue: "Allow Aspis in System Settings → General → Login Items & Extensions, then turn on blocking in other apps again.", bundle: .module)

@@ -19,7 +19,7 @@ ENABLE_POINTER_AUTHENTICATION = NO
 GENERATE_INFOPLIST_FILE = YES
 // Of the app. Personal.xcconfig has another for the Mac.
 ASPIS_INFOPLIST = Aspis/Info.plist
-// Files of the app that belong only to the one with Sparkle.
+// Files of the app that not every variant has. This one belongs to Sparkle.
 ASPIS_LEFT_OUT = Sparkle-LICENSE.txt
 REGISTER_APP_GROUPS = YES
 SWIFT_VERSION = 6.0

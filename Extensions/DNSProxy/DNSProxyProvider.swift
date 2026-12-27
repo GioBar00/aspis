@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
-import AspisTunnelRuntime
+import AspisShieldRuntime
 import Foundation
 import Network
 @preconcurrency import NetworkExtension
@@ -39,12 +39,12 @@ final class DNSProxyProvider: NEDNSProxyProvider, @unchecked Sendable {
     }
 
     /// The app's settings from the proxy configuration, which the system passes on as `VendorData`.
-    private static func config(from options: [String: Any]?) -> DNSTunnelConfigSlice? {
+    private static func config(from options: [String: Any]?) -> DNSShieldConfigSlice? {
         let values = options?["VendorData"] as? [String: Any] ?? options
         guard let data = values?[AspisDNSProxyConfigKey.settingsJSON] as? Data,
               let settings = try? JSONDecoder().decode(DNSShieldSettings.self, from: data)
         else { return nil }
-        return DNSTunnelConfigSlice(
+        return DNSShieldConfigSlice(
             allowlistedDomains: values?[AspisDNSProxyConfigKey.allowlistDomains] as? [String] ?? [],
             dnsShieldSettings: settings
         )

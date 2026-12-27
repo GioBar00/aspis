@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+import AspisShieldRuntime
 import Foundation
 
 /// Parsed IPv4 + UDP datagram received from `NEPacketTunnelFlow`.
@@ -17,7 +18,6 @@ public struct IPv4UDPPacket: Equatable, Sendable {
 /// and RFC 793 TCP/53 RST responder for `NEPacketTunnelFlow`.
 public enum IPv4UDPPacketCodec {
     public static let defaultMTU = 1500
-    public static let maxUDPPayloadSize = defaultMTU - minIPv4HeaderBytes - udpHeaderBytes
 
     private static let ipv4ProtocolTCP: UInt8 = 6
     private static let ipv4ProtocolUDP: UInt8 = 17
@@ -185,5 +185,17 @@ public enum IPv4UDPPacketCodec {
 
     private static func bigEndian(_ value: some FixedWidthInteger) -> [UInt8] {
         withUnsafeBytes(of: value.bigEndian) { Array($0) }
+    }
+}
+
+extension DNSResolverPipeline {
+    /// Answers a raw IPv4 packet from the tunnel. A TCP packet gets a reset, so that the sender gives up at once instead of waiting
+    /// for a timeout.
+    func handleIPv4UDPPacket(_ packetData: Data) async -> Data? {
+        guard let packet = IPv4UDPPacketCodec.parse(packetData) else {
+            return IPv4UDPPacketCodec.buildTCPResetResponse(for: packetData)
+        }
+        guard packet.destinationPort == 53, let reply = await handleDNSQuery(packet.payload) else { return nil }
+        return IPv4UDPPacketCodec.buildResponse(for: packet, payload: reply)
     }
 }

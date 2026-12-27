@@ -20,6 +20,7 @@
 		A59D6F13B27F6898595E9536 /* AspisCore in Frameworks */ = {isa = PBXBuildFile; productRef = A550F13AE04D6818D8666D4C /* AspisCore */; };
 		A5AEF02067C35BFB51B9B0DA /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5CAEC37F0F13E8F8DDD4EC1 /* SafariWebExtensionHandler.swift */; };
 		A5AS00030000000000000003 /* AspisDNS in Frameworks */ = {isa = PBXBuildFile; productRef = A5AS10030000000000000003 /* AspisDNS */; };
+		A55C0001000000000000000B /* AspisShieldControl in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = A55C0002000000000000000B /* AspisShieldControl */; };
 		A5AS00060000000000000006 /* AspisCore in Frameworks */ = {isa = PBXBuildFile; productRef = A5AS10060000000000000006 /* AspisCore */; };
 		A5AS00110000000000000011 /* AspisBlockerAds.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5CC65FE95DDBF82057ABE4D /* AspisBlockerAds.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A5AS00120000000000000012 /* AspisBlockerPrivacy.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A57D67ECE0F727F6EAA76D93 /* AspisBlockerPrivacy.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -33,12 +34,14 @@
 		A5CA10000000000000000002 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A5CA10000000000000000001 /* InfoPlist.xcstrings */; };
 		A5DBB88272AE3AB796B59983 /* AspisExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = A51DC53E64AC057F8939BE5D /* AspisExtensionKit */; };
 		A5DD5BF2E27C8F63A12BED70 /* AspisDNS in Frameworks */ = {isa = PBXBuildFile; productRef = A5DD7702531FE4849A9A8D5F /* AspisDNS */; };
+		A55C0001000000000000000A /* AspisShieldControl in Frameworks */ = {isa = PBXBuildFile; productRef = A55C0002000000000000000A /* AspisShieldControl */; };
 		A5DP00010000000000000001 /* dev.barbiero.aspis.dns-proxy.systemextension in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = A5DP00020000000000000002 /* dev.barbiero.aspis.dns-proxy.systemextension */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		A5DP00030000000000000003 /* AspisTunnelRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = A5DP00040000000000000004 /* AspisTunnelRuntime */; };
+		A5DP00030000000000000003 /* AspisShieldRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = A5DP00040000000000000004 /* AspisShieldRuntime */; };
 		A5E6BF92BD011153F42D82E9 /* AspisBlockerAds.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5CC65FE95DDBF82057ABE4D /* AspisBlockerAds.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		A5F065C1A024BBAD251DC500 /* AspisTunnelRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = A5EEBE7D22EDCB56DDCB306D /* AspisTunnelRuntime */; };
+		A5F065C1A024BBAD251DC500 /* AspisPacketTunnel in Frameworks */ = {isa = PBXBuildFile; productRef = A5EEBE7D22EDCB56DDCB306D /* AspisPacketTunnel */; };
 		A5F30EF28F6E61B5311946DA /* AspisExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = A5FE1121F7624DA4D98940E1 /* AspisExtensionKit */; };
 		A57E57000000000000000011 /* AspisDNS in Frameworks */ = {isa = PBXBuildFile; productRef = A57E57000000000000000021 /* AspisDNS */; };
+		A55C0001000000000000000C /* AspisShieldControl in Frameworks */ = {isa = PBXBuildFile; productRef = A55C0002000000000000000C /* AspisShieldControl */; };
 		A57E57000000000000000012 /* AspisCore in Frameworks */ = {isa = PBXBuildFile; productRef = A57E57000000000000000022 /* AspisCore */; };
 		A5C0F1000000000000000002 /* COPYRIGHT.md in Resources */ = {isa = PBXBuildFile; fileRef = A5C0F1000000000000000001 /* COPYRIGHT.md */; };
 		A5C0F1000000000000000003 /* COPYRIGHT.md in Resources */ = {isa = PBXBuildFile; fileRef = A5C0F1000000000000000001 /* COPYRIGHT.md */; };
@@ -369,6 +372,7 @@
 			files = (
 				A55A0001000000000000000A /* Sparkle in Frameworks */,
 				A5DD5BF2E27C8F63A12BED70 /* AspisDNS in Frameworks */,
+				A55C0001000000000000000A /* AspisShieldControl in Frameworks */,
 				A59D6F13B27F6898595E9536 /* AspisCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -402,6 +406,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A5AS00030000000000000003 /* AspisDNS in Frameworks */,
+				A55C0001000000000000000B /* AspisShieldControl in Frameworks */,
 				A5AS00060000000000000006 /* AspisCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -410,7 +415,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A5DP00030000000000000003 /* AspisTunnelRuntime in Frameworks */,
+				A5DP00030000000000000003 /* AspisShieldRuntime in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -434,7 +439,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A5F065C1A024BBAD251DC500 /* AspisTunnelRuntime in Frameworks */,
+				A5F065C1A024BBAD251DC500 /* AspisPacketTunnel in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -444,6 +449,7 @@
 			files = (
 				A55A0001000000000000000B /* Sparkle in Frameworks */,
 				A57E57000000000000000011 /* AspisDNS in Frameworks */,
+				A55C0001000000000000000C /* AspisShieldControl in Frameworks */,
 				A57E57000000000000000012 /* AspisCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -550,7 +556,7 @@
 			);
 			name = AspisDNSTunnel;
 			packageProductDependencies = (
-				A5EEBE7D22EDCB56DDCB306D /* AspisTunnelRuntime */,
+				A5EEBE7D22EDCB56DDCB306D /* AspisPacketTunnel */,
 			);
 			productName = AspisDNSTunnel;
 			productReference = A5568A6354DB58532528F6B1 /* AspisDNSTunnel.appex */;
@@ -653,6 +659,7 @@
 			name = Aspis;
 			packageProductDependencies = (
 				A5DD7702531FE4849A9A8D5F /* AspisDNS */,
+				A55C0002000000000000000A /* AspisShieldControl */,
 				A550F13AE04D6818D8666D4C /* AspisCore */,
 				A55A0002000000000000000A /* Sparkle */,
 			);
@@ -687,6 +694,7 @@
 			name = AspisAppStore;
 			packageProductDependencies = (
 				A5AS10030000000000000003 /* AspisDNS */,
+				A55C0002000000000000000B /* AspisShieldControl */,
 				A5AS10060000000000000006 /* AspisCore */,
 			);
 			productName = Aspis;
@@ -733,7 +741,7 @@
 			);
 			name = AspisDNSProxy;
 			packageProductDependencies = (
-				A5DP00040000000000000004 /* AspisTunnelRuntime */,
+				A5DP00040000000000000004 /* AspisShieldRuntime */,
 			);
 			productName = "dev.barbiero.aspis.dns-proxy";
 			productReference = A5DP00020000000000000002 /* dev.barbiero.aspis.dns-proxy.systemextension */;
@@ -804,6 +812,7 @@
 			name = AspisTests;
 			packageProductDependencies = (
 				A57E57000000000000000021 /* AspisDNS */,
+				A55C0002000000000000000C /* AspisShieldControl */,
 				A57E57000000000000000022 /* AspisCore */,
 				A55A0002000000000000000B /* Sparkle */,
 			);
@@ -1707,15 +1716,15 @@
 			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
 			productName = AspisDNS;
 		};
-		A5DP00040000000000000004 /* AspisTunnelRuntime */ = {
+		A5DP00040000000000000004 /* AspisShieldRuntime */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
-			productName = AspisTunnelRuntime;
+			productName = AspisShieldRuntime;
 		};
-		A5EEBE7D22EDCB56DDCB306D /* AspisTunnelRuntime */ = {
+		A5EEBE7D22EDCB56DDCB306D /* AspisPacketTunnel */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
-			productName = AspisTunnelRuntime;
+			productName = AspisPacketTunnel;
 		};
 		A5FE1121F7624DA4D98940E1 /* AspisExtensionKit */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -1731,6 +1740,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
 			productName = AspisCore;
+		};
+		A55C0002000000000000000A /* AspisShieldControl */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisShieldControl;
+		};
+		A55C0002000000000000000B /* AspisShieldControl */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisShieldControl;
+		};
+		A55C0002000000000000000C /* AspisShieldControl */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E8A24F3626EF7F0CD5C620 /* XCLocalSwiftPackageReference "Packages/AspisCore" */;
+			productName = AspisShieldControl;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

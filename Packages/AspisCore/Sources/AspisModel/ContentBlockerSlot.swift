@@ -19,7 +19,6 @@ public enum ContentBlockerSlot: String, CaseIterable, Codable, Sendable, Identif
     public static let maxRulesPerSlot = 150_000
     public static let appBundleIdentifier = "dev.barbiero.aspis"
     public static let webExtensionBundleIdentifier = "dev.barbiero.aspis.web-extension"
-    public static let dnsTunnelBundleIdentifier = "dev.barbiero.aspis.dns-tunnel"
     public static let dnsProxyBundleIdentifier = "dev.barbiero.aspis.dns-proxy"
     /// Default iOS/iPadOS App Group identifier; macOS resolves the team-prefixed ID via `Info.plist`.
     public static let appGroupIdentifier = "group.dev.barbiero.aspis"
@@ -39,11 +38,13 @@ public enum ContentBlockerSlot: String, CaseIterable, Codable, Sendable, Identif
         return build.map { "\(name).\($0)" } ?? name
     }
 
+    #if os(macOS)
     /// The name the DNS extension itself listens to.
     public static func ownDNSProxyMachServiceName(bundle: Bundle = .main) -> String? {
         let extensionInfo = bundle.object(forInfoDictionaryKey: "NetworkExtension") as? [String: Any]
         return buildSetting(extensionInfo?["NEMachServiceName"])
     }
+    #endif
 
     /// A value Xcode wrote to `Info.plist`, or nil if it is missing, empty or a variable that was not filled in.
     private static func buildSetting(_ value: Any?) -> String? {

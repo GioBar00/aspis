@@ -4,6 +4,9 @@
 
 import AspisCore
 import AspisDNS
+#if ASPIS_DNS_SHIELD
+import AspisShieldControl
+#endif
 import Foundation
 import StoreKit
 
@@ -15,9 +18,8 @@ struct AppDependencies {
     var memory: UserDefaults
     var http: any HTTPFetching
     var safari: any SafariBlockerCoordinating
-    var dnsTunnel: any DNSTunnelCoordinating
+    var shieldControl: any DNSShieldCoordinating
     var loginItem: any LoginItemCoordinating
-    var isOtherVPNOn: @Sendable () -> Bool
     var dnsServiceAnswers: @Sendable (DNSUpstreamEndpoint) async -> Bool
     var cloud: any SettingsCloud
     var notifier: any Notifying
@@ -33,15 +35,23 @@ struct AppDependencies {
             memory: .standard,
             http: EphemeralHTTPSClient(),
             safari: SafariServicesBlockerCoordinator(store: store),
-            dnsTunnel: LiveDNSTunnelCoordinator(store: store),
+            shieldControl: shieldControl(store: store),
             loginItem: LiveLoginItemCoordinator(),
-            isOtherVPNOn: { OtherVPN.isOn() },
             dnsServiceAnswers: { await DNSUpstreamProbe.answers($0) },
             cloud: CloudKitSettingsCloud(),
             notifier: SystemNotifier(),
             networkDomains: { NetworkDNS.searchDomains() },
             newVersions: newVersionSource
         )
+    }
+
+    /// Not only switched off where it is missing: the App Store version for iPhone does not even contain the code.
+    private static func shieldControl(store: AspisStore) -> any DNSShieldCoordinating {
+        #if ASPIS_DNS_SHIELD
+        LiveDNSShieldCoordinator(store: store)
+        #else
+        NoDNSShield()
+        #endif
     }
 
     /// The App Store for the version from there, and otherwise the address this copy came with. A build of one's own has none.

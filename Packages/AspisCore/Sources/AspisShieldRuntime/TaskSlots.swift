@@ -6,7 +6,7 @@ import Foundation
 import Synchronization
 
 /// Runs a limited number of tasks at once and can cancel them together.
-final class TaskSlots: Sendable {
+package final class TaskSlots: Sendable {
     private struct State {
         var isOpen = false
         var tasks: [UUID: Task<Void, Never>] = [:]
@@ -15,18 +15,18 @@ final class TaskSlots: Sendable {
     private let limit: Int
     private let state = Mutex(State())
 
-    init(limit: Int) {
+    package init(limit: Int) {
         self.limit = limit
     }
 
-    var runningCount: Int { state.withLock { $0.tasks.count } }
-    var isAccepting: Bool { state.withLock { $0.isOpen } }
+    package var runningCount: Int { state.withLock { $0.tasks.count } }
+    package var isAccepting: Bool { state.withLock { $0.isOpen } }
 
-    func open() {
+    package func open() {
         state.withLock { $0.isOpen = true }
     }
 
-    func closeAndCancelAll() {
+    package func closeAndCancelAll() {
         let cancelled = state.withLock { state in
             defer { state = State() }
             return Array(state.tasks.values)
@@ -35,7 +35,7 @@ final class TaskSlots: Sendable {
     }
 
     /// Returns false, without running anything, if every slot is taken or the slots are closed.
-    func run(_ operation: @escaping @Sendable () async -> Void) -> Bool {
+    package func run(_ operation: @escaping @Sendable () async -> Void) -> Bool {
         state.withLock { state in
             guard state.isOpen, state.tasks.count < limit else { return false }
             let id = UUID()

@@ -4,7 +4,9 @@
 
 @testable import AspisDNS
 @testable import AspisCore
-@testable import AspisTunnelRuntime
+@testable import AspisShieldControl
+@testable import AspisPacketTunnel
+@testable import AspisShieldRuntime
 import Foundation
 import Network
 import Synchronization
@@ -103,17 +105,17 @@ private struct Shield {
     init(
         _ settings: DNSShieldSettings = DNSShieldSettings(),
         blocked: Set<String> = ["ads.example"],
-        transport: DNSProtectionTransport = .dnsProxySystemExtension,
+        source: DNSLookupSource = .proxy,
         retryAfter: Duration = .seconds(60)
     ) {
         var isVPNServer: (@Sendable (String) -> Bool)?
-        if transport == .dnsProxySystemExtension { isVPNServer = { $0.hasPrefix("100.") } }
+        if source == .proxy { isVPNServer = { $0.hasPrefix("100.") } }
         pipeline = DNSResolverPipeline(
             matcher: DNSBlocklistMatcher(blockedDomains: blocked),
             settings: settings,
             upstream: encrypted,
             directBypass: plain,
-            transport: transport,
+            source: source,
             // The shield's own deadline: what must happen before it (a backup answering after the short head
             // start) then has seconds, not milliseconds, on a test machine that runs many tests at once.
             timing: .init(headStart: .milliseconds(50), deadline: .seconds(3), retryAfter: retryAfter),
@@ -148,7 +150,7 @@ private func blocklist(_ domains: Set<String>) -> Data {
 }
 
 private func config(_ settings: DNSShieldSettings = DNSShieldSettings(), paused: [String] = []) throws -> Data {
-    try JSONEncoder().encode(DNSTunnelConfigSlice(allowlistedDomains: paused, dnsShieldSettings: settings))
+    try JSONEncoder().encode(DNSShieldConfigSlice(allowlistedDomains: paused, dnsShieldSettings: settings))
 }
 
 // MARK: - Where a query goes
@@ -173,7 +175,7 @@ struct DNSRoutingTests {
         #expect(shield.plain.asked == ["100.100.100.100"])
         #expect(shield.encrypted.asked.isEmpty)
         let snapshot = await shield.pipeline.snapshot()
-        #expect(snapshot.upstreamState == .vpnDNS)
+        #expect(snapshot.upstreamState == .privateDNS)
         #expect(snapshot.upstreamName == "100.100.100.100")
         #expect(snapshot.blockedQueries == 1)
     }
@@ -194,7 +196,7 @@ struct DNSRoutingTests {
 
     @Test("On iOS, local names go to the network's server and public ones to the resolver")
     func iOSRouting() async {
-        let shield = Shield(transport: .packetTunnelSplitDNS)
+        let shield = Shield(source: .packets)
         await shield.pipeline.setNetworkServers([DNSShieldSettings.virtualDNSAddress, "10.0.0.1"])
         for name in ["nas.lan", "1.0.168.192.in-addr.arpa", "captive.apple.com", "ipv4only.arpa"] {
             #expect(await shield.ask(name, server: nil) == 0)
@@ -359,7 +361,7 @@ struct DNSOutageTests {
 
     @Test("The next server of the network is asked when the first is silent")
     func secondNetworkServer() async {
-        let shield = Shield(transport: .packetTunnelSplitDNS)
+        let shield = Shield(source: .packets)
         shield.plain.silence("10.0.0.1")
         await shield.pipeline.setNetworkServers(["10.0.0.1", "10.0.0.2"])
         #expect(await shield.ask("nas.lan", server: nil) == 0)
@@ -393,7 +395,7 @@ struct DNSOutageTests {
         let plain = FakePlainDNS()
         let encrypted = FakeEncryptedDNS()
         let pipeline = DNSResolverPipeline(
-            upstream: encrypted, directBypass: plain, transport: .dnsProxySystemExtension,
+            upstream: encrypted, directBypass: plain, source: .proxy,
             isVPNServer: { _ in isUp.withLock { $0 } }
         )
         _ = await pipeline.handleDNSQuery(query("wiki.corp.example"), originalServer: "10.0.0.1")
@@ -739,7 +741,7 @@ struct DNSEngineTests {
         try config().write(to: container.configurationFileURL)
         try blocklist(["ads.example"]).write(to: container.dnsBlocklistBinaryURL)
 
-        let shield = Shield(blocked: [], transport: .packetTunnelSplitDNS)
+        let shield = Shield(blocked: [], source: .packets)
         let servers = Mutex(["192.168.1.1"])
         let engine = AspisPacketTunnelEngine(container: container, pipeline: shield.pipeline) { servers.withLock { $0 } }
         let home = NetworkSignature(isUsable: true, interfaces: ["en0"], gateways: ["192.168.1.254"])
@@ -775,7 +777,7 @@ struct DNSEngineTests {
         }
         try config().write(to: container.configurationFileURL)
         try Data("damaged".utf8).write(to: container.dnsBlocklistBinaryURL)
-        let shield = Shield(blocked: [], transport: .packetTunnelSplitDNS)
+        let shield = Shield(blocked: [], source: .packets)
         let engine = AspisPacketTunnelEngine(
             container: container, pipeline: shield.pipeline, retryDelay: .milliseconds(20)
         ) { [] }
@@ -796,12 +798,12 @@ struct DNSEngineTests {
                 upstreamName: first, blocklistSHA256: sha, recentEntries: []
             )
         }
-        #expect(DNSTunnelStatus.running(snapshot: nil, expectedBlocklist: "a") == .notFiltering(.notAnswering))
-        #expect(DNSTunnelStatus.running(snapshot: snapshot("empty"), expectedBlocklist: "a") == .notFiltering(.rulesNotLoaded))
-        #expect(DNSTunnelStatus.running(snapshot: snapshot("a"), expectedBlocklist: nil) == .notFiltering(.rulesNotLoaded))
-        #expect(DNSTunnelStatus.running(snapshot: snapshot("a"), expectedBlocklist: "a") == .connected)
-        #expect(DNSTunnelStatus.notFiltering(.rulesNotLoaded).isActive)
-        #expect(!DNSTunnelStatus.notFiltering(.rulesNotLoaded).isFiltering)
+        #expect(DNSShieldStatus.running(snapshot: nil, expectedBlocklist: "a") == .notFiltering(.notAnswering))
+        #expect(DNSShieldStatus.running(snapshot: snapshot("empty"), expectedBlocklist: "a") == .notFiltering(.rulesNotLoaded))
+        #expect(DNSShieldStatus.running(snapshot: snapshot("a"), expectedBlocklist: nil) == .notFiltering(.rulesNotLoaded))
+        #expect(DNSShieldStatus.running(snapshot: snapshot("a"), expectedBlocklist: "a") == .connected)
+        #expect(DNSShieldStatus.notFiltering(.rulesNotLoaded).isActive)
+        #expect(!DNSShieldStatus.notFiltering(.rulesNotLoaded).isFiltering)
     }
 
     @Test("After an update, the DNS extension is restarted only if it does not start by itself", arguments: [
@@ -933,7 +935,7 @@ struct DNSEngineTests {
 
         let shield = Shield(blocked: [])
         await DNSProxyRuleStore(directory: directory, pipeline: shield.pipeline)
-            .load(fallback: DNSTunnelConfigSlice())
+            .load(fallback: DNSShieldConfigSlice())
         let snapshot = await shield.pipeline.snapshot()
         #expect(snapshot.activeDomainCount == 1)
         #expect(snapshot.upstreamName == second)

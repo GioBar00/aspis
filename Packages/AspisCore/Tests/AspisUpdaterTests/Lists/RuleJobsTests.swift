@@ -67,9 +67,9 @@ struct RuleJobsTests {
         @MainActor func openWebExtensionSettings() async -> Bool { true }
     }
 
-    private struct NoTunnel: DNSTunnelCoordinating {
-        func status() async -> DNSTunnelStatus { .disconnected }
-        func statusUpdates() -> AsyncStream<DNSTunnelStatus> { AsyncStream { $0.finish() } }
+    private struct NoTunnel: DNSShieldCoordinating {
+        func status() async -> DNSShieldStatus { .disconnected }
+        func statusUpdates() -> AsyncStream<DNSShieldStatus> { AsyncStream { $0.finish() } }
         func start() async throws {}
         func stop() async {}
         func reloadRulesIfRunning() async {}
@@ -87,7 +87,7 @@ struct RuleJobsTests {
         try await store.saveConfiguration(AspisConfiguration(enabledListIDs: Set(lists)))
         return RuleJobs(
             store: store, updater: SmartListUpdater(store: store, httpClient: server, catalog: catalog),
-            safari: safari, dnsTunnel: NoTunnel(), longAfter: longAfter, slowAfter: slowAfter
+            safari: safari, shieldControl: NoTunnel(), longAfter: longAfter, slowAfter: slowAfter
         )
     }
 

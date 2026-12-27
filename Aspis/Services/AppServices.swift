@@ -53,7 +53,7 @@ final class AppServices {
         hasSharedFolder = !store.container.isUsingFallbackStorage
         let jobs = RuleJobs(
             store: store, updater: SmartListUpdater(store: store, httpClient: dependencies.http),
-            safari: dependencies.safari, dnsTunnel: dependencies.dnsTunnel
+            safari: dependencies.safari, shieldControl: dependencies.shieldControl
         )
         let settingsSync = SettingsSync(store: store, cloud: dependencies.cloud)
         let canSync = features.contains(.iCloudSync) && hasSharedFolder

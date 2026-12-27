@@ -74,18 +74,18 @@ final class DNSServiceViewModel {
     private func saveOwnService() async -> String? {
         let address = address.trimmingCharacters(in: .whitespacesAndNewlines)
         let ipAddress = ipAddress.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let host = EphemeralHTTPSClient.publicURL(from: address)?.host else { return String(localized: .dnsServiceAddressInvalid) }
+        guard let host = EphemeralHTTPSClient.publicURL(from: address)?.host else { return String(localized: .DNSShield.dnsServiceAddressInvalid) }
         if !ipAddress.isEmpty {
             guard IPv4Address(ipAddress) != nil || IPv6Address(ipAddress) != nil, !EphemeralHTTPSClient.isDisallowedHost(ipAddress)
-            else { return String(localized: .dnsServiceIpInvalid) }
+            else { return String(localized: .DNSShield.dnsServiceIpInvalid) }
         }
         let isSaved = await services.dnsShield.change { settings in
             settings.upstreamPreset = .customDoH
             settings.customDoHURLString = address
             settings.customDoHBootstrapIP = ipAddress
         }
-        guard isSaved else { return String(localized: .dnsServiceSilent) }
-        services.settings.messages[.status] = String(localized: .dnsServiceChanged(host))
+        guard isSaved else { return String(localized: .DNSShield.dnsServiceSilent) }
+        services.settings.messages[.status] = String(localized: .DNSShield.dnsServiceChanged(host))
         return nil
     }
 }

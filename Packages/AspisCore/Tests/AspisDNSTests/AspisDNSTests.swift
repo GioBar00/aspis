@@ -4,6 +4,9 @@
 
 @testable import AspisDNS
 @testable import AspisCore
+@testable import AspisShieldControl
+@testable import AspisPacketTunnel
+@testable import AspisShieldRuntime
 import Foundation
 import Synchronization
 import Testing
@@ -356,7 +359,7 @@ struct AspisDNSTests {
             settings: settings,
             upstream: upstream,
             directBypass: bypass,
-            transport: .dnsProxySystemExtension,
+            source: .proxy,
             isVPNServer: { $0.hasPrefix("100.") }
         )
 
@@ -439,6 +442,7 @@ struct AspisDNSTests {
             settings: DNSShieldSettings(isEnabled: true, allowFallbackToSecondaryDoH: false),
             upstream: upstream,
             directBypass: plain,
+            source: .proxy,
             maxPlain: 4,
             maxEncrypted: 4,
             timing: timing,
@@ -468,6 +472,7 @@ struct AspisDNSTests {
             settings: DNSShieldSettings(isEnabled: true, allowFallbackToSecondaryDoH: false),
             upstream: upstream,
             directBypass: MockDirectBypass(),
+            source: .proxy,
             maxEncrypted: 1,
             timing: timing
         )

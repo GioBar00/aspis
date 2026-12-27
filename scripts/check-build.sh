@@ -84,6 +84,17 @@ if [ "$FLAVOR" = appStore ] && [ "$PLATFORM" = ios ]; then
   if grep -q dnsShield <<<"$FEATURES"; then fail "The App Store variant for iPhone must not include the DNS Shield."; fi
   [ ! -e "$TUNNEL" ] || fail "The App Store variant contains the DNS tunnel."
   [ ! -e "$PROXY" ] || fail "The iPhone app contains the Mac's DNS proxy."
+  # Nor its code or texts: Apple's review may take those for a VPN even if they never run.
+  for bundle in "$CONTENTS" "$CONTENTS"/PlugIns/*.appex; do
+    binary="$bundle/$(plutil -extract CFBundleExecutable raw "$bundle/Info.plist")"
+    [ -f "$binary" ] || fail "There is no $binary."
+    must_not_link "$binary" "NetworkExtension"
+    WORDS="$(strings -a "$binary")"
+    if grep -iE "vpn|tunnel|NetworkExtension" <<<"$WORDS"; then fail "$binary contains code of a VPN."; fi
+  done
+  TEXTS="$(find "$APP" -name '*.strings' -exec plutil -convert json -o - {} \;)"
+  [ -n "$TEXTS" ] || fail "The app has no texts."
+  if grep -qi "vpn" <<<"$TEXTS"; then fail "The App Store variant for iPhone has texts about a VPN."; fi
 elif [ "$PLATFORM" = macos ]; then
   # The Mac's DNS Shield is a system extension, not the iPhone's tunnel.
   grep -q dnsShield <<<"$FEATURES" || fail "The Mac app must include the DNS Shield."
@@ -93,6 +104,13 @@ elif [ "$PLATFORM" = macos ]; then
   [ "$NAME" = "$(value AspisAppGroupIdentifier).dns-proxy.$(value CFBundleVersion)" ] || fail "The app would not find the DNS proxy ($NAME)."
   must_not_link "$CONTENTS/PlugIns/AspisBlockerAds.appex/Contents/MacOS/AspisBlockerAds" "FoundationModels|NetworkExtension|NaturalLanguage"
   must_not_link "$PROXY/Contents/MacOS/dev.barbiero.aspis.dns-proxy" "FoundationModels|SafariServices|NaturalLanguage"
+  # Nor the code of it, which Apple's review may take for a VPN even if it never runs.
+  for bundle in "$CONTENTS" "$CONTENTS"/PlugIns/*.appex/Contents "$PROXY/Contents"; do
+    binary="$bundle/MacOS/$(plutil -extract CFBundleExecutable raw "$bundle/Info.plist")"
+    [ -f "$binary" ] || fail "There is no $binary."
+    WORDS="$(strings -a "$binary")"
+    if grep -E "PacketTunnel|NETunnelProvider|NEVPN" <<<"$WORDS"; then fail "$binary contains code of the iPhone's VPN."; fi
+  done
 else
   [ -d "$TUNNEL" ] || fail "The DNS tunnel is missing."
   must_not_link "$TUNNEL/AspisDNSTunnel" "FoundationModels|SafariServices|NaturalLanguage"

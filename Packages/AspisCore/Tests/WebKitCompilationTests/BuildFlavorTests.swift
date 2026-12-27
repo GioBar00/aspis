@@ -4,6 +4,7 @@
 
 @testable import AspisCore
 import AspisModel
+import AspisShieldControl
 import Foundation
 import Testing
 
@@ -43,6 +44,13 @@ struct BuildFlavorTests {
             #expect(Set(names).count == names.count)
             #expect(names.contains("dnsShield") == (build == "Personal" || line.hasPrefix(mac)), "on the iPhone it is a VPN that filters")
         }
+        // The flag decides whether its code is in the app, so the two have to agree.
+        let flags = try text("Config/\(build).xcconfig").split(separator: "\n").filter { $0.hasPrefix("SWIFT_ACTIVE_COMPILATION_CONDITIONS") }
+        #expect(flags.count == lines.count)
+        for (flag, line) in zip(flags, lines) {
+            #expect(flag.contains("[sdk=macosx*]") == line.contains("[sdk=macosx*]"))
+            #expect(flag.contains("ASPIS_DNS_SHIELD") == line.contains("dnsShield"))
+        }
         for plist in ["Aspis/Info.plist", "Extensions/WebExtension/Info.plist"] {
             #expect(try text(plist).contains("<key>AspisFeatures</key>\n\t<string>$(ASPIS_FEATURES)</string>"))
         }
@@ -66,11 +74,13 @@ struct BuildFlavorTests {
 
     @Test("Without the feature, the DNS Shield's coordinator does nothing")
     func dnsCoordinatorAppStoreGate() async {
-        let coordinator = LiveDNSTunnelCoordinator(features: [])
+        let coordinator = LiveDNSShieldCoordinator(features: [])
         #expect(await coordinator.status() == .notInThisBuild)
-        await #expect(throws: DNSTunnelError.self) {
+        await #expect(throws: DNSShieldError.self) {
             try await coordinator.start()
         }
         #expect(await coordinator.fetchLiveSnapshot() == nil)
+        #expect(await NoDNSShield().status() == .notInThisBuild)
+        await #expect(throws: DNSShieldError.notInThisBuild) { try await NoDNSShield().start() }
     }
 }

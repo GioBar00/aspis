@@ -12,6 +12,8 @@ struct LocalizationTests {
     static let languages: Set = ["de", "en", "en-US", "es", "fr", "it", "ja", "pt-BR"]
     static let root = (0..<6).reduce(URL(filePath: #filePath)) { url, _ in url.deletingLastPathComponent() }
     static let appCatalogue = "Aspis/Localizable.xcstrings"
+    /// Of the pages that the App Store version for iPhone does not have.
+    static let shieldCatalogue = "Aspis/Features/DNSShield/DNSShield.xcstrings"
     static let packageCatalogue = "Packages/AspisCore/Sources/AspisCore/Localizable.xcstrings"
 
     /// ID → language → its forms (one, or one for each plural).
@@ -46,7 +48,7 @@ struct LocalizationTests {
     }
 
     static let catalogues = [
-        appCatalogue, packageCatalogue, "Aspis/AppShortcuts.xcstrings",
+        appCatalogue, shieldCatalogue, packageCatalogue, "Aspis/AppShortcuts.xcstrings",
         "Extensions/BlockerAds/InfoPlist.xcstrings", "Extensions/BlockerPrivacy/InfoPlist.xcstrings",
         "Extensions/BlockerSecurity/InfoPlist.xcstrings", "Extensions/BlockerAnnoyances/InfoPlist.xcstrings",
         "Extensions/BlockerCustom/InfoPlist.xcstrings", "Extensions/WebExtension/InfoPlist.xcstrings",
@@ -87,7 +89,7 @@ struct LocalizationTests {
                     #expect(Self.values(in: text).sorted() == expected, "\(id) in \(language)")
                 }
                 // A language with another word order must number its values, or they are swapped.
-                if expected.count > 1, catalogue.hasSuffix("Localizable.xcstrings") {
+                if expected.count > 1, !catalogue.hasSuffix("InfoPlist.xcstrings") {
                     #expect(forms.values.allSatisfy { $0.contains("%1$") && $0.contains("%2$") }, "\(id) in \(language)")
                 }
                 let plurals: Set<String> = language == "ja" ? ["other"] : ["one", "other"]
@@ -112,10 +114,10 @@ struct LocalizationTests {
         #expect(code.matches(of: #/String\(localized:/#).count == code.matches(of: #/String\(localized: "[a-z0-9_.]+", defaultValue: /#).count)
     }
 
-    @Test("The app uses every text of its catalogue, and no other")
-    func appTexts() throws {
+    @Test("The app uses every text of its catalogues, and no other", arguments: [appCatalogue, shieldCatalogue])
+    func appTexts(catalogue: String) throws {
         let code = try Self.sources(in: "Aspis")
-        for id in try Self.texts(Self.appCatalogue).keys where !id.contains(" ") {
+        for id in try Self.texts(catalogue).keys where !id.contains(" ") {
             let words = id.split { $0 == "." || $0 == "_" }
             let symbol = words[0] + words.dropFirst().map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined()
             let isUsed = try code.contains("\"\(id)\"") || code.contains(Regex("\\.\(symbol)\\b"))

@@ -15,10 +15,12 @@ let package = Package(
     ],
     products: [
         .library(name: "AspisCore", targets: ["AspisCore"]),
+        .library(name: "AspisShieldControl", targets: ["AspisShieldControl"]),
         .library(name: "AspisModel", targets: ["AspisModel"]),
         .library(name: "AspisExtensionKit", targets: ["AspisExtensionKit"]),
         .library(name: "AspisDNS", targets: ["AspisDNS"]),
-        .library(name: "AspisTunnelRuntime", targets: ["AspisTunnelRuntime"])
+        .library(name: "AspisShieldRuntime", targets: ["AspisShieldRuntime"]),
+        .library(name: "AspisPacketTunnel", targets: ["AspisPacketTunnel"])
     ],
     targets: [
         .target(
@@ -39,8 +41,13 @@ let package = Package(
             dependencies: ["AspisModel", "AspisResolverShim"]
         ),
         .target(
-            name: "AspisTunnelRuntime",
+            name: "AspisShieldRuntime",
             dependencies: ["AspisModel", "AspisDNS"]
+        ),
+        // The iPhone's VPN. Only its extension may link this: Apple's review may take its code for a VPN in any other app, also on the Mac.
+        .target(
+            name: "AspisPacketTunnel",
+            dependencies: ["AspisModel", "AspisDNS", "AspisShieldRuntime"]
         ),
         // The app, Aspis: Extra's Swift side and the snapshot tool. The content blockers and DNS extensions stay
         // small and use only the modules above.
@@ -52,6 +59,11 @@ let package = Package(
                 .process("Localizable.xcstrings")
             ]
         ),
+        // Starts and stops the DNS Shield. Only for apps that have it: the App Store version for iPhone must not even contain this code.
+        .target(
+            name: "AspisShieldControl",
+            dependencies: ["AspisModel", "AspisDNS", "AspisCore"]
+        ),
         .executableTarget(
             name: "aspis-scriptlet-snapshot",
             dependencies: ["AspisCore"]
@@ -62,7 +74,7 @@ let package = Package(
         ),
         .testTarget(
             name: "AspisDNSTests",
-            dependencies: ["AspisModel", "AspisDNS", "AspisCore", "AspisTunnelRuntime"]
+            dependencies: ["AspisModel", "AspisDNS", "AspisCore", "AspisPacketTunnel", "AspisShieldControl", "AspisShieldRuntime"]
         ),
         .testTarget(
             name: "AspisAITests",
@@ -78,7 +90,7 @@ let package = Package(
         ),
         .testTarget(
             name: "WebKitCompilationTests",
-            dependencies: ["AspisModel", "AspisCore"]
+            dependencies: ["AspisModel", "AspisCore", "AspisShieldControl"]
         )
     ]
 )

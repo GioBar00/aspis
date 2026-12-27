@@ -36,13 +36,13 @@ struct DNSShieldView: View {
                 Section {
                     NavigationLink(value: DNSPage.general) { Label(.settingsGeneral, systemImage: "gearshape") }
                     if model.snapshot != nil {
-                        NavigationLink(value: DNSPage.lookups) { Label(.dnsLookupsTitle, systemImage: "clock") }
+                        NavigationLink(value: DNSPage.lookups) { Label(.DNSShield.dnsLookupsTitle, systemImage: "clock") }
                     }
                 }
                 Section {
-                    NavigationLink(value: DNSPage.service) { Label(.dnsServiceTitle, systemImage: "network") }
-                    NavigationLink(value: DNSPage.overrides) { Label(.dnsOverridesTitle, systemImage: "hand.raised") }
-                    NavigationLink(value: DNSPage.network) { Label(.dnsNetworkDomainsTitle, systemImage: "house") }
+                    NavigationLink(value: DNSPage.service) { Label(.DNSShield.dnsServiceTitle, systemImage: "network") }
+                    NavigationLink(value: DNSPage.overrides) { Label(.DNSShield.dnsOverridesTitle, systemImage: "hand.raised") }
+                    NavigationLink(value: DNSPage.network) { Label(.DNSShield.dnsNetworkDomainsTitle, systemImage: "house") }
                 }
             }
         } detail: { page in
@@ -51,7 +51,7 @@ struct DNSShieldView: View {
                 Form {
                     switchSection
                     networkDomainHint
-                    if let snapshot = model.snapshot { Section(.dnsActivityTitle) { numbers(snapshot) } }
+                    if let snapshot = model.snapshot { Section(.DNSShield.dnsActivityTitle) { numbers(snapshot) } }
                 }
                 .pageTitle(.settingsGeneral, isInline: true)
             case .lookups: DNSLookupsView(services: services)
@@ -68,20 +68,20 @@ struct DNSShieldView: View {
                 switchSection
                 networkDomainHint
                 if let snapshot = model.snapshot {
-                    Section(.dnsActivityTitle) {
+                    Section(.DNSShield.dnsActivityTitle) {
                         numbers(snapshot)
-                        NavigationLink { DNSLookupsView(services: services) } label: { Label(.dnsLookupsTitle, systemImage: "clock") }
+                        NavigationLink { DNSLookupsView(services: services) } label: { Label(.DNSShield.dnsLookupsTitle, systemImage: "clock") }
                     }
                 }
-                Section(.dnsSettings) {
+                Section(.DNSShield.dnsSettings) {
                     NavigationLink { DNSServiceView(services: services) } label: {
-                        LabeledContent { Text(verbatim: model.serviceName) } label: { Label(.dnsServiceTitle, systemImage: "network") }
+                        LabeledContent { Text(verbatim: model.serviceName) } label: { Label(.DNSShield.dnsServiceTitle, systemImage: "network") }
                     }
                     NavigationLink { DNSOverridesView(services: services) } label: {
-                        LabeledContent { Text(verbatim: model.overrides) } label: { Label(.dnsOverridesTitle, systemImage: "hand.raised") }
+                        LabeledContent { Text(verbatim: model.overrides) } label: { Label(.DNSShield.dnsOverridesTitle, systemImage: "hand.raised") }
                     }
                     NavigationLink { NetworkDomainsView(services: services) } label: {
-                        LabeledContent { Text(verbatim: model.networkDomains) } label: { Label(.dnsNetworkDomainsTitle, systemImage: "house") }
+                        LabeledContent { Text(verbatim: model.networkDomains) } label: { Label(.DNSShield.dnsNetworkDomainsTitle, systemImage: "house") }
                     }
                 }
             }
@@ -99,9 +99,9 @@ struct DNSShieldView: View {
             VStack(alignment: .leading, spacing: Space.s) {
                 DNSShieldNotes(model: model)
                 #if os(macOS)
-                Text(.dnsAboutMac)
+                Text(.DNSShield.dnsAboutMac)
                 #else
-                Text(.dnsAboutIos)
+                Text(.DNSShield.dnsAboutIos)
                 #endif
             }
         }
@@ -110,11 +110,11 @@ struct DNSShieldView: View {
     @ViewBuilder private var networkDomainHint: some View {
         if let domain = model.newNetworkDomain {
             Section {
-                Notice(.dnsNetworkDomainsHint(domain), isProblem: false)
+                Notice(.DNSShield.dnsNetworkDomainsHint(domain), isProblem: false)
                     .labelStyle(.automatic)
                 HStack(spacing: Space.m) {
                     Button(.commonAdd) { model.addNetworkDomain(domain) }
-                    Button(.dnsNetworkDomainsIgnore) { model.ignoreNetworkDomain(domain) }
+                    Button(.DNSShield.dnsNetworkDomainsIgnore) { model.ignoreNetworkDomain(domain) }
                 }
                 .buttonStyle(.bordered)
             }
@@ -122,8 +122,8 @@ struct DNSShieldView: View {
     }
 
     @ViewBuilder private func numbers(_ snapshot: DNSShieldSnapshot) -> some View {
-        LabeledContent(.dnsActivityBlocked) { Text(.commonSomeOf(snapshot.blockedQueries, snapshot.totalQueries)).monospacedDigit() }
-        LabeledContent(.dnsActivityServers) { Text(snapshot.activeDomainCount, format: .number).monospacedDigit() }
+        LabeledContent(.DNSShield.dnsActivityBlocked) { Text(.commonSomeOf(snapshot.blockedQueries, snapshot.totalQueries)).monospacedDigit() }
+        LabeledContent(.DNSShield.dnsActivityServers) { Text(snapshot.activeDomainCount, format: .number).monospacedDigit() }
     }
 }
 
