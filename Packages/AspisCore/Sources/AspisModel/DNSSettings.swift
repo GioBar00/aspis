@@ -65,7 +65,7 @@ public enum DNSRecordType: Equatable, Sendable, Hashable, Codable {
 
 /// How the DNS Shield gets to see the lookups.
 public enum DNSProtectionTransport: String, Codable, Equatable, Sendable {
-    /// macOS `NEDNSProxyProvider` System Extension (native TCP/UDP/IPv6 + Tailscale MagicDNS coexistence).
+    /// macOS `NEDNSProxyProvider` System Extension (native TCP/UDP/IPv6, works beside a VPN).
     case dnsProxySystemExtension
     /// iOS/iPadOS `NEPacketTunnelProvider` DNS-only split tunnel (`198.18.0.53/32`).
     case packetTunnelSplitDNS
@@ -131,7 +131,7 @@ public struct DNSUpstreamEndpoint: Equatable, Sendable {
 /// Settings of the DNS Shield.
 public struct DNSShieldSettings: Codable, Equatable, Sendable {
     /// Virtual RFC 2544 benchmark IPv4 address captured by the iOS DNS-only split tunnel.
-    /// Never collides with LAN (`192.168.0.0/16`, `10.0.0.0/8`) or Tailscale (`100.64.0.0/10`).
+    /// Never collides with LAN (`192.168.0.0/16`, `10.0.0.0/8`) or the addresses many VPNs use (`100.64.0.0/10`).
     public static let virtualDNSAddress = "198.18.0.53"
     public static let virtualTunnelLocalAddress = "198.18.0.2"
     public static let virtualTunnelRemoteAddress = "198.18.0.1"

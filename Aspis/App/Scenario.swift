@@ -73,7 +73,7 @@ enum Scenario: String, CaseIterable {
             safari: SimulatedSafari(store: store, answers: self != .safariSilent, turnedOn: turnedOn, delay: self == .updateSlow ? .seconds(3) : .milliseconds(300)),
             dnsTunnel: SimulatedDNSTunnel(store: store),
             loginItem: SimulatedLoginItem(),
-            otherVPN: { nil },
+            isOtherVPNOn: { false },
             dnsServiceAnswers: { _ in true },
             cloud: SimulatedCloud(isReachable: self != .updateFails, hasOtherDevice: self == .syncOn),
             notifier: SimulatedNotifier(),

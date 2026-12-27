@@ -17,7 +17,7 @@ struct AppDependencies {
     var safari: any SafariBlockerCoordinating
     var dnsTunnel: any DNSTunnelCoordinating
     var loginItem: any LoginItemCoordinating
-    var otherVPN: @Sendable () -> OtherVPN?
+    var isOtherVPNOn: @Sendable () -> Bool
     var dnsServiceAnswers: @Sendable (DNSUpstreamEndpoint) async -> Bool
     var cloud: any SettingsCloud
     var notifier: any Notifying
@@ -35,7 +35,7 @@ struct AppDependencies {
             safari: SafariServicesBlockerCoordinator(store: store),
             dnsTunnel: LiveDNSTunnelCoordinator(store: store),
             loginItem: LiveLoginItemCoordinator(),
-            otherVPN: { .active() },
+            isOtherVPNOn: { OtherVPN.isOn() },
             dnsServiceAnswers: { await DNSUpstreamProbe.answers($0) },
             cloud: CloudKitSettingsCloud(),
             notifier: SystemNotifier(),

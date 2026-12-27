@@ -194,9 +194,6 @@ public actor DNSResolverPipeline {
             return finish(query, reply: reply, action: .blocked)
         }
 
-        if route == .tailscale, isVPN(SplitDNSPolicy.tailscaleMagicDNSAddress) {
-            return await ask([SplitDNSPolicy.tailscaleMagicDNSAddress], query)
-        }
         if let server = servers.first {
             if isVPN(server) {
                 return await ask(servers, query, answeredBy: .vpnDNS)

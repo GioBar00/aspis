@@ -13,7 +13,7 @@ import Observation
 final class DNSShieldService {
     private(set) var status = DNSTunnelStatus.disconnected
     private(set) var snapshot: DNSShieldSnapshot?
-    private(set) var otherVPN: OtherVPN?
+    private(set) var isOtherVPNOn = false
     private(set) var isSwitching = false
     private(set) var isCheckingResolver = false
 
@@ -23,7 +23,7 @@ final class DNSShieldService {
     @ObservationIgnored private let rules: RuleService
     @ObservationIgnored private let coordinator: any DNSTunnelCoordinating
     @ObservationIgnored private let memory: UserDefaults
-    @ObservationIgnored private let findOtherVPN: @Sendable () -> OtherVPN?
+    @ObservationIgnored private let checkForOtherVPN: @Sendable () -> Bool
     @ObservationIgnored private let answers: @Sendable (DNSUpstreamEndpoint) async -> Bool
     @ObservationIgnored private var observation: Task<Void, Never>?
 
@@ -33,7 +33,7 @@ final class DNSShieldService {
         self.isIncluded = isIncluded
         coordinator = dependencies.dnsTunnel
         memory = dependencies.memory
-        findOtherVPN = dependencies.otherVPN
+        checkForOtherVPN = dependencies.isOtherVPNOn
         answers = dependencies.dnsServiceAnswers
     }
 
@@ -138,7 +138,7 @@ final class DNSShieldService {
     }
 
     func refresh() async {
-        otherVPN = findOtherVPN()
+        isOtherVPNOn = checkForOtherVPN()
         await show(await coordinator.status())
     }
 

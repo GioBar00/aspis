@@ -11647,59 +11647,6 @@
         }
       }
     },
-    "dns.tailscale" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tailscale ist an. Wenn du das hier einschaltest, geht es wahrscheinlich aus, denn iOS erlaubt meist nur ein solches VPN."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tailscale is on. Turning this on will probably turn it off, because iOS usually runs only one such VPN."
-          }
-        },
-        "en-US" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tailscale is on. Turning this on will probably turn it off, because iOS usually runs only one such VPN."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tailscale está activado. Si activas esto, probablemente se desactivará, porque iOS suele permitir solo una VPN así."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tailscale est activé. Activer ceci le désactivera probablement, car iOS n’autorise en général qu’un seul VPN de ce type."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tailscale è attiva. Attivando questa opzione probabilmente si disattiverà, perché iOS di solito consente una sola VPN di questo tipo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tailscaleがオンです。iOSでは通常この種類のVPNは1つしか使えないため、これをオンにするとオフになる可能性があります。"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Tailscale está ativado. Ativar isto provavelmente o desativará, porque o iOS costuma permitir só uma VPN desse tipo."
-          }
-        }
-      }
-    },
     "dns.toggle" : {
       "extractionState" : "manual",
       "localizations" : {

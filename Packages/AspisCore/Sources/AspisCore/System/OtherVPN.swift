@@ -2,19 +2,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+import AspisModel
 import Darwin
 import Foundation
+import Network
 
-/// Another VPN that is on, judged by the addresses of this device's tunnels. An app gets no list of other VPNs, and the system
-/// has tunnels of its own, such as the one to a Mac with Xcode. So this finds only those with addresses that the system never
-/// uses, and names one only if its addresses are nobody else's.
-public enum OtherVPN: Equatable, Sendable {
-    case tailscale
-    case unnamed
-
-    public static func active() -> OtherVPN? {
+/// Whether another VPN is on, judged by the addresses of this device's tunnels: an app gets no list of other VPNs. The system has
+/// tunnels of its own, such as the one to a Mac with Xcode, but those have only IPv6 addresses, so an IPv4 address tells them apart.
+public enum OtherVPN {
+    public static func isOn() -> Bool {
         var list: UnsafeMutablePointer<ifaddrs>?
-        guard getifaddrs(&list) == 0 else { return nil }
+        guard getifaddrs(&list) == 0 else { return false }
         defer { freeifaddrs(list) }
 
         var addresses: [String] = []
@@ -29,15 +27,10 @@ public enum OtherVPN: Equatable, Sendable {
             else { continue }
             addresses.append(String(decoding: host.prefix { $0 != 0 }.map(UInt8.init(bitPattern:)), as: UTF8.self))
         }
-        return from(tunnelAddresses: addresses)
+        return isOn(tunnelAddresses: addresses)
     }
 
-    /// `fd7a:115c:a1e0::/48` is Tailscale's own. `100.64.0.0/10` is used by Tailscale, NetBird, Cloudflare and others.
-    static func from(tunnelAddresses: [String]) -> OtherVPN? {
-        if tunnelAddresses.contains(where: { $0.hasPrefix("fd7a:115c:a1e0:") }) { return .tailscale }
-        return tunnelAddresses.contains { address in
-            let parts = address.split(separator: ".").compactMap { UInt8($0) }
-            return parts.count == 4 && parts[0] == 100 && (64...127).contains(parts[1])
-        } ? .unnamed : nil
+    static func isOn(tunnelAddresses: [String]) -> Bool {
+        tunnelAddresses.contains { IPv4Address($0) != nil && $0 != DNSShieldSettings.virtualTunnelLocalAddress }
     }
 }
