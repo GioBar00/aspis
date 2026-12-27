@@ -16,6 +16,13 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/GioBar00/aspis/releases/latest"><img src="https://img.shields.io/github/v/release/GioBar00/aspis?label=release&color=1D6F63" alt="Newest release"></a>
+  <a href="#get-it"><img src="https://img.shields.io/badge/iOS%20%7C%20iPadOS-18%2B-1D6F63" alt="iOS and iPadOS 18 or later"></a>
+  <a href="#get-it"><img src="https://img.shields.io/badge/macOS-15%2B-1D6F63" alt="macOS 15 or later"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-1D6F63" alt="Licence: GPL 3.0 or later"></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/GioBar00/aspis/releases/latest">Download for Mac</a> ·
   <a href="#get-it">Get it on iPhone</a> ·
   <a href="https://aspis.barbiero.dev/privacy">Privacy</a> ·
@@ -34,7 +41,7 @@
 
 - **Blocks ads, trackers and annoyances** in Safari with five content blockers, from public filter lists such as EasyList and uBlock Origin's.
 - **Aspis: Extra**, a Safari extension, handles what plain blocking cannot, for example ads in YouTube videos, and lets you hide parts of a page.
-- **DNS Shield** blocks ad servers in other apps too. The App Store variant of the code has it only on the Mac.
+- **DNS Shield** blocks ad servers in other apps too.
 - **Add-ons for YouTube**, off until you turn them on: skip sponsored parts, show dislikes. They ask a public service about the video.
 - **Sync through your own iCloud**, off until you turn it on.
 - **Seven languages**: English, French, German, Italian, Japanese, Portuguese (Brazil) and Spanish.
@@ -47,12 +54,19 @@ The app lists every connection it makes under Settings → Privacy. The [privacy
 
 ## Get it
 
-Version 1.2.2, a hobby project. It is not in the App Store.
+Aspis is a hobby project and free of charge. It is not in the App Store.
 
 | | Needs | How |
 |---|---|---|
 | **Mac** | macOS 15 or later | Open the image under [Releases](https://github.com/GioBar00/aspis/releases/latest), which is signed and notarised, and drag Aspis into Applications |
 | **iPhone and iPad** | iOS or iPadOS 18 or later | [Build Aspis](#build-it) with your own team. The file under Releases is not signed, so it does not install as it is |
+
+**Then turn it on in Safari.** Aspis shows what is left to do:
+
+- **Mac**: Safari → Settings → Extensions. Turn on every Aspis switch.
+- **iPhone and iPad**: Settings → Apps → Safari → Extensions. Turn on every Aspis switch.
+
+From version 1.2.2 on, the Mac app says when there is a newer version and installs it when you click.
 
 ## Build it
 
@@ -70,7 +84,7 @@ On a real iPhone or in Safari on the Mac, Aspis has to be signed. [CONTRIBUTING.
 
 ## Something is wrong
 
-A website is broken or shows an ad: tap Update Now first, then check whether it also happens with blocking turned off. If not, open an issue. Security problems: [SECURITY.md](SECURITY.md), not an issue.
+A website is broken or shows an ad: tap Update Now first, then check whether it also happens with blocking turned off. If not, [open an issue](https://github.com/GioBar00/aspis/issues/new/choose). Security problems: [SECURITY.md](SECURITY.md), not an issue.
 
 ## Licence
 
@@ -79,13 +93,8 @@ use, change and share it if you pass on the source under the same licence and cr
 
 > Based on Aspis by Giovanni Barbiero, https://github.com/GioBar00/aspis
 
-**Aspis is free of charge, and so should be what you make from it:**
+**Aspis is free of charge, and so should be what you make from it.** Versions of it may be in app stores only if they make no money, and the
+name, the icons and the artwork are not included. The exact terms: [COPYRIGHT.md](COPYRIGHT.md) and [ARTWORK.md](ARTWORK.md).
 
-- **Not for sale in app stores.** We allow versions of Aspis there only if they make no money.
-- **The name, the icons and the artwork are not included.** They may not be in a changed version or in anything that is sold:
-  [ARTWORK.md](ARTWORK.md) lists the files and says what is allowed.
-- Elsewhere the GPL does not let us forbid a price. We ask you not to take one.
-
-The exact terms are in [COPYRIGHT.md](COPYRIGHT.md). Aspis contains code and rules from uBlock Origin and rules from other filter
-lists. Some lists and services it uses forbid any use that makes money: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). None of them
-endorses Aspis.
+Aspis contains code and rules from uBlock Origin and rules from other filter lists. Some lists and services it uses forbid any use that
+makes money: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). None of them endorses Aspis.
