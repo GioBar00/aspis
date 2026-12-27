@@ -59,6 +59,22 @@ struct DNSShieldServiceTests {
         #expect(services.settings.configuration.dnsShieldSettings.upstreamPreset != .customDoH)
     }
 
+    @Test("A service of one's own gets the tick when it is in use, not while its address is typed")
+    func ownService() async throws {
+        let services = makeServices()
+        let model = DNSServiceViewModel(services)
+        #expect(!model.showsOwnService)
+        model.select(.customDoH)
+        #expect(model.showsOwnService && model.selection == .cloudflareDoH)
+        model.select(.cloudflareDoH)
+        #expect(!model.showsOwnService)
+        model.select(.customDoH)
+        model.address = "https://dns.example.com/dns-query"
+        model.save()
+        try await wait { model.selection == .customDoH && !model.isAddingService }
+        #expect(model.showsOwnService && model.isOwnServiceInUse)
+    }
+
     @Test("The network's domain is suggested until it is in the list")
     func suggestions() async throws {
         let model = DNSDomainsViewModel(makeServices())

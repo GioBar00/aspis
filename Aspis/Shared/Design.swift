@@ -77,9 +77,26 @@ extension View {
         }
     }
 
+    /// For the label of that button. Without it, the colour of a text around the button would win.
+    func onPrimaryButton() -> some View { modifier(OnPrimaryButton()) }
+
     /// Beside it, or where nothing is that important.
     func secondaryButton() -> some View {
         buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.large)
+    }
+}
+
+private struct OnPrimaryButton: ViewModifier {
+    #if os(macOS)
+    /// Behind the window of another app, the button is grey, and white on it cannot be read. That is where Aspis is while someone
+    /// follows its steps in Safari.
+    @Environment(\.appearsActive) private var isActive
+    #else
+    private let isActive = true
+    #endif
+
+    func body(content: Content) -> some View {
+        content.foregroundStyle(isActive ? AnyShapeStyle(.onTheme) : AnyShapeStyle(.primary))
     }
 }
 

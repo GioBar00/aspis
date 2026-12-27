@@ -13,13 +13,12 @@ struct DNSServiceView: View {
     init(services: AppServices) { _model = State(initialValue: DNSServiceViewModel(services)) }
 
     var body: some View {
-        Form {
+        Subpage(title: .dnsServiceTitle) {
             serviceSection
-            if model.selection == .customDoH { ownServiceSection }
+            if model.showsOwnService { ownServiceSection }
             fallbackSection
             answerSection
         }
-        .subpageTitle(.dnsServiceTitle)
     }
 
     private var serviceSection: some View {
@@ -31,7 +30,7 @@ struct DNSServiceView: View {
             switch model.selection {
             case .quad9DoH: Text(.dnsServiceQuad9)
             case .cloudflareDoH: Text(.dnsServiceCloudflare)
-            case .customDoH: Text(.dnsServiceCustom)
+            case .customDoH: EmptyView() // What it needs is below its address.
             }
         }
     }
@@ -42,14 +41,14 @@ struct DNSServiceView: View {
             HStack {
                 title.foregroundStyle(Color.primary)
                 Spacer()
-                WhileBusy(isBusy: model.isChecking && model.selection == preset) { isShown in
+                WhileBusy(isBusy: model.isChecking(preset)) { isShown in
                     BusySymbol(systemImage: "checkmark", isBusy: isShown)
                         .accessibilityLabel(.dnsServiceChecking)
                         .accessibilityHidden(!isShown)
                 }
                 .fontWeight(.semibold)
                 .foregroundStyle(.tint)
-                .opacity(model.selection == preset ? 1 : 0)
+                .opacity(model.selection == preset || model.isChecking(preset) ? 1 : 0)
             }
             .contentShape(.rect)
         }
@@ -58,7 +57,7 @@ struct DNSServiceView: View {
     }
 
     private var ownServiceSection: some View {
-        Section(.dnsServiceOwn) {
+        Section {
             TextField(.dnsServiceAddress, text: $model.address, prompt: Text(verbatim: "https://dns.example.com/dns-query"))
                 #if os(iOS)
                 .keyboardType(.URL)
@@ -84,6 +83,10 @@ struct DNSServiceView: View {
             }
             Button(.commonSave, action: model.save)
                 .disabled(!model.canSave)
+        } header: {
+            Text(.dnsServiceOwn)
+        } footer: {
+            Text(.dnsServiceCustom)
         }
     }
 

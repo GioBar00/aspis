@@ -131,7 +131,7 @@ struct ProtectionStatus: View {
                     .accessibilityLabel(.menuBlockingOff)
                     .secondaryButton()
             } else {
-                Button { model.switchBlocking() } label: { Label(.blockingTurnOn, systemImage: "power").foregroundStyle(.onTheme) }
+                Button { model.switchBlocking() } label: { Label(.blockingTurnOn, systemImage: "power").onPrimaryButton() }
                     .accessibilityLabel(.menuBlockingOn)
                     .primaryButton()
             }

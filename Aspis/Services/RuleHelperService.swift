@@ -31,9 +31,15 @@ final class RuleHelperService {
     }
 
     func suggestRules(for prompt: String, website: String) async -> RuleAuthoringResponse {
+        await assistant.generateRules(from: request(prompt, website), settings: settings.configuration.aiSettings)
+    }
+
+    /// The website the rules would be for: the one the description names, or the one in the field.
+    func website(for prompt: String, website: String) -> String? { request(prompt, website).website }
+
+    private func request(_ prompt: String, _ website: String) -> NaturalLanguageRuleRequest {
         let website = website.trimmingCharacters(in: .whitespacesAndNewlines)
-        let request = NaturalLanguageRuleRequest(prompt: prompt, defaultDomain: website.isEmpty ? nil : website)
-        return await assistant.generateRules(from: request, settings: settings.configuration.aiSettings)
+        return NaturalLanguageRuleRequest(prompt: prompt, defaultDomain: website.isEmpty ? nil : website)
     }
 
     /// - Parameter lookups: What the DNS Shield did last, as a hint at what is missing.

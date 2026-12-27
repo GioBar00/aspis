@@ -2,6 +2,18 @@
 
 What changed for people who use Aspis. Version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.3]
+
+- **Explanations stand at the switch they are about**: in the settings for updates, and for Aspis: Extra in Advanced Mode.
+- **The licence page** shows Aspis's own notice and additional terms first, and the GPL with its titles and line breaks.
+- **The Rule Helper asks for the website** when the description does not name it. Before, even its own examples found no rule without it.
+- **Another Service** for DNS gets the tick when it is in use, not while you type its address.
+- Fixed, on the Mac: the window Add Filter List was cut off at the sides.
+- Fixed, on the Mac: the main button could not be read while another app was in front, as during the setup in Safari.
+- Fixed, on the Mac: long page titles pushed the tabs aside. The title is now at the top of the page.
+- Fixed, on the Mac: two texts said "tap".
+- Fixed, on iPhone and iPad: the lines between the rows of Switches in Safari.
+
 ## [1.2.2] - 2026-12-26
 
 - **Turning Aspis back on** shows the tick only when Safari has loaded the rules, and says "Loading Protection…" until then instead of "Updating Protection…".

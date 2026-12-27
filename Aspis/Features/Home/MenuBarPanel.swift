@@ -28,11 +28,11 @@ struct MenuBarPanel: View {
             ProtectionStatus(model: protection, isCompact: true, shieldRadius: 42)
             if !model.switchesGoneOff.isEmpty {
                 Button { model.openSafariSettings(for: model.switchesGoneOff) } label: {
-                    Text(.setupOpenSettingsButtonMac).foregroundStyle(.onTheme)
+                    Text(.setupOpenSettingsButtonMac).onPrimaryButton()
                 }
                 .primaryButton()
             } else if model.isBlockingOn, model.protection == .off || model.protection == .partlyOn {
-                Button { openMainWindow() } label: { Text(.setupTitle).foregroundStyle(.onTheme) }
+                Button { openMainWindow() } label: { Text(.setupTitle).onPrimaryButton() }
                     .primaryButton()
             }
             if model.hasDNSShield { DNSShieldPanelCard(services: services) }

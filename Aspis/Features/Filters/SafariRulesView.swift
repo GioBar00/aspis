@@ -14,21 +14,26 @@ struct SafariRulesView: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        List(Array((rules ?? []).enumerated()), id: \.offset) { index, rule in
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text(.rulesJsonNumber(index + 1))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Text(rule)
-                    .font(.footnote.monospaced())
-                    .textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
+        List {
+            #if os(macOS)
+            SubpageHeading(title: .rulesJson).listRowSeparator(.hidden)
+            #endif
+            ForEach(Array((rules ?? []).enumerated()), id: \.offset) { index, rule in
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text(.rulesJsonNumber(index + 1))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    Text(rule)
+                        .font(.footnote.monospaced())
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .overlay {
             if rules?.isEmpty == true { ContentUnavailableView(.rulesJsonEmpty, systemImage: "curlybraces") }
         }
-        .subpageTitle(.rulesJson)
+        .pageTitle(.rulesJson, isInline: true)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(.commonCopy, systemImage: "doc.on.doc") { Pasteboard.copy(text) }

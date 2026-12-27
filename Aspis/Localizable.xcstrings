@@ -12236,49 +12236,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scriptlets sind kleine Skripte gegen Werbung, die Regeln nicht erreichen, etwa in Videos. Alle kommen mit Aspis."
+            "value" : "Kleine Skripte gegen Werbung, die Regeln nicht erreichen, etwa in Videos."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scriptlets are small scripts for ads that rules cannot reach, as in videos. They all come with Aspis."
+            "value" : "Small scripts for ads that rules cannot reach, as in videos."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scriptlets are small scripts for ads that rules cannot reach, as in videos. They all come with Aspis."
+            "value" : "Small scripts for ads that rules cannot reach, as in videos."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los scriptlets son pequeños scripts para anuncios que las reglas no alcanzan, como en los vídeos. Todos vienen con Aspis."
+            "value" : "Pequeños scripts para anuncios que las reglas no alcanzan, como en los vídeos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les scriptlets sont de petits scripts contre les pubs que les règles n’atteignent pas, comme dans les vidéos. Tous sont fournis avec Aspis."
+            "value" : "De petits scripts contre les pubs que les règles n’atteignent pas, comme dans les vidéos."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gli scriptlet sono piccoli script contro la pubblicità che le regole non raggiungono, come nei video. Sono tutti inclusi in Aspis."
+            "value" : "Piccoli script contro la pubblicità che le regole non raggiungono, come nei video."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スクリプトレットは、動画内など、ルールでは止められない広告を止める小さなスクリプトです。すべてAspisに付属しています。"
+            "value" : "動画内など、ルールでは止められない広告を止める小さなスクリプトです。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scriptlets são pequenos scripts contra anúncios que as regras não alcançam, como em vídeos. Todos vêm com o Aspis."
+            "value" : "Pequenos scripts contra anúncios que as regras não alcançam, como em vídeos."
           }
         }
       }
@@ -14976,49 +14976,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Website (optional)"
+            "value" : "Website"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Website (optional)"
+            "value" : "Website"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Website (optional)"
+            "value" : "Website"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sitio web (opcional)"
+            "value" : "Sitio web"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Site web (facultatif)"
+            "value" : "Site web"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sito web (facoltativo)"
+            "value" : "Sito web"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Webサイト（オプション）"
+            "value" : "Webサイト"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Site (opcional)"
+            "value" : "Site"
           }
         }
       }
@@ -15824,49 +15824,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teilweise an. Tippe, um alles einzuschalten."
+            "value" : "Teilweise an. Drücke, um alles einzuschalten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partly on. Tap to turn all of it on."
+            "value" : "Partly on. Press to turn all of it on."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partly on. Tap to turn all of it on."
+            "value" : "Partly on. Press to turn all of it on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activado en parte. Toca para activarlo todo."
+            "value" : "Activado en parte. Pulsa para activarlo todo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En partie activé. Touchez pour tout activer."
+            "value" : "En partie activé. Appuyez pour tout activer."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attivo in parte. Tocca per attivare tutto."
+            "value" : "Attivo in parte. Premi per attivare tutto."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一部がオンです。タップするとすべてオンになります。"
+            "value" : "一部がオンです。押すとすべてオンになります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ativado em parte. Toque para ativar tudo."
+            "value" : "Ativado em parte. Pressione para ativar tudo."
           }
         }
       }
@@ -20366,49 +20366,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einfacher in Safari: Website öffnen, auf Aspis: Extra tippen und den Teil dort auswählen."
+            "value" : "Einfacher in Safari: Website öffnen, Aspis: Extra und dann den Teil auswählen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easier in Safari: open the website, tap Aspis: Extra and choose the part there."
+            "value" : "Easier in Safari: open the website, choose Aspis: Extra and then the part."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Easier in Safari: open the website, tap Aspis: Extra and choose the part there."
+            "value" : "Easier in Safari: open the website, choose Aspis: Extra and then the part."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Más fácil en Safari: abre el sitio web, toca Aspis: Extra y elige la parte allí."
+            "value" : "Más fácil en Safari: abre el sitio web, elige Aspis: Extra y luego la parte."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus simple dans Safari : ouvrez le site web, touchez Aspis: Extra et choisissez l’élément."
+            "value" : "Plus simple dans Safari : ouvrez le site web, choisissez Aspis: Extra, puis l’élément."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Più facile in Safari: apri il sito web, tocca Aspis: Extra e scegli lì la parte."
+            "value" : "Più facile in Safari: apri il sito web, scegli Aspis: Extra e poi la parte."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safariのほうが簡単です。Webサイトを開き、Aspis: Extraをタップして部分を選びます。"
+            "value" : "Safariのほうが簡単です。Webサイトを開き、Aspis: Extraを選んでから部分を選びます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mais fácil no Safari: abra o site, toque em Aspis: Extra e escolha a parte ali."
+            "value" : "Mais fácil no Safari: abra o site, escolha Aspis: Extra e depois a parte."
           }
         }
       }
@@ -28833,6 +28833,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Instala novas versões do Aspis no Mac."
+          }
+        }
+      }
+    },
+    "extra.procedural.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finden Teile einer Seite an ihrem Text oder ihrer Stelle."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find parts of a page by their text or their place."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find parts of a page by their text or their place."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encuentran partes de una página por su texto o su posición."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouvent des éléments d’une page d’après leur texte ou leur position."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trovano parti di una pagina dal testo o dalla posizione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ページの部分をテキストや位置から見つけます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontram partes de uma página pelo texto ou pela posição."
+          }
+        }
+      }
+    },
+    "helper.website.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nötig, außer die Beschreibung nennt sie."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needed, unless the description names it."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needed, unless the description names it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesario, salvo que la descripción lo mencione."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessaire, sauf si la description le mentionne."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necessario, a meno che la descrizione lo nomini."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "説明にWebサイト名がない場合は必要です。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necessário, a menos que a descrição o mencione."
           }
         }
       }

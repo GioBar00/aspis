@@ -54,6 +54,11 @@ if [ "$FLAVOR" = appStore ]; then
   if grep -qa AspisScenario "$EXECUTABLE"; then fail "The App Store variant contains the simulated devices."; fi
 fi
 
+# The licence page shows them.
+for file in COPYRIGHT.md LICENSE.txt; do
+  [ -n "$(find "$CONTENTS" -maxdepth 2 -name "$file" -print -quit)" ] || fail "$file is missing."
+done
+
 # Sparkle installs new versions on the Mac outside the App Store. Apple allows no other installer in the App Store, not even one that never starts.
 SPARKLE="$CONTENTS/Frameworks/Sparkle.framework"
 if [ "$PLATFORM" = macos ] && [ "$FLAVOR" = personal ]; then

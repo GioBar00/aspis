@@ -126,7 +126,7 @@ private struct AcknowledgementsView: View {
             Section {
                 Text(verbatim: "Aspis © 2026 Giovanni Barbiero")
                 Text(.creditsFreeSoftware)
-                NavigationLink(.creditsLicenceText) { LicenceTextView() }
+                NavigationLink(.creditsLicenceText) { LicenceTextView(paragraphs: LicenceText.ofAspis) }
                 WebLink(title: .creditsSourceCode, address: PublicLinks.current.sourceCode)
             }
             Section {
@@ -142,7 +142,7 @@ private struct AcknowledgementsView: View {
             #if os(macOS) && ASPIS_PERSONAL
             Section(.versionInstallTitle) {
                 project("Sparkle", about: .creditsSparkle, homepage: "https://sparkle-project.org/")
-                NavigationLink(.creditsLicence) { LicenceTextView(file: "Sparkle-LICENSE") }
+                NavigationLink(.creditsLicence) { LicenceTextView(paragraphs: LicenceText.ofSparkle) }
             }
             #endif
             Section(.addOnsTitle) {
@@ -169,38 +169,5 @@ private struct AcknowledgementsView: View {
             .font(.footnote)
             .buttonStyle(.borderless)
         }
-    }
-}
-
-/// A licence as it ships in the app (`Aspis/LICENSE.txt`), so that it can be read offline. The text is only valid in English.
-private struct LicenceTextView: View {
-    private let paragraphs: [String]
-
-    init(file: String = "LICENSE") { paragraphs = Self.paragraphs(of: file) }
-
-    private static func paragraphs(of file: String) -> [String] {
-        guard let url = Bundle.main.url(forResource: file, withExtension: "txt"),
-              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
-        // The file breaks its lines at 70 characters, which looks torn on an iPhone: let each paragraph flow.
-        return text.components(separatedBy: "\n\n").map { paragraph in
-            paragraph.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        }
-    }
-
-    var body: some View {
-        ScrollView {
-            // One text per paragraph: a single one of 35,000 characters is slow to lay out.
-            LazyVStack(alignment: .leading, spacing: Space.m) {
-                ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
-                    Text(verbatim: paragraph)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            .font(.footnote)
-            .textSelection(.enabled)
-            .padding()
-        }
-        .formGround()
-        .pageTitle(.creditsLicenceText, isInline: true)
     }
 }

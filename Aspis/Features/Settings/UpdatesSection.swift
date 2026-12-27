@@ -13,10 +13,18 @@ struct UpdatesSection: View {
 
     var body: some View {
         Section {
-            Toggle(.updateAutomatically, isOn: $model[\.backgroundRefreshEnabled])
+            Toggle(isOn: $model[\.backgroundRefreshEnabled]) {
+                Text(.updateAutomatically)
+                #if os(macOS)
+                Text(.updateHelp)
+                #endif
+            }
             Group {
                 #if os(iOS)
-                Toggle(.updateCellular, isOn: $model[\.usesCellularData])
+                Toggle(isOn: $model[\.usesCellularData]) {
+                    Text(.updateCellular)
+                    Text(.updateCellularHelp)
+                }
                 #endif
                 if model.isAdvanced {
                     Picker(.updateInterval, selection: $model[\.minimumRefreshIntervalHours]) {
@@ -30,22 +38,16 @@ struct UpdatesSection: View {
             }
             .disabled(!model[\.backgroundRefreshEnabled])
             if model.canCheckForNewVersions { Toggle(.versionToggle, isOn: $model.checksForNewVersions) }
-            #if os(macOS)
+        } header: {
+            Text(.updateTitle)
+        }
+        #if os(macOS)
+        Section {
             Toggle(.loginItemToggle, isOn: $model.opensAtLogin)
             if model.needsApprovalForLogin {
                 Button(.loginItemAllow, systemImage: "gear") { model.openLoginItemsSettings() }
             }
-            #endif
-        } header: {
-            #if os(macOS)
-            Text(.updateTitle) // On iPhone, it is the title of the page.
-            #endif
-        } footer: {
-            #if os(iOS)
-            Text(.updateCellularHelp)
-            #else
-            Text(.updateHelp)
-            #endif
         }
+        #endif
     }
 }

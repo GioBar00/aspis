@@ -14,7 +14,7 @@ struct DNSLookupsView: View {
 
     var body: some View {
         let shown = model.shown
-        Form {
+        Subpage(title: .dnsLookupsTitle) {
             Section {
                 #if os(iOS)
                 filter
@@ -38,7 +38,6 @@ struct DNSLookupsView: View {
                 Text(.dnsLookupsHelp)
             }
         }
-        .subpageTitle(.dnsLookupsTitle)
         .searchable(text: $model.search)
         .toolbar {
             #if os(macOS)

@@ -38,6 +38,9 @@ public struct NaturalLanguageRuleRequest: Equatable, Sendable {
         self.prompt = prompt
         self.defaultDomain = defaultDomain
     }
+
+    /// The website the rules are for: the first one the description names, or else `defaultDomain`.
+    public var website: String? { HeuristicLocalAIEngine.extractDomains(from: prompt, fallback: defaultDomain).first }
 }
 
 public struct RuleAuthoringResponse: Equatable, Sendable {

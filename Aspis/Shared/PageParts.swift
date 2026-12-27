@@ -33,6 +33,8 @@ struct DetailRow<Value: View>: View {
     let color: Color?
     let value: Value
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// As wide as the widest symbol, so that all titles begin at the same place.
+    @ScaledMetric private var symbolWidth = 34
 
     init(title: Text, detail: Text, image: Image, color: Color? = nil, @ViewBuilder value: () -> Value) {
         self.title = title
@@ -54,7 +56,7 @@ struct DetailRow<Value: View>: View {
             image
                 .imageScale(.large)
                 .foregroundStyle(color.map(AnyShapeStyle.init) ?? AnyShapeStyle(.tint))
-                .frame(minWidth: 30) // As wide as the widest symbol, so that all titles begin at the same place.
+                .frame(width: typeSize.isAccessibilitySize ? nil : symbolWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 title
@@ -66,8 +68,50 @@ struct DetailRow<Value: View>: View {
             value
                 .foregroundStyle(.secondary)
         }
+        // The line below begins at the title. By itself it would begin at the value, if that has a symbol.
+        .modifier(SeparatorInset(width: typeSize.isAccessibilitySize ? 0 : symbolWidth + Space.m))
     }
 }
+
+/// Begins the line below a row this far after the row's start.
+private struct SeparatorInset: ViewModifier {
+    let width: CGFloat
+
+    func body(content: Content) -> some View {
+        content.alignmentGuide(.listRowSeparatorLeading) { [width] in $0[.leading] + width }
+    }
+}
+
+/// A page of settings that opens from another one in a tab. On the Mac, the tabs take the place of the window's title, and a long title
+/// beside them would push them away, so it is the first line of the page.
+struct Subpage<Content: View>: View {
+    let title: LocalizedStringResource
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        Form {
+            #if os(macOS)
+            // As a row it would have a box, like a setting. Without the footer, the next section's title would become its second line.
+            Section {} header: { SubpageHeading(title: title) } footer: { Color.clear.frame(height: 0) }
+            #endif
+            content
+        }
+        .pageTitle(title, isInline: true)
+    }
+}
+
+#if os(macOS)
+struct SubpageHeading: View {
+    let title: LocalizedStringResource
+
+    var body: some View {
+        Text(title)
+            .font(.title2.bold())
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+#endif
 
 /// Something that is wrong, or worth knowing. Only the symbol has a colour, so that the text stays easy to read.
 /// The colours are fixed, because `.secondary` fades again in a footer, which is grey already.
@@ -190,22 +234,6 @@ extension View {
     }
     #endif
 
-    /// The title of a page that opens from another one in a tab. On the Mac, the tabs take the place of the window's title,
-    /// so it goes next to the back button.
-    func subpageTitle(_ title: LocalizedStringResource) -> some View {
-        pageTitle(title, isInline: true)
-            #if os(macOS)
-            .toolbar {
-                if #available(macOS 26, *) {
-                    ToolbarItem(placement: .navigation) { Text(title).font(.headline).fixedSize() }
-                        .sharedBackgroundVisibility(.hidden)
-                } else {
-                    ToolbarItem(placement: .navigation) { Text(title).font(.headline).fixedSize() }
-                }
-            }
-            #endif
-    }
-
     /// The ground of a form, for a page that is none. On white, one would not see where the sidebar ends.
     func formGround() -> some View {
         #if os(iOS)
@@ -228,6 +256,22 @@ extension View {
         #else
         self
         #endif
+    }
+
+    /// A field with its title above it on every device, and a line below that says when it is needed.
+    func labelAbove(_ title: LocalizedStringResource, help: LocalizedStringResource) -> some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            #if os(iOS)
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            #endif
+            labelAboveOnMac(title)
+            Text(help)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
     }
 
     /// The one button a form on the Mac is about. On iPhone it is a row like the others.

@@ -12,14 +12,13 @@ struct BreakageAdvisorView: View {
     init(services: AppServices) { _model = State(initialValue: BreakageAdvisorViewModel(services)) }
 
     var body: some View {
-        Form {
+        Subpage(title: .breakageTitle) {
             if model.suggestions.isHelperOn {
                 inputSection
                 if let diagnosis = model.diagnosis { resultSection(diagnosis) }
             }
             RuleHelperStatusSection(model: model.suggestions)
         }
-        .subpageTitle(.breakageTitle)
     }
 
     private var inputSection: some View {

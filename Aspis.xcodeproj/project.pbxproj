@@ -40,6 +40,8 @@
 		A5F30EF28F6E61B5311946DA /* AspisExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = A5FE1121F7624DA4D98940E1 /* AspisExtensionKit */; };
 		A57E57000000000000000011 /* AspisDNS in Frameworks */ = {isa = PBXBuildFile; productRef = A57E57000000000000000021 /* AspisDNS */; };
 		A57E57000000000000000012 /* AspisCore in Frameworks */ = {isa = PBXBuildFile; productRef = A57E57000000000000000022 /* AspisCore */; };
+		A5C0F1000000000000000002 /* COPYRIGHT.md in Resources */ = {isa = PBXBuildFile; fileRef = A5C0F1000000000000000001 /* COPYRIGHT.md */; };
+		A5C0F1000000000000000003 /* COPYRIGHT.md in Resources */ = {isa = PBXBuildFile; fileRef = A5C0F1000000000000000001 /* COPYRIGHT.md */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -190,6 +192,7 @@
 		A5F8B2E0734D87C9D7340FC7 /* AspisBlockerAnnoyances.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AspisBlockerAnnoyances.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A57E57000000000000000002 /* AspisTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AspisTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A57E57000000000000000003 /* Tests.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Tests.xcconfig; sourceTree = "<group>"; };
+		A5C0F1000000000000000001 /* COPYRIGHT.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = COPYRIGHT.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -500,6 +503,7 @@
 				A5CF00100000000000000010 /* Config */,
 				A5145E8CF8479566FE9B2A39 /* Extensions */,
 				A5WE00010000000000000001 /* WebExtension */,
+				A5C0F1000000000000000001 /* COPYRIGHT.md */,
 				A500C45FD35CB0F9C5F764F0 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -940,6 +944,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A5C0F1000000000000000003 /* COPYRIGHT.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -947,6 +952,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A5C0F1000000000000000002 /* COPYRIGHT.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
