@@ -35,14 +35,18 @@ let content = Data(feed[..<block.lowerBound])
 guard signed(content, signature) else { fail("The feed is signed with another key, or was changed afterwards.") }
 
 guard let document = try? XMLDocument(data: content, options: .nodeLoadExternalEntitiesNever),
-      let items = try? document.nodes(forXPath: "/rss/channel/item"), items.count == 1, let item = items.first as? XMLElement else {
+      let items = try? document.nodes(forXPath: "/rss/channel/item"), items.count == 1, let item = items.first as? XMLElement,
+      let channel = item.parent as? XMLElement else {
     fail("The feed does not have exactly one version.")
 }
 func value(_ name: String) -> String { item.elements(forName: name).first?.stringValue ?? "" }
 guard value("sparkle:version") == build, value("sparkle:shortVersionString") == version else {
     fail("The feed names \(value("sparkle:shortVersionString")) (\(value("sparkle:version"))), not \(version) (\(build)).")
 }
-guard value("sparkle:bundleIdentifier") == "dev.barbiero.aspis" else { fail("The feed is for another app.") }
+// Sparkle looks for the app beside the version, not in it, and refuses the whole feed if it is not there.
+guard channel.elements(forName: "sparkle:bundleIdentifier").contains(where: { $0.stringValue == "dev.barbiero.aspis" }) else {
+    fail("The feed does not say, beside the version, that it is for Aspis.")
+}
 guard let enclosure = item.elements(forName: "enclosure").first else { fail("The feed has no image.") }
 func attribute(_ name: String) -> String { enclosure.attribute(forName: name)?.stringValue ?? "" }
 guard attribute("url") == address else { fail("The feed names the image at \(attribute("url")), not \(address).") }
