@@ -4,15 +4,11 @@
 
 import Foundation
 
-/// Mandatory security & syntax validation gate for every rule produced by Layer 4 AI,
-/// Element Picker, or Safari Web Extension messages.
-///
-/// Guarantees that neither `FoundationModels`, heuristic generators, nor extension callers
-/// can emit invalid WebKit regexes, arbitrary JavaScript, unverified scriptlets, destructive
-/// wildcards (`*`, `@@*`, `@@||com^`, `##*`, `##body`), bare HTML tags, or cross-domain rules.
+/// Every rule that a person did not write passes through here: from the rule helper, from the picker, and from a message of
+/// Aspis: Extra. It lets nothing through that would block or hide too much (`*`, `@@||com^`, `##body`), belongs to another website,
+/// or needs a scriptlet that Aspis does not have.
 public enum RuleSuggestionValidator {
-    /// Bare HTML landmark/element tags that must NEVER be accepted as standalone declarative
-    /// hiding selectors (e.g., `example.com##body` or `example.com##section`).
+    /// Alone, one of these would hide most of a page.
     private static let forbiddenBareTagSelectors: Set<String> = [
         "*", "html", "head", "body", "main", "div", "section", "article",
         "header", "footer", "nav", "aside", "form", "span", "p", "a",
@@ -57,7 +53,7 @@ public enum RuleSuggestionValidator {
 
         let parsed = FilterParser().parse(trimmed, listID: "ai-validate", slot: .custom)
 
-        // Ensure the single line produced exactly one concrete rule (no silent drops)
+        // The parser leaves out what it does not understand, without saying so.
         let parsedTotal = parsed.scriptletRules.count
             + parsed.proceduralRules.count
             + parsed.cosmeticRules.count
@@ -67,7 +63,6 @@ public enum RuleSuggestionValidator {
             return invalid("Rule could not be parsed as a single valid uBO filter.")
         }
 
-        // 1. Audited scriptlet check (only allow static AuditedScriptlet allowlist)
         if let scriptlet = parsed.scriptletRules.first {
             guard !cosmeticOnly, allowScriptlets else {
                 return invalid("Scriptlet rules are not permitted in this context.")
@@ -78,7 +73,6 @@ public enum RuleSuggestionValidator {
             guard scriptlet.isException || AuditedScriptlet.resolve(scriptlet.name) != nil else {
                 return invalid("Scriptlet '\(scriptlet.name)' is not in Aspis's audited library.")
             }
-            // Reject privileged `trusted-*` scriptlets from untrusted AI/user-assistant suggestions
             if let resolved = AuditedScriptlet.resolve(scriptlet.name),
                resolved.isTrustedOnly || scriptlet.name.lowercased().hasPrefix("trusted-")
             {
@@ -95,7 +89,6 @@ public enum RuleSuggestionValidator {
             return suggestion(.webExtensionScriptlet)
         }
 
-        // 2. Procedural cosmetic check
         if let proc = parsed.proceduralRules.first {
             guard !proc.hasUnsafeDomainWidening else {
                 return invalid("Procedural rule uses unsupported wildcard/regex domain.")
@@ -122,7 +115,6 @@ public enum RuleSuggestionValidator {
                 : invalid("Procedural selector uses an unsupported or unsafe operator chain.")
         }
 
-        // 3. Declarative cosmetic rules & cosmetic exceptions (`domain##selector`, `domain#@#selector`)
         if let cos = parsed.cosmeticRules.first {
             guard !cos.hasUnsafeDomainWidening else {
                 return invalid("Cosmetic rule uses unsupported wildcard/regex domain.")
@@ -149,18 +141,15 @@ public enum RuleSuggestionValidator {
             if cos.isException {
                 return suggestion(.safariNative)
             }
-            // Compile positive cosmetic rule to confirm Safari WebKit JSON generation succeeds
             return compilesForSafari(parsed)
                 ? suggestion(.safariNative)
                 : invalid("Cosmetic rule could not compile for Safari Content Blocker.")
         }
 
-        // Reject non-cosmetic rules when `cosmeticOnly` is requested (e.g., Smart AI Scan / Element Picker)
         if cosmeticOnly {
             return invalid("Only domain-scoped cosmetic rules are permitted here.")
         }
 
-        // 4. Network rule safety checks (ban `*`, `@@*`, `@@||com^`, TLD-only blocks, unscoped wildcards)
         if let net = parsed.networkRules.first {
             guard !net.hasUnsafeDomainWidening else {
                 return invalid("Network rule uses unsupported wildcard/regex domain.")
@@ -177,12 +166,10 @@ public enum RuleSuggestionValidator {
             }
         }
 
-        // 5. Layer 1 Safari Content Blocker verification
         if compilesForSafari(parsed) {
             return suggestion(.safariNative)
         }
 
-        // 6. Pure DNS host check (if host rule parsed cleanly)
         if let host = parsed.hostRules.first {
             if let required = normalizedRequiredHost,
                !DomainNormalizer.domain(host.domain, matchesScope: required)
@@ -192,7 +179,7 @@ public enum RuleSuggestionValidator {
             return suggestion(.dnsDomain)
         }
 
-        return invalid("Rule could not compile to Safari WebKit, Layer 2, or DNS.")
+        return invalid("Rule works neither in Safari nor in Aspis: Extra nor in the DNS Shield.")
     }
 
     public static func validateBatch(
@@ -211,7 +198,7 @@ public enum RuleSuggestionValidator {
     // MARK: - Safety Predicates
 
     private static func isDestructiveSelector(_ selector: String) -> Bool {
-        // Reject comma-separated lists containing any bare forbidden tag, too (e.g. `.ad, body`)
+        // Also as one of several: `.ad, body`.
         selector.lowercased().split(separator: ",").contains {
             forbiddenBareTagSelectors.contains($0.trimmingCharacters(in: .whitespacesAndNewlines))
         }
@@ -219,11 +206,10 @@ public enum RuleSuggestionValidator {
 
     private static func isDestructiveNetworkPattern(_ rule: NetworkRule) -> Bool {
         let pat = rule.pattern.trimmingCharacters(in: .whitespacesAndNewlines)
-        // Reject match-all patterns (`*`, `.*`, `/.*$/`, `||*`, empty pattern with no domain)
         if pat.isEmpty || pat == "*" || pat == ".*" || pat == "/.*/" || pat == "||*" || pat == "||*^" {
             return true
         }
-        // Reject domain-anchored TLD-only patterns like `@@||com^` or `||org^` (no dot in host!)
+        // `||com^` is half the internet.
         if pat.hasPrefix("||") {
             var body = pat.dropFirst(2)
             if let cut = body.firstIndex(where: { $0 == "^" || $0 == "/" || $0 == "?" || $0 == "*" }) {
@@ -239,8 +225,7 @@ public enum RuleSuggestionValidator {
     private static func domainsStayWithinScope(_ domains: [String], hostname: String) -> Bool {
         guard !domains.isEmpty else { return false }
         return domains.allSatisfy { domain in
-            // Allow exact hostname, subdomain of hostname, or registrable parent of hostname
-            // (e.g., visiting `www.example.com` allows `www.example.com` or `example.com`, never `bank.com`)
+            // On www.example.com, a rule may be for it, for example.com, or for a website below it.
             DomainNormalizer.domain(hostname, matchesScope: domain)
                 || DomainNormalizer.domain(domain, matchesScope: hostname)
         }

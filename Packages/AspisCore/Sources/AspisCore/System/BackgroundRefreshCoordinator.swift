@@ -27,8 +27,8 @@ struct BackgroundPlan: Equatable {
     }
 }
 
-/// Schedules smart, battery-friendly background filter list updates on iOS/iPadOS (`BGTaskScheduler`)
-/// and macOS (`NSBackgroundActivityScheduler`). On iOS/iPadOS it is also the only chance to look at Safari's switches.
+/// Updates the lists while nobody uses Aspis, when the system thinks it is a good moment: `BGTaskScheduler` on iPhone and iPad,
+/// `NSBackgroundActivityScheduler` on the Mac. On iPhone and iPad it is also the only chance to look at Safari's switches.
 public final class BackgroundRefreshCoordinator: @unchecked Sendable {
     public static let refreshTaskIdentifier = "\(ContentBlockerSlot.appBundleIdentifier).refresh"
     public static let processingTaskIdentifier = "\(ContentBlockerSlot.appBundleIdentifier).compile"
@@ -129,24 +129,19 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
         }
 
         guard let scheduler else { return }
-
-        final class SchedulerBox: @unchecked Sendable {
-            let scheduler: NSBackgroundActivityScheduler
-            init(_ scheduler: NSBackgroundActivityScheduler) { self.scheduler = scheduler }
-        }
-        let schedulerBox = SchedulerBox(scheduler)
+        nonisolated(unsafe) let activity = scheduler // Only asked whether to wait.
 
         scheduler.schedule { [weak self] completion in
             guard let self else {
                 completion(.finished)
                 return
             }
-            if schedulerBox.scheduler.shouldDefer {
+            if activity.shouldDefer {
                 completion(.deferred)
                 return
             }
             Task {
-                if schedulerBox.scheduler.shouldDefer {
+                if activity.shouldDefer {
                     completion(.deferred)
                     return
                 }
@@ -200,7 +195,7 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
                 isComplete = update.isComplete
             }
             await checkSafari()
-            // Re-schedule next run BEFORE completing the BGTask so iOS never suspends mid-reschedule
+            // Before the task ends, because iOS may stop the app right after.
             await scheduleNext()
             lockedTask.complete(success: isComplete)
         }
@@ -208,7 +203,6 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
         task.expirationHandler = { [jobs] in
             Task {
                 await jobs.stopAutomaticUpdate()
-                // Best-effort quick reschedule on expiration before completing
                 await self.scheduleNext()
                 lockedTask.complete(success: false)
             }

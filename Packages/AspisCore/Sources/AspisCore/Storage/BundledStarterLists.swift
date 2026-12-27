@@ -4,8 +4,7 @@
 
 import Foundation
 
-/// Loads pre-bundled offline uBO-syntax starter filter lists shipped inside `AspisStorage`.
-/// Ensures Aspis provides immediate local protection before the first background sync completes.
+/// The filter lists that come with the app, so that it blocks before the first update.
 public enum BundledStarterLists {
     public static func load(named resourceName: String) -> String? {
         guard let url = Bundle.module.url(

@@ -4,11 +4,8 @@
 
 import Foundation
 
-/// Deterministic, 100% on-device rule-based helper engine for Layer 4.
-///
-/// Works on iOS 18+, macOS 15+, non-Apple-Intelligence devices, inside memory-constrained
-/// Safari Web Extension `.appex` processes, and whenever `FoundationModels` is disabled or
-/// unavailable. `HelperVocabulary` has the words it understands.
+/// The rule helper without Apple Intelligence: fixed rules, which give the same answer each time. It works on every device, and
+/// in Aspis: Extra, where a language model would need more memory than there is. `HelperVocabulary` has the words it understands.
 public struct HeuristicLocalAIEngine: Sendable {
     public init() {}
 
@@ -183,16 +180,14 @@ public struct HeuristicLocalAIEngine: Sendable {
             )
         }
 
-        // Never flag primary semantic content containers unless an explicit ad/annoyance
-        // identifier boundary matches (prevents `head-`, `read-`, `load-`, `download-container`
-        // from falsely matching `ad-`).
+        // The main parts of a page only count if their name says that they are an ad.
         if ["main", "article", "nav", "header", "footer", "body", "html"].contains(tag),
            !hasAdOrAnnoyanceLandmarkMarker(rawIdentifiers)
         {
             return legitimate(0.92)
         }
 
-        // 1. Anti-adblock overlay detection
+        // A notice against ad blockers
         if HelperVocabulary.adBlockerNotice.isIn(text) || containsAny(tokens, ["anti-adblock", "adblock-wall", "adblock-modal", "fc-ab-root"]) {
             return finding(
                 .antiAdblockOverlay, candidate.isFixedOrSticky ? 0.95 : 0.85,
@@ -200,7 +195,7 @@ public struct HeuristicLocalAIEngine: Sendable {
             )
         }
 
-        // 2. Cookie / Consent wall detection
+        // A cookie banner
         if containsAny(tokens, [
             "onetrust", "cookiebot", "didomi", "qc-cmp", "usercentrics", "trustarc",
             "cookie-banner", "cookie-consent", "gdpr-banner", "privacy-modal", "cmp-wrapper", "iubenda"
@@ -211,7 +206,7 @@ public struct HeuristicLocalAIEngine: Sendable {
             )
         }
 
-        // 3. Ad / Sponsored content detection (boundary-checked tokens to avoid `read-slot`/`download-container`)
+        // An ad
         let hasAdTokens = hasExplicitAdIdentifier(rawIdentifiers)
         let adLabel = candidate.textSnippet.count < 160 ? HelperVocabulary.adLabels.first { $0.found.isIn(text) }?.label : nil
         if hasAdTokens || adLabel != nil {
@@ -224,7 +219,7 @@ public struct HeuristicLocalAIEngine: Sendable {
                 )
         }
 
-        // 4. Newsletter / Promo modal detection
+        // A newsletter window
         if containsAny(tokens, ["newsletter", "subscribe-modal", "signup-popup", "lead-capture", "promo-modal", "exit-intent"])
             || (candidate.isFixedOrSticky && HelperVocabulary.subscribeQuestion.isIn(text))
         {
@@ -234,7 +229,7 @@ public struct HeuristicLocalAIEngine: Sendable {
             )
         }
 
-        // 5. Intrusive sticky high-z-index banner covering significant viewport
+        // Anything else that lies over a large part of the page
         if candidate.isFixedOrSticky && candidate.zIndex >= 900 && candidate.viewportCoveragePercent >= 18 {
             return finding(
                 .stickyAnnoyance, 0.74,
@@ -251,8 +246,7 @@ public struct HeuristicLocalAIEngine: Sendable {
         diagnoseBreakage(request, kind: breakageKind(of: request.symptom))
     }
 
-    /// Word-boundary matching prevents `paywall` / `autoplay` from triggering Stripe checkout,
-    /// and prevents `display` / `replay` from triggering video player diagnosis.
+    /// Looks for whole words: "paywall" and "autoplay" are not about paying, "display" is not about playing.
     func breakageKind(of symptom: String) -> BreakageKind {
         let lower = symptom.lowercased()
         if HelperVocabulary.payment.isIn(lower) { return .payment }
@@ -304,7 +298,7 @@ public struct HeuristicLocalAIEngine: Sendable {
             candidates.append(("@@||\(domain)^$1p,script,xhr", String(localized: "rule.allows_own_scripts", defaultValue: "Allows scripts and data from \(domain)", bundle: .module)))
         }
 
-        // Inspect user's own custom rules affecting this domain so conflicts with custom rules surface immediately.
+        // The person's own rules are the likeliest cause.
         let matchingCustomRules = findConflictingCustomRules(in: request.recentCustomRules, for: domain)
         if !matchingCustomRules.isEmpty {
             let sample = matchingCustomRules.prefix(2).joined(separator: ", ")
@@ -319,8 +313,8 @@ public struct HeuristicLocalAIEngine: Sendable {
             }
         }
 
-        // Correlate ONLY same-site / subdomain DNS blocks (never unrelated third-party `cdn`/`api` ad trackers!)
-        // and explicitly tell the user to add Layer 3 DNS Shield Allow overrides because Safari `@@` cannot bypass DNS.
+        // Only blocked lookups of the website itself: any page also looks up trackers. The advice is an exception in the DNS
+        // Shield, because no rule in Safari can undo what DNS blocks.
         var matchedDNSDomains: [String] = []
         for blocked in request.recentBlockedDNSDomains {
             let cleanBlocked = DomainNormalizer.website(from: blocked) ?? ""
@@ -347,8 +341,8 @@ public struct HeuristicLocalAIEngine: Sendable {
 
     // MARK: - Private Helpers
 
-    /// Checks whether any identifier (`id`, `class`, `role`) has an ad/annoyance marker on a
-    /// real token boundary (so `head-nav`, `read-more`, `load-bar`, `download-container` never match `ad-`).
+    /// Whether an id, class or role names an ad or another annoyance. As whole words, because `head-nav` and `download-bar` contain
+    /// `ad-` and `ad` too.
     private func hasAdOrAnnoyanceLandmarkMarker(_ identifiers: [String]) -> Bool {
         identifiers.contains { raw in
             containsAny(raw, ["sponsored", "promo", "cookie", "consent", "newsletter", "adsbygoogle", "outbrain", "taboola"])
@@ -356,7 +350,7 @@ public struct HeuristicLocalAIEngine: Sendable {
         }
     }
 
-    /// Checks whether any identifier explicitly represents an ad or sponsored slot on token boundaries.
+    /// Whether an id, class or role names a place for ads, also as whole words.
     private func hasExplicitAdIdentifier(_ identifiers: [String]) -> Bool {
         let exactSubstrings = [
             "adsbygoogle", "sponsored", "promoted-post", "outbrain", "taboola", "revcontent", "dfp-ad"
@@ -379,7 +373,7 @@ public struct HeuristicLocalAIEngine: Sendable {
     }
 
     static func extractDomains(from text: String, fallback: String?) -> [String] {
-        // Common HTML tags that appear before `.class-name` in CSS selectors like `div.cookie-wall`
+        // `div.cookie-wall` is a selector, not a website.
         let htmlTagPrefixes: Set<String> = [
             "div", "span", "section", "article", "header", "footer", "nav", "aside", "main",
             "p", "a", "ul", "ol", "li", "button", "input", "img", "form", "dialog", "body", "html"
@@ -399,8 +393,6 @@ public struct HeuristicLocalAIEngine: Sendable {
 
                     let labels = candidate.split(separator: ".").map(String.init)
                     guard labels.count >= 2, let first = labels.first, let tld = labels.last else { continue }
-                    // Skip CSS selectors (`div.cookie-wall`, `span.promo`), filenames (`ads.js`),
-                    // and hyphenated non-TLD tokens (`cookie-wall`)
                     if htmlTagPrefixes.contains(first) && labels.count == 2 { continue }
                     if nonDomainExts.contains(tld) { continue }
                     guard tld.count >= 2, tld.count <= 24, tld.allSatisfy({ $0.isASCII && $0.isLetter }) else {
@@ -422,8 +414,7 @@ public struct HeuristicLocalAIEngine: Sendable {
         return found
     }
 
-    /// Extracts quoted phrases using double quotes (`"..."`, `“...”`) or whitespace-bounded single
-    /// quotes (`'...'`), never misinterpreting contractions like `don't`, `won't`, or `l'articolo`.
+    /// The phrases in quotes. Single quotes only count with a space around them: "don't" and "l'articolo" have an apostrophe.
     private func extractQuotedPhrases(from text: String) -> [String] {
         var phrases: [String] = []
         let patterns = [

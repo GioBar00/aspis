@@ -4,15 +4,10 @@
 
 import Foundation
 
-/// Strict CSS selector validator for Safari Content Blocker `css-display-none` rules.
-///
-/// WebKit rejects an entire 150,000-rule Content Blocker JSON slot if even a single
-/// `css-display-none` rule contains an invalid or non-standard CSS selector (such as
-/// uBO/ABP extensions `:matches-media(...)`, `:-abp-properties(...)`, `script:inject(...)`,
-/// inline style blocks `{ display: none }`, malformed combinators `>>`/`div..ad`, or
-/// unquoted numeric attribute values `div[id=123]`).
+/// Says whether WebKit understands a selector. One that it does not, such as uBlock Origin's `:matches-media()`, `div..ad` or
+/// `div[id=123]`, can cost all the other rules of the same content blocker, so nothing doubtful may pass.
 public enum CSSSelectorValidator {
-    /// Non-standard uBO / ABP / AdGuard pseudo-classes that are NEVER valid WebKit CSS.
+    /// What only blockers know: uBlock Origin, Adblock Plus and AdGuard.
     private static let nonStandardPseudoNames: Set<String> = [
         "has-text", "upward", "xpath", "matches-css", "matches-css-before",
         "matches-css-after", "matches-path", "matches-attr", "matches-prop",
@@ -65,8 +60,7 @@ public enum CSSSelectorValidator {
         var names: [String]? = nil
     }
 
-    /// Validates that `selector` is a safe, standard WebKit CSS selector list suitable
-    /// for `css-display-none` (including comma-separated selector chunking).
+    /// Whether this selector, or each in a list of them, can be in a `css-display-none` rule.
     public static func isValidWebKitSelector(_ selector: String) -> Bool {
         var context = Context()
         return validate(selector, &context)
@@ -81,39 +75,18 @@ public enum CSSSelectorValidator {
         return (context.names ?? []).allSatisfy(chunkSafePseudoClasses.contains)
     }
 
-    /// The selectors of a valid list. Commas in quotes, brackets and parentheses do not separate selectors.
+    /// The selectors of a list, without empty ones. Commas in quotes, brackets and parentheses do not separate selectors.
     static func splitList(_ list: String) -> [String] {
-        var parts = [""]
-        var quote: Character?
-        var depth = 0
-        var isEscaped = false
-        for ch in list {
-            if isEscaped {
-                isEscaped = false
-            } else if ch == "\\" {
-                isEscaped = true
-            } else if let open = quote {
-                if ch == open { quote = nil }
-            } else if ch == "\"" || ch == "'" {
-                quote = ch
-            } else if ch == "[" || ch == "(" {
-                depth += 1
-            } else if ch == "]" || ch == ")" {
-                depth -= 1
-            } else if ch == ",", depth == 0 {
-                parts.append("")
-                continue
-            }
-            parts[parts.count - 1].append(ch)
-        }
-        return parts.map { $0.trimmingCharacters(in: .whitespaces) }
+        var nesting = SelectorNesting()
+        return list.split { nesting.isAtTopLevel($0) && $0 == "," }
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
     }
 
     private static func validate(_ selector: String, _ context: inout Context) -> Bool {
         let trimmed = selector.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, trimmed.utf8.count <= 4_096 else { return false }
 
-        // Reject control characters and obvious non-selector constructs
         for scalar in trimmed.unicodeScalars {
             let v = scalar.value
             if v < 0x20 || v == 0x7F { return false }
@@ -124,7 +97,7 @@ public enum CSSSelectorValidator {
         return validateSelectorList(chars, start: 0, end: chars.count, allowLeadingCombinator: false, &context)
     }
 
-    /// Recursively validates a CSS selector list (`sel1, sel2, ...`).
+    /// Not with `SelectorNesting`, because here a bracket that nothing closes has to be found.
     private static func validateSelectorList(
         _ chars: [Character],
         start: Int,
@@ -175,10 +148,8 @@ public enum CSSSelectorValidator {
                 bracketDepth -= 1
                 if bracketDepth < 0 { return false }
             case "{", "}", ";":
-                // CSS rule blocks / declarations are NEVER valid inside a selector
                 return false
             case "/" where i + 1 < end && chars[i + 1] == "*":
-                // Reject CSS comments inside selectors
                 return false
             case "," where parenDepth == 0 && bracketDepth == 0:
                 guard validateComplexSelector(
@@ -192,7 +163,6 @@ public enum CSSSelectorValidator {
                 }
                 i += 1
                 skipWhitespace(chars, &i, end)
-                // Reject trailing comma
                 guard i < end else { return false }
                 segmentStart = i
                 continue
