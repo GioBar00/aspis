@@ -30,13 +30,19 @@ public enum ContentBlockerSlot: String, CaseIterable, Codable, Sendable, Identif
         buildSetting(bundle.object(forInfoDictionaryKey: "AspisAppGroupIdentifier")) ?? appGroupIdentifier
     }
 
-    /// Resolves the macOS `NEMachServiceName` used for XPC between the host app and `AspisDNSProxy` System Extension.
-    /// Must be prefixed by the team-scoped App Group identifier so the sandboxed host app can connect cleanly.
-    public static func resolvedDNSProxyMachServiceName(bundle: Bundle = .main) -> String {
+    /// The name under which the app reaches the DNS extension of one build on the Mac: `NEMachServiceName` in the extension's `Info.plist`.
+    /// Each build has its own, because macOS starts a new extension while the one it replaces may still hold its name, and then
+    /// nobody could reach the new one. It begins with the App Group, or the sandbox would not let the app connect.
+    /// - Parameter build: Nil for builds until 32, which all had the same name.
+    public static func dnsProxyMachServiceName(build: String?, bundle: Bundle = .main) -> String {
+        let name = "\(resolvedAppGroupIdentifier(bundle: bundle)).dns-proxy"
+        return build.map { "\(name).\($0)" } ?? name
+    }
+
+    /// The name the DNS extension itself listens to.
+    public static func ownDNSProxyMachServiceName(bundle: Bundle = .main) -> String? {
         let extensionInfo = bundle.object(forInfoDictionaryKey: "NetworkExtension") as? [String: Any]
         return buildSetting(extensionInfo?["NEMachServiceName"])
-            ?? buildSetting(bundle.object(forInfoDictionaryKey: "AspisDNSProxyMachServiceName"))
-            ?? "\(resolvedAppGroupIdentifier(bundle: bundle)).dns-proxy"
     }
 
     /// A value Xcode wrote to `Info.plist`, or nil if it is missing, empty or a variable that was not filled in.
