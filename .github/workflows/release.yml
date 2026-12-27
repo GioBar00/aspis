@@ -1,5 +1,9 @@
 # A tag such as v1.2.0 tests that version, builds the unsigned files and makes a draft release with the text from the changelog. Nobody else sees a
-# draft. The signature for the Mac image is not on GitHub: the maintainer replaces the image on their own Mac and then publishes the release.
+# draft. The signature for the Mac version is not on GitHub: the maintainer has the app from the artifact "mac-app-to-sign" signed elsewhere, and the
+# workflow "Signed Mac Version" makes the image, checks it and publishes the release.
+#
+# For that the repository has the secret SIGNING_TEAM (the ID of the team that signs) and the variable UPDATE_KEY (the public half of the key for
+# updates). Without them, as in a fork, the workflow makes an unsigned image that does not update itself.
 name: Release
 
 on:
@@ -52,6 +56,8 @@ jobs:
     timeout-minutes: 90
     env:
       FLAVOR: ${{ inputs.flavor || 'personal' }}
+      SIGNING_TEAM: ${{ secrets.SIGNING_TEAM }}
+      UPDATE_KEY: ${{ vars.UPDATE_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,13 +67,29 @@ jobs:
       - name: Run AspisCore unit & WebKit tests
         run: swift test --package-path Packages/AspisCore
 
-      - name: Package unsigned macOS DMG (CI artifact only)
+      - name: Package the Mac app, unsigned
         run: |
+          MORE=()
+          if [ "${FLAVOR}" = personal ] && [ -n "${SIGNING_TEAM}" ] && [ -n "${UPDATE_KEY}" ]; then
+            MORE=(--team "${SIGNING_TEAM}" --update-key "${UPDATE_KEY}"
+              --update-feed "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/appcast.xml")
+          fi
           ./scripts/package-release.sh \
             --target macos-dmg \
             --flavor "${FLAVOR}" \
             --unsigned \
+            ${MORE[@]+"${MORE[@]}"} \
             --out dist
+          mkdir to-sign
+          find dist -name '*-to-sign.tar.gz' -exec mv {} to-sign/ \;
+
+      - name: Upload the Mac app for its signature
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mac-app-to-sign
+          path: to-sign/*
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: Package iOS IPA without a certificate, with its entitlements (for re-signing)
         run: |
@@ -81,7 +103,7 @@ jobs:
         run: |
           cd dist
           rm -f *.sha256
-          shasum -a 256 *.dmg *.ipa > SHA256SUMS.txt
+          shasum -a 256 Aspis-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Upload unsigned CI artifacts
