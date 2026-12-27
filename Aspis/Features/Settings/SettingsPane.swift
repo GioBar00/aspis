@@ -86,7 +86,7 @@ struct SettingsPage: View {
             default:
                 ThemeSection(model: model)
                 UpdatesSection(services: services)
-                Section { Toggle(.noticeToggle, isOn: $model.tellsWhenProtectionStops) }
+                NoticeSection(model: model)
                 Section { LanguageRow(language: model.language) } footer: {
                     #if os(macOS)
                     Text(.settingsLanguageWhereMac)

@@ -69,7 +69,8 @@ final class AppServices {
         background = BackgroundRefreshCoordinator(
             store: store, jobs: jobs,
             willUpdate: { if canSync { _ = try? await settingsSync.sync() } },
-            didUpdate: { [safari, notice] in
+            checksSafari: { [notice] in await notice.isOn },
+            checkSafari: { [safari, notice] in
                 await safari.checkSwitches()
                 await notice.finish()
             }
@@ -85,6 +86,9 @@ final class AppServices {
         sync = SyncService(sync: settingsSync, settings: settings, container: store.container, isAvailable: canSync)
         sync.didReceive = { [weak self] in await self?.takeOverSettings() }
         rules.didUpdate = { [dnsShield] in await dnsShield.refresh() }
+        #if os(iOS)
+        notice.didSwitch = { [weak self] in self?.applyUpdatePolicy() } // Its look at Safari is planned with the updates.
+        #endif
     }
 
     /// Once, before the app has finished launching.
@@ -93,7 +97,7 @@ final class AppServices {
         (shared.notifier as? SystemNotifier)?.listenForClicks()
     }
 
-    func applyUpdatePolicy() { background.applyPolicy(settings.configuration.updatePolicy) }
+    func applyUpdatePolicy() { background.applyPolicy(settings.configuration.updatePolicy, checksSafari: notice.isOn) }
 
     // MARK: - Launch and coming back
 
