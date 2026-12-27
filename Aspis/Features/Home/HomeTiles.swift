@@ -68,18 +68,21 @@ struct CategoryTiles: View {
 }
 
 extension ToggleStyle where Self == TileToggleStyle {
-    static func tile(systemImage: String, isPartlyOn: Bool = false, isWide: Bool) -> Self {
-        TileToggleStyle(systemImage: systemImage, isPartlyOn: isPartlyOn, isWide: isWide)
+    static func tile(systemImage: String, isPartlyOn: Bool = false, isFailing: Bool = false, isWide: Bool) -> Self {
+        TileToggleStyle(systemImage: systemImage, isPartlyOn: isPartlyOn, isFailing: isFailing, isWide: isWide)
     }
 }
 
 struct TileToggleStyle: ToggleStyle {
     let systemImage: String
     let isPartlyOn: Bool
+    /// Switched on without doing its work: a tick would say that all is well.
+    let isFailing: Bool
     let isWide: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        let isOn = configuration.isOn || isPartlyOn
+        let isFailing = isFailing && configuration.isOn
+        let isOn = (configuration.isOn || isPartlyOn) && !isFailing
         CardToggle(configuration: configuration) {
             CardToggleLayout(isStacked: !isWide, spacing: Space.m) {
                 SwitchIcon(systemImage: systemImage, isOn: isOn, size: 36)
@@ -90,21 +93,22 @@ struct TileToggleStyle: ToggleStyle {
                             let isTitle = text.id == texts.first?.id
                             text
                                 .font(isTitle ? .subheadline.weight(.semibold) : .caption)
-                                .foregroundStyle(isTitle && isOn ? .primary : .secondary)
+                                .foregroundStyle(isTitle && (isOn || isFailing) ? .primary : .secondary)
                         }
                     }
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             } state: {
-                Image(systemName: isPartlyOn ? "minus.circle.fill" : isOn ? "checkmark.circle.fill" : "circle")
+                Image(systemName: isFailing ? "exclamationmark.circle.fill" : isPartlyOn ? "minus.circle.fill" : isOn ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    .foregroundStyle(isFailing ? AnyShapeStyle(.warning) : isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                     .contentTransition(.symbolEffect(.replace))
             }
             .padding(Space.m)
             .card()
             .animation(.snappy(duration: 0.25), value: isOn)
+            .animation(.snappy(duration: 0.25), value: isFailing)
         }
     }
 }

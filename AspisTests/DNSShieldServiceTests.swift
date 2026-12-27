@@ -35,6 +35,32 @@ struct DNSShieldServiceTests {
         #expect(services.dnsShield.status == .connected)
     }
 
+    @Test("A shield that is on but does not answer is shown as failing, and can be switched off")
+    func silentShield() async throws {
+        let services = makeServices(.shieldSilent)
+        let model = DNSShieldViewModel(services)
+        await services.dnsShield.refresh()
+        #expect(model.isOn && model.isFailing)
+        #expect(model.notice == String(localized: .dnsNoticeSilent))
+        services.dnsShield.isOn = false
+        try await wait { !model.isFailing && !services.dnsShield.isSwitching }
+        #expect(!model.isOn)
+        services.dnsShield.isOn = true
+        try await wait { model.isFailing && !services.dnsShield.isSwitching }
+        #expect(model.isOn)
+    }
+
+    @Test("If it cannot start, its switch goes off again and the app says why")
+    func failedStart() async throws {
+        let services = makeServices { $0.dnsTunnel = RefusedTunnel() }
+        let model = DNSShieldViewModel(services)
+        services.dnsShield.isOn = true
+        #expect(model.isOn)
+        try await wait { !model.isOn }
+        #expect(!model.isFailing)
+        #expect(services.settings.messages[.error] == DNSTunnelError.startFailed("no").localizedDescription)
+    }
+
     @Test("Another VPN is mentioned until the DNS Shield is on")
     func otherVPN() async throws {
         let services = makeServices { $0.isOtherVPNOn = { true } }
@@ -110,4 +136,16 @@ struct DNSShieldServiceTests {
         await model.remove("ads.example")
         #expect(model.allowed.isEmpty)
     }
+}
+
+/// The system does not allow the extension, as for a copy of the app outside the folder Applications.
+private struct RefusedTunnel: DNSTunnelCoordinating {
+    func status() async -> DNSTunnelStatus { .disconnected }
+    func statusUpdates() -> AsyncStream<DNSTunnelStatus> { AsyncStream { $0.finish() } }
+    func start() async throws { throw DNSTunnelError.startFailed("no") }
+    func stop() async {}
+    func reloadRulesIfRunning() async {}
+    func updateExtensionIfNeeded() async throws -> Bool { false }
+    func fetchLiveSnapshot() async -> DNSShieldSnapshot? { nil }
+    func clearLiveLog() async {}
 }
