@@ -4,12 +4,8 @@
 
 import Foundation
 
-/// Opt-in configuration for Layer 4 on-device Rule Helper & Local AI features
-/// (100% local, zero cloud calls).
-///
-/// By default, the lightweight deterministic rule helper is available when invoked,
-/// while Apple Intelligence (`FoundationModels`) and Safari popup DOM Smart Scan are
-/// explicitly opt-in (`false`).
+/// Settings of the rule helper. It is there from the start, but Apple Intelligence and looking through a page are off until
+/// someone switches them on. All of it stays on the device.
 public struct AISettings: Codable, Equatable, Sendable {
     public var isEnabled: Bool
     public var preferFoundationModels: Bool

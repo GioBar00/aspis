@@ -52,11 +52,10 @@ public enum DifferentialPatchError: Error, LocalizedError, Equatable, Sendable {
     }
 }
 
-/// Pure Swift implementation of uBlock Origin's `! Diff-Path:` RCS differential patching protocol.
+/// Applies the small patches that lists name in `! Diff-Path:`, so that an update need not download the whole list.
 ///
-/// Reduces filter-list update bandwidth by fetching small RCS `.patch` bundles, applying
-/// `d<line> <count>` / `a<line> <count>` operations locally with overflow-safe bounds checks,
-/// monotonic offset validation, and mandatory ≥8-hex-char SHA-1 checksum verification.
+/// They are in the format of RCS: `d<line> <count>` removes lines, `a<line> <count>` adds some. The result only counts if it has the
+/// checksum that the patch gives.
 public enum DifferentialPatcher {
     public static let minChecksumHexLength = 8
     public static let maxChecksumHexLength = 40

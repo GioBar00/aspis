@@ -3,11 +3,10 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 /* Lets the user choose a part of the page to hide (injected on demand in ISOLATED world)
- * Security & UX Hardening:
- * - Closed Shadow DOM HUD with no predictable host ID (uses isolated-world Symbol guard).
- * - Backslash-safe CSS attribute value escaping (prevents quote-breakout rule injection).
- * - Snapshots locked rule string on selection/scope change (prevents TOCTOU DOM attribute swaps).
- * - Traverses open Shadow DOM trees via `deepElementFromPoint` and tracks scroll/resize + iOS safe-area.
+ * The page must not be able to change what is chosen, so:
+ * - The bar is in a closed shadow root, and its element has no name a page could look for.
+ * - The rule is made once, when a part is chosen. If the page changes the part afterwards, the rule stays as it was shown.
+ * - Quotes and backslashes from the page are escaped, or they could end the selector and begin another one.
  */
 (() => {
   "use strict";
@@ -414,7 +413,7 @@
   });
 
   createBtn.addEventListener("click", async () => {
-    // Strictly use the locked snapshot string (prevents TOCTOU page mutation after lock)
+    // The rule as it was shown, not a new one: the page may have changed since.
     const rule = lockedRuleText;
     if (!rule) return;
     createBtn.disabled = true;

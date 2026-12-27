@@ -7,7 +7,7 @@ import Foundation
 /// Single source of truth for domain normalization, validation, RFC 3492 Punycode encoding,
 /// and subdomain scope matching across Aspis layers.
 public enum DomainNormalizer {
-    /// Common web asset / script / document file extensions that are NOT valid ICANN TLDs.
+    /// Endings of files, not of websites: a line `ad.js` in a list is not a name.
     /// Prevents bare ABP URL-substring rules like `ad.js` or `pixel.png` from ever being
     /// misclassified as `HostRule` domain entries.
     private static let nonTLDFileExtensions: Set<String> = [

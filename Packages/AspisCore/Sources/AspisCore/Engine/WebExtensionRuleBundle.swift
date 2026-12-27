@@ -1,0 +1,163 @@
+// SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
+
+import Foundation
+
+// What the scripts of Aspis: Extra get. A changed name here has to change there, too.
+
+public struct CompiledScriptletInvocation: Codable, Equatable, Sendable, Hashable {
+    public let name: String
+    public let args: [String]
+    public var excludedDomains: [String]?
+}
+
+public struct CompiledProceduralStep: Codable, Equatable, Sendable, Hashable {
+    public let op: String
+    public let arg: String
+}
+
+public struct CompiledProceduralRule: Codable, Equatable, Sendable, Hashable {
+    public let raw: String
+    public let baseSelector: String
+    public let steps: [CompiledProceduralStep]
+    public var excludedDomains: [String]?
+}
+
+/// Manifest V3 `declarativeNetRequest` rule JSON compatible with Safari Web Extensions.
+public struct DNRRule: Codable, Equatable, Sendable, Hashable {
+    public struct Action: Codable, Equatable, Sendable, Hashable {
+        public struct Redirect: Codable, Equatable, Sendable, Hashable {
+            public struct Transform: Codable, Equatable, Sendable, Hashable {
+                public struct QueryTransform: Codable, Equatable, Sendable, Hashable {
+                    public let removeParams: [String]
+                }
+                public let queryTransform: QueryTransform
+            }
+            public let transform: Transform
+        }
+        public let type: String
+        public var redirect: Redirect?
+
+        static func removingParams(_ params: [String]) -> Action {
+            Action(type: "redirect", redirect: .init(transform: .init(queryTransform: .init(removeParams: params))))
+        }
+    }
+
+    public struct Condition: Codable, Equatable, Sendable, Hashable {
+        public var urlFilter: String?
+        public var requestDomains: [String]?
+        public var excludedRequestDomains: [String]?
+        public var initiatorDomains: [String]?
+        public var excludedInitiatorDomains: [String]?
+        public var domainType: String?
+        public var resourceTypes: [String] = ["main_frame", "sub_frame"]
+    }
+
+    public let id: Int
+    public let priority: Int
+    public let action: Action
+    public var condition: Condition
+}
+
+/// All rules of Aspis: Extra, as its scripts read them from `web-extension-rules.json` in the App Group.
+public struct WebExtensionRuleBundle: Codable, Equatable, Sendable {
+    public static let currentSchemaVersion = 1
+
+    public var schemaVersion: Int = Self.currentSchemaVersion
+    public var generatedAt: Date = .now
+    /// Of the rules alone, without the date and the counts.
+    public private(set) var sha256: String = ""
+    /// Domain or entity (`google.*`) -> scriptlets (matches apex and subdomains during extension lookup).
+    public let scriptletsByDomain: [String: [CompiledScriptletInvocation]]
+    /// Domain or entity -> procedural cosmetic rules.
+    public private(set) var proceduralByDomain: [String: [CompiledProceduralRule]]
+    /// Global procedural rules (applied to all domains except `excludedDomains`).
+    public private(set) var globalProcedural: [CompiledProceduralRule]
+    /// MV3 declarativeNetRequest `$removeparam` tracking cleanup rules.
+    public private(set) var dnrRemoveParamRules: [DNRRule]
+    /// For the app's pages, so that they need not count.
+    public let activeScriptletCount: Int
+    public let unsupportedScriptletCount: Int
+    public private(set) var activeProceduralCount: Int
+    public let dnrRuleCount: Int
+
+    /// The host and its parent domains, as the extension looks them up (`domainSuffixes` in `background/state.js`).
+    static func domainSuffixes(of host: String) -> [String] {
+        let parts = host.split(separator: ".")
+        guard parts.count >= 2 else { return [host] }
+        var result: [String] = []
+        for i in 0..<(parts.count - 1) {
+            result.append(parts[i...].joined(separator: "."))
+        }
+        return result
+    }
+
+    /// The bundle after the paused websites changed. Reading the lists again would take more memory than iOS gives the extension.
+    public func patchingAllowlist(
+        oldAllowlist: [String],
+        newAllowlist: [String],
+        now: Date = .now
+    ) -> WebExtensionRuleBundle {
+        let normalized = { DomainNormalizer.normalizeDomain($0, stripSchemeAndPath: true, allowIPv4: true) }
+        let old = Set(oldAllowlist.compactMap(normalized))
+        let new = Set(newAllowlist.compactMap(normalized))
+        func patched(_ domains: [String]?) -> [String]? {
+            let next = Set(domains ?? []).subtracting(old).union(new)
+            return next.isEmpty ? nil : next.sorted()
+        }
+
+        var bundle = self
+        for index in bundle.dnrRemoveParamRules.indices {
+            let condition = dnrRemoveParamRules[index].condition
+            bundle.dnrRemoveParamRules[index].condition.excludedRequestDomains = patched(condition.excludedRequestDomains)
+            bundle.dnrRemoveParamRules[index].condition.excludedInitiatorDomains = patched(condition.excludedInitiatorDomains)
+        }
+        return bundle.stamped(now)
+    }
+
+    /// The bundle with the procedural rules of `delta` as well, such as one just picked on a page.
+    public func mergingProcedural(
+        from delta: WebExtensionRuleBundle,
+        now: Date = .now
+    ) -> WebExtensionRuleBundle {
+        var bundle = self
+        func add(_ rules: [CompiledProceduralRule], to existing: inout [CompiledProceduralRule]) {
+            var seen = Set(existing)
+            let new = rules.filter { seen.insert($0).inserted }
+            existing += new
+            bundle.activeProceduralCount += new.count
+        }
+        for (domain, rules) in delta.proceduralByDomain {
+            var merged = proceduralByDomain[domain] ?? []
+            add(rules, to: &merged)
+            bundle.proceduralByDomain[domain] = merged
+        }
+        var merged = globalProcedural
+        add(delta.globalProcedural, to: &merged)
+        bundle.globalProcedural = merged
+        return bundle.stamped(now)
+    }
+
+    /// The bundle with this date and the hash of its rules.
+    func stamped(_ date: Date) -> WebExtensionRuleBundle {
+        struct Rules: Encodable {
+            let scriptletsByDomain: [String: [CompiledScriptletInvocation]]
+            let proceduralByDomain: [String: [CompiledProceduralRule]]
+            let globalProcedural: [CompiledProceduralRule]
+            let dnrRemoveParamRules: [DNRRule]
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        let rules = Rules(
+            scriptletsByDomain: scriptletsByDomain,
+            proceduralByDomain: proceduralByDomain,
+            globalProcedural: globalProcedural,
+            dnrRemoveParamRules: dnrRemoveParamRules
+        )
+        var bundle = self
+        bundle.generatedAt = date
+        bundle.sha256 = ((try? encoder.encode(rules)) ?? Data()).sha256Hex
+        return bundle
+    }
+}

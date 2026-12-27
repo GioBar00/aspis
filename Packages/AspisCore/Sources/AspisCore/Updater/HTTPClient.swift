@@ -3,6 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 import Foundation
+import Synchronization
 
 public struct HTTPFetchResult: Sendable, Equatable {
     public let statusCode: Int
@@ -66,11 +67,10 @@ public protocol HTTPFetching: Sendable {
     ) async throws -> HTTPFetchResult
 }
 
-/// Validates HTTP redirects against SSRF, scheme downgrades, redirect loops, and cross-origin header leaks.
-private final class HardenedRedirectDelegate: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+/// Follows a redirect only to another public HTTPS address, not too often, and without the headers meant for the first server.
+private final class HardenedRedirectDelegate: NSObject, URLSessionTaskDelegate, Sendable {
     private static let maxRedirects = 5
-    private let lock = NSLock()
-    private var redirectCounts: [Int: Int] = [:]
+    private let redirectCounts = Mutex<[Int: Int]>([:])
 
     func urlSession(
         _ session: URLSession,
@@ -84,10 +84,9 @@ private final class HardenedRedirectDelegate: NSObject, URLSessionTaskDelegate, 
             return
         }
 
-        let count = lock.withLock { () -> Int in
-            let next = (redirectCounts[task.taskIdentifier] ?? 0) + 1
-            redirectCounts[task.taskIdentifier] = next
-            return next
+        let count = redirectCounts.withLock { counts in
+            counts[task.taskIdentifier, default: 0] += 1
+            return counts[task.taskIdentifier, default: 0]
         }
         guard count <= Self.maxRedirects else {
             completionHandler(nil)
@@ -105,17 +104,14 @@ private final class HardenedRedirectDelegate: NSObject, URLSessionTaskDelegate, 
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
-        _ = lock.withLock { redirectCounts.removeValue(forKey: task.taskIdentifier) }
+        redirectCounts.withLock { $0[task.taskIdentifier] = nil }
     }
 }
 
-/// Ephemeral, cookie-free, cache-free streaming HTTPS client for private filter-list downloads.
-///
-/// Reuses a single ephemeral `URLSession` for HTTP/2 & TLS session pooling, streams response bodies
-/// with an immediate 25 MB safety abort (preventing gzip-bomb OOM), guards redirects against SSRF
-/// and scheme downgrades, and propagates `CancellationError` cleanly for `BGTaskScheduler`.
-public final class EphemeralHTTPSClient: HTTPFetching, @unchecked Sendable {
-    public static let maxPayloadBytes = 25 * 1_024 * 1_024 // 25 MB safety limit
+/// Downloads over HTTPS without cookies and without a cache on disk. It stops at 25 MB while the answer still comes in, because a
+/// small compressed file can unpack to more than the memory holds.
+public final class EphemeralHTTPSClient: HTTPFetching, Sendable {
+    public static let maxPayloadBytes = 25 * 1_024 * 1_024
 
     private let session: URLSession
     private let delegate: HardenedRedirectDelegate
@@ -246,8 +242,8 @@ public final class EphemeralHTTPSClient: HTTPFetching, @unchecked Sendable {
         url.scheme?.lowercased() == "https" && !isDisallowedHost(url.host ?? "")
     }
 
-    /// Rejects loopback, RFC 1918, RFC 6598 CGNAT, link-local, ULA IPv6, and local mDNS hostnames
-    /// to prevent SSRF via custom subscriptions, `! Diff-Path:`, or hostile HTTP redirects.
+    /// Whether this is the device itself or something in its own network. A list, its `! Diff-Path:` or a redirect must not make
+    /// Aspis ask there.
     public static func isDisallowedHost(_ rawHost: String) -> Bool {
         let host = rawHost
             .trimmingCharacters(in: .whitespacesAndNewlines)

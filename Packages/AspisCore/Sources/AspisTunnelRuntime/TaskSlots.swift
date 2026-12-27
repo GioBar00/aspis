@@ -3,42 +3,45 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 import Foundation
+import Synchronization
 
 /// Runs a limited number of tasks at once and can cancel them together.
-final class TaskSlots: @unchecked Sendable {
+final class TaskSlots: Sendable {
+    private struct State {
+        var isOpen = false
+        var tasks: [UUID: Task<Void, Never>] = [:]
+    }
+
     private let limit: Int
-    private let lock = NSLock()
-    private var isOpen = false
-    private var tasks: [UUID: Task<Void, Never>] = [:]
+    private let state = Mutex(State())
 
     init(limit: Int) {
         self.limit = limit
     }
 
-    var runningCount: Int { lock.withLock { tasks.count } }
-    var isAccepting: Bool { lock.withLock { isOpen } }
+    var runningCount: Int { state.withLock { $0.tasks.count } }
+    var isAccepting: Bool { state.withLock { $0.isOpen } }
 
     func open() {
-        lock.withLock { isOpen = true }
+        state.withLock { $0.isOpen = true }
     }
 
     func closeAndCancelAll() {
-        let cancelled = lock.withLock {
-            defer { tasks.removeAll() }
-            isOpen = false
-            return Array(tasks.values)
+        let cancelled = state.withLock { state in
+            defer { state = State() }
+            return Array(state.tasks.values)
         }
         cancelled.forEach { $0.cancel() }
     }
 
     /// Returns false, without running anything, if every slot is taken or the slots are closed.
     func run(_ operation: @escaping @Sendable () async -> Void) -> Bool {
-        lock.withLock {
-            guard isOpen, tasks.count < limit else { return false }
+        state.withLock { state in
+            guard state.isOpen, state.tasks.count < limit else { return false }
             let id = UUID()
             // The task is stored before the lock is released. Even a task that is done at once has to
             // wait for the lock to free its slot, so it cannot do that before the slot is taken.
-            tasks[id] = Task {
+            state.tasks[id] = Task {
                 await operation()
                 self.free(id)
             }
@@ -47,6 +50,6 @@ final class TaskSlots: @unchecked Sendable {
     }
 
     private func free(_ id: UUID) {
-        _ = lock.withLock { tasks.removeValue(forKey: id) }
+        state.withLock { $0.tasks[id] = nil }
     }
 }

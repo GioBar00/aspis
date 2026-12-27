@@ -25,11 +25,7 @@ struct BreakageAdvisorView: View {
     private var inputSection: some View {
         Section {
             TextField(.breakageWebsite, text: $model.website, prompt: Text(verbatim: "shop.example.com"))
-                #if os(iOS)
-                .textInputAutocapitalization(.never)
-                .keyboardType(.URL)
-                #endif
-                .autocorrectionDisabled()
+                .forWebAddress()
                 .focused($isDescribing)
                 .labelAboveOnMac(.breakageWebsite)
             TextField(.breakageSymptom, text: $model.symptom, prompt: Text(.breakageSymptomPrompt), axis: .vertical)

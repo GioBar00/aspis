@@ -3,6 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 import Foundation
+import Synchronization
 
 /// Sends a DNS query to an encrypted resolver.
 public protocol DNSUpstreamResolving: Sendable {
@@ -28,16 +29,19 @@ public enum DNSUpstreamError: Error, Sendable {
 /// It uses `URLSession` because resolvers such as Quad9 only speak HTTP/2, which also lets many
 /// queries share one connection. Built-in resolvers are reached by IP address, so no DNS lookup is
 /// needed to get to them. Redirects, cookies, caches and proxies are off.
-public final class DoHUpstreamResolver: DNSUpstreamResolving, @unchecked Sendable {
+public final class DoHUpstreamResolver: DNSUpstreamResolving, Sendable {
+    private struct State {
+        var session: URLSession
+        /// The address that answered last, per endpoint. It is asked first next time.
+        var preferredURLs: [String: URL] = [:]
+    }
+
     private static let maxResponseBytes = 16_384
 
     private let timeout: TimeInterval
     private let hedgeDelay: Duration
     private let protocolClasses: [AnyClass]
-    private let lock = NSLock()
-    private var session: URLSession
-    /// The address that answered last, per endpoint. It is asked first next time.
-    private var preferredURLs: [String: URL] = [:]
+    private let state: Mutex<State>
 
     /// - Parameters:
     ///   - timeout: Limit for one request, including the connection setup.
@@ -51,19 +55,18 @@ public final class DoHUpstreamResolver: DNSUpstreamResolving, @unchecked Sendabl
         self.timeout = timeout
         self.hedgeDelay = hedgeDelay
         self.protocolClasses = protocolClasses
-        self.session = Self.makeSession(timeout: timeout, protocolClasses: protocolClasses)
+        state = Mutex(State(session: Self.makeSession(timeout: timeout, protocolClasses: protocolClasses)))
     }
 
     deinit {
-        session.finishTasksAndInvalidate()
+        state.withLock { $0.session.finishTasksAndInvalidate() }
     }
 
     public func resetConnections() async {
         let fresh = Self.makeSession(timeout: timeout, protocolClasses: protocolClasses)
-        let old = lock.withLock {
-            defer { session = fresh }
-            preferredURLs.removeAll()
-            return session
+        let old = state.withLock { state in
+            defer { state = State(session: fresh) }
+            return state.session
         }
         old.finishTasksAndInvalidate()
     }
@@ -77,7 +80,7 @@ public final class DoHUpstreamResolver: DNSUpstreamResolving, @unchecked Sendabl
     /// Asks the addresses of the endpoint one after another, each `hedgeDelay` after the previous one
     /// or as soon as that one fails, and returns the first answer.
     public func resolve(queryPacket: Data, endpoint: DNSUpstreamEndpoint) async throws -> Data {
-        let (session, preferred) = lock.withLock { (self.session, preferredURLs[endpoint.name]) }
+        let (session, preferred) = state.withLock { ($0.session, $0.preferredURLs[endpoint.name]) }
         var waiting = endpoint.urls
         if let preferred, let index = waiting.firstIndex(of: preferred) {
             waiting.insert(waiting.remove(at: index), at: 0)
@@ -93,7 +96,7 @@ public final class DoHUpstreamResolver: DNSUpstreamResolving, @unchecked Sendabl
             while true {
                 switch event {
                 case .answer(let url, let reply):
-                    lock.withLock { preferredURLs[endpoint.name] = url }
+                    state.withLock { $0.preferredURLs[endpoint.name] = url }
                     return reply
                 case .failure(let error):
                     running -= 1

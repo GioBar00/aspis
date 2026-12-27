@@ -78,7 +78,7 @@ public struct FilterParser: Sendable {
             if line.isEmpty || line.hasPrefix("!") || line.hasPrefix("[Adblock") {
                 continue
             }
-            // Hosts-style `#` comment (must NOT swallow cosmetic/extended/AdGuard markers)
+            // A comment as in hosts files. `##.ad` also begins with a `#`.
             if line.hasPrefix("#"), !Self.cosmeticSeparators.contains(where: { line.hasPrefix($0.text) }) {
                 continue
             }
@@ -101,8 +101,7 @@ public struct FilterParser: Sendable {
                 continue
             }
 
-            // 4. Check plain domain-only line ONLY for non-[Adblock] lists (e.g. plain domain lists),
-            // rejecting filenames (`ad.js`, `pixel.png`) and IPv4 addresses.
+            // A line with nothing but a name is a website only in lists of names. In a filter list it is part of an address.
             if !processed.isAdblockHeader,
                let normalized = DomainNormalizer.normalizePlainDomainLine(line),
                !Self.ignoredHosts.contains(normalized)
@@ -282,7 +281,7 @@ public struct FilterParser: Sendable {
             return
         }
 
-        // Legacy uBO scriptlet syntax `##script:inject(...)` — skip cleanly instead of letting it into CSS
+        // How scriptlets were written once
         if body.hasPrefix("script:inject(") {
             return list.skip(line, .unsupportedExtendedSyntax)
         }
@@ -311,7 +310,6 @@ public struct FilterParser: Sendable {
             return
         }
 
-        // Strict CSS selector grammar validation for Layer 1 WebKit `css-display-none`
         guard CSSSelectorValidator.isValidWebKitSelector(body) else {
             return list.skip(line, .invalidSelector)
         }
@@ -327,12 +325,11 @@ public struct FilterParser: Sendable {
         )
     }
 
-    /// Converts inline `{remove:true;}` or `{prop: value;}` cosmetic blocks into uBO procedural form
-    /// so they execute in Layer 2 instead of poisoning Layer 1 WebKit `css-display-none`.
+    /// The same rule in uBlock Origin's procedural form, for Aspis: Extra. Safari's content blockers can only hide.
     private func convertInlineBraceCosmetic(_ body: String) -> String? {
-        guard body.hasSuffix("}"), let openBrace = findTopLevelOpenBrace(in: body) else {
-            return nil
-        }
+        guard body.hasSuffix("}") else { return nil }
+        var nesting = SelectorNesting()
+        guard let openBrace = body.firstIndex(where: { nesting.isAtTopLevel($0) && $0 == "{" }) else { return nil }
         let selectorPart = body[..<openBrace].trimmingCharacters(in: .whitespaces)
         let declPart = body[body.index(after: openBrace)..<body.index(before: body.endIndex)]
             .trimmingCharacters(in: .whitespaces)
@@ -343,41 +340,6 @@ public struct FilterParser: Sendable {
             return "\(selectorPart):remove()"
         }
         return "\(selectorPart):style(\(declPart))"
-    }
-
-    private func findTopLevelOpenBrace(in body: String) -> String.Index? {
-        var inSingle = false
-        var inDouble = false
-        var bracketDepth = 0
-        var parenDepth = 0
-        var escaped = false
-        var idx = body.startIndex
-        while idx < body.endIndex {
-            let ch = body[idx]
-            if escaped {
-                escaped = false
-            } else if ch == "\\" {
-                escaped = true
-            } else if inSingle {
-                if ch == "'" { inSingle = false }
-            } else if inDouble {
-                if ch == "\"" { inDouble = false }
-            } else {
-                switch ch {
-                case "'": inSingle = true
-                case "\"": inDouble = true
-                case "[": bracketDepth += 1
-                case "]": bracketDepth = max(0, bracketDepth - 1)
-                case "(": parenDepth += 1
-                case ")": parenDepth = max(0, parenDepth - 1)
-                case "{" where bracketDepth == 0 && parenDepth == 0:
-                    return idx
-                default: break
-                }
-            }
-            idx = body.index(after: idx)
-        }
-        return nil
     }
 
     /// Splits the inside of `+js(...)` the way uBlock Origin's `ArglistParser` does, because the
@@ -495,7 +457,7 @@ public struct FilterParser: Sendable {
         case "domain", "from":
             let list = equals.map { option[option.index(after: $0)...] } ?? ""
             if list.isEmpty {
-                // Empty `$domain=` is malformed; preserve in advancedModifiers so Layer 1 skips safely
+                // Empty `$domain=` is malformed; preserve in advancedModifiers so that the compiler skips the rule
                 rule.advancedModifiers.append(option)
             } else {
                 rule.domains.append(list, delimiter: "|")
@@ -521,8 +483,7 @@ public struct FilterParser: Sendable {
             } else if name.hasPrefix("~"), let type = resourceTypeOptions[String(name.dropFirst())] {
                 rule.excludedResourceTypes.insert(type)
             } else {
-                // Any unhandled or advanced modifier is recorded here so Layer 1 rejects
-                // deny-by-default rather than turning it into an unconditional block.
+                // Kept, so that the compiler can leave the rule out. Without its modifier it would block too much.
                 rule.advancedModifiers.append(option)
             }
         }
@@ -565,7 +526,7 @@ public struct FilterParser: Sendable {
         return (input[..<dollar], afterDollar)
     }
 
-    /// Splits comma-separated options while ignoring commas ONLY inside regex option values
+    /// Splits comma-separated options while ignoring commas inside regex option values
     /// (entering regex mode strictly when `/` immediately follows `=`, e.g., `removeparam=/a,b/`
     /// or `replace=/a,b/c/`, so URLs in `$reason=https://x.com/a/1,script` do not swallow `,script`).
     private func splitOptions(_ options: Substring) -> [Substring] {
