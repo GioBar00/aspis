@@ -73,6 +73,26 @@ enum DNSExtensionUpdate {
     }
 }
 
+/// Finds the DNS extension that runs on this Mac. That is not always the one of this app: another copy of Aspis may be open, or macOS
+/// has not replaced the extension yet.
+enum DNSExtensionLookup {
+    /// - Parameters:
+    ///   - ownBuild: Build of the extension in this app.
+    ///   - activeBuilds: Asks macOS which builds are active. Only needed if this app's own does not answer.
+    ///   - ask: Asks the extension of one build. Nil stands for the builds without a name of their own. Returns nil if nobody answers.
+    static func firstAnswer<Answer>(
+        ownBuild: String?,
+        activeBuilds: () async -> [String]?,
+        ask: (_ build: String?) async -> Answer?
+    ) async -> Answer? {
+        if let ownBuild, let answer = await ask(ownBuild) { return answer }
+        for build in await activeBuilds() ?? [] where build != ownBuild {
+            if let answer = await ask(build) { return answer }
+        }
+        return await ask(nil)
+    }
+}
+
 /// Switches the DNS Shield on and off, and asks it how it is doing:
 /// - On the Mac it is a DNS proxy in a system extension, which works beside a VPN.
 /// - On iPhone and iPad it is a VPN on the device that only takes the lookups, because a DNS proxy needs a managed device there.
@@ -127,8 +147,7 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
         guard features.contains(.dnsShield),
               await macOSProxyIsEnabled(),
               let bundled = Self.bundledExtensionVersion(),
-              let enabled = await SystemExtensionActivationBridge()
-                  .enabledVersions(bundleIdentifier: ContentBlockerSlot.dnsProxyBundleIdentifier),
+              let enabled = await Self.activeExtensionVersions(),
               !enabled.contains(bundled)
         else { return false }
         let replacedAt = Date.now
@@ -281,6 +300,10 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
         return Bundle(url: url)?.object(forInfoDictionaryKey: "CFBundleVersion") as? String
     }
 
+    private static func activeExtensionVersions() async -> [String]? {
+        await SystemExtensionActivationBridge().enabledVersions(bundleIdentifier: ContentBlockerSlot.dnsProxyBundleIdentifier)
+    }
+
     private func activateExtension() async throws {
         let bridge = SystemExtensionActivationBridge()
         let outcome = await bridge.activate(bundleIdentifier: ContentBlockerSlot.dnsProxyBundleIdentifier)
@@ -366,22 +389,33 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
         try? await manager.saveToPreferences()
     }
 
+    /// Returns nil if no extension answers.
     private func withMacOSXPC<T: Sendable>(
-        defaultValue: T,
         _ invoke: @escaping @Sendable (any AspisDNSProxyXPCProtocol, @escaping @Sendable (T) -> Void) -> Void
-    ) async -> T {
-        let machServiceName = ContentBlockerSlot.resolvedDNSProxyMachServiceName(bundle: .main)
-        guard let requirement = XPCPeerRequirement.sameTeam(identifier: ContentBlockerSlot.dnsProxyBundleIdentifier) else {
-            return defaultValue
-        }
-        return await withCheckedContinuation { continuation in
+    ) async -> T? {
+        guard let requirement = XPCPeerRequirement.sameTeam(identifier: ContentBlockerSlot.dnsProxyBundleIdentifier) else { return nil }
+        return await DNSExtensionLookup.firstAnswer(
+            ownBuild: Self.bundledExtensionVersion(),
+            activeBuilds: Self.activeExtensionVersions,
+            ask: { build in
+                await self.ask(ContentBlockerSlot.dnsProxyMachServiceName(build: build), requirement: requirement, invoke)
+            }
+        )
+    }
+
+    private func ask<T: Sendable>(
+        _ machServiceName: String,
+        requirement: String,
+        _ invoke: @escaping @Sendable (any AspisDNSProxyXPCProtocol, @escaping @Sendable (T) -> Void) -> Void
+    ) async -> T? {
+        await withCheckedContinuation { continuation in
             let box = OneShotContinuation(continuation)
             nonisolated(unsafe) let connection = NSXPCConnection(machServiceName: machServiceName, options: [])
             connection.setCodeSigningRequirement(requirement)
             connection.remoteObjectInterface = NSXPCInterface(with: AspisDNSProxyXPCProtocol.self)
 
             let timer = DispatchSource.makeTimerSource(queue: ipcQueue)
-            let finish: @Sendable (T) -> Void = { value in
+            let finish: @Sendable (T?) -> Void = { value in
                 timer.cancel()
                 connection.invalidate()
                 box.resume(returning: value)
@@ -389,34 +423,34 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
 
             timer.schedule(deadline: .now() + Self.ipcTimeoutSeconds)
             timer.setEventHandler {
-                finish(defaultValue)
+                finish(nil)
             }
             timer.resume()
 
             connection.interruptionHandler = {
-                finish(defaultValue)
+                finish(nil)
             }
             connection.invalidationHandler = {
                 timer.cancel()
-                box.resume(returning: defaultValue)
+                box.resume(returning: nil)
             }
             connection.resume()
 
             guard let proxy = connection.remoteObjectProxyWithErrorHandler({ _ in
-                finish(defaultValue)
+                finish(nil)
             }) as? AspisDNSProxyXPCProtocol else {
-                finish(defaultValue)
+                finish(nil)
                 return
             }
 
-            invoke(proxy, finish)
+            invoke(proxy) { finish($0) }
         }
     }
 
     private func fetchMacOSSnapshotOverXPC() async -> Data? {
-        await withMacOSXPC(defaultValue: nil) { proxy, done in
+        await withMacOSXPC { proxy, done in
             proxy.getSnapshot(reply: done)
-        }
+        } ?? nil
     }
 
     private func pushRulesOverMacOSXPC() async -> Bool {
@@ -426,13 +460,13 @@ public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
         encoder.dateEncodingStrategy = .iso8601
         let configData = try? encoder.encode(config)
 
-        return await withMacOSXPC(defaultValue: false) { proxy, done in
+        return await withMacOSXPC { proxy, done in
             proxy.updateRules(blocklistBinary: binaryData, configJSON: configData, reply: done)
-        }
+        } ?? false
     }
 
     private func clearMacOSLogOverXPC() async {
-        _ = await withMacOSXPC(defaultValue: false) { proxy, done in
+        let _: Bool? = await withMacOSXPC { proxy, done in
             proxy.clearLog(reply: done)
         }
     }

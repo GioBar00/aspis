@@ -843,6 +843,46 @@ struct DNSEngineTests {
         #expect(!DNSExtensionUpdate.isNew(try sent(startedAt: 990), replacedAt: replacedAt))
     }
 
+    @Test("Every build of the DNS extension has a name of its own, inside the App Group")
+    func extensionNames() {
+        let names = ["33", "34", nil].map { ContentBlockerSlot.dnsProxyMachServiceName(build: $0) }
+        #expect(names == [
+            "group.dev.barbiero.aspis.dns-proxy.33", "group.dev.barbiero.aspis.dns-proxy.34", "group.dev.barbiero.aspis.dns-proxy"
+        ])
+    }
+
+    @Test("The app reaches the extension that runs, also if another copy of Aspis brought it", arguments: [
+        // This app's own answers, so macOS is not asked.
+        (running: "33", active: ["33"], asked: ["33"]),
+        // Another copy's.
+        (running: "34", active: ["34"], asked: ["33", "34"]),
+        // During an update macOS may name both.
+        (running: "34", active: ["33", "34"], asked: ["33", "34"]),
+        // One from before builds had their own name.
+        (running: "old", active: ["32"], asked: ["33", "32", "old"]),
+        // macOS does not say.
+        (running: "old", active: nil, asked: ["33", "old"]),
+        (running: "none", active: [], asked: ["33", "old"])
+    ] as [(running: String, active: [String]?, asked: [String])])
+    func extensionLookup(running: String, active: [String]?, asked: [String]) async {
+        var names: [String] = []
+        var askedSystem = false
+        let answer = await DNSExtensionLookup.firstAnswer(
+            ownBuild: "33",
+            activeBuilds: {
+                askedSystem = true
+                return active
+            },
+            ask: { build -> String? in
+                names.append(build ?? "old")
+                return names.last == running ? running : nil
+            }
+        )
+        #expect(answer == (running == "none" ? nil : running))
+        #expect(names == asked)
+        #expect(askedSystem == (running != "33"))
+    }
+
     @Test("Settings that name the retired Mullvad resolver move to the default")
     func retiredResolver() throws {
         let stored = Data(#"{"isEnabled":true,"upstreamPreset":"mullvadDoH","customBlockedDomains":["a.example"]}"#.utf8)

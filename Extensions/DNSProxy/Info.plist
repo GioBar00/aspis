@@ -15,7 +15,7 @@
 	<key>NetworkExtension</key>
 	<dict>
 		<key>NEMachServiceName</key>
-		<string>$(ASPIS_APP_GROUP_ID).dns-proxy</string>
+		<string>$(ASPIS_APP_GROUP_ID).dns-proxy.$(CURRENT_PROJECT_VERSION)</string>
 		<key>NEProviderClasses</key>
 		<dict>
 			<key>com.apple.networkextension.dns-proxy</key>

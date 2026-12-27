@@ -89,6 +89,8 @@ elif [ "$PLATFORM" = macos ]; then
   grep -q dnsShield <<<"$FEATURES" || fail "The Mac app must include the DNS Shield."
   [ -d "$PROXY" ] || fail "The DNS proxy is missing."
   [ ! -e "$TUNNEL" ] || fail "The Mac app contains the iPhone's DNS tunnel."
+  NAME="$(plutil -extract NetworkExtension.NEMachServiceName raw "$PROXY/Contents/Info.plist")"
+  [ "$NAME" = "$(value AspisAppGroupIdentifier).dns-proxy.$(value CFBundleVersion)" ] || fail "The app would not find the DNS proxy ($NAME)."
   must_not_link "$CONTENTS/PlugIns/AspisBlockerAds.appex/Contents/MacOS/AspisBlockerAds" "FoundationModels|NetworkExtension|NaturalLanguage"
   must_not_link "$PROXY/Contents/MacOS/dev.barbiero.aspis.dns-proxy" "FoundationModels|SafariServices|NaturalLanguage"
 else

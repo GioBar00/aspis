@@ -23,6 +23,8 @@ final class DNSShieldViewModel {
     }
 
     var isActive: Bool { shield.status.isActive }
+    /// Switched on, but it does not block what it should.
+    var isFailing: Bool { if case .notFiltering = shield.status { true } else { false } }
     var isBlockingOn: Bool { services.settings.configuration.isBlockingOn }
     var canSwitch: Bool { isBlockingOn }
 

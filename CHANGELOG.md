@@ -11,6 +11,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **Another Service** for DNS gets the tick when it is in use, not while you type its address.
 - **Apple's Enhanced Security is on**: iOS and macOS close Aspis rather than let someone misuse a memory fault in it.
 - Fixed: with the DNS Shield on, websites could fail to open for a minute after many lookups at once, as when a browser opens many tabs.
+- Fixed, on the Mac: after an update, the DNS Shield could be on but out of Aspis's reach, so it showed "On, but Not Working".
+- Fixed: the row "Block Ads in Other Apps" had a tick also when the blocking was on but did not work. Now it shows a warning.
 - Fixed, on the Mac: the window Add Filter List was cut off at the sides.
 - Fixed, on the Mac: the main button could not be read while another app was in front, as during the setup in Safari.
 - Fixed, on the Mac: long page titles pushed the tabs aside. The title is now at the top of the page.

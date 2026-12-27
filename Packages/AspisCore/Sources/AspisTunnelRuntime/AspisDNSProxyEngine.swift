@@ -195,9 +195,8 @@ public final class AspisDNSProxyEngine: NSObject, NSXPCListenerDelegate, AspisDN
     // MARK: - XPC service
 
     private func startXPCListener() {
-        let listener = NSXPCListener(
-            machServiceName: ContentBlockerSlot.resolvedDNSProxyMachServiceName(bundle: .main)
-        )
+        guard let name = ContentBlockerSlot.ownDNSProxyMachServiceName() else { return }
+        let listener = NSXPCListener(machServiceName: name)
         listener.delegate = self
         let previous = lock.withLock {
             defer { xpcListener = listener }

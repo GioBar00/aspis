@@ -11,7 +11,7 @@ import Foundation
 /// switch is on, and nobody can make a download fail when they want to. Only in Debug builds (`scripts/check-build.sh`
 /// checks that). `scripts/try-scenario.sh` starts one:
 ///
-///     -AspisScenario allOn|setupNeeded|safariSilent|updateFails|updateSlow|syncOn|updated|switchOff|changed|newVersion
+///     -AspisScenario allOn|setupNeeded|safariSilent|updateFails|updateSlow|syncOn|updated|switchOff|changed|newVersion|shieldSilent
 ///     -AspisPage websites -AspisAdvanced YES      (both optional)
 ///
 /// It starts from the same state each time, in a folder of its own, and never touches the real settings or the network.
@@ -36,6 +36,8 @@ enum Scenario: String, CaseIterable {
     case changed
     /// Everything works, and the App Store has a newer version.
     case newVersion
+    /// The DNS Shield is on, but its extension does not answer.
+    case shieldSilent
 
     static let current = UserDefaults.standard.string(forKey: "AspisScenario").map { name in
         guard let scenario = Scenario(rawValue: name) else {
@@ -71,7 +73,7 @@ enum Scenario: String, CaseIterable {
             memory: memory,
             http: SimulatedServer(isReachable: self != .updateFails, delay: self == .updateSlow ? .seconds(6) : .milliseconds(200)),
             safari: SimulatedSafari(store: store, answers: self != .safariSilent, turnedOn: turnedOn, delay: self == .updateSlow ? .seconds(3) : .milliseconds(300)),
-            dnsTunnel: SimulatedDNSTunnel(store: store),
+            dnsTunnel: SimulatedDNSTunnel(store: store, isSilent: self == .shieldSilent),
             loginItem: SimulatedLoginItem(),
             isOtherVPNOn: { false },
             dnsServiceAnswers: { _ in true },
@@ -199,11 +201,18 @@ private actor SimulatedSafari: SafariBlockerCoordinating {
 
 private actor SimulatedDNSTunnel: DNSTunnelCoordinating {
     private let store: AspisStore
+    private let isSilent: Bool
     private var startedAt: Date?
 
-    init(store: AspisStore) { self.store = store }
+    init(store: AspisStore, isSilent: Bool) {
+        self.store = store
+        self.isSilent = isSilent
+        startedAt = isSilent ? .now : nil
+    }
 
-    func status() async -> DNSTunnelStatus { startedAt == nil ? .disconnected : .connected }
+    func status() async -> DNSTunnelStatus {
+        startedAt == nil ? .disconnected : isSilent ? .notFiltering(.notAnswering) : .connected
+    }
 
     /// It changes only when the app asks, and the app looks then.
     nonisolated func statusUpdates() -> AsyncStream<DNSTunnelStatus> { AsyncStream { $0.finish() } }
@@ -218,7 +227,7 @@ private actor SimulatedDNSTunnel: DNSTunnelCoordinating {
     func updateExtensionIfNeeded() async throws -> Bool { false }
 
     func fetchLiveSnapshot() async -> DNSShieldSnapshot? {
-        guard let startedAt else { return nil }
+        guard let startedAt, !isSilent else { return nil }
         let configuration = await store.loadConfiguration()
         let names: [(String, DNSQueryLogEntry.Action)] = [
             ("www.example.com", .allowed), ("ads.example.net", .blocked), ("tracker.example.org", .blocked), ("api.example.com", .allowed),

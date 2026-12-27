@@ -13,7 +13,7 @@ struct DNSShieldCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
             DNSShieldSwitch(model: model)
-                .toggleStyle(.tile(systemImage: "square.grid.2x2", isWide: true))
+                .toggleStyle(.tile(systemImage: "square.grid.2x2", isFailing: model.isFailing, isWide: true))
             VStack(alignment: .leading, spacing: Space.s) {
                 DNSShieldNotes(model: model)
                 #if os(iOS)

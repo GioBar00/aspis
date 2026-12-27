@@ -12,8 +12,6 @@
 	<string>$(ASPIS_PRIVACY_POLICY)</string>
 	<key>UpdateAddress</key>
 	<string>$(ASPIS_UPDATE_ADDRESS)</string>
-	<key>AspisDNSProxyMachServiceName</key>
-	<string>$(ASPIS_APP_GROUP_ID).dns-proxy</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>dev.barbiero.aspis.refresh</string>
