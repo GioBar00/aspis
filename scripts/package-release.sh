@@ -166,6 +166,16 @@ if [[ "${UNSIGNED}" == "true" ]]; then
   SUFFIX="-unsigned"
 fi
 
+# Apple's protections against memory faults are on only if the signature asks for them.
+check_enhanced_security() {
+  local entitlements
+  entitlements="$(codesign -d --entitlements - --xml "$1" 2>/dev/null)"
+  if [[ "${entitlements}" != *com.apple.security.hardened-process* ]]; then
+    echo "$1 is signed without Enhanced Security." >&2
+    exit 1
+  fi
+}
+
 case "${TARGET}" in
   macos-dmg)
     # Ask before the long build whether the design of the installer window is there.
@@ -190,6 +200,7 @@ case "${TARGET}" in
       if [[ -n "${TEAM}" ]]; then
         echo "==> Signing ad hoc, to keep the entitlements…"
         "${ROOT_DIR}/scripts/sign-ad-hoc.py" "${CONFIG}" "${APP_PATH}"
+        check_enhanced_security "${APP_PATH}"
         ARCHIVE="${OUT_DIR}/Aspis-${VERSION}-macOS-${FLAVOR_TAG}-to-sign.tar.gz"
         # Without the attributes of the Mac's files, which other systems would unpack as files of their own.
         COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -C "$(dirname "${APP_PATH}")" -czf "${ARCHIVE}" Aspis.app
@@ -249,6 +260,7 @@ PLIST
         echo "Xcode exported the app without the entitlement for its DNS extension. Use Xcode 27.3 or later." >&2
         exit 1
       fi
+      check_enhanced_security "${APP_PATH}"
     fi
 
     if [[ ! -d "${APP_PATH}" ]]; then
@@ -293,6 +305,7 @@ PLIST
       -destination 'generic/platform=iOS' \
       -derivedDataPath "${WORK_DIR}/dd" \
       "ASPIS_UPDATE_ADDRESS=${UPDATE_ADDRESS}" \
+      ENABLE_POINTER_AUTHENTICATION=YES \
       ${SIGN_FLAGS[@]+"${SIGN_FLAGS[@]}"} \
       build
 
@@ -306,6 +319,11 @@ PLIST
     if [[ "${UNSIGNED}" == "true" ]]; then
       echo "==> Signing ad hoc, to keep the entitlements…"
       "${ROOT_DIR}/scripts/sign-ad-hoc.py" "${CONFIG}" "${APP_PATH}"
+    fi
+    check_enhanced_security "${APP_PATH}"
+    if [[ " $(lipo -archs "${APP_PATH}/Aspis") " != *" arm64e "* ]]; then
+      echo "The iPhone app has no signed pointers (arm64e)." >&2
+      exit 1
     fi
 
     PAYLOAD_DIR="${WORK_DIR}/ipa-stage/Payload"

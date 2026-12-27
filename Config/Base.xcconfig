@@ -10,6 +10,12 @@ CODE_SIGN_STYLE = Automatic
 #include? "Local.xcconfig"
 ENABLE_APP_SANDBOX = YES
 ENABLE_HARDENED_RUNTIME = YES
+// Apple's bundle of protections against memory faults. Its other half are the keys `com.apple.security.hardened-process…` in the entitlements of
+// the apps and of the DNS proxy. App extensions get only what the compiler does.
+ENABLE_ENHANCED_SECURITY = YES
+// It also signs pointers, which needs a second copy of the code, for arm64e. Only `package-release.sh` builds that, for the iPhone. The Mac cannot have
+// it: Sparkle has no such code, and Xcode can build packages for arm64e or for Intel, but not for both.
+ENABLE_POINTER_AUTHENTICATION = NO
 GENERATE_INFOPLIST_FILE = YES
 // Of the app. Personal.xcconfig has another for the Mac.
 ASPIS_INFOPLIST = Aspis/Info.plist

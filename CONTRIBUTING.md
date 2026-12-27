@@ -23,7 +23,7 @@ connection. `scripts/try-scenario.sh` starts one and takes a picture. A new stat
 
 1. Put `DEVELOPMENT_TEAM = YOURTEAMID` into `Config/Local.xcconfig`, which Git ignores.
 2. Replace `dev.barbiero` with an ID of your own. It is in `Config/`, in Swift, JavaScript, the property lists and the Xcode project.
-3. Your team needs the capabilities App Groups, iCloud (CloudKit) and, for the DNS Shield, Network Extensions and System Extension.
+3. Your team needs the capabilities App Groups, Enhanced Security, iCloud (CloudKit) and, for the DNS Shield, Network Extensions and System Extension.
 4. On the Mac, copy the finished app to `/Applications` before you turn on the DNS Shield: macOS loads its extension only from there.
 
 ## What to know about the code
