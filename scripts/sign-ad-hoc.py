@@ -2,12 +2,15 @@
 # SPDX-FileCopyrightText: 2026 Giovanni Barbiero
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
-"""Signs an iPhone app that was built without signing "ad hoc": with nobody's certificate, but with its entitlements.
+"""Signs an app that was built without signing "ad hoc": with nobody's certificate, but with its entitlements.
 
     scripts/sign-ad-hoc.py CONFIGURATION PATH/TO/Aspis.app
 
 The entitlements say what the app may do: share data with its extensions, filter DNS, use iCloud. Xcode writes them only into a signature,
-so without one nobody who signs the app again could tell them from the file. No iPhone opens the app before it is signed again.
+so without one nobody who signs the app again could tell them from the file. No iPhone and no Mac opens the app before it is signed again.
+
+An app for the Mac gets those for a Developer ID, which is what the version outside the App Store is signed with. It has to be built with
+DEVELOPMENT_TEAM, because the app and its extensions share a folder whose name starts with the team.
 """
 
 import json
@@ -19,6 +22,14 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# What Xcode adds to a Mac app's entitlements because of a build setting.
+SANDBOX = {
+    ("ENABLE_APP_SANDBOX", "YES"): "com.apple.security.app-sandbox",
+    ("ENABLE_OUTGOING_NETWORK_CONNECTIONS", "YES"): "com.apple.security.network.client",
+    ("ENABLE_USER_SELECTED_FILES", "readwrite"): "com.apple.security.files.user-selected.read-write",
+}
+NETWORK = "com.apple.developer.networking.networkextension"
+GROUPS = "com.apple.security.application-groups"
 
 
 def run(*command: str | Path) -> bytes:
@@ -28,19 +39,25 @@ def run(*command: str | Path) -> bytes:
     return done.stdout
 
 
-def targets(configuration: str) -> dict[str, dict[str, str]]:
-    """The build settings of each target, by the name of what it builds, such as "Aspis.app"."""
+def targets(configuration: str, sdk: str) -> dict[str, dict[str, str]]:
+    """The build settings of each target, by its name."""
     settings = run("xcodebuild", "-project", "Aspis.xcodeproj", "-alltargets", "-configuration", configuration,
-                   "-sdk", "iphoneos", "-showBuildSettings", "-json")
+                   "-sdk", sdk, "-showBuildSettings", "-json")
     return {found["target"]: found["buildSettings"] for found in json.loads(settings)}
+
+
+def information(bundle: Path) -> dict:
+    inside = bundle / "Contents" if (bundle / "Contents").is_dir() else bundle
+    return plistlib.loads((inside / "Info.plist").read_bytes())
 
 
 def entitlements(bundle: Path, configuration: str, known: dict[str, dict[str, str]]) -> dict:
     """What Xcode would have signed the bundle with: the target's file with the build settings filled in."""
-    info = plistlib.loads((bundle / "Info.plist").read_bytes())
+    info = information(bundle)
     # Both variants are called Aspis.app: only one of them has this configuration's file.
     variant = "AspisAppStore" if configuration.endswith("AppStore") else "Aspis"
-    target = variant if bundle.suffix == ".app" else bundle.stem
+    target = variant if bundle.suffix == ".app" else next(
+        (name for name, its in known.items() if its.get("FULL_PRODUCT_NAME") == bundle.name), bundle.stem)
     settings = known[target]
     if settings["PRODUCT_BUNDLE_IDENTIFIER"] != info["CFBundleIdentifier"]:
         sys.exit(f"ERROR: {bundle.name} is {info['CFBundleIdentifier']}, not what the target {target} builds.")
@@ -55,7 +72,25 @@ def entitlements(bundle: Path, configuration: str, known: dict[str, dict[str, st
             return re.sub(r"\$\((\w+)\)", lambda name: values[name[1]], value)
         return value
 
-    return filled(plistlib.loads((ROOT / settings["CODE_SIGN_ENTITLEMENTS"]).read_bytes()))
+    wanted = filled(plistlib.loads((ROOT / settings["CODE_SIGN_ENTITLEMENTS"]).read_bytes()))
+    return for_mac(bundle, wanted, settings) if (bundle / "Contents").is_dir() else wanted
+
+
+def for_mac(bundle: Path, wanted: dict, settings: dict[str, str]) -> dict:
+    for name, value in settings.items():
+        if (name, value) in SANDBOX:
+            wanted[SANDBOX[name, value]] = True
+        elif name.startswith(("ENABLE_RESOURCE_ACCESS_", "ENABLE_INCOMING_NETWORK_", "ENABLE_FILE_ACCESS_")) and value not in ("", "NO"):
+            sys.exit(f"ERROR: {name} is {value}, and this script does not know its entitlement.")
+    # A Developer ID allows these only to a system extension, under names of their own. Xcode renames them too, when it exports the app.
+    if NETWORK in wanted:
+        wanted[NETWORK] = [kind.removesuffix("-systemextension") + "-systemextension" for kind in wanted[NETWORK]]
+    # What was built into the app: with another name it would look for its data in a folder it may not open.
+    built = information(bundle)["AspisAppGroupIdentifier"]
+    if not re.match(r"[A-Z0-9]{10}\.group\.", built):
+        sys.exit(f"ERROR: {bundle.name} was built without DEVELOPMENT_TEAM: its shared folder is {built}.")
+    wanted[GROUPS] = [built]
+    return wanted
 
 
 def sign(bundle: Path, wanted: dict) -> None:
@@ -73,11 +108,13 @@ def main() -> None:
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     configuration, app = sys.argv[1], Path(sys.argv[2]).resolve()
-    known = targets(configuration)
+    mac = (app / "Contents").is_dir()
+    known = targets(configuration, "macosx" if mac else "iphoneos")
+    inside = app / "Contents" if mac else app
     # From the inside out: the app's signature covers those in it.
-    for library in sorted((app / "Frameworks").glob("*")):
+    for library in sorted((inside / "Frameworks").glob("*")):
         run("codesign", "--force", "--sign", "-", "--timestamp=none", library)
-    for bundle in [*sorted((app / "PlugIns").glob("*.appex")), app]:
+    for bundle in [*sorted((inside / "PlugIns").glob("*.appex")), *sorted((inside / "Library/SystemExtensions").glob("*")), app]:
         sign(bundle, entitlements(bundle, configuration, known))
     run("codesign", "--verify", "--deep", "--strict", app)
 

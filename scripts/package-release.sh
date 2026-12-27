@@ -7,6 +7,7 @@ set -euo pipefail
 # Aspis local release packaging script (macOS DMG & iOS IPA)
 # Usage:
 #   ./scripts/package-release.sh --target macos-dmg [--flavor personal|appstore] [--out dist] [--unsigned] [--sign-identity "Developer ID Application: ..."] [--notarize-profile PROFILE] [--allow-provisioning-updates] [--update-address https://...] [--update-feed https://... --update-key PUBLIC_KEY]
+#   ./scripts/package-release.sh --target macos-dmg --unsigned --team TEAM_ID …   Makes no image but Aspis-…-to-sign.tar.gz: the app with its entitlements, for a machine that signs it
 #   ./scripts/package-release.sh --target ios-ipa   [--flavor personal|appstore] [--out dist] [--unsigned] [--update-address https://...]
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -22,6 +23,8 @@ PROVISIONING_FLAGS=()
 UPDATE_ADDRESS=""
 # The same for Sparkle on the Mac, which also installs them (ASPIS_UPDATE_FEED and ASPIS_UPDATE_KEY).
 UPDATE_FEED="" UPDATE_KEY=""
+# The team whose certificate will sign an unsigned Mac app later: the folder the app shares with its extensions is named after it.
+TEAM=""
 
 VERSION="$("${ROOT_DIR}/scripts/check-version.sh")"
 
@@ -70,8 +73,12 @@ while [[ $# -gt 0 ]]; do
       UPDATE_KEY="$2"
       shift 2
       ;;
+    --team)
+      TEAM="$2"
+      shift 2
+      ;;
     -h|--help)
-      sed -n '6,10p' "$0"
+      sed -n '6,11p' "$0"
       exit 0
       ;;
     *)
@@ -88,6 +95,11 @@ if [[ -n "${UPDATE_FEED}" && -z "${UPDATE_KEY}" || -z "${UPDATE_FEED}" && -n "${
 fi
 if [[ -n "${UPDATE_FEED}" && ( "${TARGET}" != "macos-dmg" || "${FLAVOR}" != "personal" ) ]]; then
   echo "Only the Mac app outside the App Store has Sparkle." >&2
+  exit 1
+fi
+
+if [[ -n "${TEAM}" ]] && [[ ! "${TEAM}" =~ ^[A-Z0-9]{10}$ || "${TARGET}" != "macos-dmg" || "${FLAVOR}" != "personal" || "${UNSIGNED}" != "true" ]]; then
+  echo "--team needs a team ID, and is for the unsigned Mac app outside the App Store." >&2
   exit 1
 fi
 
@@ -170,10 +182,20 @@ case "${TARGET}" in
         "ASPIS_UPDATE_ADDRESS=${UPDATE_ADDRESS}" \
         "ASPIS_UPDATE_FEED=${UPDATE_FEED}" \
         "ASPIS_UPDATE_KEY=${UPDATE_KEY}" \
+        ${TEAM:+"DEVELOPMENT_TEAM=${TEAM}"} \
         CODE_SIGNING_ALLOWED=NO \
         CODE_SIGNING_REQUIRED=NO \
         build
       APP_PATH="${WORK_DIR}/dd/Build/Products/${CONFIG}/Aspis.app"
+      if [[ -n "${TEAM}" ]]; then
+        echo "==> Signing ad hoc, to keep the entitlements…"
+        "${ROOT_DIR}/scripts/sign-ad-hoc.py" "${CONFIG}" "${APP_PATH}"
+        ARCHIVE="${OUT_DIR}/Aspis-${VERSION}-macOS-${FLAVOR_TAG}-to-sign.tar.gz"
+        # Without the attributes of the Mac's files, which other systems would unpack as files of their own.
+        COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -C "$(dirname "${APP_PATH}")" -czf "${ARCHIVE}" Aspis.app
+        echo "==> Done: ${ARCHIVE}"
+        exit 0
+      fi
     else
       # Ask before the long build whether Apple's notary service knows this Mac.
       if [[ -n "${NOTARIZE_PROFILE}" ]]; then
