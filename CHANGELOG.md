@@ -7,6 +7,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **Explanations stand at the switch they are about**: in the settings for updates, and for Aspis: Extra in Advanced Mode.
 - **The licence page** shows Aspis's own notice and additional terms first, and the GPL with its titles and line breaks.
 - **The Rule Helper asks for the website** when the description does not name it. Before, even its own examples found no rule without it.
+- **The DNS Shield mentions any other VPN that is on**, on iPhone and iPad, with the same words for all of them.
 - **Another Service** for DNS gets the tick when it is in use, not while you type its address.
 - Fixed, on the Mac: the window Add Filter List was cut off at the sides.
 - Fixed, on the Mac: the main button could not be read while another app was in front, as during the setup in Safari.

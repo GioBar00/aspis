@@ -35,6 +35,21 @@ struct DNSShieldServiceTests {
         #expect(services.dnsShield.status == .connected)
     }
 
+    @Test("Another VPN is mentioned until the DNS Shield is on")
+    func otherVPN() async throws {
+        let services = makeServices { $0.isOtherVPNOn = { true } }
+        let model = DNSShieldViewModel(services)
+        await services.dnsShield.refresh()
+        #expect(model.otherVPNNotice == .dnsOtherVpn)
+        services.dnsShield.isOn = true
+        try await wait { services.dnsShield.status == .connected }
+        #expect(model.otherVPNNotice == nil)
+
+        let alone = makeServices()
+        await alone.dnsShield.refresh()
+        #expect(DNSShieldViewModel(alone).otherVPNNotice == nil)
+    }
+
     @Test("A service that does not answer is not used")
     func silentService() async throws {
         let services = makeServices { $0.dnsServiceAnswers = { _ in false } }

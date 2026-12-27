@@ -192,7 +192,7 @@ struct DNSRoutingTests {
         #expect(shield.encrypted.asked == [first])
     }
 
-    @Test("On iOS, local names go to the network's server and Tailscale names to the resolver")
+    @Test("On iOS, local names go to the network's server and public ones to the resolver")
     func iOSRouting() async {
         let shield = Shield(transport: .packetTunnelSplitDNS)
         await shield.pipeline.setNetworkServers([DNSShieldSettings.virtualDNSAddress, "10.0.0.1"])
@@ -200,7 +200,7 @@ struct DNSRoutingTests {
             #expect(await shield.ask(name, server: nil) == 0)
         }
         #expect(shield.plain.asked == Array(repeating: "10.0.0.1", count: 4))
-        _ = await shield.ask("mac.tail1.ts.net", server: nil)
+        _ = await shield.ask("news.example", server: nil)
         #expect(shield.encrypted.asked == [first])
     }
 
@@ -963,14 +963,12 @@ struct DNSLookupTests {
 
 @Suite("DNS Shield: other VPNs")
 struct OtherVPNTests {
-    @Test("Tailscale is named only by the addresses that are its own, and the system's tunnels are no VPN", arguments: [
-        (["100.98.1.2", "fd7a:115c:a1e0::1"], OtherVPN.tailscale), (["fd7a:115c:a1e0:ab12::1"], .tailscale),
-        (["100.98.1.2"], .unnamed), (["fe80::1%utun3", "100.127.255.1"], .unnamed),
-        ([], nil), (["100.63.0.1"], nil), (["100.128.0.1"], nil), (["10.8.0.2"], nil), (["198.18.0.2"], nil),
-        (["fd66:a63f:1::1", "fe80::1%utun3"], nil),
-    ] as [([String], OtherVPN?)])
-    func addresses(_ addresses: [String], expected: OtherVPN?) {
-        #expect(OtherVPN.from(tunnelAddresses: addresses) == expected)
+    @Test("Any tunnel with an IPv4 address counts, but not the system's tunnels or our own", arguments: [
+        (["100.98.1.2", "fd7a:115c:a1e0::1"], true), (["fe80::1%utun3", "10.8.0.2"], true), (["192.0.2.7"], true),
+        ([], false), (["198.18.0.2"], false), (["fd66:a63f:1::1", "fe80::1%utun3"], false),
+    ])
+    func addresses(_ addresses: [String], expected: Bool) {
+        #expect(OtherVPN.isOn(tunnelAddresses: addresses) == expected)
     }
 }
 

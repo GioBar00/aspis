@@ -301,24 +301,22 @@ struct AspisDNSTests {
         #expect(DNSBinaryBlocklistTable(data: Data([0x00, 0x01, 0x02, 0x03])) == nil)
     }
 
-    @Test("SplitDNSPolicy recognises Tailscale, network probes and local names")
+    @Test("SplitDNSPolicy recognises network probes and local names")
     func splitDNSPolicyRouting() {
-        for name in ["macbook.tail1234.ts.net", "100.100.100.100.in-addr.arpa", "5.2.64.100.in-addr.arpa"] {
-            #expect(SplitDNSPolicy.route(for: name) == .tailscale, "\(name)")
-        }
         for name in ["ipv4only.arpa", "captive.apple.com"] {
             #expect(SplitDNSPolicy.route(for: name) == .networkProbe, "\(name)")
         }
         for name in [
             "nas", "printer.local", "router.home.arpa",
-            "1.1.168.192.in-addr.arpa", "1.0.16.172.in-addr.arpa", "1.0.0.0.d.f.ip6.arpa"
+            "1.1.168.192.in-addr.arpa", "1.0.16.172.in-addr.arpa", "5.2.64.100.in-addr.arpa",
+            "1.0.0.0.d.f.ip6.arpa"
         ] {
             #expect(SplitDNSPolicy.route(for: name) == .localName, "\(name)")
         }
         // `::1`, and a name that only ends in the same characters.
         let loopback = "1." + String(repeating: "0.", count: 31) + "ip6.arpa"
         #expect(SplitDNSPolicy.route(for: loopback) == .localName)
-        for name in ["doubleclick.net", "apple.com", "1" + loopback] {
+        for name in ["doubleclick.net", "apple.com", "1.0.32.172.in-addr.arpa", "1.0.128.100.in-addr.arpa", "1" + loopback] {
             #expect(SplitDNSPolicy.route(for: name) == .publicName, "\(name)")
         }
     }
@@ -387,12 +385,12 @@ struct AspisDNSTests {
         #expect(IPv4UDPPacketCodec.parse(allowedReplyIP)?.destinationPort == 50002)
         #expect(await upstream.requested == ["Quad9"])
 
-        // 3. Split-DNS bypass -> Tailscale *.ts.net routes directly to 100.100.100.100:53
-        let tsQuery = DNSWireCodec.makeQueryPacket(domain: "server.tailnet.ts.net", recordType: .a, transactionID: 0x0003)
-        _ = try #require(await pipeline.handleDNSQuery(tsQuery))
+        // 3. A query for a VPN's server -> stays with that server
+        let vpnQuery = DNSWireCodec.makeQueryPacket(domain: "server.vpn.example", recordType: .a, transactionID: 0x0003)
+        _ = try #require(await pipeline.handleDNSQuery(vpnQuery, originalServer: "100.100.100.100"))
         let bypassCalls = await bypass.calls
         #expect(bypassCalls.last?.server == "100.100.100.100")
-        #expect(bypassCalls.last?.domain == "server.tailnet.ts.net")
+        #expect(bypassCalls.last?.domain == "server.vpn.example")
 
         // 4. Primary DoH outage -> automatic failover to Cloudflare DoH
         await upstream.setFailing(["Quad9"])
