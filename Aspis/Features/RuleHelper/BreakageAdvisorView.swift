@@ -8,6 +8,7 @@ import SwiftUI
 /// Suggests a small exception for a website that does not work with Aspis.
 struct BreakageAdvisorView: View {
     @State private var model: BreakageAdvisorViewModel
+    @FocusState private var isDescribing: Bool
 
     init(services: AppServices) { _model = State(initialValue: BreakageAdvisorViewModel(services)) }
 
@@ -29,16 +30,21 @@ struct BreakageAdvisorView: View {
                 .keyboardType(.URL)
                 #endif
                 .autocorrectionDisabled()
+                .focused($isDescribing)
                 .labelAboveOnMac(.breakageWebsite)
             TextField(.breakageSymptom, text: $model.symptom, prompt: Text(.breakageSymptomPrompt), axis: .vertical)
                 .lineLimit(2...4)
+                .focused($isDescribing)
                 .labelAboveOnMac(.breakageSymptom)
             ExampleTexts(
                 examples: [.breakageExamplePayment, .breakageExampleLogin, .breakageExampleScroll, .breakageExampleVideo],
                 text: $model.symptom
             )
             WhileBusy(isBusy: model.isWorking) { isShown in
-                Button(action: model.suggest) {
+                Button {
+                    isDescribing = false // The keyboard would cover the answer.
+                    model.suggest()
+                } label: {
                     RowButtonLabel(title: isShown ? .breakageWorking : .breakageSuggest, systemImage: "wrench.and.screwdriver")
                 }
                 .prominentOnMac()

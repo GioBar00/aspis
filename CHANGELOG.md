@@ -13,6 +13,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - Fixed, on the Mac: long page titles pushed the tabs aside. The title is now at the top of the page.
 - Fixed, on the Mac: two texts said "tap".
 - Fixed, on iPhone and iPad: the lines between the rows of Switches in Safari.
+- Fixed, on iPhone and iPad: the keyboard covered the answers of the Rule Helper and of Fix a Website.
 
 ## [1.2.2] - 2026-12-26
 
