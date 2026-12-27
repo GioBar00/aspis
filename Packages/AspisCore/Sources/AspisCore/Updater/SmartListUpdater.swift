@@ -39,8 +39,7 @@ public struct SyncSummary: Equatable, Sendable {
     public var failedCount: Int { outcomes.values.count(where: \.isFailure) }
 }
 
-/// Orchestrates conditional filter list downloads (ETag / If-Modified-Since / SHA-256 / `! Diff-Path:`),
-/// local uBO compilation, App Group atomic writes, and cross-process-safe state merging.
+/// Brings the filter lists up to date, downloading only what changed, and compiles them for Safari, Aspis: Extra and the DNS Shield.
 public actor SmartListUpdater {
     private let store: any AspisStoring
     private let httpClient: any HTTPFetching
@@ -201,11 +200,9 @@ public actor SmartListUpdater {
 
         let failedCount = outcomes.values.count(where: \.isFailure)
         let frozenStates = updatedListStates
-        // Atomic cross-process merge: update ONLY updater-owned metadata while preserving
-        // user edits (`enabledListIDs`, `customRulesText`, `allowlistedDomains`, settings).
+        // The settings may have changed during the download, also from another process, so only what belongs to the update is set.
         try await store.mutateConfiguration { latest in
             latest.updatePolicy.lastSyncAttemptAt = now
-            // Only when no list failed (not when 8 of 9 worked!).
             if failedCount == 0 {
                 latest.updatePolicy.lastSuccessfulSyncAt = Date()
             }
@@ -285,8 +282,7 @@ public actor SmartListUpdater {
             return (patchOutcome, state)
         }
 
-        // Inside iOS's 30s BGAppRefreshTask (`differentialOnly`), skip heavy full multi-MB downloads
-        // when we already have a local copy (defer to BGProcessingTask or foreground sync).
+        // iOS gives a short refresh in the background 30 seconds, too little for a whole list. The next longer one gets it.
         if check.differentialOnly && hasLocalFile {
             return (.skippedDeferredFullDownload, state)
         }
@@ -596,7 +592,6 @@ public actor SmartListUpdater {
 
         async let safariOutput = Self.compileForSafari(parsedLists, allowlistedDomains: config.allowlistedDomains, now: now)
 
-        // 4. Compile Layer 2 Safari Web Extension bundle (scriptlets, procedural cosmetics, DNR $removeparam)
         let starterExtra = BundledStarterLists.webExtensionStarterBaseline()
             .map { parser.parse($0, listID: "starter-extra", slot: .custom) }
         let webExtBundle = WebExtensionCompiler().compile(
@@ -608,7 +603,6 @@ public actor SmartListUpdater {
         _ = try await store.saveWebExtensionBundle(webExtBundle)
         let output = await safariOutput
 
-        // 5. Persist Layer 3 DNS domain blocklist (`dns-blocklist.bin` for zero-copy NE mmap + `dns-blocklist.txt`)
         var combinedDNSDomains = output.dnsDomains
         for customBlocked in config.dnsShieldSettings.customBlockedDomains {
             let clean = DNSDomainListCodec.normalizeDomain(customBlocked)

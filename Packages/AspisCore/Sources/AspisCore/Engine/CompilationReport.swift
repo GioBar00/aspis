@@ -60,7 +60,7 @@ public struct CompilationReport: Codable, Sendable, Equatable {
     public let dnsDomainsExtracted: Int
     public let badFilterCancellations: Int
     public let skippedRuleCounts: [SkipReason: Int]
-    // Layer 2 (v0.2 Web Extension) metrics
+    // The rules of Aspis: Extra
     public var activeScriptletRules: Int = 0
     public var activeProceduralRules: Int = 0
     public var dnrRemoveParamRules: Int = 0
@@ -95,8 +95,8 @@ public extension CompilationReport {
 public struct CompilationOutput: Sendable {
     public let payloads: [ContentBlockerSlot: CompiledSlotPayload]
     public let report: CompilationReport
-    /// Extracted pure domains ready for Layer 3 (local NetworkExtension DNS filtering).
+    /// The names the DNS Shield blocks.
     public let dnsDomains: Set<String>
-    /// Domains explicitly allowlisted via unqualified `@@||domain^` or `@@||domain^$document` rules.
+    /// Those it lets through, although a name above them is blocked.
     public var dnsAllowedDomains: Set<String> = []
 }

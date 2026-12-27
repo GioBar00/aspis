@@ -5,7 +5,7 @@
 @_exported import AspisModel
 import Foundation
 
-/// Verified compilation layer for a validated uBlock Origin rule suggestion.
+/// Which part of Aspis a suggested rule is for.
 public enum RuleTargetLayer: Codable, Equatable, Sendable, Hashable {
     case safariNative
     case webExtensionProcedural
@@ -19,7 +19,7 @@ public enum RuleTargetLayer: Codable, Equatable, Sendable, Hashable {
     }
 }
 
-/// A single rule suggestion that has passed `AspisEngine`'s parser/compiler validation gate.
+/// A suggested rule after `RuleSuggestionValidator` looked at it.
 public struct ValidatedRuleSuggestion: Codable, Equatable, Sendable, Identifiable, Hashable {
     public var id: String { rule }
     public let rule: String
@@ -29,7 +29,7 @@ public struct ValidatedRuleSuggestion: Codable, Equatable, Sendable, Identifiabl
     public var isValid: Bool { layer.isValid }
 }
 
-/// Natural-language rule authoring request (supports English and Italian).
+/// What someone wants blocked, in their own words. `HelperVocabulary` has the languages.
 public struct NaturalLanguageRuleRequest: Equatable, Sendable {
     public let prompt: String
     public let defaultDomain: String?
@@ -50,7 +50,7 @@ public struct RuleAuthoringResponse: Equatable, Sendable {
     public let rejectedCount: Int
 }
 
-/// Privacy-minimal local DOM metadata sent from Safari Web Extension Smart Scan (never leaves device).
+/// What Aspis: Extra tells about a part of a page. It never leaves the device.
 public struct DOMElementCandidate: Codable, Equatable, Sendable, Identifiable, Hashable {
     public var id: String { selector }
     public let selector: String
@@ -128,7 +128,7 @@ public struct DOMClassificationBatchResponse: Equatable, Sendable {
     }
 }
 
-/// Request to diagnose why a website broke and propose minimal targeted exception rules.
+/// A website that does not work with Aspis, and what is known about it.
 public struct BreakageDiagnosisRequest: Equatable, Sendable {
     public let domain: String
     public let symptom: String

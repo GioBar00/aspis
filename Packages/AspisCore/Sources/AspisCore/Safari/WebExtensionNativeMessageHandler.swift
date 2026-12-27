@@ -5,8 +5,7 @@
 import Foundation
 import SafariServices
 
-/// Lightweight Sendable box for JSON-safe dictionary values (`String`, `Int`, `Bool`, arrays, dicts)
-/// crossing the actor boundary into `NSExtensionContext` without redundant JSON serialization passes.
+/// An answer to Aspis: Extra. `Any` cannot be `Sendable`, but there are only texts, numbers, lists and dictionaries in it.
 public struct NativeJSONResponse: @unchecked Sendable {
     public let dictionary: [String: Any]
     public init(_ dictionary: [String: Any]) {
@@ -14,15 +13,11 @@ public struct NativeJSONResponse: @unchecked Sendable {
     }
 }
 
-/// Handles native messages (`browser.runtime.sendNativeMessage`) between the Safari Web Extension
-/// ("Aspis: Extra") and the shared App Group container (`group.dev.barbiero.aspis`).
+/// Answers the messages of Aspis: Extra (`browser.runtime.sendNativeMessage`).
 ///
-/// Designed for iOS/macOS `.appex` memory budgets:
-/// - Checks `config.webExtensionBundleHash` before reading `web-extension-rules.json`.
-/// - Streams raw bundle JSON directly via `JSONSerialization` (1 pass instead of 4× re-encoding).
-/// - Incrementally patches compiled slot JSONs and Layer 2 bundle on `toggleAllowlist` and
-///   `addCustomRule` in <5 ms / <5 MB instead of re-parsing 200k+ filter lines inside `.appex`.
-/// - Enforces strict `RuleSuggestionValidator` + hostname scoping on extension & AI rules.
+/// This runs in the extension's process, which iOS gives much less memory than an app, too little to read all lists. So a paused
+/// website or a new rule changes the compiled files instead. A page has no way to send a message here, but a rule that comes
+/// with one passes through `RuleSuggestionValidator` all the same.
 public actor WebExtensionNativeMessageHandler {
     private let store: any AspisStoring
     private let updater: SmartListUpdater
@@ -186,7 +181,7 @@ public actor WebExtensionNativeMessageHandler {
     private func handleGetBundle(currentHash: String) async -> [String: Any] {
         var config = await store.loadConfiguration()
 
-        // Fast path: check `config.webExtensionBundleHash` BEFORE loading/decoding `web-extension-rules.json`!
+        // Mostly nothing is new, and then the file with the rules need not be read.
         if !currentHash.isEmpty,
            let savedHash = config.webExtensionBundleHash,
            savedHash == currentHash
@@ -202,7 +197,7 @@ public actor WebExtensionNativeMessageHandler {
 
         var rawBundleData = await store.loadWebExtensionBundleData()
 
-        // Ensure bundled starter Layer 1 + Layer 2 rules exist on first-ever cold launch before main app ran.
+        // Nobody has opened the app yet: begin with the rules that come with it.
         if rawBundleData == nil {
             _ = try? await updater.compileLocal(forceReloadAll: false)
             config = await store.loadConfiguration()
@@ -296,9 +291,7 @@ public actor WebExtensionNativeMessageHandler {
             return ["ok": false, "error": "Invalid domain."]
         }
 
-        // Cross-process flock-protected mutation + ancestor-domain unpausing:
-        // If `example.com` is allowlisted and user toggles `sub.example.com`, remove `example.com`
-        // so subdomains are never trapped permanently paused!
+        // On sub.example.com, going on also ends the pause of example.com, or nothing would change there.
         let mutation: (oldAllowlist: [String], newAllowlist: [String], isNowAllowlisted: Bool, removed: [String]) =
             try await store.mutateConfiguration { config in
                 let previous = config.allowlistedDomains
@@ -342,10 +335,7 @@ public actor WebExtensionNativeMessageHandler {
             return ["ok": false, "error": "Rule must be a single non-empty line."]
         }
 
-        // Enforce strict security validation on every extension-submitted rule:
-        // - Forbid scriptlets from extension messages (never let picker/web context inject scriptlets)
-        // - Enforce cosmetic-only + hostname scoping when `hostname` is supplied
-        // - Always ban wildcards (`*`, `@@*`, `##*`), TLD-only blocks, bare HTML tags, invalid CSS
+        // With the website it was made on, a rule may only hide something, and only there. Never a scriptlet.
         let host = DomainNormalizer.website(from: hostname) ?? ""
         guard hostname.isEmpty || !host.isEmpty else {
             return ["ok": false, "error": "Invalid tab hostname."]
@@ -420,18 +410,16 @@ public actor WebExtensionNativeMessageHandler {
             return ["ok": false, "error": "Could not decode DOM element candidates."]
         }
 
-        // Filter out bare-tag selectors and <form> elements before classification
+        // Without forms, and without selectors such as `section`, which stand for more than the part they came from
         let safeCandidates = decoded.prefix(20).filter { candidate in
             let tag = candidate.tagName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             let sel = candidate.selector.trimmingCharacters(in: .whitespacesAndNewlines)
             if tag == "form" || sel.isEmpty { return false }
-            // Reject bare HTML tags like `div`, `section`, `aside`, `article`, `header`
             if sel.allSatisfy({ $0.isASCII && $0.isLetter }) { return false }
             return true
         }
 
-        // Run deterministic rule-based DOM classification inside `.appex` to stay fast and well
-        // within iOS/macOS Web Extension memory limits (never cold-load an LLM inside `.appex`).
+        // Never Apple Intelligence: an extension has too little memory for a language model.
         var appexAISettings = config.aiSettings
         appexAISettings.allowHeuristicFallback = true
 
@@ -441,8 +429,7 @@ public actor WebExtensionNativeMessageHandler {
             settings: appexAISettings
         )
 
-        // Defense-in-depth against indirect LLM prompt injection:
-        // Re-validate EVERY suggested rule strictly as cosmetic-only and scoped to `normalizedHost`!
+        // The names and texts come from the page, which could try to talk the helper into another rule.
         let findings: [[String: Any]] = batch.actionableFindings.compactMap { finding in
             guard let suggestion = finding.suggestedRule, suggestion.isValid else { return nil }
             let hardened = RuleSuggestionValidator.validate(
@@ -469,16 +456,13 @@ public actor WebExtensionNativeMessageHandler {
         ]
     }
 
-    // MARK: - Fast Incremental Appex Patching (Avoids 200k-line Recompile & Jetsam OOM)
+    // MARK: - Changing compiled rules
 
-    /// Patches the trailing user allowlist rule inside existing compiled slot JSON files and
-    /// updates DNR allowlists in `web-extension-rules.json` in <5 ms / <5 MB RAM.
-    /// Falls back to `updater.compileLocal()` ONLY if compiled artifacts do not exist yet.
+    /// Changes the rule for the paused websites in the compiled files. Compiles the lists only if there are no such files yet.
     private func patchAllowlistIncrementallyOrCompile(
         oldAllowlist: [String],
         newAllowlist: [String]
     ) async throws -> [ContentBlockerSlot] {
-        // Verify existing compiled slots + Layer 2 bundle exist before attempting incremental patch
         var existingSlotRules: [ContentBlockerSlot: [SafariContentBlockerRule]] = [:]
         let decoder = JSONDecoder()
         for slot in ContentBlockerSlot.allCases {
@@ -494,42 +478,20 @@ public actor WebExtensionNativeMessageHandler {
             return try await updater.compileLocal(forceReloadAll: false).changedSlots
         }
 
-        let oldWebKitDomains = oldAllowlist.compactMap { DomainNormalizer.normalizeWebKitDomain($0) }.sorted()
-        let newWebKitDomains = newAllowlist.compactMap { DomainNormalizer.normalizeWebKitDomain($0) }.sorted()
-        let newAllowlistRule: SafariContentBlockerRule? = newWebKitDomains.isEmpty
-            ? nil
-            : SafariContentBlockerRule(
-                trigger: .init(urlFilter: ".*", ifDomain: newWebKitDomains),
-                action: .init(type: .ignorePreviousRules)
-            )
+        let oldPause = SafariContentBlockerRule.pausing(on: oldAllowlist)
+        let newPause = SafariContentBlockerRule.pausing(on: newAllowlist)
 
         var updatedHashes: [ContentBlockerSlot: String] = [:]
 
         for slot in ContentBlockerSlot.allCases {
             var rules = existingSlotRules[slot] ?? []
-            // Remove sentinel if present before mutating
             if rules.count == 1 && rules[0] == .inertSentinel {
                 rules.removeAll()
             }
-            // Strip trailing previous user allowlist rule if present
-            if let last = rules.last,
-               last.action.type == .ignorePreviousRules,
-               last.trigger.urlFilter == ".*",
-               last.trigger.resourceType == nil,
-               last.trigger.loadType == nil,
-               last.trigger.loadContext == nil,
-               last.trigger.unlessDomain == nil,
-               !oldWebKitDomains.isEmpty,
-               last.trigger.ifDomain == oldWebKitDomains
-            {
-                rules.removeLast()
-            }
-
-            if let newAllowlistRule {
-                if rules.count >= ContentBlockerSlot.maxRulesPerSlot {
-                    rules.removeLast()
-                }
-                rules.append(newAllowlistRule)
+            if let oldPause, rules.last == oldPause { rules.removeLast() }
+            if let newPause {
+                if rules.count >= ContentBlockerSlot.maxRulesPerSlot { rules.removeLast() }
+                rules.append(newPause)
             }
 
             let payload = CompiledSlotPayload(slot: slot, rules: rules)
@@ -537,7 +499,6 @@ public actor WebExtensionNativeMessageHandler {
             updatedHashes[slot] = payload.sha256
         }
 
-        // Incrementally patch Layer 2 bundle DNR allowlist exclusions
         let patchedBundle = existingBundle.patchingAllowlist(
             oldAllowlist: oldAllowlist,
             newAllowlist: newAllowlist
@@ -552,12 +513,10 @@ public actor WebExtensionNativeMessageHandler {
         return ContentBlockerSlot.allCases
     }
 
-    /// Incrementally patches ONLY `.custom` slot JSON (for declarative cosmetic/network rules)
-    /// and/or `web-extension-rules.json` (for procedural rules) without re-parsing all 9 filter lists.
+    /// Adds one rule to the compiled files. Compiles the lists if the rule is an exception, because that can touch every blocker.
     private func patchCustomRuleIncrementallyOrCompile(ruleText: String) async throws -> [ContentBlockerSlot] {
         let parsedDelta = FilterParser().parse(ruleText, listID: "user-custom-rules", slot: .custom)
 
-        // If the rule is an exception (`@@` or `#@#`) that affects cross-slot rules, run full compile
         let isCrossSlotException = parsedDelta.networkRules.contains(where: { $0.isException || $0.isBadFilter })
             || parsedDelta.cosmeticRules.contains(where: \.isException)
             || parsedDelta.proceduralRules.contains(where: \.isException)
@@ -576,7 +535,7 @@ public actor WebExtensionNativeMessageHandler {
         var newCustomHash: String?
         var newBundleHash: String?
 
-        // 1. Patch Layer 1 `.custom` slot if the delta produced native Safari rules
+        // What Safari's content blockers can do
         let deltaNative = SafariRuleCompiler().compile(parsedLists: [parsedDelta])
         if let deltaPayload = deltaNative.payloads[.custom],
            !deltaPayload.isSentinelOnly,
@@ -585,7 +544,7 @@ public actor WebExtensionNativeMessageHandler {
             if customRules.count == 1 && customRules[0] == .inertSentinel {
                 customRules.removeAll()
             }
-            // Insert BEFORE any trailing `ignore-previous-rules` allowlist/document exception
+            // Before the exceptions for whole pages, which lift only what stands before them
             let insertIndex = customRules.firstIndex {
                 $0.action.type == .ignorePreviousRules && $0.trigger.urlFilter == ".*"
             } ?? customRules.endIndex
@@ -601,7 +560,7 @@ public actor WebExtensionNativeMessageHandler {
             }
         }
 
-        // 2. Patch Layer 2 `web-extension-rules.json` if the delta produced procedural rules
+        // What only Aspis: Extra can do
         if !parsedDelta.proceduralRules.isEmpty {
             let deltaBundle = WebExtensionCompiler().compile(
                 parsedLists: [parsedDelta],
@@ -661,7 +620,7 @@ public actor WebExtensionNativeMessageHandler {
     }
 }
 
-/// Convenience helper invoked from `SafariWebExtensionHandler.beginRequest(with:)`.
+/// What `SafariWebExtensionHandler` calls for each message.
 public enum SafariWebExtensionBridge {
     private static let sharedHandler = WebExtensionNativeMessageHandler()
 

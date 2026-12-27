@@ -23,6 +23,19 @@ struct FilterCompilerTests {
         return (decoded, output)
     }
 
+    @Test("A list of selectors is only split at commas between them", arguments: [
+        (".a, .b", [".a", ".b"]),
+        (":is(.a, .b), .c", [":is(.a, .b)", ".c"]),
+        ("[title=\"a, b\"], .c", ["[title=\"a, b\"]", ".c"]),
+        ("[title='it, \\' too'], .c", ["[title='it, \\' too']", ".c"]),
+        (".a\\,b, .c", [".a\\,b", ".c"]),
+        (".a, , .b,", [".a", ".b"]),
+        ("", [])
+    ])
+    func selectorListIsSplit(list: String, parts: [String]) {
+        #expect(CSSSelectorValidator.splitList(list) == parts)
+    }
+
     @Test("A consent page the lists hide while a scriptlet answers it stays visible, since Aspis lacks that scriptlet")
     func consentPagesStayVisible() throws {
         let compiled = try rules("""
@@ -184,7 +197,7 @@ struct FilterCompilerTests {
         #expect(path.contains { $0.trigger.resourceType == subresources && $0.trigger.loadContext == nil })
         #expect(path.contains { $0.trigger.resourceType == ["document"] && $0.trigger.loadContext == ["child-frame"] })
 
-        let negated = try #require(compiled.rules.filter { $0.trigger.urlFilter.contains("adlib") })
+        let negated = compiled.rules.filter { $0.trigger.urlFilter.contains("adlib") }
         #expect(negated.count == 2)
         #expect(negated.contains { $0.trigger.resourceType == subresources.filter { $0 != "image" } })
         #expect(negated.contains { $0.trigger.resourceType == ["document"] && $0.trigger.loadContext == ["child-frame"] })
@@ -376,7 +389,7 @@ struct FilterCompilerTests {
         @@||plain.example^$specifichide
         @@||shop.example.org^$shide
         """)
-        let a = try #require(compiled.rules.filter { $0.action.selector == ".a" })
+        let a = compiled.rules.filter { $0.action.selector == ".a" }
         #expect(a.count == 1)
         #expect(a[0].trigger.urlFilter.contains("other"))
         let b = try #require(compiled.rules.first { $0.action.selector == ".b" })

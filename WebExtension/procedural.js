@@ -2,14 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
-/* Aspis Layer 2 — Procedural Cosmetic Filtering Engine (ISOLATED world)
- * Evaluates compiled uBO procedural step chains (:has-text, :upward, :remove, :style,
- * :xpath, :matches-css, :matches-attr, :matches-path, :min-text-length, :remove-attr, :remove-class, select).
+/* Applies uBlock Origin's procedural hiding rules (:has-text, :upward, :remove, :style, :xpath, :matches-css, …), which arrive as steps
+ * from `WebExtensionCompiler`.
  *
- * Security & Stealth:
- * - Zero page-visible DOM markers (tracks hidden elements in an isolated-world WeakSet).
- * - Idempotent `:style(...)` tracking in a WeakMap (never appends styles repeatedly across mutation passes).
- * - Never hides or removes `<html>` / `<body>` from an empty `baseSelector`.
+ * Runs apart from the page's scripts and leaves no marks on its elements that a page could look for: what is hidden is remembered here.
  */
 (() => {
   "use strict";
@@ -137,7 +133,7 @@
 
     for (const el of elements) {
       if (!el || !el.isConnected) continue;
-      // Defense-in-depth: never hide or remove <html> or <body> from an empty baseSelector rule
+      // Without a selector to begin with, the steps start at the whole page.
       if (hadEmptyBaseSelector && (op === "hide" || op === "remove") && (el === document.documentElement || el === document.body)) {
         continue;
       }

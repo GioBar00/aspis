@@ -259,13 +259,13 @@ public struct ScriptletRule: Equatable, Sendable, Hashable, DomainScopedRule {
 }
 
 /// Hosts-file or domain-list block entry (`0.0.0.0 tracker.example`, `tracker.example`).
-/// Compiled into both Safari Content Blocker rules (Layer 1) and DNS domain set (Layer 3).
+/// It becomes a rule for Safari's content blockers and a name for the DNS Shield.
 public struct HostRule: Equatable, Sendable, Hashable {
     public let domain: String
     public let slot: ContentBlockerSlot
 }
 
-/// Reason a rule could not be compiled directly into Layer 1 WebKit Content Blocker JSON.
+/// Why a rule is not in Safari's content blockers.
 public enum SkipReason: String, Codable, Sendable, Hashable {
     case htmlFilter
     case unsupportedModifier

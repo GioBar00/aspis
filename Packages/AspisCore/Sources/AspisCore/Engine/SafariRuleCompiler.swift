@@ -4,8 +4,7 @@
 
 import Foundation
 
-/// Compiles parsed uBO/ABP/Hosts filter lists, custom rules, and user allowlists into
-/// WebKit-verified Safari Content Blocker JSON sharded across all five slots.
+/// Turns filter lists, the person's own rules and the paused websites into the rules of Safari's five content blockers.
 public struct SafariRuleCompiler: Sendable {
     public let maxRulesPerSlot: Int
     public let maxCosmeticSelectorsPerChunk: Int
@@ -108,7 +107,7 @@ public struct SafariRuleCompiler: Sendable {
         var onlyKeptOn: Set<String> = []
     }
 
-    /// The domains for Layer 3, gathered while the rules are compiled.
+    /// The names for the DNS Shield, gathered while the rules are compiled.
     private struct DNSDomains {
         var blocked: Set<String> = []
         /// Hosts that DNS blocks even where a list makes an exception for some sites: named by a hosts
@@ -170,8 +169,7 @@ public struct SafariRuleCompiler: Sendable {
         var dns = DNSDomains()
         var buckets = Dictionary(uniqueKeysWithValues: ContentBlockerSlot.allCases.map { ($0, SlotBuckets()) })
 
-        // Cross-slot exceptions mirrored into every active slot so `ublock-unbreak`,
-        // `ublock-quick-fixes`, `starter-unbreak`, and user `@@` rules can unblock ANY slot.
+        // An exception in one blocker does not lift the blocks of another, so every blocker gets all of them.
         var globalNetworkExceptions = UniqueRules()
         var globalDocumentExceptions = UniqueRules()
 
@@ -194,19 +192,8 @@ public struct SafariRuleCompiler: Sendable {
             }
         }
 
-        var cosmeticExceptions: [String: CosmeticExceptions] = [:]
-        for cos in parsedLists.lazy.flatMap(\.cosmeticRules) where cos.isException {
-            if cos.widensWithoutEntities(expandsExcludedEntities: false) {
-                skip(.unsupportedDomainConstraint)
-            } else if !cos.includeDomains.isEmpty || !cos.entities.include.isEmpty {
-                cosmeticExceptions[cos.selector, default: .init()].hosts.formUnion(cos.includeDomains)
-                cosmeticExceptions[cos.selector, default: .init()].entities.formUnion(cos.entities.include)
-            } else if cos.excludeDomains.isEmpty {
-                cosmeticExceptions[cos.selector, default: .init()].isEverywhere = true
-            } else {
-                cosmeticExceptions[cos.selector, default: .init()].onlyKeptOn.formUnion(cos.excludeDomains)
-            }
-        }
+        let (cosmeticExceptions, unsupportedExceptions) = cosmeticExceptions(in: parsedLists)
+        skip(.unsupportedDomainConstraint, count: unsupportedExceptions)
 
         // 2. Compile each list's rules into its target slot
         for list in parsedLists {
@@ -272,7 +259,7 @@ public struct SafariRuleCompiler: Sendable {
 
             // 2c. Declarative cosmetic rules (strictly validated + scoped + grouped for chunking)
             let cosmeticRules = list.cosmeticRules.filter { !$0.isException }
-            let cosmeticOutcomes = cosmeticRules.concurrentMap(chunk: 256) { [cosmeticExceptions, specificHideHosts] cos -> CosmeticOutcome in
+            let cosmeticOutcomes = cosmeticRules.concurrentMap(chunk: 256) { [specificHideHosts] cos -> CosmeticOutcome in
                 if cos.widensWithoutEntities(expandsExcludedEntities: true) { return .skipped(.unsupportedDomainConstraint) }
                 let exceptions = cosmeticExceptions[cos.selector] ?? .init()
                 if exceptions.isEverywhere { return .hides([]) }
@@ -288,40 +275,16 @@ public struct SafariRuleCompiler: Sendable {
             }
         }
 
-        // 3. Apply user per-site allowlist exceptions to EVERY slot using strict domain validation
-        // so malformed allowlist entries (`**example.com`, `example.com:8080`) can never brick a slot.
-        let allowlist = normalizeDomainsForWebKit(allowlistedDomains)
-        let allowlistRules = allowlist.isEmpty ? [] : [SafariContentBlockerRule.exemptingPages(of: allowlist)]
+        // 3. The paused websites, in every blocker
+        let allowlistRules = [SafariContentBlockerRule.pausing(on: allowlistedDomains)].compactMap(\.self)
 
-        // 4. A full blocker hands its last blocks to those with room, so the limit is the five blockers
-        // together. A block means the same in each of them: they all carry every list's exceptions.
+        // 4. The order of the rules decides, so what every blocker has is counted before the rest is spread
         let genericHideRules = genericHideRules(for: hideExceptions.genericHosts)
         let groups = ContentBlockerSlot.allCases.map { ($0, buckets[$0]?.cosmeticGroups ?? [:]) }
         let cosmeticsBySlot = Dictionary(uniqueKeysWithValues: groups.concurrentMap { ($0.0, buildChunkedCosmeticRules(from: $0.1)) })
         let effectiveLimit = max(1, maxRulesPerSlot - allowlistRules.count)
         let mirroredCount = genericHideRules.count + globalNetworkExceptions.rules.count + globalDocumentExceptions.rules.count
-        var room: [ContentBlockerSlot: Int] = [:]
-        var homeless: [(origin: ContentBlockerSlot, block: SafariContentBlockerRule)] = []
-        for slot in ContentBlockerSlot.allCases {
-            guard let bucket = buckets[slot], let cosmetics = cosmeticsBySlot[slot] else { continue }
-            let blocks = bucket.networkBlocks.rules
-            let free = effectiveLimit - mirroredCount - bucket.importantBlocks.rules.count
-                - cosmetics.generic.count - cosmetics.specific.count
-                - bucket.exceptedCount - blocks.count
-            if free < 0 {
-                let moving = min(-free, blocks.count)
-                homeless += blocks.suffix(moving).map { (slot, $0) }
-                buckets[slot]?.networkBlocks.rules.removeLast(moving)
-            }
-            room[slot] = max(0, free)
-        }
-        for slot in ContentBlockerSlot.allCases {
-            let moving = homeless.prefix(room[slot] ?? 0)
-            for item in moving { buckets[slot]?.networkBlocks.append(item.block) }
-            homeless.removeFirst(moving.count)
-        }
-        // What fits nowhere goes back to its own blocker, which drops and counts it below.
-        for item in homeless { buckets[item.origin]?.networkBlocks.rules.append(item.block) }
+        spreadBlocks(in: &buckets, cosmetics: cosmeticsBySlot, limit: effectiveLimit - mirroredCount)
 
         // 5. Serialize each slot deterministically & compute SHA-256. The slots do not depend on each other here.
         let finished = buckets
@@ -370,12 +333,61 @@ public struct SafariRuleCompiler: Sendable {
         )
     }
 
+    /// The `#@#` rules of all lists by selector, and how many of them name websites in a way Safari cannot.
+    private func cosmeticExceptions(in lists: [ParsedFilterList]) -> (exceptions: [String: CosmeticExceptions], unsupported: Int) {
+        var exceptions: [String: CosmeticExceptions] = [:]
+        var unsupported = 0
+        for cos in lists.lazy.flatMap(\.cosmeticRules) where cos.isException {
+            if cos.widensWithoutEntities(expandsExcludedEntities: false) {
+                unsupported += 1
+            } else if !cos.includeDomains.isEmpty || !cos.entities.include.isEmpty {
+                exceptions[cos.selector, default: .init()].hosts.formUnion(cos.includeDomains)
+                exceptions[cos.selector, default: .init()].entities.formUnion(cos.entities.include)
+            } else if cos.excludeDomains.isEmpty {
+                exceptions[cos.selector, default: .init()].isEverywhere = true
+            } else {
+                exceptions[cos.selector, default: .init()].onlyKeptOn.formUnion(cos.excludeDomains)
+            }
+        }
+        return (exceptions, unsupported)
+    }
+
+    /// A full blocker hands its last blocks to those with room, so the limit is the five blockers together. A block means the same in
+    /// each of them, because they all carry every list's exceptions.
+    /// - Parameter limit: How many rules of its own a blocker can have.
+    private func spreadBlocks(
+        in buckets: inout [ContentBlockerSlot: SlotBuckets], cosmetics: [ContentBlockerSlot: CosmeticRules], limit: Int
+    ) {
+        var room: [ContentBlockerSlot: Int] = [:]
+        var homeless: [(origin: ContentBlockerSlot, block: SafariContentBlockerRule)] = []
+        for slot in ContentBlockerSlot.allCases {
+            guard let bucket = buckets[slot], let hides = cosmetics[slot] else { continue }
+            let blocks = bucket.networkBlocks.rules
+            let free = limit - bucket.importantBlocks.rules.count
+                - hides.generic.count - hides.specific.count
+                - bucket.exceptedCount - blocks.count
+            if free < 0 {
+                let moving = min(-free, blocks.count)
+                homeless += blocks.suffix(moving).map { (slot, $0) }
+                buckets[slot]?.networkBlocks.rules.removeLast(moving)
+            }
+            room[slot] = max(0, free)
+        }
+        for slot in ContentBlockerSlot.allCases {
+            let moving = homeless.prefix(room[slot] ?? 0)
+            for item in moving { buckets[slot]?.networkBlocks.append(item.block) }
+            homeless.removeFirst(moving.count)
+        }
+        // What fits nowhere goes back to its own blocker, which drops and counts it below.
+        for item in homeless { buckets[item.origin]?.networkBlocks.rules.append(item.block) }
+    }
+
     /// One slot's rules in the order WebKit needs, without the user's allowlist, and how many did not fit.
     ///
     ///   1. Generic `css-display-none` rules, then the `$generichide` sites that turn them off
     ///      (before any block, so they lift none)
     ///   2. Network blocks
-    ///   3. Standard network `@@` exceptions (overrides #2, does NOT wipe #5 cosmetics!)
+    ///   3. Standard network `@@` exceptions (overrides #2, but not the hides in #5)
     ///   4. `$important` blocks (overrides #3 standard network exceptions)
     ///   5. Site-specific `css-display-none` rules
     ///   6. `$document` page-wide exceptions (overrides #1–#5, both network & cosmetic)
@@ -464,8 +476,7 @@ public struct SafariRuleCompiler: Sendable {
         // `$to=` and `$denyallow=`, and blocks for a site without some of its subdomains
         if let group = exceptedBlock(for: rule) { return outcome(.excepted(group)) }
 
-        // Deny-by-default Layer 1 modifier policy: reject any rule carrying unhandled/advanced modifiers
-        // or contradictory 1p+3p constraints rather than degrading to an unconditional block.
+        // Without a modifier that Aspis does not know, a rule would block more than its author meant, so it is left out.
         if !rule.advancedModifiers.isEmpty || rule.hasConflictingLoadType { return outcome(.skipped(.unsupportedModifier)) }
 
         // Never widen scope when a regex/malformed domain constraint was dropped. Entity domains
@@ -482,8 +493,8 @@ public struct SafariRuleCompiler: Sendable {
         // WebKit forbids both `if-domain` and `unless-domain` on the same trigger. Entity domains
         // (`google.*`) become the entity under common suffixes; the caller has already skipped a block
         // that excludes one.
-        let ifDomains = normalizeDomainsForWebKit(rule.expandedIncludeDomains)
-        let unlessDomains = normalizeDomainsForWebKit(rule.excludeDomains + rule.entities.exclude.flatMap(\.expandedDomains))
+        let ifDomains = SafariContentBlockerRule.domains(rule.expandedIncludeDomains)
+        let unlessDomains = SafariContentBlockerRule.domains(rule.excludeDomains + rule.entities.exclude.flatMap(\.expandedDomains))
         if !ifDomains.isEmpty && !unlessDomains.isEmpty {
             output.skipped = .mixedDomainConstraints
             return output
@@ -521,8 +532,8 @@ public struct SafariRuleCompiler: Sendable {
         guard !rule.isException, !rule.advancedModifiers.isEmpty || !rule.excludeDomains.isEmpty,
               !rule.hasConflictingLoadType, !rule.widensWithoutEntities(expandsExcludedEntities: false)
         else { return nil }
-        let sites = normalizeDomainsForWebKit(rule.expandedIncludeDomains)
-        let otherSites = normalizeDomainsForWebKit(rule.excludeDomains)
+        let sites = SafariContentBlockerRule.domains(rule.expandedIncludeDomains)
+        let otherSites = SafariContentBlockerRule.domains(rule.excludeDomains)
         let hosts = RequestHosts(modifiers: rule.advancedModifiers)
         guard hosts != nil || (rule.advancedModifiers.isEmpty && !sites.isEmpty && !otherSites.isEmpty) else { return nil }
 
@@ -686,7 +697,7 @@ public struct SafariRuleCompiler: Sendable {
     }
 
     private func scope(frame: CosmeticFrame?, unless: Set<String>) -> CosmeticScopeKey {
-        let wkUnless = normalizeDomainsForWebKit(unless)
+        let wkUnless = SafariContentBlockerRule.domains(unless)
         return CosmeticScopeKey(frame: frame, unlessDomain: wkUnless.isEmpty ? nil : wkUnless)
     }
 
@@ -760,7 +771,7 @@ public struct SafariRuleCompiler: Sendable {
 
     /// `ignore-previous-rules` for every load on the `$generichide` sites, in rules of up to 500 domains.
     private func genericHideRules(for hosts: Set<String>) -> [SafariContentBlockerRule] {
-        let domains = normalizeDomainsForWebKit(hosts)
+        let domains = SafariContentBlockerRule.domains(hosts)
         return stride(from: 0, to: domains.count, by: 500).map { start in
             .exemptingPages(of: Array(domains[start...].prefix(500)))
         }
@@ -787,9 +798,5 @@ public struct SafariRuleCompiler: Sendable {
                     }
                 }
         }
-    }
-
-    private func normalizeDomainsForWebKit(_ domains: some Collection<String>) -> [String] {
-        Set(domains.compactMap(DomainNormalizer.normalizeWebKitDomain)).sorted()
     }
 }

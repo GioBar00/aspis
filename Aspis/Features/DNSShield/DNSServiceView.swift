@@ -59,11 +59,7 @@ struct DNSServiceView: View {
     private var ownServiceSection: some View {
         Section {
             TextField(.dnsServiceAddress, text: $model.address, prompt: Text(verbatim: "https://dns.example.com/dns-query"))
-                #if os(iOS)
-                .keyboardType(.URL)
-                .textInputAutocapitalization(.never)
-                #endif
-                .autocorrectionDisabled()
+                .forWebAddress()
                 .onSubmit(model.save)
             TextField(.dnsServiceIp, text: $model.ipAddress, prompt: Text(.dnsServiceIpPrompt))
                 #if os(iOS)

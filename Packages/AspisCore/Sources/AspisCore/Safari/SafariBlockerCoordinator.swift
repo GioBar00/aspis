@@ -67,7 +67,7 @@ public extension SafariBlockerCoordinating {
     }
 }
 
-/// Live `SafariServices` coordinator querying and reloading Aspis's 5 Content Blocker slots.
+/// Asks Safari about its switches for Aspis and hands it the rules of the five content blockers.
 ///
 /// `SFContentBlockerManager` sets up one shared connection on first use without locking, and
 /// crashes the app when two threads do that together. So every call into it is made on the main
@@ -133,8 +133,8 @@ public struct SafariServicesBlockerCoordinator: SafariBlockerCoordinating {
     }
 
     /// macOS only: `SFSafariApplication.dispatchMessage` reaches the extension's service worker on the
-    /// port it opened with `connectNative`. iOS has no such call; there the extension re-syncs when a
-    /// navigation finds its last sync older than a few minutes.
+    /// port it opened with `connectNative`. iOS has no such call; there the extension syncs when a page opens and
+    /// its last sync is older than a minute.
     /// Does not wait for Safari's answer: it may never come when the extension is not running, and
     /// a compile must not hang on it.
     @MainActor
@@ -202,8 +202,7 @@ public struct SafariServicesBlockerCoordinator: SafariBlockerCoordinating {
             AspisLog.safari.notice("Safari reloaded content blocker \(slot.rawValue, privacy: .public)")
         } catch {
             AspisLog.safari.error("Safari could not reload content blocker \(slot.rawValue, privacy: .public): \(String(describing: error), privacy: .public)")
-            // Defense-in-depth: if Safari rejects a slot and we have access to storage,
-            // bisect via `WKContentRuleListStore`, strip ONLY offending rule(s), re-save, and retry once.
+            // Safari refuses the rules: look for the bad ones, save the others and try once more.
             // If Safari never read the rules, nothing says they are bad, and the search compiles them all.
             guard let store, !(error is SafariDidNotAnswer), !Self.isUnreachable(error), !Self.isWithoutRules(error) else {
                 throw error

@@ -5,34 +5,28 @@
 import Foundation
 
 extension WebExtensionCompiler {
-    /// Precomputed `[Character]` operator table to avoid inner-loop allocations during parsing.
+    /// As characters, because every `:` of every selector is compared with them.
     private static let supportedProceduralOperators: [(name: String, chars: [Character])] = [
         "has-text", "style", "upward", "xpath", "remove",
         "remove-attr", "remove-class", "matches-css", "matches-attr",
         "matches-path", "min-text-length"
     ].map { ($0, Array($0)) }
 
-    /// Splits a uBO procedural selector into a safe `baseSelector` and ordered execution steps.
+    /// Splits a procedural selector into the plain selector it begins with and the steps after it:
+    /// - `article:has-text(Sponsored) > .ad-badge` is `article`, `has-text` and `select("> .ad-badge")`.
+    /// - `:matches-path(/article) .paywall` is `.paywall`, and `matches-path` as its first step. An empty selector would stand for
+    ///   the whole page and hide it.
     ///
-    /// Hardened against:
-    /// - Leading `:matches-path(/article) .paywall` (extracts `matches-path` precondition and keeps
-    ///   `.paywall` as `baseSelector` instead of emitting `baseSelector: ""` which blanked `<html>`!)
-    /// - Trailing combinators (`article:has-text(Sponsored) > .ad-badge` -> `select("> .ad-badge")`)
-    /// - Procedural operators nested inside `:not(:has-text(...))` (rejected instead of corrupting `baseSelector`)
-    /// - Top-level comma selector lists (`div.a, div.b:has-text(Ad)`) (rejected instead of misapplying to `div.a`)
+    /// Returns nil for what Aspis: Extra cannot do: several selectors in a list, and an operator inside `:not()`.
     func parseProceduralChain(_ selector: String) -> (String, [CompiledProceduralStep])? {
         let trimmed = selector.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
 
         let chars = Array(trimmed)
 
-        // Reject top-level comma selector lists (e.g. `div.a, div.b:has-text(Ad)`) and unbalanced parens/brackets
         var nesting = SelectorNesting()
         guard !chars.contains(where: { nesting.isAtTopLevel($0) && $0 == "," }) else { return nil }
 
-        // Extract leading `:matches-path(...)` preconditions cleanly before scanning the base selector.
-        // Example: `:matches-path(/article) .paywall:remove()`
-        // -> leadingSteps: [matches-path("/article")], remaining: `.paywall:remove()`
         var leadingSteps: [CompiledProceduralStep] = []
         var cursor = 0
         while cursor < chars.count {
@@ -47,8 +41,7 @@ extension WebExtensionCompiler {
         }
         while cursor < chars.count && chars[cursor].isWhitespace { cursor += 1 }
 
-        // If the entire selector was ONLY `:matches-path(...)` with no target selector, reject
-        // so we NEVER fall back to hiding `<html>`!
+        // Nothing but `:matches-path(…)` would hide the whole page.
         if !leadingSteps.isEmpty && cursor >= chars.count {
             return nil
         }
@@ -98,7 +91,6 @@ extension WebExtensionCompiler {
 
             if ch == ":", bracketDepth == 0 {
                 if let match = matchProceduralOperator(in: chars, at: i) {
-                    // Reject procedural ops nested inside `:not(...)` / `:is(...)` / `:has(...)`
                     if parenDepth > 0 {
                         return nil
                     }
@@ -147,8 +139,7 @@ extension WebExtensionCompiler {
 
         guard !steps.isEmpty else { return nil }
 
-        // Empty `baseSelector` is ONLY valid when evaluating a root `:xpath(...)` query.
-        // Never allow empty `baseSelector` for `:matches-path`, `:has-text`, `:remove`, etc.
+        // `:xpath(…)` finds its elements by itself. All others need something to begin with.
         if base.isEmpty {
             guard steps.first?.op == "xpath" else { return nil }
             return ("", steps)
@@ -160,7 +151,7 @@ extension WebExtensionCompiler {
         return (base, steps)
     }
 
-    /// Validates a trailing combinator/selector segment like `> .ad-badge`, `+ .promo`, or `.child`.
+    /// For what follows an operator: `> .ad-badge`, `+ .promo` or `.child`.
     private func isValidRelativeOrStandardSelector(_ segment: String) -> Bool {
         var trimmed = segment.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return false }

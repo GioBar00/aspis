@@ -5,12 +5,8 @@
 import AspisModel
 import Foundation
 
-/// High-level Layer 4 on-device Rule Helper & Local AI coordinator.
-///
-/// Prefers Apple's on-device `FoundationModels` (`SystemLanguageModel`) only when explicitly
-/// opted in (`preferFoundationModels == true`) and available, surfacing any generation errors
-/// cleanly instead of silently swallowing them, never suppressing `CancellationError`, and
-/// falling back transparently to `HeuristicLocalAIEngine` when allowed.
+/// The rule helper. It asks Apple Intelligence if the person has switched that on and the device has it, and otherwise
+/// `HeuristicLocalAIEngine`. That one also answers when Apple Intelligence fails, if the settings allow it.
 public struct LocalAIAssistant: Sendable {
     private let heuristicEngine = HeuristicLocalAIEngine()
 

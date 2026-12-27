@@ -63,7 +63,7 @@ public enum DNSRecordType: Equatable, Sendable, Hashable, Codable {
     }
 }
 
-/// Active Layer 3 NetworkExtension transport mechanism.
+/// How the DNS Shield gets to see the lookups.
 public enum DNSProtectionTransport: String, Codable, Equatable, Sendable {
     /// macOS `NEDNSProxyProvider` System Extension (native TCP/UDP/IPv6 + Tailscale MagicDNS coexistence).
     case dnsProxySystemExtension
@@ -128,7 +128,7 @@ public struct DNSUpstreamEndpoint: Equatable, Sendable {
     }
 }
 
-/// User-configurable settings for Layer 3 Local NetworkExtension DNS Shield (`Personal` flavor).
+/// Settings of the DNS Shield.
 public struct DNSShieldSettings: Codable, Equatable, Sendable {
     /// Virtual RFC 2544 benchmark IPv4 address captured by the iOS DNS-only split tunnel.
     /// Never collides with LAN (`192.168.0.0/16`, `10.0.0.0/8`) or Tailscale (`100.64.0.0/10`).
@@ -368,8 +368,8 @@ public enum DNSTunnelIPCRequest: String, Codable, Sendable {
     case clearLog
 }
 
-/// Pure Foundation serializer/parser for both newline-delimited (`dns-blocklist.txt`) and
-/// zero-copy `mmap`-searchable binary (`dns-blocklist.bin`) DNS domain tables.
+/// Writes and reads the names for the DNS Shield: `dns-blocklist.txt` with one in each line, and `dns-blocklist.bin`, which can be
+/// searched without reading it into memory.
 ///
 /// Binary layout (v1, little-endian):
 /// - `[0..<4]`   Magic `"ADNS"`

@@ -233,11 +233,7 @@ private struct AddListSheet: View {
                 Section {
                     TextField(.listsAddName, text: $name, prompt: Text(.listsAddNamePrompt))
                     TextField(.listsAddAddress, text: $address, prompt: Text(verbatim: "https://example.com/filters.txt"))
-                        #if os(iOS)
-                        .keyboardType(.URL)
-                        .textInputAutocapitalization(.never)
-                        #endif
-                        .autocorrectionDisabled()
+                        .forWebAddress()
                     Picker(.listsAddCategory, selection: $slot) {
                         ForEach(ContentBlockerSlot.allCases) { slot in
                             Text(slot.title).tag(slot)

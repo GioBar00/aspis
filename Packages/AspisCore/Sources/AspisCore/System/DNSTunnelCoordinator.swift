@@ -73,11 +73,9 @@ enum DNSExtensionUpdate {
     }
 }
 
-/// Manages Layer 3 Local DNS Shield across platforms, in the builds that include it:
-/// - **macOS**: `NEDNSProxyProvider` System Extension (`OSSystemExtensionManager` + `NEDNSProxyManager` + XPC)
-///   for native UDP+TCP+IPv4+IPv6 DNS filtering and true Tailscale MagicDNS coexistence.
-/// - **iOS / iPadOS**: `NEPacketTunnelProvider` local DNS-only split tunnel (`NETunnelProviderManager` +
-///   `NEOnDemandRuleConnect` + timeout-guarded `sendProviderMessage` IPC).
+/// Switches the DNS Shield on and off, and asks it how it is doing:
+/// - On the Mac it is a DNS proxy in a system extension, which works beside a VPN such as Tailscale.
+/// - On iPhone and iPad it is a VPN on the device that only takes the lookups, because a DNS proxy needs a managed device there.
 public final class LiveDNSTunnelCoordinator: DNSTunnelCoordinating, Sendable {
     private static let ipcTimeoutSeconds: TimeInterval = 3.0
 

@@ -39,8 +39,7 @@ private struct SiteKeyScopes {
     }
 }
 
-/// Compiles parsed uBO scriptlets, procedural cosmetic filters, and `$removeparam` modifiers into
-/// a domain-indexed `WebExtensionRuleBundle` for the Aspis Safari Web Extension.
+/// Turns what Safari's content blockers cannot do into the rules of Aspis: Extra: scriptlets, procedural hiding rules and `$removeparam`.
 public struct WebExtensionCompiler: Sendable {
     public static let maxDNRRules = 4_000
 
@@ -53,7 +52,7 @@ public struct WebExtensionCompiler: Sendable {
     public static let removeParamDNRPriority = 1
 
     /// Lists permitted to invoke privileged `trusted-*` scriptlets, such as `trusted-replace-{fetch,xhr}-response`
-    /// and `trusted-set-cookie`. Remote third-party or custom subscriptions are NEVER trusted by default.
+    /// and `trusted-set-cookie`. A list that someone adds is not among them.
     public static let defaultTrustedListIDs: Set<String> = [
         "starter-extra",
         "ublock-filters",
@@ -82,7 +81,7 @@ public struct WebExtensionCompiler: Sendable {
         trustedListIDs: Set<String> = Self.defaultTrustedListIDs,
         now: Date = .now
     ) -> WebExtensionRuleBundle {
-        // 0. Collect global `$badfilter` rules AND page-wide `@@||domain^$document` exceptions.
+        // 0. What applies across all lists: `$badfilter`, and `@@||site^$document`.
         // Sites the lists exempt with `@@||site^$document` lose their scriptlets and procedural rules here.
         // Sites the user paused do not: the extension checks the pause list on every page, so resuming a
         // site needs no recompile. Only the DNR rules, which run outside the extension's scripts, exclude them.
@@ -112,7 +111,7 @@ public struct WebExtensionCompiler: Sendable {
         var scriptletExceptions: Set<ScriptletException> = []
         for rule in parsedLists.lazy.flatMap(\.scriptletRules) where rule.isException {
             if rule.widensWithoutEntities(expandsExcludedEntities: true) { continue }
-            // Negated-only exception (`~bad.com#@#+js(...)`) is NOT a global exception; handle conservatively
+            // `~bad.com#@#+js(…)` leaves bad.com out of the exception. Not supported, so the scriptlet stays on.
             if rule.includeKeys.isEmpty && !rule.excludeKeys.isEmpty { continue }
             let scriptlet = AuditedScriptlet.resolve(rule.name)
             guard rule.name.isEmpty || scriptlet != nil else { continue }
@@ -134,7 +133,7 @@ public struct WebExtensionCompiler: Sendable {
         for list in allScriptletsAreOff ? [] : parsedLists {
             let isTrustedList = trustedListIDs.contains(list.listID)
             for rule in list.scriptletRules where !rule.isException {
-                // Security boundary: untrusted remote/custom lists CANNOT invoke `trusted-*` scriptlets.
+                // `trusted-…` scriptlets are only for the trusted lists.
                 // Arguments the bundled implementation cannot honour would make an active rule that does nothing.
                 let rawLower = rule.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
                 guard let resolved = AuditedScriptlet.resolve(rule.name),

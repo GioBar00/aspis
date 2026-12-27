@@ -4,7 +4,7 @@
 
 import Foundation
 
-/// Single Safari Content Blocker JSON rule (`trigger` + `action`).
+/// A rule as Safari's content blockers read it.
 public struct SafariContentBlockerRule: Codable, Equatable, Sendable, Hashable {
     public struct Trigger: Codable, Equatable, Sendable, Hashable {
         public let urlFilter: String
@@ -40,7 +40,7 @@ public struct SafariContentBlockerRule: Codable, Equatable, Sendable, Hashable {
     public let trigger: Trigger
     public let action: Action
 
-    /// Inert sentinel rule emitted when a slot has zero active rules, since WebKit rejects empty `[]`.
+    /// Stands in a blocker without rules, because Safari rejects an empty list. It matches nothing.
     public static let inertSentinel = SafariContentBlockerRule(
         trigger: Trigger(urlFilter: "^https?://aspis-noop\\.invalid/"),
         action: Action(type: .block)
@@ -52,5 +52,17 @@ public struct SafariContentBlockerRule: Codable, Equatable, Sendable, Hashable {
             trigger: Trigger(urlFilter: ".*", ifDomain: domains),
             action: Action(type: .ignorePreviousRules)
         )
+    }
+
+    /// The rule for the paused websites, or nil without any. It has to be the last one of each blocker, to lift all others.
+    static func pausing(on websites: [String]) -> SafariContentBlockerRule? {
+        let domains = domains(websites)
+        return domains.isEmpty ? nil : exemptingPages(of: domains)
+    }
+
+    /// Names as `if-domain` and `unless-domain` take them, each once and in order. A name that WebKit would refuse is left out, because it
+    /// would refuse all rules with it.
+    static func domains(_ names: some Collection<String>) -> [String] {
+        Set(names.compactMap(DomainNormalizer.normalizeWebKitDomain)).sorted()
     }
 }

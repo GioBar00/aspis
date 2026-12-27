@@ -225,6 +225,15 @@ extension View {
             #endif
     }
 
+    /// For a field that takes a website or an address, which no keyboard should correct.
+    func forWebAddress() -> some View {
+        autocorrectionDisabled()
+            #if os(iOS)
+            .keyboardType(.URL)
+            .textInputAutocapitalization(.never)
+            #endif
+    }
+
     #if os(iOS)
     /// For a list of pages. In a sidebar, iOS would put a small title in the middle, or to the left when there are two buttons beside it.
     func pageListTitle(_ title: LocalizedStringResource, isSidebar: Bool) -> some View {

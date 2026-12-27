@@ -5,23 +5,18 @@
 import Foundation
 import WebKit
 
-/// Result of verifying and (if needed) bisecting a Safari Content Blocker rule array against real WebKit.
+/// The rules WebKit takes, and those it does not.
 public struct WebKitSanitizationResult: Sendable, Equatable {
     public let validRules: [SafariContentBlockerRule]
     public let droppedRules: [SafariContentBlockerRule]
     public let wasModified: Bool
 }
 
-/// Defense-in-depth WebKit Content Blocker bisection sanitizer.
+/// Finds the rules because of which WebKit refuses a content blocker.
 ///
-/// If an upstream filter list ever sneaks a single rule past compile-time validation that
-/// causes WebKit's `WKContentRuleListStore` / `SFContentBlockerManager` to reject an entire
-/// 150k-rule slot, `WebKitRuleListBisector` binary-searches the rule array in O(k log n)
-/// (even splitting chunked `css-display-none` selectors) to isolate and drop ONLY the exact
-/// offending rule(s), keeping the remaining 99.99% of the slot active.
+/// One bad rule costs all 150,000. The compiler should let none through, but if a list has something new that it does not know,
+/// this looks for it: it halves the rules and compiles each half until only the bad ones are left. The others keep working.
 public enum WebKitRuleListBisector {
-    /// Verifies `rules` against an isolated temporary `WKContentRuleListStore`.
-    /// When WebKit rejects the batch, bisects to isolate and drop only invalid rules/selectors.
     @MainActor
     public static func sanitize(_ rules: [SafariContentBlockerRule]) async -> WebKitSanitizationResult {
         guard !rules.isEmpty else {
@@ -42,8 +37,7 @@ public enum WebKitRuleListBisector {
         var kept: [SafariContentBlockerRule] = []
         var dropped: [SafariContentBlockerRule] = []
 
-        // Pass 1: Strip any invalid `css-display-none` selectors (splitting chunked selector lists
-        // so 1 invalid CSS selector never invalidates valid sibling selectors in Safari's CSS parser).
+        // First without WebKit, which only leaves out a rule with a bad selector and does not say so.
         var preSanitized: [SafariContentBlockerRule] = []
         preSanitized.reserveCapacity(rules.count)
         for rule in rules {
@@ -65,7 +59,6 @@ public enum WebKitRuleListBisector {
             if !valid.isEmpty { preSanitized.append(hiding(valid.joined(separator: ", "), like: rule)) }
         }
 
-        // Pass 2: Compile against real `WKContentRuleListStore` and bisect if WebKit rejects any rule.
         await bisect(preSanitized[...], encoder: encoder, store: store, kept: &kept, dropped: &dropped)
 
         if kept.isEmpty {
@@ -90,8 +83,7 @@ public enum WebKitRuleListBisector {
         }
 
         if slice.count == 1 {
-            // If a single offending rule is a chunked `css-display-none`, bisect its selectors
-            // so 1 bad selector never drops 249 good selectors!
+            // One rule hides up to 250 selectors, and the others of them may be fine.
             let parts = first.action.type == .cssDisplayNone ? CSSSelectorValidator.splitList(first.action.selector ?? "") : []
             guard parts.count > 1 else {
                 dropped.append(first)

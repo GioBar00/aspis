@@ -129,7 +129,7 @@ struct SafariSwitchMonitorTests {
         #expect(monitor.protection == .checking)
         let check = Task { await monitor.check() }
         await safari.answer(0, .enabled)
-        await check.value
+        _ = await check.value
         #expect(monitor.protection == .on)
         #expect(monitor.switches?.saysWhetherExtraIsOn == false)
     }
@@ -158,7 +158,7 @@ struct SafariSwitchMonitorTests {
         #expect(await waitUntil { monitor.isAsking })
         #expect(monitor.protection == .on)
         await safari.answer(1, .disabled)
-        await second.value
+        _ = await second.value
         #expect(monitor.protection == .off && !monitor.isAsking)
     }
 
@@ -187,7 +187,7 @@ struct SafariSwitchMonitorTests {
 
         let third = Task { await monitor.check() }
         await safari.answer(2, .enabled)
-        await third.value
+        _ = await third.value
         #expect(monitor.protection == .on && !monitor.isSilent)
     }
 
@@ -237,9 +237,9 @@ struct SafariSwitchMonitorTests {
         #expect(await waitForQuestions(1, safari))
         let after = Task { await monitor.check() }
         await safari.answer(1, .disabled)
-        await after.value
+        _ = await after.value
         await safari.answer(0, .enabled)
-        await before.value
+        _ = await before.value
         #expect(monitor.protection == .off)
     }
 

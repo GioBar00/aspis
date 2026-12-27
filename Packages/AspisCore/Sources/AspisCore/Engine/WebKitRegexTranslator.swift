@@ -4,15 +4,13 @@
 
 import Foundation
 
-/// Translates uBlock Origin / ABP URL patterns into WebKit Content Blocker–valid ASCII subset regexes.
-///
-/// WebKit's Content Blocker NFA/DFA compiler enforces strict constraints:
+/// Turns the address patterns of the lists into the few regular expressions that WebKit's content blockers take:
 /// - Printable ASCII only (`0x20...0x7E`)
 /// - No lookarounds (`(?=`, `(?!`, `(?<=`, `(?<!`), no non-capturing groups `(?:`
 /// - No backreferences (`\1`), no non-greedy quantifiers (`*?`, `+?`, `??`)
 /// - No bounded quantifiers (`{m,n}`), no alternation (`|`): `URLRegexExpansion` writes them out
 /// - `^` anchor only at start, `$` anchor only at end
-/// - Strict quantifier/range grammar (no `a++`, `a**`, `*foo`, `[z-a]`, `[a-\d]`)
+/// - No unusual quantifiers or ranges (no `a++`, `a**`, `*foo`, `[z-a]`, `[a-\d]`)
 /// - No `\d`, `\w`, `\s` shorthand classes (lowered here to explicit printable ASCII classes)
 public enum WebKitRegexTranslator {
     public enum TranslationResult: Equatable, Sendable {
@@ -63,8 +61,7 @@ public enum WebKitRegexTranslator {
     /// Matches an address on `host` or below it, up to the end of the host's name.
     static func startOfAddress(on host: String) -> String { domainAnchorPrefix + escapeRegexLiterals(host) }
 
-    /// Extracts a pure domain from a `||example.com^` or `||example.com` pattern when possible
-    /// (used to populate the Layer 3 DNS domain set and honor DNS `@@` / `$badfilter` rules).
+    /// The name in `||example.com^` or `||example.com`, or nil if the pattern says more. Only such a rule can also be one for DNS.
     public static func extractPureDomain(from pattern: String) -> String? {
         guard pattern.hasPrefix("||") else { return nil }
         var body = pattern.dropFirst(2)
@@ -250,7 +247,7 @@ public enum WebKitRegexTranslator {
                 if bytes[rightIdx] == 92 { // '\'
                     guard rightIdx + 1 < bytes.count else { return nil }
                     let esc = bytes[rightIdx + 1]
-                    // Shorthand classes (`\d`, `\w`, `\s`) and unsupported escapes CANNOT be range endpoints!
+                    // Shorthand classes (`\d`, `\w`, `\s`) cannot end a range.
                     switch esc {
                     case 100, 119, 115, 68, 87, 83, 98, 66, 112, 80, 117, 120, 99, 107,
                          48, 49, 50, 51, 52, 53, 54, 55, 56, 57,
