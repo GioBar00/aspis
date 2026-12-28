@@ -26,9 +26,9 @@ licences: the full text is in `Aspis/Sparkle-LICENSE.txt` and in the app. Source
   `WebExtension/scriptlets-youtube.js` also come from them.
   Copyright © the uBlock Origin contributors. GPL-3.0. Source: <https://github.com/uBlockOrigin/uAssets>
 
-### AdGuard Mobile Ads filter
+### AdGuard filters: Mobile Ads, and those for eleven languages
 
-Most of its scriptlet rules are in the same snapshot. By the AdGuard team. GPL-3.0.
+Most of their scriptlet rules are in the same snapshot. By the AdGuard team. GPL-3.0.
 Source: <https://github.com/AdguardTeam/AdguardFilters>
 
 ### EasyList — Cookie Notices, and EasyPrivacy

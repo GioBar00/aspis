@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
-// Refreshes the copy of the default lists' scriptlet rules that ships in the Safari web extension.
+// Refreshes the copy of the built-in lists' scriptlet rules that ships in the Safari web extension.
 // Run it through `scripts/refresh-scriptlet-snapshot.sh` before each release. See ScriptletSnapshot.swift.
 //
 //   aspis-scriptlet-snapshot --resources <WebExtension> [--lists-dir <dir>] [--render-only]
@@ -66,7 +66,7 @@ if renderOnly {
 } else {
     guard let starter = BundledStarterLists.webExtensionStarterBaseline() else { fail("starter-extra list missing") }
     var sources: [(BuiltInFilterList, String)] = []
-    for list in FilterListCatalog.all where list.defaultEnabled {
+    for list in FilterListCatalog.all {
         let text: String?
         if let listsDir {
             text = try? String(contentsOfFile: "\(listsDir)/\(list.id).txt", encoding: .utf8)
@@ -78,16 +78,18 @@ if renderOnly {
     }
 
     // The app parses lists for the platform it runs on, so build for both and keep what they share.
-    let bundles = [false, true].map { isMobile -> WebExtensionRuleBundle in
-        let parser = FilterParser(environment: .safari(isMobile: isMobile))
-        var parsed = [parser.parse(starter, listID: "starter-extra", slot: .custom)]
-        parsed += sources.map { parser.parse($0.1, listID: $0.0.id, slot: $0.0.slot) }
-        return WebExtensionCompiler().compile(parsedLists: parsed, allowlistedDomains: [])
+    func bundles(of lists: [(id: String, slot: ContentBlockerSlot, text: String)]) -> [WebExtensionRuleBundle] {
+        [false, true].map { isMobile in
+            let parser = FilterParser(environment: .safari(isMobile: isMobile))
+            return WebExtensionCompiler().compile(parsedLists: lists.map { parser.parse($0.text, listID: $0.id, slot: $0.slot) }, allowlistedDomains: [])
+        }
     }
+    let all = sources.map { (isDefault: $0.0.defaultEnabled, list: (id: $0.0.id, slot: $0.0.slot, text: $0.1)) }
     let formatter = ISO8601DateFormatter()
     formatter.formatOptions = [.withFullDate]
     snapshot = ScriptletSnapshot.build(
-        from: bundles,
+        from: bundles(of: [("starter-extra", .custom, starter)] + all.filter(\.isDefault).map(\.list)),
+        optional: all.filter { !$0.isDefault }.map { bundles(of: [$0.list]) },
         lists: sources.map { ScriptletSnapshot.SourceList(id: $0.0.id, version: listVersion($0.1)) },
         generatedAt: formatter.string(from: Date())
     )

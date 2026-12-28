@@ -4,7 +4,7 @@
 
 import Foundation
 
-/// A copy of the default lists' scriptlet rules that ships inside the Safari web extension.
+/// A copy of the built-in lists' scriptlet rules that ships inside the Safari web extension.
 ///
 /// Scriptlets must run before a page's own scripts, and only content scripts registered ahead of time
 /// (`scripting.registerContentScripts`, `runAt: "document_start"`) do. Those scripts are files in the
@@ -115,25 +115,24 @@ public struct ScriptletSnapshot: Equatable, Sendable {
     /// Builds the snapshot from bundles compiled from the same lists for each platform the extension runs
     /// on. A host keeps only the invocations every bundle has, so the copy never runs a rule that the
     /// app, on that platform, would not compile.
+    /// - Parameter optional: The same for each list that is off by default, by itself. It adds only hosts that have nothing to do with
+    ///   those already there: without the list they would lose a rule, and with it their whole group would run late.
     public static func build(
         from bundles: [WebExtensionRuleBundle],
+        optional: [[WebExtensionRuleBundle]] = [],
         lists: [SourceList],
         generatedAt: String,
         shardCount: Int = defaultShardCount
     ) -> ScriptletSnapshot {
         precondition(!bundles.isEmpty && shardCount > 0)
 
-        var perKey: [String: [Invocation]] = [:]
-        for (key, compiled) in bundles[0].scriptletsByDomain where isRegistrableHostKey(key) {
-            // Shards know only domains, so rules that exclude an entity run late instead.
-            var shared = compiled.map(Invocation.init).filter { !($0.excludedDomains ?? []).contains { $0.hasSuffix(".*") } }
-            for other in bundles.dropFirst() {
-                let present = Set((other.scriptletsByDomain[key] ?? []).map(Invocation.init))
-                shared.removeAll { !present.contains($0) }
+        var perKey = sharedInvocations(of: bundles)
+        for bundles in optional {
+            let parents = Set(perKey.keys.flatMap(WebExtensionRuleBundle.domainSuffixes))
+            let new = sharedInvocations(of: bundles).filter { key, _ in
+                !parents.contains(key) && WebExtensionRuleBundle.domainSuffixes(of: key).allSatisfy { perKey[$0] == nil }
             }
-            var seen: Set<Invocation> = []
-            shared.removeAll { !seen.insert($0).inserted }
-            if !shared.isEmpty { perKey[key] = shared }
+            perKey.merge(new) { own, _ in own }
         }
 
         // Groups: keys joined when one is a parent domain of the other.
@@ -183,6 +182,23 @@ public struct ScriptletSnapshot: Equatable, Sendable {
             invocations: invocations,
             keys: keys
         )
+    }
+
+    /// What every one of these bundles has, by host.
+    private static func sharedInvocations(of bundles: [WebExtensionRuleBundle]) -> [String: [Invocation]] {
+        var perKey: [String: [Invocation]] = [:]
+        for (key, compiled) in bundles[0].scriptletsByDomain where isRegistrableHostKey(key) {
+            // Shards know only domains, so rules that exclude an entity run late instead.
+            var shared = compiled.map(Invocation.init).filter { !($0.excludedDomains ?? []).contains { $0.hasSuffix(".*") } }
+            for other in bundles.dropFirst() {
+                let present = Set((other.scriptletsByDomain[key] ?? []).map(Invocation.init))
+                shared.removeAll { !present.contains($0) }
+            }
+            var seen: Set<Invocation> = []
+            shared.removeAll { !seen.insert($0).inserted }
+            if !shared.isEmpty { perKey[key] = shared }
+        }
+        return perKey
     }
 
     /// Whether `key` can be written as a `*://*.key/*` match pattern: lowercase ASCII labels, at least
