@@ -80,10 +80,11 @@ public extension AuditedScriptlet {
     }
 
     /// Nil when what follows the leading arguments is not pairs with names the scriptlet knows. Trailing empty arguments do not
-    /// count, as in uBlock Origin.
+    /// count, as in uBlock Origin, nor do empty ones before the pairs, which AdGuard's lists have.
     private func extras(in all: [String]) -> [String: String]? {
         var rest = Array(all.dropFirst(positional))
         while rest.last == "" { rest.removeLast() }
+        rest = Array(rest.drop { $0.isEmpty })
         if rest.count == 1, loneOptions.contains(rest[0]) { return [:] }
         guard rest.count % 2 == 0 else { return nil }
         var pairs: [String: String] = [:]

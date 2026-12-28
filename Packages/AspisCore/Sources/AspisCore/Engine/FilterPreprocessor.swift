@@ -15,6 +15,8 @@ public struct PreprocessorEnvironment: Equatable, Sendable {
         var set: Set<String> = [
             "env_safari",
             "env_mv3",
+            // As uBlock Origin Lite answers: it is uBlock, and the one with the narrower means.
+            "ext_ublock",
             "ext_ubol",
             "cap_user_stylesheet",
             "safari"

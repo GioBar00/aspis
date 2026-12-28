@@ -166,6 +166,33 @@ struct ContentBlockerPageTests {
         blocker.close()
     }
 
+    @Test("A rule can be about websites with a changing name, or about all but the ones with a name under any ending")
+    func changingNames() async throws {
+        let page = Self.page("""
+            <div data-k="ad" class="ad">a</div><script src="http://cdn.example/moving.js"></script><script src="http://cdn.example/elsewhere.js"></script>
+            """)
+        let hosts = ["manga12.test", "www.manga7.test", "manga.test", "shop.test", "www.shop.example"]
+        let blocker = try await ContentBlockerPage(
+            lists: [(
+                """
+                /^(www\\.)?manga[0-9]+\\.test$/##.ad
+                ||cdn.example/moving.js$domain=/manga[0-9]+\\.(test\\|example)/
+                ||cdn.example/elsewhere.js$domain=~shop.*|~manga.test
+                """, .ads
+            )],
+            pages: Dictionary(uniqueKeysWithValues: hosts.map { ($0, page) })
+        )
+        for host in hosts {
+            let before = blocker.proxy.requests().count
+            let isMoving = host.contains("manga") && host != "manga.test"
+            #expect(try await blocker.reports(from: [host]) == [host: ["ad=\(isMoving ? "none" : "block")"]])
+            let loaded = blocker.proxy.requests().dropFirst(before)
+            #expect(loaded.contains { $0.hasPrefix("GET cdn.example/moving.js") } == !isMoving, "\(host)")
+            #expect(loaded.contains { $0.hasPrefix("GET cdn.example/elsewhere.js") } == !isMoving, "\(host)")
+        }
+        blocker.close()
+    }
+
     @Test("$generichide, $specifichide and $elemhide turn off just those hides, on just those sites (engine-5)")
     func hideExceptions() async throws {
         let body = Self.page(#"<div class="ad" data-k="generic">g</div><div class="spec" data-k="specific">s</div>"#)

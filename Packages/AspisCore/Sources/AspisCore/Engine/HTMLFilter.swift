@@ -12,19 +12,9 @@ enum HTMLFilter {
     /// comes too late in the page: the headers of the answer, and `<meta>`, which works as soon as it is there.
     static func scriptletArguments(for body: String) -> [String]? {
         guard !body.hasPrefix("responseheader("), !body.hasPrefix("meta") else { return nil }
-        guard let (selector, steps) = WebExtensionCompiler().parseProceduralChain(body) else {
-            return CSSSelectorValidator.isValidWebKitSelector(body) ? [body] : nil
-        }
-        guard steps.allSatisfy({ $0.op == "has-text" && !$0.arg.isEmpty }) else { return nil }
-        return [selector] + steps.map { unquoted($0.arg) }
-    }
-
-    /// `'text'` is the text without the quotes, and `\'text\'` with them.
-    private static func unquoted(_ text: String) -> String {
-        guard !text.hasPrefix("/") else { return text }
-        for quote in ["'", "\""] where text.count > 2 && text.hasPrefix(quote) && text.hasSuffix(quote) {
-            return String(text.dropFirst().dropLast())
-        }
-        return text.replacing("\\'", with: "'").replacing("\\\"", with: "\"")
+        guard let chains = ProceduralSelectorParser.chains(of: body), chains.count == 1, let chain = chains.first,
+              chain.steps.allSatisfy({ $0.op == "has-text" })
+        else { return nil }
+        return [chain.baseSelector] + chain.steps.map(\.arg)
     }
 }

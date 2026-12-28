@@ -132,12 +132,16 @@ function removeCookies(pattern) {
   }
 }
 
+/// With `reload`, the page loads again after so many milliseconds, but only if the item changed: otherwise it would never stop.
 function setStorageItem(storageName, args) {
   const storage = globalThis[storageName];
   if (typeof storage === "undefined" || !args[0]) return false;
   try {
+    const before = storage.getItem(args[0]);
     if (args[1] === "$remove$") storage.removeItem(args[0]);
     else storage.setItem(args[0], args[1] ?? "");
+    const { reload } = extraOptions(args, 2);
+    if (/^\d+$/.test(reload) && storage.getItem(args[0]) !== before) _setTimeout(() => location.reload(), _Number(reload));
     return true;
   } catch {
     return false;
@@ -145,13 +149,13 @@ function setStorageItem(storageName, args) {
 }
 
 function setSafeStorageItem(storageName, args) {
-  return setStorageItem(storageName, [args[0], args[1] === "''" ? "" : args[1]]);
+  return setStorageItem(storageName, [args[0], args[1] === "''" ? "" : args[1], ...args.slice(2)]);
 }
 
 function setTrustedStorageItem(storageName, args) {
   if (args.length < 2) return false;
   const time = new _Date();
-  return setStorageItem(storageName, [args[0], withCurrentTime(args[1], time, time.toString())]);
+  return setStorageItem(storageName, [args[0], withCurrentTime(args[1], time, time.toString()), ...args.slice(2)]);
 }
 
 define({

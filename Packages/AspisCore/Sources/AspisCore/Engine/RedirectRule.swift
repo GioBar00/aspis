@@ -102,6 +102,16 @@ enum RedirectRule {
         }
     }
 
+    /// The rule as a block, if it puts an empty page into a frame: a frame that Safari blocks is empty as well. Nil for any other rule.
+    static func frameBlock(for rule: NetworkRule) -> NetworkRule? {
+        guard !rule.isException, rule.advancedModifiers.count == 1, rule.isSubdocumentRule, !rule.isDocumentRule, rule.resourceTypes.isEmpty,
+              let redirect = redirect(of: rule), redirect.blocks, ["noopframe", "noop.html", "blank-html"].contains(redirect.file)
+        else { return nil }
+        var block = rule
+        block.advancedModifiers = []
+        return block
+    }
+
     /// The name of the file, without the priority after it (`noopjs:10`), and whether the rule also blocks. The name is empty for an
     /// exception to all of them.
     private static func redirect(of rule: NetworkRule) -> (file: String, blocks: Bool)? {

@@ -7,8 +7,8 @@ import Foundation
 import JavaScriptCore
 
 extension WebExtensionRuleBundle {
-    /// The rules Aspis: Extra applies on `host`, from the extension's own JavaScript.
-    func rules(forHostname host: String) -> (scriptlets: [CompiledScriptletInvocation], procedural: [CompiledProceduralRule]) {
+    /// The rules Aspis: Extra applies on `host`, from the extension's own JavaScript. With `page`, for a frame inside a page of that website.
+    func rules(forHostname host: String, inPageOf page: String? = nil) -> (scriptlets: [CompiledScriptletInvocation], procedural: [CompiledProceduralRule]) {
         struct Found: Decodable {
             let scriptlets: [CompiledScriptletInvocation]
             let procedural: [CompiledProceduralRule]
@@ -25,7 +25,8 @@ extension WebExtensionRuleBundle {
                 context.evaluateScript(try String(contentsOf: background.appendingPathComponent(file), encoding: .utf8))
             }
             context.setObject(host, forKeyedSubscript: "host" as NSString)
-            context.evaluateScript("resolveRulesForFrame(host, host).then((rules) => { found = JSON.stringify(rules); });")
+            context.setObject(page ?? host, forKeyedSubscript: "page" as NSString)
+            context.evaluateScript("resolveRulesForFrame(host, page, \(page == nil)).then((rules) => { found = JSON.stringify(rules); });")
             let json = context.objectForKeyedSubscript("found")?.toString() ?? ""
             let found = try JSONDecoder().decode(Found.self, from: Data(json.utf8))
             return (found.scriptlets, found.procedural)

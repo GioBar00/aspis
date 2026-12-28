@@ -59,11 +59,24 @@ struct StorageScriptletTests: ScriptletSuite {
         #expect(((http.evaluateScript("__cookies")?.toArray() as? [String]) ?? []) == ["consent=1; path=/"])
     }
 
+    @Test("Stored items: with `reload` the page loads again, but only once")
+    func storedItemReloads() throws {
+        let ctx = try context()
+        ctx.evaluateScript("""
+            const items = {};
+            globalThis.localStorage = { getItem: (k) => items[k] ?? null, setItem(k, v) { items[k] = v; } };
+            globalThis.reloads = 0; location.reload = () => { reloads += 1; }; globalThis.setTimeout = (work) => work();
+        """)
+        for _ in 1...2 { #expect(run(ctx, "set-local-storage-item", ["consent", "true", "", "reload", "1"])) }
+        #expect(run(ctx, "set-local-storage-item", ["other", "true"]))
+        #expect(ctx.evaluateScript("reloads")?.toInt32() == 1)
+    }
+
     @Test("Stored items: the trusted scriptlets write any value and fill in the time")
     func trustedStorageItems() throws {
         let ctx = try context()
         ctx.evaluateScript("""
-            const storage = () => ({ items: {}, setItem(k, v) { this.items[k] = v; }, removeItem(k) { delete this.items[k]; } });
+            const storage = () => ({ items: {}, getItem(k) { return this.items[k] ?? null; }, setItem(k, v) { this.items[k] = v; }, removeItem(k) { delete this.items[k]; } });
             globalThis.localStorage = storage(); globalThis.sessionStorage = storage();
             localStorage.items.old = "1";
         """)

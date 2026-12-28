@@ -90,13 +90,16 @@ struct FilterCompilerTests {
         #expect(try filters("/pop/x.js$script,to=a.example") == [
             #"^[^:]+://+([^:/?#]+\.)?a\.example/pop/x\.js"#, #"^[^:]+://+([^:/?#]+\.)?a\.example[:/].*/pop/x\.js"#
         ])
+        #expect(try filters("||b.a.example/x$script,to=a.example") == filters("||b.a.example/x$script"))
+        // A part of a file name can stand anywhere behind the host.
+        #expect(try filters(".gif$image,to=a.example") == [#"^[^:]+://+([^:/?#]+\.)?a\.example[:/].*\.gif"#])
         // The host is in the expression already; the alternative that `$to=` does not name is left out.
         #expect(try filters(#"/^https:\/\/[a-z]+\.(?:top|xyz)\/x/$script,to=xyz"#) == [#"^https:\/\/[a-z]+\.xyz\/x"#])
     }
 
     @Test("A $to= or $denyallow rule Aspis cannot express blocks nothing", arguments: [
         "*$script,denyallow=google.*,domain=a.example", "*$script,to=~google.*", "*$script,to=/x/", "*$script,denyallow=~a.example",
-        "*$script,to=a.example,header=x", "@@*$script,denyallow=a.example,domain=b.example", "ads.$script,to=a.example",
+        "*$script,to=a.example,header=x", "@@*$script,denyallow=a.example,domain=b.example", "||b.example^$script,to=a.example",
         #"/^https:\/\/[a-z.]+\/x/$script,to=a.example"#, #"/^https:\/\/[a-z]+\.example\/x/$script,to=a.example"#,
         #"/^https:\/\/.+\.example\/x/$script,to=example"#, #"/\.example\/x/$script,to=example"#, #"/^https:\/\/[a-z]+\.xyz\/x/$script,to=top"#
     ])
@@ -261,7 +264,7 @@ struct FilterCompilerTests {
     @Test("The parser keeps entity domains next to the unsupported flags")
     func parserRecordsEntities() throws {
         let parsed = FilterParser().parse("""
-        google.*,~mail.google.com,/re/##.x
+        google.*,~mail.google.com,/re/,..bad##.x
         ||ads.example^$domain=google.*|~amazon.*|site.example
         """, listID: "t", slot: .ads)
         let cosmetic = try #require(parsed.cosmeticRules.first)
@@ -275,10 +278,12 @@ struct FilterCompilerTests {
         #expect(network.entities.exclude.map(\.name) == ["amazon"])
         #expect(!network.entities.hasOtherUnsupportedInclude)
         #expect(!network.entities.hasOtherUnsupportedExclude)
-        #expect(network.widensWithoutEntities(expandsExcludedEntities: false))
-        #expect(!network.widensWithoutEntities(expandsExcludedEntities: true))
+        #expect(!network.widensInSafari)
         let regexOnly = try #require(FilterParser().parse("/re/##.x", listID: "t", slot: .ads).cosmeticRules.first)
-        #expect(regexOnly.widensWithoutEntities(expandsExcludedEntities: true))
+        #expect(!regexOnly.widensInSafari && regexOnly.hasUnsafeDomainWidening)
+        #expect(regexOnly.domains.patterns.map(\.source) == ["re"])
+        let framesOnly = try #require(FilterParser().parse("site.example>>##.x", listID: "t", slot: .ads).cosmeticRules.first)
+        #expect(framesOnly.widensInSafari && !framesOnly.widensInExtension)
     }
 
     @Test("A rule limited to an entity is no global rule for DNS or $badfilter")

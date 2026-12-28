@@ -706,7 +706,7 @@ struct WebExtensionRuntimeTests {
         context.evaluateScript("""
             const hidden = [];
             const items = ["ad 1", "ad 2", "ad 3", "text"].map((text) => ({
-                textContent: text, isConnected: true, hasAttribute: () => true, getAttribute: () => text,
+                textContent: text, isConnected: true, getAttributeNames: () => ["title"], getAttribute: () => text,
                 style: { setProperty() { hidden.push(text); } }
             }));
             globalThis.getComputedStyle = (el) => ({ getPropertyValue: () => el.textContent });

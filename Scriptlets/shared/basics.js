@@ -176,6 +176,8 @@ function matchesStack(pattern) {
 
 function extraOptions(args, startIndex) {
   const options = {};
+  // AdGuard's lists leave arguments empty that only their scriptlets have.
+  while (startIndex < args.length && !args[startIndex]) startIndex += 1;
   for (let i = startIndex; i + 1 < args.length; i += 2) {
     const key = String(args[i] ?? "").trim();
     if (key) options[key] = String(args[i + 1] ?? "");

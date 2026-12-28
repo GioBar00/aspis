@@ -8,5 +8,5 @@
 /// parser, the compilers or the bundled starter lists reaches existing installs after an update.
 /// `RuleCompilerRevisionTests` fails when the output changes and this number does not.
 public enum RuleCompilerRevision {
-    public static let current = 11
+    public static let current = 12
 }

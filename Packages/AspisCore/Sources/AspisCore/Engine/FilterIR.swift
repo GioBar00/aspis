@@ -56,6 +56,10 @@ public struct DomainConstraints: Equatable, Sendable, Hashable {
     public var include: [String] = []
     public var exclude: [String] = []
     public var entities: EntityConstraints = .none
+    /// Websites by a regular expression. One that a rule excludes counts as `hasOtherUnsupportedExclude`.
+    public var patterns: [DomainPattern] = []
+    /// `example.com>>`: the frames inside pages of this website or entity, whatever they show. Only Aspis: Extra can tell.
+    public var framesWithin: [String] = []
 }
 
 /// Domain-list facts shared by every rule type.
@@ -70,7 +74,7 @@ extension DomainScopedRule {
 
     /// The list had an entry that is no plain domain. Code that cannot apply entities treats them as unsupported.
     public var hasUnsupportedIncludeDomains: Bool {
-        !entities.include.isEmpty || entities.hasOtherUnsupportedInclude
+        !entities.include.isEmpty || entities.hasOtherUnsupportedInclude || !domains.patterns.isEmpty || !domains.framesWithin.isEmpty
     }
 
     public var hasUnsupportedExcludeDomains: Bool {
@@ -80,21 +84,26 @@ extension DomainScopedRule {
     /// The included domains, with each entity under the common suffixes.
     var expandedIncludeDomains: [String] { includeDomains + entities.include.flatMap(\.expandedDomains) }
 
-    /// The domain list with its entities, written `name.*` as in the filter lists.
-    var includeKeys: [String] { includeDomains + entities.include.map { $0.name + ".*" } }
+    /// The domain list as the keys of Aspis: Extra, which are written as in the filter lists.
+    var includeKeys: [String] {
+        includeDomains + entities.include.map { $0.name + ".*" } + domains.patterns.map(\.key) + domains.framesWithin.map { $0 + ">>" }
+    }
     var excludeKeys: [String] { excludeDomains + entities.exclude.map { $0.name + ".*" } }
+
+    /// True when Aspis: Extra, which knows all of `includeKeys` and `excludeKeys`, would still apply the rule on more websites.
+    var widensInExtension: Bool {
+        entities.hasOtherUnsupportedExclude || (hasUnsupportedIncludeDomains && includeKeys.isEmpty)
+    }
 
     /// True when omitting unrepresentable domain constraints would widen this rule's scope.
     public var hasUnsafeDomainWidening: Bool {
         hasUnsupportedExcludeDomains || (hasUnsupportedIncludeDomains && includeDomains.isEmpty)
     }
 
-    /// Like `hasUnsafeDomainWidening`, for a compiler that applies entity includes and, when
-    /// `expandsExcludedEntities` is set, entity excludes.
-    public func widensWithoutEntities(expandsExcludedEntities: Bool) -> Bool {
-        if entities.hasOtherUnsupportedExclude { return true }
-        if !expandsExcludedEntities && !entities.exclude.isEmpty { return true }
-        return entities.hasOtherUnsupportedInclude && includeDomains.isEmpty && entities.include.isEmpty
+    /// Like `hasUnsafeDomainWidening`, for Safari's rules, which can also be about entities and patterns.
+    var widensInSafari: Bool {
+        entities.hasOtherUnsupportedExclude
+            || (hasUnsupportedIncludeDomains && includeDomains.isEmpty && entities.include.isEmpty && domains.patterns.isEmpty)
     }
 }
 
@@ -183,7 +192,8 @@ public struct NetworkRule: Equatable, Sendable, Hashable, DomainScopedRule {
             sortedExc,
             matchCase ? "mc" : "",
             sortedAdvanced,
-            entities.matchKey
+            entities.matchKey,
+            (domains.patterns.map(\.key) + domains.framesWithin).sorted().joined(separator: "|")
         ].joined(separator: "\u{1F}")
     }
 
