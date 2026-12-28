@@ -12,7 +12,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   list names. Often that is "Reject", but on some websites it is "Accept".
   "Answer Cookie Banners" in Advanced Mode switches it off.
 - **More rules of the filter lists work**, about 770 of the 1,150 that Aspis had to leave out: against pages that detect ad blockers, windows that
-  open by themselves, ads inside videos and dialogs in the way. What is left would mostly run code from a list, which Aspis never does.
+  open by themselves, ads inside videos and dialogs in the way. So do those for all websites with one ending, such as `.pl`. What
+  is left would mostly run code from a list, which Aspis never does.
 - **Fewer websites notice that an ad was blocked**: Aspis: Extra lets the page believe that a blocked script, image or request arrived, where a
   filter list asks for it. It also takes scripts out of a page before they run. "Replace Blocked Files" and "HTML Filters" in Advanced Mode
   switch these off.
@@ -25,7 +26,6 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   "Page Policies" in Advanced Mode switches it off.
 - **Websites can be kept out of your home network**: a new list under Filters, Security, stops them from reaching the router, a printer or an app on
   this device. It is off at first, because a few websites need that.
-- **More rules of the lists work**: those for all websites with one ending, such as `.pl`, or for all but some.
 - **Links lead straight to their page**: about 250 kinds of links go through a page that counts clicks, as in many emails and shops. Aspis: Extra
   opens the page behind them instead. "Skip Tracking Pages" in Advanced Mode switches it off.
 - **Help, What Is New, Privacy and Acknowledgements are in the settings on the Mac too**, as on iPhone and iPad. The Help menu opens them there.
