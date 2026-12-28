@@ -845,14 +845,19 @@
       return writeCookie(false, name, value, "", String(args[2] ?? ""), options);
     }
 
+    /// Fills in uBlock Origin's keywords for the time, which may stand anywhere in a value.
+    function withCurrentTime(value, time, currentDate) {
+      return value.split("$now$").join(String(time.getTime()))
+        .split("$currentDate$").join(currentDate)
+        .split("$currentISODate$").join(time.toISOString());
+    }
+
     function setTrustedCookie(args, reload) {
       const name = String(args[0] ?? "");
       let value = String(args[1] ?? "");
       if (!name) return false;
       const time = new _Date();
-      value = value.split("$now$").join(String(time.getTime()))
-        .split("$currentDate$").join(time.toUTCString())
-        .split("$currentISODate$").join(time.toISOString());
+      value = withCurrentTime(value, time, time.toUTCString());
 
       const offset = String(args[2] ?? "");
       let expires = "";
@@ -907,6 +912,12 @@
       } catch {
         return false;
       }
+    }
+
+    function setTrustedStorageItem(storageName, args) {
+      if (args.length < 2) return false;
+      const time = new _Date();
+      return setStorageItem(storageName, [args[0], withCurrentTime(args[1], time, time.toString())]);
     }
 
     // The names are those of `AuditedScriptlet` in Swift. A test compares them.
@@ -1442,6 +1453,15 @@
 
       "set-session-storage-item"(args) {
         return setStorageItem("sessionStorage", args);
+      },
+
+      // trusted-set-local-storage-item(key, value): any value, with the keywords for the time.
+      "trusted-set-local-storage-item"(args) {
+        return setTrustedStorageItem("localStorage", args);
+      },
+
+      "trusted-set-session-storage-item"(args) {
+        return setTrustedStorageItem("sessionStorage", args);
       },
 
       // href-sanitizer(selector, source): source is `text` (default), `?param` or `[attribute]`.

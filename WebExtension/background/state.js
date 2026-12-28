@@ -19,10 +19,11 @@ const STORAGE_KEYS = {
 };
 
 const DEFAULT_SETTINGS = Object.freeze({
-  // While it is off, the app sends the next three as off too. The add-ons go on.
+  // While it is off, the app sends the next four as off too. The add-ons go on.
   isBlockingOn: true,
   enableScriptlets: true,
   enableProceduralCosmetics: true,
+  enableBannerClicks: true,
   enableTrackingParamStripping: true,
   showBadgeCounts: true,
   skipsSponsors: false,

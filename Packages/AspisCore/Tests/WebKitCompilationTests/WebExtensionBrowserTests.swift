@@ -329,6 +329,55 @@ struct WebExtensionBrowserTests {
         browser.close()
     }
 
+    @Test("A cookie banner that comes late, in a shadow root, is answered, and not on another website")
+    func cookieBannerIsAnswered() async throws {
+        guard #available(macOS 15.4, *) else { return }
+        let rules = """
+        banner.test##+js(trusted-click-element, 'banner-box >>> .settings, banner-box >>> .reject', !cookie:answered, 100)
+        banner.test##+js(trusted-set-local-storage-item, consent, '{"ads":false,"at":$now$}')
+        """
+        let page = """
+        <html><body><script>
+        window.clicks = []; window.stored = localStorage.getItem("consent");
+        setTimeout(() => {
+          const box = document.body.appendChild(document.createElement("banner-box")).attachShadow({ mode: "open" });
+          const add = (name, then) => {
+            const button = box.appendChild(document.createElement("button"));
+            button.className = name;
+            button.onclick = () => { clicks.push(name); then?.(); };
+          };
+          add("accept");
+          add("settings", () => setTimeout(() => add("reject", () => { document.cookie = "answered=1"; }), 200));
+        }, 300);
+        </script></body></html>
+        """
+        let browser = try await ExtensionBrowser(
+            snapshotRules: rules, liveRules: rules, pages: ["banner.test": page, "other.test": page]
+        )
+        // The extension registers its scripts a moment after it loads. A page before that gets them too late for its first
+        // script, and is not the case to test; its answer is taken back.
+        _ = try await browser.eventually("the stored item from the first inline script on") { () -> String? in
+            _ = try await browser.load("http://banner.test/")
+            guard try await browser.js("String(stored)").hasPrefix(#"{"ads":false,"at":1"#) else {
+                try await Task.sleep(for: .seconds(1))
+                _ = try await browser.js("(localStorage.clear(), document.cookie = 'answered=; max-age=0')")
+                return nil
+            }
+            return "stored"
+        }
+        let clicks = try await browser.eventually("both clicks") {
+            let clicks = try await browser.js("clicks.join()")
+            return clicks == "settings,reject" ? clicks : nil
+        }
+        #expect(clicks == "settings,reject")
+        // The condition asks for the cookie to be missing, and now it is there.
+        _ = try await browser.load("http://banner.test/")
+        _ = try await browser.load("http://other.test/")
+        try await Task.sleep(for: .seconds(1))
+        #expect(try await browser.js("[clicks.length, stored].join()") == "0,")
+        browser.close()
+    }
+
     @Test("On YouTube the lists' rules decide how a video is asked for, and an empty frame offers no way around them")
     func youTubeRules() async throws {
         guard #available(macOS 15.4, *) else { return }

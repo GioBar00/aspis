@@ -99,8 +99,8 @@ const pageMessages = {
   async GET_SITE_RULES(message, sender) {
     const topHost = extractHostnameFromURL(sender?.tab?.url || "");
     const frameHost = extractHostnameFromURL(sender?.url || "") || normalizeHost(message.hostname || "") || topHost;
-    const { allowlisted, enableProceduralCosmetics, procedural } = await resolveRulesForFrame(frameHost, topHost || frameHost);
-    return { allowlisted, enableProceduralCosmetics, procedural };
+    const { allowlisted, enableProceduralCosmetics, procedural, bannerClicks } = await resolveRulesForFrame(frameHost, topHost || frameHost);
+    return { allowlisted, enableProceduralCosmetics, procedural, bannerClicks };
   },
 
   /// From Skip Sponsors in a YouTube page or an embedded player. The app asks SponsorBlock, if the add-on is on.

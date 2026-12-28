@@ -246,6 +246,7 @@ public actor WebExtensionNativeMessageHandler {
             "isBlockingOn": config.isBlockingOn,
             "enableScriptlets": extra.enableScriptlets,
             "enableProceduralCosmetics": extra.enableProceduralCosmetics,
+            "enableBannerClicks": extra.enableBannerClicks,
             "enableTrackingParamStripping": extra.enableTrackingParamStripping,
             "showBadgeCounts": extra.showBadgeCounts,
             "theme": config.interfaceSettings.theme.rawValue,

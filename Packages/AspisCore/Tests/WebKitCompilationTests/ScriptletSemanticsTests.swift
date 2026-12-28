@@ -292,6 +292,25 @@ struct ScriptletSemanticsTests {
         #expect(((http.evaluateScript("__cookies")?.toArray() as? [String]) ?? []) == ["consent=1; path=/"])
     }
 
+    @Test("Stored items: the trusted scriptlets write any value and fill in the time")
+    func trustedStorageItems() throws {
+        let ctx = try context()
+        ctx.evaluateScript("""
+            const storage = () => ({ items: {}, setItem(k, v) { this.items[k] = v; }, removeItem(k) { delete this.items[k]; } });
+            globalThis.localStorage = storage(); globalThis.sessionStorage = storage();
+            localStorage.items.old = "1";
+        """)
+        #expect(run(ctx, "trusted-set-local-storage-item", ["consent", #"{"ads":false,"at":$now$,"on":"$currentISODate$"}"#]))
+        #expect(run(ctx, "trusted-set-local-storage-item", ["old", "$remove$"]))
+        #expect(run(ctx, "trusted-set-session-storage-item", ["empty", ""]))
+        #expect(!run(ctx, "trusted-set-local-storage-item", ["alone"]))
+        #expect(ctx.evaluateScript("""
+            const saved = JSON.parse(localStorage.items.consent);
+            saved.ads === false && Math.abs(Date.now() - saved.at) < 60000 && new Date(saved.at).toISOString() === saved.on
+              && Object.keys(localStorage.items).join() === "consent" && sessionStorage.items.empty === ""
+        """)?.toBool() == true)
+    }
+
     @Test("no-fetch-if matches request properties such as method:HEAD")
     func fetchPropertyNeedles() throws {
         let ctx = try context()

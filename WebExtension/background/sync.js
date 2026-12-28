@@ -131,6 +131,7 @@ async function runSync(force, refreshScripts) {
       bundle = {
         scriptletsByDomain: rawBundle.scriptletsByDomain || {},
         proceduralByDomain: rawBundle.proceduralByDomain || {},
+        clicksByDomain: rawBundle.clicksByDomain || {},
         globalProcedural: rawBundle.globalProcedural || []
       };
       toStore[STORAGE_KEYS.DNR_RULES] = dnrRules;

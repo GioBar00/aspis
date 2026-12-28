@@ -160,6 +160,7 @@ extension UpdatePolicy {
 public struct WebExtensionSettings: Codable, Equatable, Sendable {
     public var enableScriptlets: Bool = true
     public var enableProceduralCosmetics: Bool = true
+    public var enableBannerClicks: Bool = true
     public var enableTrackingParamStripping: Bool = true
     public var showBadgeCounts: Bool = true
 }
@@ -170,6 +171,8 @@ extension WebExtensionSettings {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         enableScriptlets = try c.decodeIfPresent(Bool.self, forKey: .enableScriptlets) ?? enableScriptlets
         enableProceduralCosmetics = try c.decodeIfPresent(Bool.self, forKey: .enableProceduralCosmetics) ?? enableProceduralCosmetics
+        // Clicking is newer than the switch for scriptlets: who has turned those off does not want this one either.
+        enableBannerClicks = try c.decodeIfPresent(Bool.self, forKey: .enableBannerClicks) ?? enableScriptlets
         enableTrackingParamStripping = try c.decodeIfPresent(Bool.self, forKey: .enableTrackingParamStripping) ?? enableTrackingParamStripping
         showBadgeCounts = try c.decodeIfPresent(Bool.self, forKey: .showBadgeCounts) ?? showBadgeCounts
     }
@@ -345,6 +348,7 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
         if !isBlockingOn {
             settings.enableScriptlets = false
             settings.enableProceduralCosmetics = false
+            settings.enableBannerClicks = false
             settings.enableTrackingParamStripping = false
         }
         return settings
