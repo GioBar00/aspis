@@ -248,6 +248,7 @@ public actor WebExtensionNativeMessageHandler {
             "enableProceduralCosmetics": extra.enableProceduralCosmetics,
             "enableBannerClicks": extra.enableBannerClicks,
             "enableTrackingParamStripping": extra.enableTrackingParamStripping,
+            "skipsTrackingPages": extra.skipsTrackingPages,
             "showBadgeCounts": extra.showBadgeCounts,
             "theme": config.interfaceSettings.theme.rawValue,
             "isAdvanced": config.interfaceSettings.isAdvanced,

@@ -103,6 +103,11 @@ const pageMessages = {
     return { allowlisted, enableProceduralCosmetics, procedural, bannerClicks };
   },
 
+  /// From a page whose link was pressed.
+  async GET_SKIPPED_ADDRESS(message, sender) {
+    return { address: await skippedAddress(String(message.address || ""), extractHostnameFromURL(sender?.tab?.url || sender?.url || "")) };
+  },
+
   /// From Skip Sponsors in a YouTube page or an embedded player. The app asks SponsorBlock, if the add-on is on.
   async GET_SPONSOR_PARTS(message, sender) {
     const res = await askForAddon("skipsSponsors", sender,

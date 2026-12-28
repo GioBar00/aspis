@@ -150,6 +150,12 @@ struct StoredStateTests {
         #expect(try JSONDecoder().decode(WebExtensionSettings.self, from: JSONEncoder().encode(chosen)) == chosen)
     }
 
+    @Test("Who had tracking left in links gets no tracking pages skipped with the update", arguments: [true, false])
+    func skipsFollowParametersOnce(strips: Bool) throws {
+        let old = Data(#"{"enableTrackingParamStripping":\#(strips)}"#.utf8)
+        #expect(try JSONDecoder().decode(WebExtensionSettings.self, from: old).skipsTrackingPages == strips)
+    }
+
     /// If this fails, a new setting has no default for files that do not have it yet. Whoever updates would be told that
     /// their settings are lost.
     @Test("Settings an older version did not know keep their defaults, and nothing else changes")

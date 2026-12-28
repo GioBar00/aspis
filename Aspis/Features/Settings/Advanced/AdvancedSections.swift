@@ -27,6 +27,10 @@ struct WebExtensionSection: View {
                 Text(.extraClicksHelp)
             }
             Toggle(.extraTracking, isOn: $model[extra: \.enableTrackingParamStripping])
+            Toggle(isOn: $model[extra: \.skipsTrackingPages]) {
+                Text(.extraSkips)
+                Text(.extraSkipsHelp)
+            }
             Toggle(.extraBadge, isOn: $model[extra: \.showBadgeCounts])
         } header: {
             Text(.commonExtra)

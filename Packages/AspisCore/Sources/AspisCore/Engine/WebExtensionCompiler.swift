@@ -266,11 +266,16 @@ public struct WebExtensionCompiler: Sendable {
             enableBaselineTrackingCleanup: enableBaselineTrackingCleanup
         )
 
+        // 5. Tracking pages to skip (`$urlskip`), which only a trusted list may name: another one could send people anywhere
+        let skipRules = parsedLists.lazy.filter { trustedListIDs.contains($0.listID) }.flatMap(\.networkRules)
+            .filter { !$0.advancedModifiers.isEmpty && !badFilters.cancels($0) }.compactMap(SkipRule.init)
+
         return WebExtensionRuleBundle(
             scriptletsByDomain: scriptlets.rules,
             proceduralByDomain: procedural.rules,
             globalProcedural: globalProcedural,
             clicksByDomain: clicks.rules,
+            skipRules: Set(skipRules).sorted { ($0.address, $0.steps.joined()) < ($1.address, $1.steps.joined()) },
             dnrRemoveParamRules: dnrRules,
             activeScriptletCount: scriptlets.count + clicks.count,
             unsupportedScriptletCount: unsupportedScriptletCount,

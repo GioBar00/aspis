@@ -162,6 +162,7 @@ public struct WebExtensionSettings: Codable, Equatable, Sendable {
     public var enableProceduralCosmetics: Bool = true
     public var enableBannerClicks: Bool = true
     public var enableTrackingParamStripping: Bool = true
+    public var skipsTrackingPages: Bool = true
     public var showBadgeCounts: Bool = true
 }
 
@@ -174,6 +175,8 @@ extension WebExtensionSettings {
         // Clicking is newer than the switch for scriptlets: who has turned those off does not want this one either.
         enableBannerClicks = try c.decodeIfPresent(Bool.self, forKey: .enableBannerClicks) ?? enableScriptlets
         enableTrackingParamStripping = try c.decodeIfPresent(Bool.self, forKey: .enableTrackingParamStripping) ?? enableTrackingParamStripping
+        // Newer than the switch for parameters: who has turned that off wants links as they are.
+        skipsTrackingPages = try c.decodeIfPresent(Bool.self, forKey: .skipsTrackingPages) ?? enableTrackingParamStripping
         showBadgeCounts = try c.decodeIfPresent(Bool.self, forKey: .showBadgeCounts) ?? showBadgeCounts
     }
 }
@@ -350,6 +353,7 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
             settings.enableProceduralCosmetics = false
             settings.enableBannerClicks = false
             settings.enableTrackingParamStripping = false
+            settings.skipsTrackingPages = false
         }
         return settings
     }
