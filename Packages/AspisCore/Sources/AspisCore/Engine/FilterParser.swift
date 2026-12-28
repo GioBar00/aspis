@@ -288,7 +288,11 @@ public struct FilterParser: Sendable {
 
         // HTML filter: ^script:has-text(...) or ^responseheader(...)
         if body.hasPrefix("^") {
-            return list.skip(line, .htmlFilter)
+            guard let arguments = HTMLFilter.scriptletArguments(for: String(body.dropFirst())) else { return list.skip(line, .htmlFilter) }
+            list.scriptletRules.append(
+                ScriptletRule(raw: line, name: "remove-html", arguments: arguments, isException: separator.isException, domains: domains)
+            )
+            return
         }
 
         // Inline brace action syntax seen in uAssets/EasyList:

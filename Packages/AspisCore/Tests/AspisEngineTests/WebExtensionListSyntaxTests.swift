@@ -107,6 +107,24 @@ struct WebExtensionListSyntaxTests {
         #expect(!accepted(#"example.com##+js(rmnt, script, /a{2/, }/g, excludes, /^self/)"#))
     }
 
+    @Test("HTML filters become a scriptlet, unless they come too late in the page", arguments: [
+        ("a.test##^script:has-text(ads)", ["script", "ads"]),
+        ("a.test##^script[data-x=\"a:b\"]:has-text(/a|b/i):has-text(c)", ["script[data-x=\"a:b\"]", "/a|b/i", "c"]),
+        ("a.test##^script:has-text('shift')", ["script", "shift"]),
+        (#"a.test##^script:has-text(\'shift\')"#, ["script", "'shift'"]),
+        ("a.test##^script[onload][onerror]", ["script[onload][onerror]"]),
+        ("a.test##^responseheader(location)", nil),
+        (#"a.test##^meta[http-equiv="refresh"]"#, nil),
+        ("a.test##^script:upward(2)", nil)
+    ] as [(String, [String]?)])
+    func htmlFilters(line: String, arguments: [String]?) {
+        let parsed = FilterParser().parse(line, listID: "ublock-filters", slot: .ads)
+        #expect(parsed.scriptletRules.map(\.arguments) == (arguments.map { [$0] } ?? []))
+        #expect(parsed.scriptletRules.allSatisfy { $0.name == "remove-html" })
+        let excepted = FilterParser().parse("\(line)\n\(line.replacing("##", with: "#@#"))", listID: "ublock-filters", slot: .ads)
+        #expect(WebExtensionCompiler().compile(parsedLists: [excepted]).activeScriptletCount == 0)
+    }
+
     @Test("trusted-set-cookie is its own scriptlet and only trusted lists may use it")
     func trustedSetCookieNeedsTrustedList() {
         #expect(AuditedScriptlet.resolve("trusted-set-cookie")?.name == "trusted-set-cookie")
