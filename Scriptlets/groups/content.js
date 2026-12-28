@@ -66,11 +66,6 @@ function keepSetting(selector, name, valueFor, attributes) {
   });
 }
 
-/// Attributes whose value is a script. No list may write those.
-function holdsCode(name) {
-  return /^(?:on.*|srcdoc)$/i.test(name);
-}
-
 define({
   // uBlock Origin's remove-node-text (replaceNodeTextFn with an empty pattern): empties matching
   // nodes, honours `includes`/`condition`/`excludes`, and stops watching once the page is
@@ -201,12 +196,12 @@ define({
     return true;
   },
 
-  // set-attr(selector, name, value): only uBlock Origin's safe values, or `[other]` for the value of another attribute.
+  // set-attr(selector, name, value): the value may be `[other]` for that of another attribute. Swift refuses all but uBlock Origin's safe
+  // values, and attributes that hold a script.
   "set-attr"(args) {
     const [selector, name, value = ""] = args;
-    if (typeof document === "undefined" || !selector || !name || holdsCode(name)) return false;
+    if (typeof document === "undefined" || !selector || !name) return false;
     const other = /^\[([^\]]+)\]$/.exec(value)?.[1];
-    if (!other && !["", "true", "false"].includes(value) && !(/^\d+$/.test(value) && _Number(value) <= 0x7FFF)) return false;
     keepSetting(selector, name, (element) => {
       if (!other) return value;
       const copied = element.getAttribute(other);
@@ -218,7 +213,7 @@ define({
   // trusted-set-attr(selector, name, value)
   "trusted-set-attr"(args) {
     const [selector, name, value = ""] = args;
-    if (typeof document === "undefined" || !selector || !name || holdsCode(name)) return false;
+    if (typeof document === "undefined" || !selector || !name) return false;
     keepSetting(selector, name, () => value, [name]);
     return true;
   },

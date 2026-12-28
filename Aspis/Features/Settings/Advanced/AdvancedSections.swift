@@ -18,6 +18,18 @@ struct WebExtensionSection: View {
                 Text(.rulesScriptlets)
                 Text(.extraHelp)
             }
+            Toggle(isOn: $model[extra: \.enableStandIns]) {
+                Text(.extraStandins)
+                Text(.extraStandinsHelp)
+            }
+            Toggle(isOn: $model[extra: \.enableHTMLFilters]) {
+                Text(.extraHtml)
+                Text(.extraHtmlHelp)
+            }
+            Toggle(isOn: $model[extra: \.enablePagePolicies]) {
+                Text(.extraPolicies)
+                Text(.extraPoliciesHelp)
+            }
             Toggle(isOn: $model[extra: \.enableProceduralCosmetics]) {
                 Text(.extraProcedural)
                 Text(.extraProceduralHelp)

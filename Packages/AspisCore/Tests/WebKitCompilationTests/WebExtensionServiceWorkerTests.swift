@@ -716,19 +716,25 @@ struct WebExtensionServiceWorkerTests {
         #expect(FileManager.default.fileExists(atPath: Self.resourcesURL.appendingPathComponent("icons/\(theme.rawValue)-96.png").path))
     }
 
-    @Test("Scriptlets, procedural rules and clicks each have a switch that leaves the others alone", arguments: [
-        (\WebExtensionSettings.enableScriptlets, "procedural,click"),
-        (\.enableProceduralCosmetics, "scriptlet,click"),
-        (\.enableBannerClicks, "scriptlet,procedural")
-    ])
-    func switchesAreIndependent(field: WritableKeyPath<WebExtensionSettings, Bool> & Sendable, left: String) async throws {
-        let h = try await Harness(customRules: """
+    private static let featureSwitches: [(field: WritableKeyPath<WebExtensionSettings, Bool> & Sendable, feature: String)] = [
+        (\.enableScriptlets, "set-constant"), (\.enableStandIns, "stand-in"), (\.enableHTMLFilters, "remove-html"),
+        (\.enablePagePolicies, "forbid"), (\.enableProceduralCosmetics, "procedural"), (\.enableBannerClicks, "click"),
+        (\.skipsTrackingPages, "skip")
+    ]
+
+    @Test("Each feature has a switch that leaves the others alone", arguments: featureSwitches)
+    func switchesAreIndependent(field: WritableKeyPath<WebExtensionSettings, Bool> & Sendable, feature: String) async throws {
+        let h = try await Harness(customRules: #"""
         a.test##+js(set-constant, gate, false)
         a.test##.ad:has-text(x)
         a.test##+js(trusted-click-element, .no)
-        """)
+        a.test##^script:has-text(ads)
+        ||ads.test/x.js$script,domain=a.test,redirect-rule=noopjs
+        ||a.test^$csp=worker-src 'none'
+        ||t.test/go?$doc,urlskip=/url=(.+)/
+        """#)
         /// What a page of a.test gets, once the extension has asked the app again.
-        func running() async throws -> String {
+        func running() async throws -> Set<String> {
             let response = await h.handler.handleMessageResponse(["action": "getBundle", "currentHash": ""])
             h.js("__native.response = \(String(decoding: try JSONSerialization.data(withJSONObject: response.dictionary), as: UTF8.self));")
             h.js("""
@@ -738,21 +744,49 @@ struct WebExtensionServiceWorkerTests {
             """)
             h.js("commit(1, 0, 'https://a.test/');")
             h.js("chrome.runtime.onMessage._fire({ type: 'GET_SITE_RULES' }, { url: 'https://a.test/', tab: { id: 1, url: 'https://a.test/' } }, (r) => { __rules = r; });")
-            return h.js("""
-            [__executeCalls.some((c) => c.args?.[0]?.some((inv) => inv.name === "set-constant")) && "scriptlet",
+            h.js("globalThis.__goal = null; skippedAddress('https://t.test/go?url=https://goal.test/', '').then((address) => { __goal = address; });")
+            return Set(h.strings("""
+            [...__executeCalls.flatMap((c) => c.args?.[0] ?? []).map((inv) => inv.name),
              __rules.enableProceduralCosmetics && __rules.procedural.length > 0 && "procedural",
-             __rules.bannerClicks.length > 0 && "click"].filter(Boolean).join()
-            """).toString()
+             __rules.bannerClicks.length > 0 && "click", __goal && "skip"].filter(Boolean)
+            """))
         }
+        let all = Set(Self.featureSwitches.map(\.feature))
         try h.loadWorker()
         h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
-        #expect(try await running() == "scriptlet,procedural,click")
+        #expect(try await running() == all)
         try await h.store.mutateConfiguration { $0.webExtensionSettings[keyPath: field] = false }
-        #expect(try await running() == left)
+        #expect(try await running() == all.subtracting([feature]))
         try await h.store.mutateConfiguration { $0.webExtensionSettings[keyPath: field] = true }
-        #expect(try await running() == "scriptlet,procedural,click")
+        #expect(try await running() == all)
         try await h.store.mutateConfiguration { $0.isBlockingOn = false }
-        #expect(try await running() == "")
+        #expect(try await running() == [])
+    }
+
+    @Test("A feature that is off also leaves the scripts that Safari runs by itself, and the rest of the website's rules come later")
+    func switchReachesSnapshot() async throws {
+        let h = try await Harness(customRules: """
+        both.test##+js(set-constant, gate, false)
+        ||both.test^$csp=worker-src 'none'
+        policy.test##^script:has-text(ads)
+        """)
+        try await h.useSnapshotOfCurrentBundle()
+        try h.loadWorker()
+        h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
+        let websites = "[...__registered.values()].filter((s) => s.id.includes('shard')).flatMap((s) => s.matches).filter((m) => m.includes('.test/')).sort()"
+        #expect(h.strings(websites) == ["*://*.both.test/*", "*://*.policy.test/*"])
+
+        h.js("__native.response.settings.enablePagePolicies = false;")
+        h.js("chrome.runtime.onMessage._fire({ type: 'FORCE_SYNC' }, { url: 'safari-web-extension://test/popup.html' }, () => {});")
+        #expect(h.strings(websites) == ["*://*.policy.test/*"])
+        h.js("commit(1, 0, 'http://both.test/');")
+        #expect(h.strings("executedNames()") == ["set-constant(gate,false)"])
+
+        h.js("__native.response.settings.enablePagePolicies = true; __native.response.settings.enableScriptlets = false; __executeCalls.length = 0;")
+        h.js("chrome.runtime.onMessage._fire({ type: 'FORCE_SYNC' }, { url: 'safari-web-extension://test/popup.html' }, () => {});")
+        #expect(h.strings(websites) == ["*://*.policy.test/*"], "It has only an HTML filter, which has its own switch")
+        h.js("commit(1, 0, 'http://both.test/');")
+        #expect(h.strings("executedNames()") == ["forbid(workers)"])
     }
 
     @Test("A tracking page that a server led to is replaced, unless the switch is off", arguments: [true, false])

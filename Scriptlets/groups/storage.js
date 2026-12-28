@@ -62,26 +62,10 @@ function writeCookie(trusted, name, value, expires, path, options) {
   return true;
 }
 
-const SAFE_COOKIE_VALUES = [
-  "accept", "reject", "accepted", "rejected", "notaccepted", "allow", "disallow", "deny", "allowed",
-  "denied", "approved", "disapproved", "checked", "unchecked", "dismiss", "dismissed", "enable",
-  "disable", "enabled", "disabled", "essential", "nonessential", "forbidden", "forever", "hide",
-  "hidden", "necessary", "required", "ok", "on", "off", "true", "t", "false", "f", "yes", "y", "no",
-  "n", "all", "none", "functional", "granted", "done", "decline", "declined", "closed", "next",
-  "mandatory", "disagree", "agree"
-];
-
-function isSafeValue(value) {
-  const lower = value.toLowerCase();
-  const unquoted = /^".+"$/.test(lower) ? lower.slice(1, -1) : lower;
-  return SAFE_COOKIE_VALUES.includes(unquoted) || (/^-?\d+$/.test(unquoted) && _Math.abs(_Number(unquoted)) <= 0x7FFF);
-}
-
 function setSafeCookie(args, reload) {
   const name = String(args[0] ?? "");
   const value = String(args[1] ?? "");
   if (!name) return false;
-  if (!isSafeValue(value)) return false;
   const options = extraOptions(args, 3);
   if (reload) options.reload = "1";
   return writeCookie(false, name, value, "", String(args[2] ?? ""), options);
@@ -160,11 +144,8 @@ function setStorageItem(storageName, args) {
   }
 }
 
-/// Only uBlock Origin's safe values, as for cookies, and a few that stand for nothing.
 function setSafeStorageItem(storageName, args) {
-  const value = args[1] ?? "";
-  const isEmpty = ["", '""', "''", "null", "undefined", "{}", "[]", "$remove$"].includes(value);
-  return (isEmpty || isSafeValue(value)) && setStorageItem(storageName, [args[0], value === "''" ? "" : value]);
+  return setStorageItem(storageName, [args[0], args[1] === "''" ? "" : args[1]]);
 }
 
 function setTrustedStorageItem(storageName, args) {
@@ -174,7 +155,7 @@ function setTrustedStorageItem(storageName, args) {
 }
 
 define({
-  // set-cookie(name, value, path): only uBlock Origin's safe values, a session cookie.
+  // set-cookie(name, value, path): a session cookie. The compiler lets only uBlock Origin's safe values through, here and for stored items.
   "set-cookie"(args) {
     return setSafeCookie(args, false);
   },

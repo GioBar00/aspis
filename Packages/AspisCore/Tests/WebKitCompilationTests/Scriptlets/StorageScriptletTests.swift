@@ -20,12 +20,11 @@ struct StorageScriptletTests: ScriptletSuite {
         #expect(expired?.toString() == "ad_1,ad_2,ad_3")
     }
 
-    @Test("Cookies: trusted-set-cookie sets an expiry; set-cookie only writes safe values")
+    @Test("Cookies: trusted-set-cookie sets an expiry; set-cookie does not")
     func cookieScriptlets() throws {
         let ctx = try context()
         #expect(run(ctx, "trusted-set-cookie", ["consent", #"{"a":1,"b":2}"#, "1year"]))
         #expect(run(ctx, "set-cookie", ["cookie_ok", "accept", "none"]))
-        #expect(!run(ctx, "set-cookie", ["cookie_free", "tracking-id-123"]))
         #expect(!run(ctx, "set-cookie", ["cookie_path", "accept", "/deep"]))
         let written = (ctx.evaluateScript("__cookies")?.toArray() as? [String]) ?? []
         #expect(written.count == 2)
@@ -79,12 +78,14 @@ struct StorageScriptletTests: ScriptletSuite {
         """)?.toBool() == true)
     }
 
-    @Test("A free value for a stored item is refused in Swift and in JavaScript", arguments: ["id-4711", "9999999999999"])
-    func freeValues(value: String) throws {
-        let ctx = try context()
-        ctx.evaluateScript("globalThis.localStorage = { setItem() {} };")
-        #expect(!run(ctx, "set-local-storage-item", ["a", value]))
-        #expect(AuditedScriptlet.resolve("set-local-storage-item")?.acceptsArguments(["a", value]) == false)
+    @Test("Free text, such as an ID to recognise someone by, never reaches the extension", arguments: [
+        "set-cookie", "set-cookie-reload", "set-local-storage-item", "set-session-storage-item"
+    ])
+    func freeValues(name: String) throws {
+        let list = FilterParser().parse(["id-4711", "9999999999999", "1; Domain=.evil.com", "accepted"].map { "a.test##+js(\(name), a, \($0))" }.joined(separator: "\n"), listID: "custom", slot: .custom)
+        #expect(WebExtensionCompiler().compile(parsedLists: [list]).scriptletsByDomain == [
+            "a.test": [CompiledScriptletInvocation(name: name, args: ["a", "accepted"], excludedDomains: nil)]
+        ])
     }
 
     @Test("In a page", .timeLimit(.minutes(1)), arguments: [

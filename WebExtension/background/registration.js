@@ -59,11 +59,11 @@ async function loadSnapshotIndex() {
 }
 
 /// Which snapshot hosts may run at document_start. A host stays only while every rule the snapshot
-/// holds for it is in the bundle the app compiled from the user's lists now; otherwise its whole group
+/// holds for it is on and in the bundle the app compiled from the user's lists now; otherwise its whole group
 /// falls back to executeScript, so a rule a list dropped stops at once.
 function planSnapshotRegistration(index, bundle, settings, allowlist) {
   const plan = { shards: Array.from({ length: index?.shardCount || 0 }, () => ({ matches: [], keys: [] })), covered: new Map() };
-  if (!index || !bundle || !settings.enableScriptlets) return plan;
+  if (!index || !bundle || !SCRIPTLET_SETTINGS.some((setting) => settings[setting])) return plan;
 
   const paused = allowlist.map(normalizeHost).filter(Boolean);
   const invocationKeys = index.invocations.map(([name, args, excluded]) => invocationKey(name, args, excluded));
@@ -76,7 +76,7 @@ function planSnapshotRegistration(index, bundle, settings, allowlist) {
       dropped.add(group);
       continue;
     }
-    const have = new Set(current.map((inv) => invocationKey(inv.name, inv.args, inv.excludedDomains)));
+    const have = new Set(current.filter((inv) => isScriptletOn(inv, settings)).map((inv) => invocationKey(inv.name, inv.args, inv.excludedDomains)));
     if (!rules.every((rule) => have.has(rule))) dropped.add(group);
   }
   for (const { key, shard, group, rules } of hosts) {

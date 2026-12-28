@@ -397,7 +397,7 @@ struct WebExtensionRuntimeTests {
             var r2 = globalThis.__aspisTestScriptlets.runScriptlet("remove-attr", ["data-ad"]);
             var r3 = globalThis.__aspisTestScriptlets.runScriptlet("remove-class", ["ad-lock"]);
             var r4 = globalThis.__aspisTestScriptlets.runScriptlet("set-cookie", ["consent", "rejected"]);
-            var r4bad = globalThis.__aspisTestScriptlets.runScriptlet("set-cookie", ["consent", "1; Domain=.evil.com"]);
+            globalThis.__aspisTestScriptlets.runScriptlet("set-cookie", ["consent", "1; Domain=.evil.com"]);
             var r5 = globalThis.__aspisTestScriptlets.runScriptlet("remove-cookie", ["track_id"]);
             var r6 = globalThis.__aspisTestScriptlets.runScriptlet("set-local-storage-item", ["pref", "off"]);
             var r7 = globalThis.__aspisTestScriptlets.runScriptlet("set-session-storage-item", ["sess", "1"]);
@@ -408,7 +408,8 @@ struct WebExtensionRuntimeTests {
         #expect(domCtx.evaluateScript("r1 && scriptNode.textContent === '' && !scriptNode.removed")?.toBool() == true)
         #expect(domCtx.evaluateScript("r2 && !attrNode.hasAttribute('data-ad')")?.toBool() == true)
         #expect(domCtx.evaluateScript("r3 && !clsNode.classList.contains('ad-lock')")?.toBool() == true)
-        #expect(domCtx.evaluateScript("r4 && !r4bad")?.toBool() == true)
+        #expect(domCtx.evaluateScript("r4 && _cookiesWritten[0].startsWith('consent=rejected')")?.toBool() == true)
+        #expect(domCtx.evaluateScript("_cookiesWritten[1].startsWith('consent=1%3B%20Domain')")?.toBool() == true, "No value adds an attribute to the cookie")
         #expect(domCtx.evaluateScript("r5 && globalThis._cookiesWritten.some((c) => c.includes('domain=.example.com'))")?.toBool() == true)
         #expect(domCtx.evaluateScript("r6 && localStorage.getItem('pref') === 'off'")?.toBool() == true)
         #expect(domCtx.evaluateScript("r7 && sessionStorage.getItem('sess') === '1'")?.toBool() == true)

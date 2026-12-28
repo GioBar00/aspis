@@ -769,11 +769,6 @@ function keepSetting(selector, name, valueFor, attributes) {
   });
 }
 
-/// Attributes whose value is a script. No list may write those.
-function holdsCode(name) {
-  return /^(?:on.*|srcdoc)$/i.test(name);
-}
-
 define({
   // uBlock Origin's remove-node-text (replaceNodeTextFn with an empty pattern): empties matching
   // nodes, honours `includes`/`condition`/`excludes`, and stops watching once the page is
@@ -904,12 +899,12 @@ define({
     return true;
   },
 
-  // set-attr(selector, name, value): only uBlock Origin's safe values, or `[other]` for the value of another attribute.
+  // set-attr(selector, name, value): the value may be `[other]` for that of another attribute. Swift refuses all but uBlock Origin's safe
+  // values, and attributes that hold a script.
   "set-attr"(args) {
     const [selector, name, value = ""] = args;
-    if (typeof document === "undefined" || !selector || !name || holdsCode(name)) return false;
+    if (typeof document === "undefined" || !selector || !name) return false;
     const other = /^\[([^\]]+)\]$/.exec(value)?.[1];
-    if (!other && !["", "true", "false"].includes(value) && !(/^\d+$/.test(value) && _Number(value) <= 0x7FFF)) return false;
     keepSetting(selector, name, (element) => {
       if (!other) return value;
       const copied = element.getAttribute(other);
@@ -921,7 +916,7 @@ define({
   // trusted-set-attr(selector, name, value)
   "trusted-set-attr"(args) {
     const [selector, name, value = ""] = args;
-    if (typeof document === "undefined" || !selector || !name || holdsCode(name)) return false;
+    if (typeof document === "undefined" || !selector || !name) return false;
     keepSetting(selector, name, () => value, [name]);
     return true;
   },
@@ -2736,26 +2731,10 @@ function writeCookie(trusted, name, value, expires, path, options) {
   return true;
 }
 
-const SAFE_COOKIE_VALUES = [
-  "accept", "reject", "accepted", "rejected", "notaccepted", "allow", "disallow", "deny", "allowed",
-  "denied", "approved", "disapproved", "checked", "unchecked", "dismiss", "dismissed", "enable",
-  "disable", "enabled", "disabled", "essential", "nonessential", "forbidden", "forever", "hide",
-  "hidden", "necessary", "required", "ok", "on", "off", "true", "t", "false", "f", "yes", "y", "no",
-  "n", "all", "none", "functional", "granted", "done", "decline", "declined", "closed", "next",
-  "mandatory", "disagree", "agree"
-];
-
-function isSafeValue(value) {
-  const lower = value.toLowerCase();
-  const unquoted = /^".+"$/.test(lower) ? lower.slice(1, -1) : lower;
-  return SAFE_COOKIE_VALUES.includes(unquoted) || (/^-?\d+$/.test(unquoted) && _Math.abs(_Number(unquoted)) <= 0x7FFF);
-}
-
 function setSafeCookie(args, reload) {
   const name = String(args[0] ?? "");
   const value = String(args[1] ?? "");
   if (!name) return false;
-  if (!isSafeValue(value)) return false;
   const options = extraOptions(args, 3);
   if (reload) options.reload = "1";
   return writeCookie(false, name, value, "", String(args[2] ?? ""), options);
@@ -2834,11 +2813,8 @@ function setStorageItem(storageName, args) {
   }
 }
 
-/// Only uBlock Origin's safe values, as for cookies, and a few that stand for nothing.
 function setSafeStorageItem(storageName, args) {
-  const value = args[1] ?? "";
-  const isEmpty = ["", '""', "''", "null", "undefined", "{}", "[]", "$remove$"].includes(value);
-  return (isEmpty || isSafeValue(value)) && setStorageItem(storageName, [args[0], value === "''" ? "" : value]);
+  return setStorageItem(storageName, [args[0], args[1] === "''" ? "" : args[1]]);
 }
 
 function setTrustedStorageItem(storageName, args) {
@@ -2848,7 +2824,7 @@ function setTrustedStorageItem(storageName, args) {
 }
 
 define({
-  // set-cookie(name, value, path): only uBlock Origin's safe values, a session cookie.
+  // set-cookie(name, value, path): a session cookie. The compiler lets only uBlock Origin's safe values through, here and for stored items.
   "set-cookie"(args) {
     return setSafeCookie(args, false);
   },

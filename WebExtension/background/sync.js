@@ -142,8 +142,7 @@ async function runSync(force, refreshScripts) {
     const scriptsChanged = refreshScripts
       || bundleChanged
       || JSON.stringify(allowlist) !== JSON.stringify(cached.allowlist)
-      || Boolean(settings.enableScriptlets) !== Boolean(prevSettings.enableScriptlets)
-      || ADDONS.some(({ setting }) => Boolean(settings[setting]) !== Boolean(prevSettings[setting]));
+      || [...SCRIPTLET_SETTINGS, ...ADDONS.map((addon) => addon.setting)].some((setting) => Boolean(settings[setting]) !== Boolean(prevSettings[setting]));
     if (scriptsChanged) {
       // A shard about to change stops counting as covered first (`onInterim`), then the result marks
       // what the registered shards run now.

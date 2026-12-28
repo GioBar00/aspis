@@ -159,6 +159,11 @@ extension UpdatePolicy {
 /// Settings of Aspis: Extra.
 public struct WebExtensionSettings: Codable, Equatable, Sendable {
     public var enableScriptlets: Bool = true
+    /// Something harmless in place of a blocked file (`RedirectRule`).
+    public var enableStandIns: Bool = true
+    public var enableHTMLFilters: Bool = true
+    /// What a page may not do (`ContentPolicyRule`).
+    public var enablePagePolicies: Bool = true
     public var enableProceduralCosmetics: Bool = true
     public var enableBannerClicks: Bool = true
     public var enableTrackingParamStripping: Bool = true
@@ -172,7 +177,10 @@ extension WebExtensionSettings {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         enableScriptlets = try c.decodeIfPresent(Bool.self, forKey: .enableScriptlets) ?? enableScriptlets
         enableProceduralCosmetics = try c.decodeIfPresent(Bool.self, forKey: .enableProceduralCosmetics) ?? enableProceduralCosmetics
-        // Clicking is newer than the switch for scriptlets: who has turned those off does not want this one either.
+        // These are newer than the switch for scriptlets: who has turned those off does not want them either.
+        enableStandIns = try c.decodeIfPresent(Bool.self, forKey: .enableStandIns) ?? enableScriptlets
+        enableHTMLFilters = try c.decodeIfPresent(Bool.self, forKey: .enableHTMLFilters) ?? enableScriptlets
+        enablePagePolicies = try c.decodeIfPresent(Bool.self, forKey: .enablePagePolicies) ?? enableScriptlets
         enableBannerClicks = try c.decodeIfPresent(Bool.self, forKey: .enableBannerClicks) ?? enableScriptlets
         enableTrackingParamStripping = try c.decodeIfPresent(Bool.self, forKey: .enableTrackingParamStripping) ?? enableTrackingParamStripping
         // Newer than the switch for parameters: who has turned that off wants links as they are.
@@ -365,6 +373,9 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
         var settings = webExtensionSettings
         if !isBlockingOn {
             settings.enableScriptlets = false
+            settings.enableStandIns = false
+            settings.enableHTMLFilters = false
+            settings.enablePagePolicies = false
             settings.enableProceduralCosmetics = false
             settings.enableBannerClicks = false
             settings.enableTrackingParamStripping = false
