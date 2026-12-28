@@ -46,6 +46,7 @@
     const _Number = Number;
     const _Date = Date;
     const _setTimeout = typeof setTimeout === "function" ? setTimeout : null;
+    const _click = typeof HTMLElement !== "undefined" ? HTMLElement.prototype.click : null;
     const _textContentGetter = typeof Node !== "undefined"
       ? _getOwnPropertyDescriptor(Node.prototype, "textContent")?.get
       : undefined;
@@ -845,14 +846,19 @@
       return writeCookie(false, name, value, "", String(args[2] ?? ""), options);
     }
 
+    /// Fills in uBlock Origin's keywords for the time, which may stand anywhere in a value.
+    function withCurrentTime(value, time, currentDate) {
+      return value.split("$now$").join(String(time.getTime()))
+        .split("$currentDate$").join(currentDate)
+        .split("$currentISODate$").join(time.toISOString());
+    }
+
     function setTrustedCookie(args, reload) {
       const name = String(args[0] ?? "");
       let value = String(args[1] ?? "");
       if (!name) return false;
       const time = new _Date();
-      value = value.split("$now$").join(String(time.getTime()))
-        .split("$currentDate$").join(time.toUTCString())
-        .split("$currentISODate$").join(time.toISOString());
+      value = withCurrentTime(value, time, time.toUTCString());
 
       const offset = String(args[2] ?? "");
       let expires = "";
@@ -907,6 +913,139 @@
       } catch {
         return false;
       }
+    }
+
+    function setTrustedStorageItem(storageName, args) {
+      if (args.length < 2) return false;
+      const time = new _Date();
+      return setStorageItem(storageName, [args[0], withCurrentTime(args[1], time, time.toString())]);
+    }
+
+    /// Splits at the commas outside quotes and brackets, as `SelectorNesting` in Swift does.
+    function splitAtCommas(text) {
+      const parts = [""];
+      let quote = "";
+      let depth = 0;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === "," && !quote && depth === 0) {
+          parts.push("");
+          continue;
+        }
+        parts[parts.length - 1] += ch;
+        if (ch === "\\" && i + 1 < text.length) parts[parts.length - 1] += text[++i];
+        else if (quote) quote = ch === quote ? "" : quote;
+        else if (ch === "\"" || ch === "'") quote = ch;
+        else if ("([".includes(ch)) depth += 1;
+        else if (")]".includes(ch)) depth = _Math.max(0, depth - 1);
+      }
+      return parts.map((part) => part.trim());
+    }
+
+    /// The elements a selector finds. After `>>>` it goes on in the shadow roots of the elements before it.
+    function queryThroughShadows(selector) {
+      const parts = selector.split(">>>");
+      const last = parts.pop();
+      let roots = [document];
+      for (const part of parts) {
+        roots = roots.flatMap((root) => [...root.querySelectorAll(part)]).map((host) => host.shadowRoot).filter(Boolean);
+      }
+      return roots.flatMap((root) => [...root.querySelectorAll(last)]);
+    }
+
+    function queryXPath(expression) {
+      const found = document.evaluate(expression, document, null, 7 /* ORDERED_NODE_SNAPSHOT_TYPE */, null);
+      const elements = [];
+      for (let i = 0; i < found.snapshotLength; i++) {
+        const node = found.snapshotItem(i);
+        if (node.nodeType === 1) elements.push(node);
+      }
+      return elements;
+    }
+
+    function isVisible(element) {
+      const box = element.getBoundingClientRect();
+      if (box.width === 0 || box.height === 0) return false;
+      return element.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true;
+    }
+
+    /// The steps of `trusted-click-element`: milliseconds to wait, or a function that finds the element to click.
+    function parseClickSteps(text) {
+      const steps = splitAtCommas(text).map((directive) => {
+        if (/^\d+$/.test(directive)) return _Number(directive);
+        const [, whenVisible, xpath, target] = /^(when-visible:)?(xpath:)?(.*)$/s.exec(directive);
+        if (!target.trim()) return null;
+        const query = xpath ? queryXPath : queryThroughShadows;
+        return () => query(target).find((element) => !whenVisible || isVisible(element));
+      });
+      return steps.includes(null) || !steps.some((step) => typeof step === "function") ? null : steps;
+    }
+
+    /// Whether the cookies and stored items are as `conditions` asks, such as `!cookie:consent, localStorage:/^promo/=yes`.
+    /// Null when a condition is not one Aspis knows.
+    function meetsConditions(conditions) {
+      if (!conditions) return true;
+      let all = true;
+      for (const condition of splitAtCommas(conditions)) {
+        const [, negated, place, pattern] = /^(!?)(cookie|localStorage):(.+)$/s.exec(condition) || [];
+        if (!pattern) return null;
+        const [, key, value] = /^(\/.+\/[a-z]*|[^=]*)(?:=(.*))?$/s.exec(pattern);
+        const entries = [];
+        try {
+          if (place === "cookie") {
+            for (const pair of String(document.cookie || "").split(";")) {
+              const [name, ...rest] = pair.split("=");
+              if (name.trim()) entries.push([name.trim(), rest.join("=").trim()]);
+            }
+          } else {
+            for (let i = 0; i < localStorage.length; i++) {
+              const name = localStorage.key(i);
+              entries.push([name, localStorage.getItem(name) ?? ""]);
+            }
+          }
+        } catch {
+          // The page may not store anything, so there is nothing.
+        }
+        // A regular expression without a value may ask about both, as in /^consent[^=]*=no/.
+        const isRegex = key.startsWith("/");
+        const found = entries.some(([name, content]) => value === undefined
+          ? toRegex(key).test(isRegex ? `${name}=${content}` : name)
+          : toRegex(key).test(name) && toRegex(value, true).test(content));
+        if (found === Boolean(negated)) all = false;
+      }
+      return all;
+    }
+
+    /// Clicks one element after the other. Each may take 10 seconds to appear, not counting the time the page itself loads.
+    function clickInOrder(steps, delay) {
+      const interval = 100;
+      const patience = 100;
+      let triesLeft = patience;
+      const proceed = () => {
+        const step = steps[0];
+        if (typeof step === "number") {
+          steps.shift();
+          if (steps.length > 0) _setTimeout(proceed, step);
+          return;
+        }
+        let element;
+        try {
+          element = step();
+        } catch {
+          return; // Not a selector, so waiting does not help.
+        }
+        if (element) {
+          steps.shift();
+          triesLeft = patience;
+          if (_click && element instanceof HTMLElement) callNative(_click, element, []);
+          else element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, composed: true }));
+        } else if (document.readyState !== "loading") {
+          triesLeft -= 1;
+        }
+        if (steps.length > 0 && triesLeft > 0) _setTimeout(proceed, interval);
+      };
+      if (delay > 0) _setTimeout(proceed, delay);
+      else proceed();
     }
 
     // The names are those of `AuditedScriptlet` in Swift. A test compares them.
@@ -1442,6 +1581,26 @@
 
       "set-session-storage-item"(args) {
         return setStorageItem("sessionStorage", args);
+      },
+
+      // trusted-set-local-storage-item(key, value): any value, with the keywords for the time.
+      "trusted-set-local-storage-item"(args) {
+        return setTrustedStorageItem("localStorage", args);
+      },
+
+      "trusted-set-session-storage-item"(args) {
+        return setTrustedStorageItem("sessionStorage", args);
+      },
+
+      // trusted-click-element(steps, conditions, delay), written from uBlock Origin's documentation: answers a cookie banner
+      // by clicking its buttons in order. The conditions count at the start, so before the page can answer them itself.
+      "trusted-click-element"(args) {
+        if (typeof document === "undefined" || !_setTimeout) return false;
+        const steps = parseClickSteps(args[0] || "");
+        const delay = args[2] || "0";
+        if (!steps || !/^\d+$/.test(delay) || !meetsConditions(args[1] || "")) return false;
+        clickInOrder(steps, _Number(delay));
+        return true;
       },
 
       // href-sanitizer(selector, source): source is `text` (default), `?param` or `[attribute]`.

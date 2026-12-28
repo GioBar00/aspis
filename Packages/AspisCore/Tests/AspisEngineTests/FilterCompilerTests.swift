@@ -36,7 +36,7 @@ struct FilterCompilerTests {
         #expect(CSSSelectorValidator.splitList(list) == parts)
     }
 
-    @Test("A consent page the lists hide while a scriptlet answers it stays visible, since Aspis lacks that scriptlet")
+    @Test("A consent page the lists hide while a scriptlet answers it stays visible, because Aspis: Extra may be off")
     func consentPagesStayVisible() throws {
         let compiled = try rules("""
         consent.search.*##+js(trusted-click-element, form button)

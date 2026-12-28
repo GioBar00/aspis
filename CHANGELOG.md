@@ -2,6 +2,11 @@
 
 What changed for people who use Aspis. Version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- **Cookie banners on over a thousand more websites are answered**, where hiding them was not enough. Aspis: Extra clicks the button the filter
+  list names. Often that is "Reject", but on some websites it is "Accept".
+
 ## [1.2.3] - 2026-12-28
 
 - **Explanations stand at the switch they are about**: in the settings for updates, and for Aspis: Extra in Advanced Mode.
