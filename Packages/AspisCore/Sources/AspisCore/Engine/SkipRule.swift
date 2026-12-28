@@ -48,14 +48,3 @@ extension SkipRule {
         }
     }
 }
-
-extension NetworkRule {
-    /// The addresses as a regular expression for JavaScript, such as `/ads/i`. `*` for all of them, nil if there is none.
-    var expressionForJavaScript: String? {
-        let flags = matchCase ? "" : "i"
-        if isRegex { return pattern + flags }
-        guard case .regexes(let expressions) = WebKitRegexTranslator.translate(pattern: pattern, isRegex: false), expressions.count == 1
-        else { return nil }
-        return expressions[0] == ".*" ? "*" : "/\(expressions[0])/\(flags)"
-    }
-}

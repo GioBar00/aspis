@@ -86,7 +86,7 @@ enum RedirectRule {
     /// The rule as scriptlet rules, one for each kind of file. An exception switches off every stand-in on its sites. Empty for any other
     /// rule, and for what Aspis cannot do.
     static func scriptletRules(for rule: NetworkRule) -> [ScriptletRule] {
-        guard !rule.advancedModifiers.isEmpty, !rule.isBadFilter, let redirect = redirect(of: rule), let sites = sites(of: rule) else { return [] }
+        guard !rule.advancedModifiers.isEmpty, !rule.isBadFilter, let redirect = redirect(of: rule), let sites = rule.sites else { return [] }
         if rule.isException {
             return [ScriptletRule(raw: rule.raw, name: "stand-in", arguments: [], isException: true, domains: sites)]
         }
@@ -100,17 +100,6 @@ enum RedirectRule {
             let content = kind == .media && redirect.blocks && isExact ? "always" : file.content
             return ScriptletRule(raw: rule.raw, name: "stand-in", arguments: [kind.rawValue, pattern] + (content.map { [$0] } ?? []), isException: false, domains: sites)
         }
-    }
-
-    /// The sites a rule names. A rule without any, for a file of the site itself, is about the host in its pattern.
-    private static func sites(of rule: NetworkRule) -> DomainConstraints? {
-        if !rule.includeKeys.isEmpty { return rule.domains }
-        guard !rule.isException, !rule.hasUnsupportedIncludeDomains, rule.loadType != .thirdParty,
-              let host = WebKitRegexTranslator.anchoredHost(of: rule.pattern)
-        else { return nil }
-        var sites = rule.domains
-        sites.include = [host.hasPrefix("www.") ? String(host.dropFirst(4)) : host]
-        return sites
     }
 
     /// The name of the file, without the priority after it (`noopjs:10`), and whether the rule also blocks. The name is empty for an

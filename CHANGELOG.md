@@ -14,6 +14,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **Videos play on more websites whose player waits for an ad**: about 400 websites need Google's ad program, which the lists block. Aspis: Extra
   now gives the player a stand-in that says the ad is over. There are others for Google's and Amazon's ad scripts, Google Analytics, and blocked
   videos and sounds.
+- **Fewer ads in new windows and hidden workers** on about 40 websites, where a filter list gives a page a content policy.
 - **Links lead straight to their page**: about 250 kinds of links go through a page that counts clicks, as in many emails and shops. Aspis: Extra
   opens the page behind them instead. "Skip Tracking Pages" in Advanced Mode switches it off.
 - **Help, What Is New, Privacy and Acknowledgements are in the settings on the Mac too**, as on iPhone and iPad. The Help menu opens them there.

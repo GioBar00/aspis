@@ -121,7 +121,7 @@ public struct WebExtensionCompiler: Sendable {
         }
         var scriptletExceptions: Set<ScriptletException> = []
         let scriptletRules = parsedLists.map { list in
-            list.scriptletRules + list.networkRules.filter { !$0.advancedModifiers.isEmpty && !badFilters.cancels($0) }.flatMap(RedirectRule.scriptletRules)
+            list.scriptletRules + list.networkRules.filter { !$0.advancedModifiers.isEmpty && !badFilters.cancels($0) }.flatMap(\.scriptletRules)
         }
         for rule in scriptletRules.lazy.joined() where rule.isException {
             if rule.widensWithoutEntities(expandsExcludedEntities: true) { continue }
