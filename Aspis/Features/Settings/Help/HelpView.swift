@@ -126,7 +126,7 @@ private struct AcknowledgementsView: View {
             Section {
                 Text(verbatim: "Aspis © 2026 Giovanni Barbiero")
                 Text(.creditsFreeSoftware)
-                NavigationLink(.creditsLicenceText) { LicenceTextView(paragraphs: LicenceText.ofAspis) }
+                SubpageLink(value: Licence.aspis, page: text) { Text(.creditsLicenceText) }
                 WebLink(title: .creditsSourceCode, address: PublicLinks.current.sourceCode)
             }
             Section {
@@ -142,7 +142,7 @@ private struct AcknowledgementsView: View {
             #if os(macOS) && ASPIS_PERSONAL
             Section(.versionInstallTitle) {
                 project("Sparkle", about: .creditsSparkle, homepage: "https://sparkle-project.org/")
-                NavigationLink(.creditsLicence) { LicenceTextView(paragraphs: LicenceText.ofSparkle) }
+                SubpageLink(value: Licence.sparkle, page: text) { Text(.creditsLicence) }
             }
             #endif
             Section(.addOnsTitle) {
@@ -154,6 +154,23 @@ private struct AcknowledgementsView: View {
             }
         }
         .pageTitle(.creditsTitle, isInline: true)
+        .subpages(page: text)
+    }
+
+    private enum Licence {
+        case aspis
+        #if os(macOS) && ASPIS_PERSONAL
+        case sparkle
+        #endif
+    }
+
+    @ViewBuilder private func text(of licence: Licence) -> some View {
+        switch licence {
+        case .aspis: LicenceTextView(paragraphs: LicenceText.ofAspis)
+        #if os(macOS) && ASPIS_PERSONAL
+        case .sparkle: LicenceTextView(paragraphs: LicenceText.ofSparkle)
+        #endif
+        }
     }
 
     private func project(_ name: String, about: LocalizedStringResource, homepage: String, licence: String? = nil) -> some View {

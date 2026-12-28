@@ -16,7 +16,7 @@ struct SettingsWindow: View {
     let services: AppServices
     @State private var model: SettingsViewModel
     @AppStorage(SettingsPane.key) private var pane = SettingsPane.general
-    @State private var path: [AddOn] = []
+    @State private var path = NavigationPath()
     @FocusState private var isSidebarFocused: Bool
 
     init(services: AppServices) {
@@ -56,7 +56,7 @@ struct SettingsWindow: View {
                 // The page would become far taller than the window.
                 .overlay(alignment: .bottom) { FeedbackBannerOverlay(services: services) }
         }
-        .onChange(of: pane) { path = [] }
+        .onChange(of: pane) { path = NavigationPath() }
         .frame(width: Self.width)
         .frame(minHeight: 520, idealHeight: 560, maxHeight: .infinity)
     }
