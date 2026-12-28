@@ -17,7 +17,17 @@ struct RedirectRuleTests {
         ("*$script,redirect-rule=noopjs,domain=a.test", [["script", "*"]]),
         ("||ads.test^$script,xhr,redirect=noopjs:5,domain=a.test", [["script", #"/^[^:]+://+([^:/?#]+\.)?ads\.test[:/?#]/i"#], ["request", #"/^[^:]+://+([^:/?#]+\.)?ads\.test[:/?#]/i"#]]),
         ("||ads.test^$3p,redirect=1x1.gif,domain=a.test", [["image", #"/^[^:]+://+([^:/?#]+\.)?ads\.test[:/?#]/i"#]]),
-        (#"/ad\d/$xhr,redirect-rule=nooptext,domain=a.test"#, [["request", #"/ad\d/i"#]])
+        (#"/ad\d/$xhr,redirect-rule=nooptext,domain=a.test"#, [["request", #"/ad\d/i"#]]),
+        ("*$script,redirect=google-ima.js,domain=a.test", [["script", "*", "google-ima"]]),
+        ("*$xhr,redirect=noopvmap-1.0,domain=a.test", [["request", "*", "vmap"]]),
+        ("*$media,redirect-rule=noopmp3-0.1s,domain=a.test", [["media", "*"]]),
+        ("*$script,3p,redirect-rule=noopjs,domain=a.test", [["script", "*"]]),
+        // Which sites belong together is not known in the page, so it waits for another rule to block.
+        ("*$media,3p,redirect=noop-1s.mp4,domain=a.test", [["media", "*"]]),
+        // The rule blocks as well, and few lists do that for a video.
+        ("*$media,redirect=noop-1s.mp4,domain=a.test", [["media", "*", "always"]]),
+        // Files of the site itself.
+        ("||www.a.test/ads.js$script,1p,redirect=noopjs", [["script", #"/^[^:]+://+([^:/?#]+\.)?www\.a\.test/ads\.js/i"#]])
     ])
     func kinds(line: String, expected: [[String]]) {
         #expect(standIns(line) == expected)
@@ -25,8 +35,8 @@ struct RedirectRuleTests {
 
     @Test("Leave out what the page's side cannot do", arguments: [
         "||ads.test^$script,redirect=noopjs", // for every site
-        "*$script,3p,redirect-rule=noopjs,domain=a.test", // whose sites belong together is not known there
-        "||ads.test^$script,redirect=google-ima.js,domain=a.test",
+        "||ads.test^$script,redirect=scorecardresearch.com/beacon.js,domain=a.test",
+        "||a.test^$script,3p,redirect=noopjs",
         "||ads.test^$script,redirect=none,domain=a.test",
         "||ads.test^$frame,redirect=noopjs,domain=a.test",
         "||ads.test^$script,redirect=noopjs,method=post,domain=a.test"
