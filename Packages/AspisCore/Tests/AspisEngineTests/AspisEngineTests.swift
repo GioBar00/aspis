@@ -84,10 +84,9 @@ struct AspisEngineTests {
         #expect(parsed.cosmeticRules.contains { $0.selector == "#onetrust-consent-sdk" && !$0.isException })
         #expect(parsed.proceduralRules.count == 1)
         #expect(parsed.proceduralRules[0].selector == "div:has-text(Sponsored):remove()")
-        #expect(parsed.scriptletRules.count == 1)
-        #expect(parsed.scriptletRules[0].name == "json-prune")
+        #expect(parsed.scriptletRules.map(\.name) == ["json-prune", "remove-html"])
         #expect(parsed.scriptletRules[0].arguments == ["playerResponse.adPlacements"])
-        #expect(parsed.skippedRules.filter { $0.reason == .htmlFilter }.count == 2)
+        #expect(parsed.skippedRules.filter { $0.reason == .htmlFilter }.count == 1)
         #expect(parsed.skippedRules.filter { $0.reason == .unsupportedExtendedSyntax }.count == 2)
     }
 
