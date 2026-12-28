@@ -170,6 +170,23 @@ struct WebExtensionCompilerTests {
         #expect(Array(snapshot.keys.keys) == ["three.com"])
     }
 
+    @Test("A list that is off by default adds only hosts to the snapshot that have nothing to do with those there")
+    func optionalListsInSnapshot() {
+        func bundles(_ rules: String) -> [WebExtensionRuleBundle] {
+            [WebExtensionCompiler().compile(parsedLists: [FilterParser().parse(rules, listID: "s", slot: .ads)])]
+        }
+        let snapshot = ScriptletSnapshot.build(
+            from: bundles("both.com,www.child.com,parent.com##+js(set-constant, a, 1)"),
+            optional: [
+                bundles("both.com,child.com,www.parent.com,own.com##+js(set-constant, b, 1)"),
+                bundles("own.com,www.own.com,other.com##+js(set-constant, c, 1)"),
+            ],
+            lists: [], generatedAt: "test"
+        )
+        let rules = snapshot.keys.mapValues { $0.invocations.map { snapshot.invocations[$0].args[0] } }
+        #expect(rules == ["both.com": ["a"], "www.child.com": ["a"], "parent.com": ["a"], "own.com": ["b"], "other.com": ["c"]])
+    }
+
     @Test("DNR $removeparam honors $badfilter, @@ exceptions, excludeDomains, loadType, resourceTypes, and deterministic ordering")
     func removeParamDNRCompilation() throws {
         let raw = """

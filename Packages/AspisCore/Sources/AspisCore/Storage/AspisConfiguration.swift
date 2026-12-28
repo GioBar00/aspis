@@ -212,7 +212,7 @@ public struct InterfaceSettings: Codable, Equatable, Sendable {
 /// `config.json` holds only the user's own settings. The rebuildable part is stored separately
 /// as `DerivedState`; `AspisStore` joins the two on load and splits them on save.
 public struct AspisConfiguration: Codable, Equatable, Sendable {
-    public static let currentSchemaVersion = 6
+    public static let currentSchemaVersion = 7
 
     public var schemaVersion: Int = Self.currentSchemaVersion
     /// The switch for all blocking. The add-ons work without it. Not part of a backup, as it is about now and not a preference.
@@ -341,11 +341,23 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
         }
     }
 
-    /// Switches on a list that joined the defaults after these choices were saved, for someone who has the whole
+    /// The lists that joined what a category turns on, and the version of the settings since when.
+    private static let joinedLists: [(version: Int, category: ProtectionCategory, listIDs: Set<String>)] = [
+        (5, .ads, ["adguard-mobile"]),
+        (6, .ads, ["hagezi-light"]),
+        (7, .cookieBanners, ["easylist-cookies"]),
+        (7, .popups, ["easylist-newsletters", "easylist-notifications", "easylist-chat", "easylist-annoyances"]),
+    ]
+
+    /// Switches on the lists that joined a category after these choices were saved, for someone who has the whole
     /// category on. It happens once: the choices are saved with the current version afterwards.
     static func addingNewLists(to listIDs: Set<String>, savedInVersion version: Int) -> Set<String> {
-        let new = Set([5: "adguard-mobile", 6: "hagezi-light"].filter { $0.key > version }.values)
-        return listIDs.isSuperset(of: ProtectionCategory.ads.recommendedListIDs.subtracting(new)) ? listIDs.union(new) : listIDs
+        var result = listIDs
+        for category in ProtectionCategory.allCases {
+            let new = joinedLists.filter { $0.version > version && $0.category == category }.reduce(into: Set<String>()) { $0.formUnion($1.listIDs) }
+            if listIDs.isSuperset(of: category.recommendedListIDs.subtracting(new)) { result.formUnion(new) }
+        }
+        return result
     }
 
     /// The choices for Aspis: Extra as they apply now: none of its blocking while blocking is off.

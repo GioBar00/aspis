@@ -4,6 +4,10 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 
 ## [Unreleased]
 
+- **Far fewer cookie banners**: Aspis now also uses EasyList's cookie list, with about 28,000 rules, ten times as many as before. For thousands of
+  websites it saves an answer before the banner can appear.
+- **"Pop-ups" also covers EasyList's lists** against newsletters, requests for notifications, chat windows and other distractions. New in Filters, all
+  off at first: share buttons, AI widgets, and more tracking codes in links.
 - **Cookie banners on over a thousand more websites are answered**, where hiding them was not enough. Aspis: Extra clicks the button the filter
   list names. Often that is "Reject", but on some websites it is "Accept".
   "Answer Cookie Banners" in Advanced Mode switches it off.

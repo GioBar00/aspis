@@ -92,6 +92,18 @@ public enum FilterListCatalog {
             defaultRefreshIntervalHours: 72,
             defaultEnabled: true
         ),
+        BuiltInFilterList(
+            id: "ublock-url-tracking",
+            name: "AdGuard/uBO — URL Tracking Protection",
+            description: String(localized: "list.url_tracking", defaultValue: "Removes more tracking codes from links. Can break some links.", bundle: .module),
+            slot: .privacy,
+            urls: [
+                URL(string: "https://ublockorigin.github.io/uAssetsCDN/filters/privacy-removeparam.txt")!,
+                URL(string: "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssetsCDN@main/filters/privacy-removeparam.txt")!
+            ],
+            defaultRefreshIntervalHours: 168,
+            defaultEnabled: false
+        ),
 
         // MARK: Security Slot
         BuiltInFilterList(
@@ -156,6 +168,18 @@ public enum FilterListCatalog {
             bundledFallbackName: "starter-annoyances"
         ),
         BuiltInFilterList(
+            id: "easylist-cookies",
+            name: "EasyList — Cookie Notices",
+            description: String(localized: "list.easylist_cookies", defaultValue: "A large list against cookie banners. Answers some of them.", bundle: .module),
+            slot: .annoyances,
+            urls: [
+                URL(string: "https://ublockorigin.github.io/uAssetsCDN/thirdparties/easylist-cookies.txt")!,
+                URL(string: "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssetsCDN@main/thirdparties/easylist-cookies.txt")!
+            ],
+            defaultRefreshIntervalHours: 72,
+            defaultEnabled: true
+        ),
+        BuiltInFilterList(
             id: "ublock-annoyances-others",
             name: "uBlock filters — Other Annoyances",
             description: String(localized: "list.ublock_annoyances", defaultValue: "Newsletter pop-ups, app banners and chat windows.", bundle: .module),
@@ -165,6 +189,78 @@ public enum FilterListCatalog {
                 URL(string: "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssetsCDN@main/filters/annoyances-others.txt")!
             ],
             defaultRefreshIntervalHours: 48,
+            defaultEnabled: false
+        ),
+        BuiltInFilterList(
+            id: "easylist-newsletters",
+            name: "EasyList — Newsletter Notices",
+            description: String(localized: "list.easylist_newsletters", defaultValue: "Invitations to subscribe to a newsletter.", bundle: .module),
+            slot: .annoyances,
+            urls: [
+                URL(string: "https://ublockorigin.github.io/uAssetsCDN/thirdparties/easylist-newsletters.txt")!,
+                URL(string: "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssetsCDN@main/thirdparties/easylist-newsletters.txt")!
+            ],
+            defaultRefreshIntervalHours: 168,
+            defaultEnabled: false
+        ),
+        BuiltInFilterList(
+            id: "easylist-notifications",
+            name: "EasyList — Notifications",
+            description: String(localized: "list.easylist_notifications", defaultValue: "Requests to allow notifications.", bundle: .module),
+            slot: .annoyances,
+            urls: [
+                URL(string: "https://ublockorigin.github.io/uAssetsCDN/thirdparties/easylist-notifications.txt")!,
+                URL(string: "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssetsCDN@main/thirdparties/easylist-notifications.txt")!
+            ],
+            defaultRefreshIntervalHours: 168,
+            defaultEnabled: false
+        ),
+        BuiltInFilterList(
+            id: "easylist-chat",
+            name: "EasyList — Chat Widgets",
+            description: String(localized: "list.easylist_chat", defaultValue: "Chat windows and their buttons.", bundle: .module),
+            slot: .annoyances,
+            urls: [
+                URL(string: "https://ublockorigin.github.io/uAssetsCDN/thirdparties/easylist-chat.txt")!,
+                URL(string: "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssetsCDN@main/thirdparties/easylist-chat.txt")!
+            ],
+            defaultRefreshIntervalHours: 168,
+            defaultEnabled: false
+        ),
+        BuiltInFilterList(
+            id: "easylist-annoyances",
+            name: "EasyList — Other Annoyances",
+            description: String(localized: "list.easylist_annoyances", defaultValue: "Surveys, app banners and other distractions.", bundle: .module),
+            slot: .annoyances,
+            urls: [
+                URL(string: "https://ublockorigin.github.io/uAssetsCDN/thirdparties/easylist-annoyances.txt")!,
+                URL(string: "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssetsCDN@main/thirdparties/easylist-annoyances.txt")!
+            ],
+            defaultRefreshIntervalHours: 168,
+            defaultEnabled: false
+        ),
+        BuiltInFilterList(
+            id: "easylist-social",
+            name: "EasyList — Social Widgets",
+            description: String(localized: "list.easylist_social", defaultValue: "Buttons to share and like. Can also hide posts shown in an article.", bundle: .module),
+            slot: .annoyances,
+            urls: [
+                URL(string: "https://ublockorigin.github.io/uAssetsCDN/thirdparties/easylist-social.txt")!,
+                URL(string: "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssetsCDN@main/thirdparties/easylist-social.txt")!
+            ],
+            defaultRefreshIntervalHours: 168,
+            defaultEnabled: false
+        ),
+        BuiltInFilterList(
+            id: "easylist-ai",
+            name: "EasyList — AI Widgets",
+            description: String(localized: "list.easylist_ai", defaultValue: "AI answers and assistants on websites.", bundle: .module),
+            slot: .annoyances,
+            urls: [
+                URL(string: "https://ublockorigin.github.io/uAssetsCDN/thirdparties/easylist-ai.txt")!,
+                URL(string: "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssetsCDN@main/thirdparties/easylist-ai.txt")!
+            ],
+            defaultRefreshIntervalHours: 168,
             defaultEnabled: false
         ),
 

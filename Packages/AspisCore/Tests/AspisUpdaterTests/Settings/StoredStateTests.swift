@@ -523,7 +523,7 @@ struct StoredStateTests {
         for category in ProtectionCategory.allCases { category.set(enabled: false, in: &lists) }
         #expect(lists == ["ublock-unbreak", "ublock-quick-fixes"])
         for category in ProtectionCategory.allCases { category.set(enabled: true, in: &lists) }
-        #expect(lists == AspisConfiguration.defaultEnabledListIDs.union(["ublock-annoyances-others"]))
+        #expect(lists == AspisConfiguration.defaultEnabledListIDs.union(ProtectionCategory.popups.recommendedListIDs))
     }
 
     @Test("A list that joined the defaults is switched on once, for someone who has all ad lists on")
@@ -536,6 +536,11 @@ struct StoredStateTests {
         #expect(try lists(#"{"schemaVersion": 5, "enabledListIDs": [\#(old), "adguard-mobile"]}"#).contains("hagezi-light"))
         #expect(try !lists(#"{"schemaVersion": 5, "enabledListIDs": [\#(old)]}"#).contains("hagezi-light")) // Without AdGuard's by choice.
         #expect(try lists(#"{"schemaVersion": 4, "enabledListIDs": ["easylist"]}"#) == ["easylist"])
+
+        // The same for the other categories, each by itself.
+        #expect(try lists(#"{"schemaVersion": 6, "enabledListIDs": ["ublock-annoyances-cookies"]}"#) == ["ublock-annoyances-cookies", "easylist-cookies"])
+        #expect(try lists(#"{"schemaVersion": 6, "enabledListIDs": ["ublock-annoyances-others"]}"#) == ProtectionCategory.popups.recommendedListIDs)
+        #expect(try lists(#"{"schemaVersion": 7, "enabledListIDs": ["ublock-annoyances-cookies"]}"#) == ["ublock-annoyances-cookies"])
 
         // Switched off afterwards, it stays off.
         var config = try JSONDecoder().decode(AspisConfiguration.self, from: Data(#"{"schemaVersion": 4, "enabledListIDs": [\#(old)]}"#.utf8))

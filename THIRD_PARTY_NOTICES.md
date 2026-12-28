@@ -26,14 +26,15 @@ licences: the full text is in `Aspis/Sparkle-LICENSE.txt` and in the app. Source
   `WebExtension/scriptlets-youtube.js` also come from them.
   Copyright © the uBlock Origin contributors. GPL-3.0. Source: <https://github.com/uBlockOrigin/uAssets>
 
-### AdGuard Mobile Ads filter
+### AdGuard filters: Mobile Ads, and those for eleven languages
 
-Most of its scriptlet rules are in the same snapshot. By the AdGuard team. GPL-3.0.
+Most of their scriptlet rules are in the same snapshot. By the AdGuard team. GPL-3.0.
 Source: <https://github.com/AdguardTeam/AdguardFilters>
 
-### EasyPrivacy
+### EasyList — Cookie Notices, and EasyPrivacy
 
-A few of its scriptlet rules are in the same snapshot. EasyList is read too, but had none when we last checked (2026-12-23).
+About 2,500 scriptlet rules of the cookie list and a few of EasyPrivacy are in the same snapshot. EasyList is read too, but had none when we last checked
+(2026-12-28).
 By the EasyList authors (<https://easylist.to/>). GPL-3.0-or-later or CC BY-SA 3.0 or later, as you choose; Aspis uses them
 under the GPL. [Licence](https://easylist.to/pages/licence.html)
 
@@ -45,7 +46,7 @@ snapshot does so under version 3.
 | List | On by default | Licence | Conditions |
 |---|---|---|---|
 | [uBlock filters](https://github.com/uBlockOrigin/uAssets) | Yes, except Other Annoyances | [GPL-3.0](https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE) | |
-| [EasyList and EasyPrivacy](https://easylist.to/) | Yes | [GPL-3.0-or-later or CC BY-SA 3.0 or later](https://easylist.to/pages/licence.html) | Name the EasyList authors |
+| [EasyList, EasyPrivacy](https://easylist.to/) and EasyList's lists against annoyances | Yes, of the last only Cookie Notices | [GPL-3.0-or-later or CC BY-SA 3.0 or later](https://easylist.to/pages/licence.html) | Name the EasyList authors |
 | [AdGuard filters](https://github.com/AdguardTeam/AdguardFilters): Mobile Ads, and those for eleven languages | Mobile Ads, and those for the languages of the device | [GPL-3.0](https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE) | |
 | [Peter Lowe's list](https://pgl.yoyo.org/adservers/) | Yes | [McRae General Public License](https://pgl.yoyo.org/license/) | **No use that makes money**: remove it if Aspis ever costs something |
 | [HaGeZi's DNS Blocklists](https://github.com/hagezi/dns-blocklists), Multi Light | Yes | [GPL-3.0](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE) | |

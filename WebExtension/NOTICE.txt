@@ -22,7 +22,7 @@ snapshot/ and the player parameters in scriptlets-youtube.js
   GNU General Public License, version 3. https://github.com/uBlockOrigin/uAssets
   EasyList and EasyPrivacy: by the EasyList authors (https://easylist.to/)
   GNU General Public License, version 3 or later. https://easylist.to/pages/licence.html
-  AdGuard Mobile Ads filter: by the AdGuard team (https://github.com/AdguardTeam/AdguardFilters)
+  AdGuard filters (Mobile Ads, and those for eleven languages): by the AdGuard team (https://github.com/AdguardTeam/AdguardFilters)
   GNU General Public License, version 3. https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
 
 It asks for the data of others:
