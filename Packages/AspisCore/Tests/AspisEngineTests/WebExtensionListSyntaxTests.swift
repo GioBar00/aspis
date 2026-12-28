@@ -152,6 +152,23 @@ struct WebExtensionListSyntaxTests {
         #expect(active("some-subscription") == 0, "only trusted lists may click or store any value")
     }
 
+    @Test("A rule that clicks is not a scriptlet of the page, and exceptions and paused sites hold for it too")
+    func clicksAreRulesOfTheirOwn() {
+        let parsed = FilterParser().parse("""
+        a.test,b.test,c.test##+js(trusted-click-element, .no)
+        a.test##+js(trusted-click-element, .no)
+        a.test##+js(set-constant, ads, false)
+        b.test#@#+js(trusted-click-element)
+        sub.a.test#@#+js(trusted-click-element, .no)
+        @@||c.test^$document
+        """, listID: "user-custom-rules", slot: .annoyances)
+        let bundle = WebExtensionCompiler().compile(parsedLists: [parsed])
+        #expect(bundle.clicksByDomain?.keys.sorted() == ["a.test"])
+        #expect(bundle.clicksByDomain?["a.test"]?.map(\.excludedDomains) == [["sub.a.test"]])
+        #expect(bundle.scriptletsByDomain["a.test"]?.map(\.name) == ["set-constant"])
+        #expect(bundle.activeScriptletCount == 2)
+    }
+
     // MARK: webext-9 / webext-2
 
     @Test("Paused sites keep their scriptlets and procedural rules in the bundle; only DNR excludes them")

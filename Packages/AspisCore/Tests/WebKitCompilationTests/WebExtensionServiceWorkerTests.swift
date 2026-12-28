@@ -716,6 +716,45 @@ struct WebExtensionServiceWorkerTests {
         #expect(FileManager.default.fileExists(atPath: Self.resourcesURL.appendingPathComponent("icons/\(theme.rawValue)-96.png").path))
     }
 
+    @Test("Scriptlets, procedural rules and clicks each have a switch that leaves the others alone", arguments: [
+        (\WebExtensionSettings.enableScriptlets, "procedural,click"),
+        (\.enableProceduralCosmetics, "scriptlet,click"),
+        (\.enableBannerClicks, "scriptlet,procedural")
+    ])
+    func switchesAreIndependent(field: WritableKeyPath<WebExtensionSettings, Bool> & Sendable, left: String) async throws {
+        let h = try await Harness(customRules: """
+        a.test##+js(set-constant, gate, false)
+        a.test##.ad:has-text(x)
+        a.test##+js(trusted-click-element, .no)
+        """)
+        /// What a page of a.test gets, once the extension has asked the app again.
+        func running() async throws -> String {
+            let response = await h.handler.handleMessageResponse(["action": "getBundle", "currentHash": ""])
+            h.js("__native.response = \(String(decoding: try JSONSerialization.data(withJSONObject: response.dictionary), as: UTF8.self));")
+            h.js("""
+            globalThis.__rules = null; __now += 61000; __executeCalls.length = 0;
+            chrome.runtime.onMessage._fire({ type: 'GET_POPUP_STATUS', tabId: 1, tabURL: 'https://a.test/' },
+              { url: 'safari-web-extension://test/popup.html' }, () => {});
+            """)
+            h.js("commit(1, 0, 'https://a.test/');")
+            h.js("chrome.runtime.onMessage._fire({ type: 'GET_SITE_RULES' }, { url: 'https://a.test/', tab: { id: 1, url: 'https://a.test/' } }, (r) => { __rules = r; });")
+            return h.js("""
+            [__executeCalls.some((c) => c.args?.[0]?.some((inv) => inv.name === "set-constant")) && "scriptlet",
+             __rules.enableProceduralCosmetics && __rules.procedural.length > 0 && "procedural",
+             __rules.bannerClicks.length > 0 && "click"].filter(Boolean).join()
+            """).toString()
+        }
+        try h.loadWorker()
+        h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
+        #expect(try await running() == "scriptlet,procedural,click")
+        try await h.store.mutateConfiguration { $0.webExtensionSettings[keyPath: field] = false }
+        #expect(try await running() == left)
+        try await h.store.mutateConfiguration { $0.webExtensionSettings[keyPath: field] = true }
+        #expect(try await running() == "scriptlet,procedural,click")
+        try await h.store.mutateConfiguration { $0.isBlockingOn = false }
+        #expect(try await running() == "")
+    }
+
     @Test("With blocking switched off, nothing of it runs and the add-ons go on, until the popup turns it on again")
     func blockingSwitchedOff() async throws {
         let h = try await Harness(customRules: "a.test##+js(set-constant, gate, false)\na.test##.ad:has-text(x)\n||dnr.test^$removeparam=foo")

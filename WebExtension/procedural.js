@@ -10,24 +10,9 @@
 (() => {
   "use strict";
 
+  const { toRegex, testAnew, elementsByXPath } = globalThis.AspisMatching;
   const hiddenElements = new WeakSet();
   const appliedStyles = new WeakMap();
-
-  function toRegex(pattern) {
-    const literal = /^\/(.+)\/([dgimsuvy]*)$/.exec(pattern);
-    try {
-      if (literal) return new RegExp(literal[1], literal[2]);
-      return new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-    } catch {
-      return /^\b$/;
-    }
-  }
-
-  /// With the flag `g` or `y`, a pattern would go on where the last match ended, in the text of another element.
-  function testAnew(rx, text) {
-    rx.lastIndex = 0;
-    return rx.test(text);
-  }
 
   /// What `find` gives for each element, each only once. An element for which it fails, as with a wrong selector, gives nothing.
   function collect(elements, find) {
@@ -91,10 +76,7 @@
       }
 
       case "xpath":
-        return collect(elements, (el) => {
-          const found = document.evaluate(arg, el, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
-          return Array.from({ length: found.snapshotLength }, (_, i) => found.snapshotItem(i)).filter((node) => node.nodeType === 1);
-        });
+        return collect(elements, (el) => elementsByXPath(arg, el));
 
       default:
         return elements;

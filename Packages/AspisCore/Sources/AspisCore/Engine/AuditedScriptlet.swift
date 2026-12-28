@@ -51,6 +51,9 @@ public enum AuditedScriptlet: String, CaseIterable, Codable, Sendable, Hashable 
     case fuckAdBlockDefuser = "fuckadblock-defuser"
     case preserveScrolling = "preserve-scrolling"
 
+    /// Whether `page-scriptlets.js` has the scriptlet. Clicking has a script and a switch of its own (see `ClickRule`).
+    public var runsInPage: Bool { self != .trustedClickElement }
+
     /// Whether the scriptlet can do so much, such as rewriting answers and cookies or clicking, that only the trusted lists may use it
     /// (`WebExtensionCompiler.defaultTrustedListIDs`), never a subscription.
     public var isTrustedOnly: Bool {
@@ -230,7 +233,7 @@ public enum AuditedScriptlet: String, CaseIterable, Codable, Sendable, Hashable 
         case .trustedSetLocalStorageItem, .trustedSetSessionStorageItem:
             return !arg(0).isEmpty && args.count >= 2
         case .trustedClickElement:
-            return ClickSteps.accepts(steps: arg(0), conditions: arg(1), delay: arg(2))
+            return ClickRule(arguments: args) != nil
         case .hrefSanitizer:
             let source = arg(1)
             return source.isEmpty || source == "text" || source.hasPrefix("?")

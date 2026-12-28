@@ -140,6 +140,16 @@ struct StoredStateTests {
 
     // MARK: Files of other versions
 
+    @Test("Who had scriptlets off before Aspis could click does not get clicks with the update", arguments: [true, false])
+    func clicksFollowScriptletsOnce(scriptlets: Bool) throws {
+        let old = Data(#"{"enableScriptlets":\#(scriptlets)}"#.utf8)
+        #expect(try JSONDecoder().decode(WebExtensionSettings.self, from: old).enableBannerClicks == scriptlets)
+        var chosen = WebExtensionSettings()
+        chosen.enableScriptlets = scriptlets
+        chosen.enableBannerClicks = !scriptlets
+        #expect(try JSONDecoder().decode(WebExtensionSettings.self, from: JSONEncoder().encode(chosen)) == chosen)
+    }
+
     /// If this fails, a new setting has no default for files that do not have it yet. Whoever updates would be told that
     /// their settings are lost.
     @Test("Settings an older version did not know keep their defaults, and nothing else changes")

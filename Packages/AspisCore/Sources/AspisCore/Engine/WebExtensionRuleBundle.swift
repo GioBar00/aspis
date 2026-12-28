@@ -74,6 +74,8 @@ public struct WebExtensionRuleBundle: Codable, Equatable, Sendable {
     public private(set) var proceduralByDomain: [String: [CompiledProceduralRule]]
     /// Global procedural rules (applied to all domains except `excludedDomains`).
     public private(set) var globalProcedural: [CompiledProceduralRule]
+    /// Domain or entity -> buttons to click. Nil in a bundle that an earlier version of Aspis wrote.
+    public let clicksByDomain: [String: [ClickRule]]?
     /// MV3 declarativeNetRequest `$removeparam` tracking cleanup rules.
     public private(set) var dnrRemoveParamRules: [DNRRule]
     /// For the app's pages, so that they need not count.
@@ -145,6 +147,7 @@ public struct WebExtensionRuleBundle: Codable, Equatable, Sendable {
             let scriptletsByDomain: [String: [CompiledScriptletInvocation]]
             let proceduralByDomain: [String: [CompiledProceduralRule]]
             let globalProcedural: [CompiledProceduralRule]
+            let clicksByDomain: [String: [ClickRule]]?
             let dnrRemoveParamRules: [DNRRule]
         }
         let encoder = JSONEncoder()
@@ -153,6 +156,7 @@ public struct WebExtensionRuleBundle: Codable, Equatable, Sendable {
             scriptletsByDomain: scriptletsByDomain,
             proceduralByDomain: proceduralByDomain,
             globalProcedural: globalProcedural,
+            clicksByDomain: clicksByDomain,
             dnrRemoveParamRules: dnrRemoveParamRules
         )
         var bundle = self

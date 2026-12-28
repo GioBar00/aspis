@@ -3,7 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 /* Runs in each page, but apart from the page's own scripts, which can neither see it nor talk to it.
- * It applies the procedural hiding rules, counts what was hidden, and looks for ads when someone asks for it.
+ * It applies the procedural hiding rules, answers cookie banners, reports both, and looks for ads when someone asks for it.
  * The scriptlets do not pass through here: the service worker puts them into the page itself.
  */
 (() => {
@@ -73,6 +73,8 @@
       if (response.enableProceduralCosmetics && Array.isArray(response.procedural) && response.procedural.length > 0) {
         keepApplying(response.procedural);
       }
+      globalThis.AspisBannerClicks.followRules(response.bannerClicks || [], (clicked) =>
+        reportActivity([{ kind: "click", label: "Cookie banner", detail: clicked, hostname }]));
     } catch {
       // Service worker may still be waking; skip cleanly without affecting host page.
     }

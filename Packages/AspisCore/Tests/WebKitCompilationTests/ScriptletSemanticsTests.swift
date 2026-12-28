@@ -311,26 +311,6 @@ struct ScriptletSemanticsTests {
         """)?.toBool() == true)
     }
 
-    @Test("Waiting for an element to click ends after 10 seconds, and the time a page loads does not count")
-    func clickingGivesUp() throws {
-        let ctx = try context()
-        ctx.evaluateScript("""
-            const later = []; let waited = 0;
-            globalThis.setTimeout = (callback, ms) => { waited += ms; later.push(callback); };
-            const run = (times) => { let ran = 0; while (later.length && ran < times) { later.shift()(); ran++; } return ran; };
-            document.readyState = "loading"; document.querySelectorAll = () => [];
-        """)
-        #expect(run(ctx, "trusted-click-element", [".reject"]))
-        #expect(ctx.evaluateScript("run(500)")?.toInt32() == 500)
-        ctx.evaluateScript("document.readyState = 'complete'; waited = 0; run(500);")
-        #expect(ctx.evaluateScript("later.length === 0 && waited > 9000 && waited <= 10000")?.toBool() == true)
-
-        // A selector the browser refuses never gets better.
-        ctx.evaluateScript("document.querySelectorAll = () => { throw new SyntaxError(); };")
-        #expect(run(ctx, "trusted-click-element", [".reject"]))
-        #expect(ctx.evaluateScript("later.length")?.toInt32() == 0)
-    }
-
     @Test("no-fetch-if matches request properties such as method:HEAD")
     func fetchPropertyNeedles() throws {
         let ctx = try context()

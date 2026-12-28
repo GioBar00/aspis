@@ -22,6 +22,10 @@ struct WebExtensionSection: View {
                 Text(.extraProcedural)
                 Text(.extraProceduralHelp)
             }
+            Toggle(isOn: $model[extra: \.enableBannerClicks]) {
+                Text(.extraClicks)
+                Text(.extraClicksHelp)
+            }
             Toggle(.extraTracking, isOn: $model[extra: \.enableTrackingParamStripping])
             Toggle(.extraBadge, isOn: $model[extra: \.showBadgeCounts])
         } header: {

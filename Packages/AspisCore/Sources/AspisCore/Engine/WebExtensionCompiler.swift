@@ -39,6 +39,17 @@ private struct SiteKeyScopes {
     }
 }
 
+/// The rules of each site, each rule once.
+private struct RulesBySite<Rule: Hashable> {
+    private(set) var rules: [String: [Rule]] = [:]
+    private var seen: [String: Set<Rule>] = [:]
+    var count: Int { rules.values.reduce(0) { $0 + $1.count } }
+
+    mutating func add(_ rule: Rule, for site: String) {
+        if seen[site, default: []].insert(rule).inserted { rules[site, default: []].append(rule) }
+    }
+}
+
 /// Turns what Safari's content blockers cannot do into the rules of Aspis: Extra: scriptlets, procedural hiding rules and `$removeparam`.
 public struct WebExtensionCompiler: Sendable {
     public static let maxDNRRules = 4_000
@@ -123,9 +134,8 @@ public struct WebExtensionCompiler: Sendable {
         }
 
         // 2. Compile audited scriptlets indexed by domain
-        var scriptletsByDomain: [String: [CompiledScriptletInvocation]] = [:]
-        var seenScriptletsByDomain: [String: Set<CompiledScriptletInvocation>] = [:]
-        var activeScriptletCount = 0
+        var scriptlets = RulesBySite<CompiledScriptletInvocation>()
+        var clicks = RulesBySite<ClickRule>()
         var unsupportedScriptletCount = 0
 
         // `#@#+js()` switches every scriptlet off, and then none counts as unsupported.
@@ -152,20 +162,23 @@ public struct WebExtensionCompiler: Sendable {
                 if exceptions.contains(where: \.domain.isEmpty) { continue }
                 let exceptedSites = exemptSites.union(exceptions.map(\.domain))
 
+                let click = resolved == .trustedClickElement ? ClickRule(arguments: rule.arguments) : nil
+
                 // For safety and performance, scriptlets must be scoped to at least one site.
                 for domain in rule.includeKeys {
                     // An exception for a site also holds below it
                     // (e.g., `example.com#@#+js()` suppresses `sub.example.com##+js(...)`)
                     if exceptedSites.contains(where: { scopes.isKey(domain, within: $0) }) { continue }
                     let excluded = Set(rule.excludeKeys).union(exceptedSites.filter { scopes.key($0, narrows: domain) })
-                    let inv = CompiledScriptletInvocation(
-                        name: resolved.rawValue,
-                        args: rule.arguments,
-                        excludedDomains: excluded.isEmpty ? nil : excluded.sorted()
-                    )
-                    if seenScriptletsByDomain[domain, default: []].insert(inv).inserted {
-                        scriptletsByDomain[domain, default: []].append(inv)
-                        activeScriptletCount += 1
+                    let excludedDomains = excluded.isEmpty ? nil : excluded.sorted()
+                    if var click {
+                        click.excludedDomains = excludedDomains
+                        clicks.add(click, for: domain)
+                    } else {
+                        scriptlets.add(
+                            CompiledScriptletInvocation(name: resolved.rawValue, args: rule.arguments, excludedDomains: excludedDomains),
+                            for: domain
+                        )
                     }
                 }
             }
@@ -190,11 +203,9 @@ public struct WebExtensionCompiler: Sendable {
         // site-specific ones, and `$elemhide` both. Other patterns cannot be told apart by host here.
         let hideExceptions = CosmeticFilteringExceptions(parsedLists, badFilters: badFilters)
 
-        var proceduralByDomain: [String: [CompiledProceduralRule]] = [:]
-        var seenProcByDomain: [String: Set<CompiledProceduralRule>] = [:]
+        var procedural = RulesBySite<CompiledProceduralRule>()
         var globalProcedural: [CompiledProceduralRule] = []
         var seenGlobalProc: Set<CompiledProceduralRule> = []
-        var activeProceduralCount = 0
 
         for rule in parsedLists.lazy.flatMap(\.proceduralRules) where !rule.isException {
             if rule.widensWithoutEntities(expandsExcludedEntities: true) { continue }
@@ -229,7 +240,6 @@ public struct WebExtensionCompiler: Sendable {
                 let compiled = compiled(excluding: excluded.union(hideExceptions.genericHosts))
                 if seenGlobalProc.insert(compiled).inserted {
                     globalProcedural.append(compiled)
-                    activeProceduralCount += 1
                 }
                 continue
             }
@@ -238,11 +248,7 @@ public struct WebExtensionCompiler: Sendable {
                 // Exact or parent-domain `#@#` exception suppresses this domain
                 if excludedSpecific.contains(where: { scopes.isKey(domain, within: $0) }) { continue }
                 // Retain only subdomain exclusions relevant to `domain`
-                let compiled = compiled(excluding: excludedSpecific.filter { scopes.key($0, narrows: domain) })
-                if seenProcByDomain[domain, default: []].insert(compiled).inserted {
-                    proceduralByDomain[domain, default: []].append(compiled)
-                    activeProceduralCount += 1
-                }
+                procedural.add(compiled(excluding: excludedSpecific.filter { scopes.key($0, narrows: domain) }), for: domain)
             }
         }
 
@@ -258,13 +264,14 @@ public struct WebExtensionCompiler: Sendable {
         )
 
         return WebExtensionRuleBundle(
-            scriptletsByDomain: scriptletsByDomain,
-            proceduralByDomain: proceduralByDomain,
+            scriptletsByDomain: scriptlets.rules,
+            proceduralByDomain: procedural.rules,
             globalProcedural: globalProcedural,
+            clicksByDomain: clicks.rules,
             dnrRemoveParamRules: dnrRules,
-            activeScriptletCount: activeScriptletCount,
+            activeScriptletCount: scriptlets.count + clicks.count,
             unsupportedScriptletCount: unsupportedScriptletCount,
-            activeProceduralCount: activeProceduralCount,
+            activeProceduralCount: procedural.count + globalProcedural.count,
             dnrRuleCount: dnrRules.count
         ).stamped(now)
     }
