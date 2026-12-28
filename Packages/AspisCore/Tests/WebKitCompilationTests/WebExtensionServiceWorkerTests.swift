@@ -755,6 +755,18 @@ struct WebExtensionServiceWorkerTests {
         #expect(try await running() == "")
     }
 
+    @Test("A tracking page that a server led to is replaced, unless the switch is off", arguments: [true, false])
+    func trackingPageIsReplaced(isOn: Bool) async throws {
+        let h = try await Harness(customRules: #"||t.test/go?$doc,urlskip=/url=(.+)/"#)
+        try await h.store.mutateConfiguration { $0.webExtensionSettings.skipsTrackingPages = isOn }
+        let response = await h.handler.handleMessageResponse(["action": "getBundle", "currentHash": ""])
+        h.js("__native.response = \(String(decoding: try JSONSerialization.data(withJSONObject: response.dictionary), as: UTF8.self));")
+        try h.loadWorker()
+        h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
+        h.js("for (const page of ['go?url=https://goal.test/', 'other?url=https://goal.test/']) commit(1, 0, 'https://t.test/' + page); commit(1, 5, 'https://t.test/go?url=https://frame.test/');")
+        #expect(h.strings("__executeCalls.flatMap((call) => call.args || []).filter((value) => typeof value === 'string')") == (isOn ? ["https://goal.test/"] : []))
+    }
+
     @Test("With blocking switched off, nothing of it runs and the add-ons go on, until the popup turns it on again")
     func blockingSwitchedOff() async throws {
         let h = try await Harness(customRules: "a.test##+js(set-constant, gate, false)\na.test##.ad:has-text(x)\n||dnr.test^$removeparam=foo")

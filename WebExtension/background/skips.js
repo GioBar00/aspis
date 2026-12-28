@@ -71,7 +71,15 @@ async function skippedAddress(address, from) {
 }
 
 async function skipTrackingPage({ tabId, frameId, url }) {
-  if (frameId !== 0 || typeof tabId !== "number" || tabId < 0) return;
-  const address = await skippedAddress(url, "");
+  const address = frameId === 0 && await skippedAddress(url, "");
   if (address) await api.tabs.update(tabId, { url: address });
+}
+
+/// For a tracking page that a server led to: Safari does not say so before the page is there. Replaced, it is not in the way of the back button.
+async function leaveTrackingPage({ tabId, frameId, url }) {
+  const address = frameId === 0 && await skippedAddress(url, "");
+  if (!address) return;
+  await api.scripting.executeScript({
+    target: { tabId }, injectImmediately: true, func: (page) => location.replace(page), args: [address]
+  });
 }
