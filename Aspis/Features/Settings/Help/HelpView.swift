@@ -5,20 +5,20 @@
 import AspisCore
 import SwiftUI
 
-/// The links to help, privacy and acknowledgements in the settings.
+#if os(iOS)
+/// The links to help, privacy and acknowledgements in the settings. On the Mac, the sidebar of `SettingsWindow` has them.
 struct HelpSection: View {
     var body: some View {
         Section(.helpSection) {
             ForEach(SettingsPane.helpPages) { page in
                 NavigationLink(value: page) { page.label }
             }
-            #if os(iOS)
-            GitHubLink(isRow: true) // On the Mac it is below the sidebar.
-            #endif
+            GitHubLink(isRow: true)
         }
         .labelStyle(.themed)
     }
 }
+#endif
 
 struct HelpPage: View {
     let pane: SettingsPane

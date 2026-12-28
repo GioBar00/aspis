@@ -4,6 +4,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 
 ## [Unreleased]
 
+- **Help, What Is New, Privacy and Acknowledgements are in the settings on the Mac too**, as on iPhone and iPad. The Help menu opens them there.
 - Fixed, on Apple Vision Pro: the popup of Aspis: Extra in Safari was too narrow to read.
 
 ## [1.2.3] - 2026-12-28
