@@ -26,5 +26,19 @@ struct RequestScriptletTests: ScriptletSuite {
         """)
         #expect(ctx.evaluateScript("JSON.stringify(__fetched)")?.toString() == #"["GET https://www.example.com/probe"]"#)
     }
+
+    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+        PageCase(
+            "Answers of a length, with options", ["no-fetch-if", "ads.js", "length:10", #"{"type":"cors"}"#], ["no-fetch-if", "gone.js", "length:20-30", #"{"ok":false,"statusText":"Not Found"}"#],
+            script: #"const a = await fetch("https://ads.example/ads.js"), b = await fetch("/gone.js"); const n = (await b.text()).length; return [(await a.text()).length, a.type, a.ok, b.ok, b.statusText, n >= 20 && n <= 30].join();"#, expected: #"10,cors,true,false,Not Found,true"#
+        ),
+        PageCase(
+            "Trusted answers are any text", ["trusted-prevent-fetch", "vast", #"<VAST version="3.0"></VAST>"#], ["trusted-prevent-xhr", "outbrain", #"{"a":1}"#],
+            script: #"const xhr = (type) => new Promise((done) => { const x = new XMLHttpRequest(); x.open("GET", "https://outbrain.example/"); x.responseType = type; x.onload = () => done(JSON.stringify(x.response)); x.send(); }); return [await (await fetch("/vast")).text(), await xhr(""), await xhr("json")].join(" ");"#, expected: #"<VAST version="3.0"></VAST> "{\"a\":1}" {"a":1}"#
+        )
+    ])
+    func inPage(_ test: PageCase) async throws {
+        #expect(try await result(of: test) == test.expected)
+    }
 }
 #endif

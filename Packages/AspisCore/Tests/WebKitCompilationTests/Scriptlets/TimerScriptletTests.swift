@@ -32,5 +32,15 @@ struct TimerScriptletTests: ScriptletSuite {
         tiny.evaluateScript("setTimeout(function () {}, 2000);")
         #expect(tiny.evaluateScript("__timeouts[0]")?.toDouble() == 2)
     }
+
+    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+        PageCase(
+            "norafif holds back one callback", ["no-requestAnimationFrame-if", "paywall"],
+            script: #"let ran = []; const paywall = () => ran.push("paywall"); const id = requestAnimationFrame(() => paywall()); await new Promise((done) => requestAnimationFrame(() => { ran.push("other"); done(); })); return `${ran} ${id > 0}`;"#, expected: #"other true"#
+        )
+    ])
+    func inPage(_ test: PageCase) async throws {
+        #expect(try await result(of: test) == test.expected)
+    }
 }
 #endif

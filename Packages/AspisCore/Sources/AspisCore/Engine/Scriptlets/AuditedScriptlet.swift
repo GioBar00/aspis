@@ -22,12 +22,14 @@ public struct AuditedScriptlet: Sendable {
     /// are unsupported.
     private let positional: Int
     private let extraNames: Set<String>
+    /// Words that may stand alone where the pairs begin, as in rules from before uBlock Origin had pairs.
+    private let loneOptions: Set<String>
     /// Whether the scriptlet can do what these arguments ask.
     private let accepts: @Sendable (Arguments) -> Bool
 
     init(
         _ name: String, _ shortNames: String..., isTrustedOnly: Bool = false, runsInPage: Bool = true, positional: Int,
-        extraNames: Set<String> = [], accepts: @escaping @Sendable (Arguments) -> Bool = { _ in true }
+        extraNames: Set<String> = [], loneOptions: Set<String> = [], accepts: @escaping @Sendable (Arguments) -> Bool = { _ in true }
     ) {
         self.name = name
         self.shortNames = shortNames
@@ -35,6 +37,7 @@ public struct AuditedScriptlet: Sendable {
         self.runsInPage = runsInPage
         self.positional = positional
         self.extraNames = extraNames
+        self.loneOptions = loneOptions
         self.accepts = accepts
     }
 
@@ -81,6 +84,7 @@ public extension AuditedScriptlet {
     private func extras(in all: [String]) -> [String: String]? {
         var rest = Array(all.dropFirst(positional))
         while rest.last == "" { rest.removeLast() }
+        if rest.count == 1, loneOptions.contains(rest[0]) { return [:] }
         guard rest.count % 2 == 0 else { return nil }
         var pairs: [String: String] = [:]
         for index in stride(from: 0, to: rest.count, by: 2) {
@@ -98,7 +102,9 @@ public struct ScriptletGroup: Sendable {
     public let name: String
     public let scriptlets: [AuditedScriptlet]
 
-    public static let all: [ScriptletGroup] = [.properties, .timers, .requests, .json, .content, .methods, .storage, .detectors, .clicks]
+    public static let all: [ScriptletGroup] = [
+        .properties, .timers, .requests, .json, .media, .content, .methods, .calls, .windows, .storage, .detectors, .clicks
+    ]
 }
 
 // MARK: Checks more than one group uses
@@ -112,6 +118,9 @@ extension String {
 
     /// A time or count, such as `250`.
     var isWholeNumber: Bool { range(of: #"^\d+$"#, options: .regularExpression) != nil }
+
+    /// The value of JSON text, also of text that is only a number or a word.
+    var jsonValue: Any? { try? JSONSerialization.jsonObject(with: Data(utf8), options: .fragmentsAllowed) }
 
     /// A property such as `Node.prototype.appendChild`.
     var isPropertyPath: Bool { range(of: #"^[\w$]+(\.[\w$]+)*$"#, options: .regularExpression) != nil }

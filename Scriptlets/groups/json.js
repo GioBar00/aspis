@@ -266,44 +266,152 @@ function compileJSONPath(source, trusted) {
 // Shared by the `json-edit-*` scriptlets: the edited answer, or the same one when the query matches nothing.
 function editJSONAnswer(edit, raw) {
   if (typeof raw !== "string") return typeof raw === "object" ? edit(raw) ?? raw : raw;
-  const edited = edit(_jsonParse(raw));
-  return edited === undefined ? raw : _jsonStringify(edited);
+  const next = edit(_jsonParse(raw));
+  return next === undefined ? raw : _jsonStringify(next);
 }
 
-// json-edit-xhr-response(query, propsToMatch) and its trusted form
-function jsonEditXHRResponse(args, trusted) {
-  const edit = compileJSONPath(args[0] || "", trusted);
-  return Boolean(edit) && editXHRResponses(extraPropsToMatch(args, 1), (raw) => editJSONAnswer(edit, raw));
+// The same for JSONL: one JSON text in each line.
+function editJSONLines(edit, raw) {
+  if (typeof raw !== "string") return raw;
+  return raw.split("\n").map((line) => {
+    try {
+      return editJSONAnswer(edit, line);
+    } catch {
+      return line;
+    }
+  }).join("\n");
 }
 
-// json-edit-fetch-response(query, propsToMatch) and its trusted form
-function jsonEditFetchResponse(args, trusted) {
+// Each scriptlet below has a trusted form, whose query may also write values.
+
+// json-edit(query): what `JSON.parse` returns. With `matches`, only if that pattern fits the JSON text.
+function jsonEdit(args, trusted) {
   const edit = compileJSONPath(args[0] || "", trusted);
-  return Boolean(edit) && editFetchResponses(extraPropsToMatch(args, 1), (text, response) => {
-    const edited = editJSONAnswer(edit, text);
-    return edited === text ? response : cloneResponsePreservingMetadata(edited, response);
+  const { matches } = extraOptions(args, 1);
+  return Boolean(edit) && wrapApply(JSON, "parse", (target, thisArg, callArgs) => {
+    const parsed = callNative(target, thisArg, callArgs);
+    try {
+      return matchNeedle(matches, callArgs[0]) ? edited(edit, parsed) : parsed;
+    } catch {
+      return parsed;
+    }
   });
 }
 
-// edit-inbound-object(method, argument position, query) and its trusted form
-function editInboundObject(args, trusted) {
-  const path = String(args[0] || "").split(".");
-  const position = _Number(args[1] || "x");
-  const edit = compileJSONPath(args[2] || "", trusted);
-  if (!edit || !_Number.isInteger(position)) return false;
-  const method = path.pop();
-  let owner = globalThis;
-  for (const name of path) owner = owner?.[name];
-  return wrapApply(owner, method, (target, thisArg, callArgs) => {
+function edited(edit, value, isShared) {
+  if (!value || typeof value !== "object") return value;
+  const next = edit(value, isShared);
+  return next === undefined ? value : next;
+}
+
+// json-edit-xhr-response(query, propsToMatch), and with `editJSONLines` jsonl-edit-xhr-response
+function jsonEditXHRResponse(args, trusted, editText = editJSONAnswer) {
+  const edit = compileJSONPath(args[0] || "", trusted);
+  return Boolean(edit) && editXHRResponses(extraPropsToMatch(args, 1), (raw) => editText(edit, raw));
+}
+
+// json-edit-fetch-response(query, propsToMatch), and with `editJSONLines` jsonl-edit-fetch-response
+function jsonEditFetchResponse(args, trusted, editText = editJSONAnswer) {
+  const edit = compileJSONPath(args[0] || "", trusted);
+  return Boolean(edit) && editFetchResponses(extraPropsToMatch(args, 1), (text, response) => {
+    const next = editText(edit, text);
+    return next === text ? response : cloneResponsePreservingMetadata(next, response);
+  });
+}
+
+// json-edit-fetch-request(query, propsToMatch): the text the page sends.
+function jsonEditFetchRequest(args, trusted) {
+  const edit = compileJSONPath(args[0] || "", trusted);
+  const props = extraPropsToMatch(args, 1);
+  return Boolean(edit) && wrapApply(globalThis, "fetch", (target, thisArg, callArgs) => {
     try {
-      const index = position < 0 ? callArgs.length + position : position;
-      const value = callArgs[index];
-      // A copy, because the page keeps using its own object.
-      const edited = value && typeof value === "object" ? edit(value, true) : undefined;
-      if (edited !== undefined) callArgs[index] = edited;
+      const init = callArgs[1];
+      if (typeof init?.body === "string" && matchProps(props, fetchDetails(callArgs))) {
+        callArgs[1] = { ...init, body: editJSONAnswer(edit, init.body) };
+      }
     } catch {}
     return callNative(target, thisArg, callArgs);
   });
+}
+
+// json-edit-xhr-request(query, propsToMatch)
+function jsonEditXHRRequest(args, trusted) {
+  const edit = compileJSONPath(args[0] || "", trusted);
+  const props = extraPropsToMatch(args, 1);
+  if (!edit || typeof XMLHttpRequest === "undefined") return false;
+  const requests = rememberXHR();
+  return wrapApply(XMLHttpRequest.prototype, "send", (target, thisArg, callArgs) => {
+    try {
+      const request = requests.get(thisArg);
+      if (typeof callArgs[0] === "string" && request && matchProps(props, request)) callArgs[0] = editJSONAnswer(edit, callArgs[0]);
+    } catch {}
+    return callNative(target, thisArg, callArgs);
+  });
+}
+
+// edit-inbound-object(method, argument position, query)
+function editInboundObject(args, trusted) {
+  const position = _Number(args[1] || "x");
+  const edit = compileJSONPath(args[2] || "", trusted);
+  if (!edit || !_Number.isInteger(position)) return false;
+  return wrapCalls(args[0], (call) => {
+    try {
+      const index = position < 0 ? call.args.length + position : position;
+      // A copy, because the page keeps using its own object.
+      if (index in call.args) call.args[index] = edited(edit, call.args[index], true);
+    } catch {}
+    return call.run();
+  });
+}
+
+// edit-outbound-object(method, query)
+function editOutboundObject(args, trusted) {
+  const edit = compileJSONPath(args[1] || "", trusted);
+  return Boolean(edit) && wrapCalls(args[0], (call) => {
+    const result = call.run();
+    try {
+      return edited(edit, result);
+    } catch {
+      return result;
+    }
+  });
+}
+
+// edit-this-object(method, query)
+function editThisObject(args, trusted) {
+  const edit = compileJSONPath(args[1] || "", trusted);
+  return Boolean(edit) && wrapCalls(args[0], (call) => {
+    try { edited(edit, call.self); } catch {}
+    return call.run();
+  });
+}
+
+// edit-object-on-setter(property, query): each object the page puts there.
+function editObjectOnSetter(args, trusted) {
+  const edit = compileJSONPath(args[1] || "", trusted);
+  if (!args[0] || !edit) return false;
+  const clean = (value) => {
+    try {
+      return edited(edit, value);
+    } catch {
+      return value;
+    }
+  };
+  watchChain(args[0], (owner, prop) => {
+    const native = accessorOf(owner, prop);
+    let value = native ? undefined : clean(owner[prop]);
+    try {
+      _defineProperty(owner, prop, {
+        configurable: true,
+        get() { return native ? native.get?.call(this ?? owner) : value; },
+        set(next) {
+          if (native) native.set?.call(this ?? owner, clean(next));
+          else value = clean(next);
+        }
+      });
+    } catch {}
+  });
+  return true;
 }
 
 define({
@@ -341,29 +449,25 @@ define({
     return editXHRResponses(extraPropsToMatch(args, 2), (raw) => typeof raw === "string"
       ? _jsonStringify(pruneObjectByPaths(_jsonParse(raw), paths, needlePaths))
       : pruneObjectByPaths(raw, paths, needlePaths));
-  },
-
-  "json-edit-fetch-response"(args) {
-    return jsonEditFetchResponse(args, false);
-  },
-
-  "trusted-json-edit-fetch-response"(args) {
-    return jsonEditFetchResponse(args, true);
-  },
-
-  "json-edit-xhr-response"(args) {
-    return jsonEditXHRResponse(args, false);
-  },
-
-  "trusted-json-edit-xhr-response"(args) {
-    return jsonEditXHRResponse(args, true);
-  },
-
-  "edit-inbound-object"(args) {
-    return editInboundObject(args, false);
-  },
-
-  "trusted-edit-inbound-object"(args) {
-    return editInboundObject(args, true);
   }
 });
+
+const EDITS = {
+  "json-edit": jsonEdit,
+  "json-edit-xhr-response": jsonEditXHRResponse,
+  "json-edit-xhr-request": jsonEditXHRRequest,
+  "json-edit-fetch-response": jsonEditFetchResponse,
+  "json-edit-fetch-request": jsonEditFetchRequest,
+  "jsonl-edit-xhr-response": (args, trusted) => jsonEditXHRResponse(args, trusted, editJSONLines),
+  "jsonl-edit-fetch-response": (args, trusted) => jsonEditFetchResponse(args, trusted, editJSONLines),
+  "edit-inbound-object": editInboundObject,
+  "edit-outbound-object": editOutboundObject,
+  "edit-this-object": editThisObject,
+  "edit-object-on-setter": editObjectOnSetter
+};
+for (const name of _keys(EDITS)) {
+  define({
+    [name]: (args) => EDITS[name](args, false),
+    ["trusted-" + name]: (args) => EDITS[name](args, true)
+  });
+}

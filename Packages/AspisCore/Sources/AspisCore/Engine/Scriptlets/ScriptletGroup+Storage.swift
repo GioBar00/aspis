@@ -12,9 +12,9 @@ extension ScriptletGroup {
         AuditedScriptlet("set-cookie-reload", positional: 3, extraNames: cookieOptions, accepts: isSafeCookie),
         AuditedScriptlet("trusted-set-cookie", isTrustedOnly: true, positional: 4, extraNames: cookieOptions, accepts: isCookie),
         AuditedScriptlet("trusted-set-cookie-reload", isTrustedOnly: true, positional: 4, extraNames: cookieOptions, accepts: isCookie),
-        AuditedScriptlet("remove-cookie", "cookie-remover", positional: 1),
-        AuditedScriptlet("set-local-storage-item", positional: 2),
-        AuditedScriptlet("set-session-storage-item", positional: 2),
+        AuditedScriptlet("remove-cookie", "cookie-remover", positional: 1, extraNames: ["when"]),
+        AuditedScriptlet("set-local-storage-item", positional: 2, accepts: isSafeItem),
+        AuditedScriptlet("set-session-storage-item", positional: 2, accepts: isSafeItem),
         AuditedScriptlet("trusted-set-local-storage-item", isTrustedOnly: true, positional: 2, accepts: isItem),
         AuditedScriptlet("trusted-set-session-storage-item", isTrustedOnly: true, positional: 2, accepts: isItem)
     ])
@@ -34,8 +34,17 @@ extension ScriptletGroup {
     ]
 
     @Sendable private static func isSafeCookie(_ arguments: AuditedScriptlet.Arguments) -> Bool {
-        guard !arguments[0].isEmpty, cookiePaths.contains(arguments[2]) else { return false }
-        let value = arguments[1].lowercased()
+        !arguments[0].isEmpty && cookiePaths.contains(arguments[2]) && isSafe(arguments[1])
+    }
+
+    /// Without this, any list could write free text, such as an ID to recognise someone by.
+    @Sendable private static func isSafeItem(_ arguments: AuditedScriptlet.Arguments) -> Bool {
+        !arguments[0].isEmpty
+            && (["", "\"\"", "''", "null", "undefined", "{}", "[]", "$remove$"].contains(arguments[1]) || isSafe(arguments[1]))
+    }
+
+    private static func isSafe(_ value: String) -> Bool {
+        let value = value.lowercased()
         let unquoted = value.count >= 2 && value.hasPrefix("\"") && value.hasSuffix("\"") ? String(value.dropFirst().dropLast()) : value
         return safeCookieValues.contains(unquoted) || unquoted.isSmallInteger
     }

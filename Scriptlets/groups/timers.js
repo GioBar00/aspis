@@ -31,6 +31,12 @@ define({
     return preventTimer("setInterval", args);
   },
 
+  "no-requestAnimationFrame-if"(args) {
+    if (!args[0]) return false;
+    return wrapApply(globalThis, "requestAnimationFrame", (target, thisArg, callArgs) =>
+      callNative(target, thisArg, matchNeedle(args[0], callArgs[0]) ? [() => {}] : callArgs));
+  },
+
   // uBlock Origin defaults: an omitted delay means 1000 ms, `*` any delay; the boost factor is
   // clamped to 0.001–50 and defaults to 0.05.
   "nano-setTimeout-booster"(args) {

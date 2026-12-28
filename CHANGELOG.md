@@ -7,6 +7,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **Cookie banners on over a thousand more websites are answered**, where hiding them was not enough. Aspis: Extra clicks the button the filter
   list names. Often that is "Reject", but on some websites it is "Accept".
   "Answer Cookie Banners" in Advanced Mode switches it off.
+- **More rules of the filter lists work**, about 770 of the 1,150 that Aspis had to leave out: against pages that detect ad blockers, windows that
+  open by themselves, ads inside videos and dialogs in the way. What is left would mostly run code from a list, which Aspis never does.
 - Fixed, on Apple Vision Pro: the popup of Aspis: Extra in Safari was too narrow to read.
 
 ## [1.2.3] - 2026-12-28

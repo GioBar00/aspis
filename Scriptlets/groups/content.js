@@ -20,20 +20,55 @@ function createThrottledRunner(fn) {
       scheduled = false;
       fn();
     };
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
+    if (_requestAnimationFrame) _requestAnimationFrame(run);
     else if (_setTimeout) _setTimeout(run, 50);
     else run();
   };
 }
 
-/// Runs `fn` again, at most once for each picture drawn, after elements were added or what `attributes` names changed.
-function runOnChanges(fn, attributes) {
-  if (typeof MutationObserver === "undefined") return;
-  new MutationObserver(createThrottledRunner(fn)).observe(document.documentElement || document, {
-    ...attributes,
-    childList: true,
-    subtree: true
+/// Runs `fn` again after elements were added or what `attributes` names changed: at most once for each picture drawn, or `isInstant`.
+/// Returns how to stop it.
+function runOnChanges(fn, attributes, isInstant) {
+  if (typeof MutationObserver === "undefined") return () => {};
+  const observer = new MutationObserver(isInstant ? () => fn() : createThrottledRunner(fn));
+  observer.observe(document.documentElement || document, { ...attributes, childList: true, subtree: true });
+  return () => observer.disconnect();
+}
+
+/// The third argument of remove-attr and remove-class, words with spaces between them. Aspis goes on by itself, as with `stay`.
+/// `asap` does not wait for the next picture. `complete` waits for everything to load, and then runs once unless `stay` is there, too.
+/// `quitAfter` (in milliseconds after the page has been read) ends it.
+function keepRemoving(remove, attributes, args) {
+  const words = (args[2] || "").split(/\s+/);
+  const quitAfter = _Number(extraOptions(args, 3).quitAfter) || 0;
+  const waits = words.includes("complete");
+  runAt(waits ? "complete" : "", () => {
+    remove();
+    if (waits && !words.includes("stay")) return;
+    const stop = runOnChanges(remove, { attributes: true, attributeFilter: attributes }, words.includes("asap"));
+    if (quitAfter > 0) whenInteractive(() => _setTimeout(stop, quitAfter));
   });
+}
+
+/// set-attr and trusted-set-attr. `valueFor(element)` gives the value, or null to leave it as it is.
+function keepSetting(selector, name, valueFor, attributes) {
+  const set = () => {
+    try {
+      for (const element of document.querySelectorAll(selector)) {
+        const value = valueFor(element);
+        if (value !== null && element.getAttribute(name) !== value) element.setAttribute(name, value);
+      }
+    } catch {}
+  };
+  whenInteractive(() => {
+    set();
+    runOnChanges(set, { attributes: true, attributeFilter: attributes });
+  });
+}
+
+/// Attributes whose value is a script. No list may write those.
+function holdsCode(name) {
+  return /^(?:on.*|srcdoc)$/i.test(name);
 }
 
 define({
@@ -115,8 +150,7 @@ define({
         }
       } catch {}
     };
-    runOnChanges(clean, { attributes: true, attributeFilter: attrs });
-    clean();
+    keepRemoving(clean, attrs, args);
     return true;
   },
 
@@ -134,8 +168,57 @@ define({
         }
       } catch {}
     };
-    runOnChanges(clean, { attributes: true, attributeFilter: ["class"] });
-    clean();
+    keepRemoving(clean, ["class"], args);
+    return true;
+  },
+
+  // set-attr(selector, name, value): only uBlock Origin's safe values, or `[other]` for the value of another attribute.
+  "set-attr"(args) {
+    const [selector, name, value = ""] = args;
+    if (typeof document === "undefined" || !selector || !name || holdsCode(name)) return false;
+    const other = /^\[([^\]]+)\]$/.exec(value)?.[1];
+    if (!other && !["", "true", "false"].includes(value) && !(/^\d+$/.test(value) && _Number(value) <= 0x7FFF)) return false;
+    keepSetting(selector, name, (element) => {
+      if (!other) return value;
+      const copied = element.getAttribute(other);
+      return copied === null || /^\s*javascript:/i.test(copied) ? null : copied;
+    }, other ? [name, other] : [name]);
+    return true;
+  },
+
+  // trusted-set-attr(selector, name, value)
+  "trusted-set-attr"(args) {
+    const [selector, name, value = ""] = args;
+    if (typeof document === "undefined" || !selector || !name || holdsCode(name)) return false;
+    keepSetting(selector, name, () => value, [name]);
+    return true;
+  },
+
+  // prevent-innerHTML(selector, pattern)
+  "prevent-innerHTML"(args) {
+    const native = typeof Element === "undefined" ? undefined : _getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+    if (!native?.set || (!args[0] && !args[1])) return false;
+    _defineProperty(Element.prototype, "innerHTML", {
+      ...native,
+      set(value) {
+        if ((args[0] && !isMatch(this, args[0])) || !matchNeedle(args[1], String(value))) native.set.call(this, value);
+      }
+    });
+    return true;
+  },
+
+  // prevent-dialog(selector): closes every `<dialog>`, or only those the selector fits.
+  "prevent-dialog"(args) {
+    if (typeof document === "undefined") return false;
+    const close = () => {
+      try {
+        for (const dialog of document.querySelectorAll(`dialog${args[0] || ""}`)) {
+          if (dialog.open) dialog.close();
+        }
+      } catch {}
+    };
+    close();
+    runOnChanges(close, { attributes: true, attributeFilter: ["open"] });
     return true;
   },
 

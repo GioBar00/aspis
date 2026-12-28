@@ -26,5 +26,18 @@ define({
     setConstantChain("fuckAdBlock", instance);
     setConstantChain("blockAdBlock", instance);
     return true;
+  },
+
+  // For pages that ask whether the script of PopAds has run.
+  "popads-dummy"() {
+    setConstantChain("PopAds", {});
+    setConstantChain("popns", {});
+    return true;
+  },
+
+  "popads.net"() {
+    installAbortTrap("PopAds", () => false, () => true);
+    installAbortTrap("popns", () => false, () => true);
+    return true;
   }
 });
