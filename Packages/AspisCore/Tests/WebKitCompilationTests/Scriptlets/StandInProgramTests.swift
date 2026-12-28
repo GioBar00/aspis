@@ -58,6 +58,17 @@ struct StandInProgramTests: ScriptletSuite {
             """,
             expected: "1,contentPauseRequested,1,start,1,contentResumeRequested,1,allAdsCompleted,1"
         ),
+        PageCase(
+            "The program is there for the script right after its tag, and runs once",
+            ["stand-in", "script", "/sdk\\.js/", "google-ima"],
+            html: """
+            <script>window.before = typeof google;</script><script src="https://blocked.example/other.js"></script><script>window.other = typeof google;</script>
+            <script src="https://blocked.example/sdk.js" onload="window.loaded = google.ima === early"></script>
+            <script>window.early = window.google?.ima;</script>
+            """,
+            blocked: "blocked",
+            script: "return [before, other, typeof early?.AdsLoader, loaded].join();", expected: "undefined,undefined,function,true"
+        ),
         page(
             "Google's video ads: a player that ends the ad hears nothing more", program: .googleIMA,
             script: """

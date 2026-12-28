@@ -2526,13 +2526,29 @@ function whenAddressIsSet(prototype, onSet) {
   return true;
 }
 
+/// Calls `found(script)` for the scripts in the HTML of the page, each before anything after it runs.
+function whenParserAddsScript(pattern, found) {
+  const observer = new MutationObserver((changes) => {
+    for (const { addedNodes } of changes) {
+      for (const node of addedNodes) if (node.localName === "script" && node.src && matchNeedle(pattern, node.src)) found(node);
+    }
+  });
+  observer.observe(document, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", () => observer.disconnect(), { once: true });
+}
+
 function standInForScript(pattern, name) {
-  const run = name ? PROGRAMS[name] : () => {};
-  if (!run) return false;
-  return Boolean(whenFileFails(["script"], pattern, (script) => {
+  let program = name ? PROGRAMS[name] : () => {};
+  if (!program) return false;
+  const runOnce = () => {
+    const run = program;
+    program = () => {};
     try { run(); } catch {}
-    script.dispatchEvent(new Event("load"));
-  }));
+  };
+  if (!whenFileFails(["script"], pattern, (script) => { runOnce(); script.dispatchEvent(new Event("load")); })) return false;
+  // The error comes only after the next script of the page, which may already need the program.
+  if (name) whenParserAddsScript(pattern, runOnce);
+  return true;
 }
 
 function standInForImage(pattern) {
