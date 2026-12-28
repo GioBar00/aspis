@@ -27,6 +27,7 @@ final class AppServices {
     let newVersions: NewVersionService
     /// The domains the network gives its devices.
     private let networkDomains: @Sendable () -> [String]
+    private let languages: @Sendable () -> [String]
     #if os(macOS)
     let loginItem: LoginItemService
     #endif
@@ -50,6 +51,7 @@ final class AppServices {
         memory = dependencies.memory
         notifier = dependencies.notifier
         networkDomains = dependencies.networkDomains
+        languages = dependencies.languages
         hasSharedFolder = !store.container.isUsingFallbackStorage
         let jobs = RuleJobs(
             store: store, updater: SmartListUpdater(store: store, httpClient: dependencies.http),
@@ -125,6 +127,8 @@ final class AppServices {
         await matchSystemToTheme() // The Dock starts with the app's own icon each time, and menus with teal.
         #endif
         applyUpdatePolicy()
+        let languages = languages()
+        if !settings.configuration.newLanguages(in: languages).isEmpty { await settings.save { $0.addLists(forLanguages: languages) } }
         await rules.catchUp()
         await refreshSystemStates()
         dnsShield.observeStatus()

@@ -221,6 +221,8 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
     /// a backup nor another device brings it. Adding a rule turns it on again.
     public var usesOwnRules = true
     public var enabledListIDs: Set<String>
+    /// The languages whose lists `addLists(forLanguages:)` has dealt with on this device.
+    public var knownLanguages: Set<String> = []
     public var customSubscriptions: [CustomSubscription] = []
     public var customRulesText: String = ""
     public var allowlistedDomains: [String] = []
@@ -258,7 +260,7 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case schemaVersion, isBlockingOn, usesOwnRules, enabledListIDs, customSubscriptions, customRulesText
         case allowlistedDomains, updatePolicy, webExtensionSettings, dnsShieldSettings, aiSettings
-        case interfaceSettings, addOns, pendingRecovery
+        case interfaceSettings, addOns, pendingRecovery, knownLanguages
     }
 
     public init(from decoder: any Decoder) throws {
@@ -269,6 +271,7 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
             to: try c.decodeIfPresent(Set<String>.self, forKey: .enabledListIDs) ?? Self.defaultEnabledListIDs,
             savedInVersion: savedVersion
         )
+        knownLanguages = try c.decodeIfPresent(Set<String>.self, forKey: .knownLanguages) ?? []
         isBlockingOn = try c.decodeIfPresent(Bool.self, forKey: .isBlockingOn) ?? true
         usesOwnRules = try c.decodeIfPresent(Bool.self, forKey: .usesOwnRules) ?? true
         customSubscriptions = try c.decodeIfPresent([CustomSubscription].self, forKey: .customSubscriptions) ?? []

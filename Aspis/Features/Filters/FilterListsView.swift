@@ -7,7 +7,7 @@ import SwiftUI
 
 /// The pages of the filters on iPhone and iPad. The Mac has them all in one.
 private enum FilterPage: Hashable {
-    case rules, helper, lists(ContentBlockerSlot), ownLists
+    case rules, helper, lists(FilterListsViewModel.Group.ID), ownLists
 }
 
 /// All filter lists, and the ways to rules of one's own. Advanced mode.
@@ -31,7 +31,7 @@ struct FilterListsView: View {
 
     #if os(iOS)
     private var content: some View {
-        TwoColumns(title: .tabFilters, page: $page, firstPage: .lists(model.groups[0].slot)) {
+        TwoColumns(title: .tabFilters, page: $page, firstPage: .lists(model.groups[0].id)) {
             List(selection: $page) {
                 Section {
                     NavigationLink(value: FilterPage.rules) { Label(.rulesTitle, systemImage: "square.and.pencil") }
@@ -39,8 +39,8 @@ struct FilterListsView: View {
                 }
                 Section {
                     ForEach(model.groups) { group in
-                        NavigationLink(value: FilterPage.lists(group.slot)) { groupLabel(group).badge(count(in: group)) }
-                            .tag(FilterPage.lists(group.slot)) // Without it, the open page is not marked.
+                        NavigationLink(value: FilterPage.lists(group.id)) { groupLabel(group).badge(count(in: group)) }
+                            .tag(FilterPage.lists(group.id)) // Without it, the open page is not marked.
                     }
                     NavigationLink(value: FilterPage.ownLists) { Label(.listsOwn, systemImage: "person").badge(model.ownLists.count) }
                 }
@@ -49,9 +49,10 @@ struct FilterListsView: View {
             switch page {
             case .rules: CustomRulesView(services: services)
             case .helper: RuleHelperView(services: services)
-            case .lists(let slot):
-                Form { ForEach(model.groups.filter { $0.slot == slot }) { rows(of: $0) } }
-                    .pageTitle(Text(verbatim: slot.title), isInline: true)
+            case .lists(let id):
+                let shown = model.groups.filter { $0.id == id }
+                Form { ForEach(shown) { rows(of: $0) } }
+                    .pageTitle(Text(verbatim: shown.first?.title ?? ""), isInline: true)
             case .ownLists:
                 Form {
                     ownRulesSwitch
@@ -127,7 +128,7 @@ struct FilterListsView: View {
     }
 
     private func groupLabel(_ group: FilterListsViewModel.Group) -> some View {
-        Label(group.slot.title, systemImage: group.slot.systemImage)
+        Label(group.title, systemImage: group.systemImage)
     }
 
     private func count(in group: FilterListsViewModel.Group) -> Text {

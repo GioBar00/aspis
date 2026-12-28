@@ -68,6 +68,14 @@ struct AppServicesTests {
         try await wait { services.settings.configuration.listStates["custom-one"]?.lastUpdatedAt != nil }
     }
 
+    @Test("A start turns on the lists for the languages of the device and downloads them, once")
+    func listsForLanguages() async throws {
+        let services = makeServices { $0.languages = { ["it-IT", "en-US"] } }
+        await services.start()
+        #expect(services.settings.configuration.enabledListIDs.contains("adguard-italian"))
+        try await wait { services.settings.configuration.listStates["adguard-italian"]?.lastUpdatedAt != nil }
+    }
+
     @Test("Settings from another device leave a DNS Shield running that was turned on in the system's settings, and a reset stops it")
     func shieldTurnedOnElsewhere() async throws {
         var tunnel: (any DNSShieldCoordinating)?

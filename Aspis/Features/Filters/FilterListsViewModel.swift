@@ -16,14 +16,23 @@ final class FilterListsViewModel {
     init(_ services: AppServices) { self.services = services }
 
     struct Group: Identifiable {
-        let slot: ContentBlockerSlot
+        enum ID: Hashable { case slot(ContentBlockerSlot), languages }
+
+        let id: ID
+        let title: String
+        let systemImage: String
         let lists: [BuiltInFilterList]
-        var id: ContentBlockerSlot { slot }
     }
 
-    let groups = ContentBlockerSlot.allCases
-        .map { slot in Group(slot: slot, lists: FilterListCatalog.all.filter { $0.slot == slot }) }
-        .filter { !$0.lists.isEmpty }
+    /// The lists for languages are apart, because they are many and most people need one or two.
+    let groups: [Group] = ContentBlockerSlot.allCases.map { slot in
+        Group(
+            id: .slot(slot), title: slot.title, systemImage: slot.systemImage,
+            lists: FilterListCatalog.all.filter { $0.slot == slot && $0.languages.isEmpty }
+        )
+    }.filter { !$0.lists.isEmpty } + [
+        Group(id: .languages, title: String(localized: .listsLanguages), systemImage: "character.bubble", lists: LanguageLists.all),
+    ]
 
     var ownLists: [CustomSubscription] { configuration.customSubscriptions }
 

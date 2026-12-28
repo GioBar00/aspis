@@ -46,7 +46,7 @@ snapshot does so under version 3.
 |---|---|---|---|
 | [uBlock filters](https://github.com/uBlockOrigin/uAssets) | Yes, except Other Annoyances | [GPL-3.0](https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE) | |
 | [EasyList and EasyPrivacy](https://easylist.to/) | Yes | [GPL-3.0-or-later or CC BY-SA 3.0 or later](https://easylist.to/pages/licence.html) | Name the EasyList authors |
-| [AdGuard Mobile Ads filter](https://github.com/AdguardTeam/AdguardFilters) | Yes | [GPL-3.0](https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE) | |
+| [AdGuard filters](https://github.com/AdguardTeam/AdguardFilters): Mobile Ads, and those for eleven languages | Mobile Ads, and those for the languages of the device | [GPL-3.0](https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE) | |
 | [Peter Lowe's list](https://pgl.yoyo.org/adservers/) | Yes | [McRae General Public License](https://pgl.yoyo.org/license/) | **No use that makes money**: remove it if Aspis ever costs something |
 | [HaGeZi's DNS Blocklists](https://github.com/hagezi/dns-blocklists), Multi Light | Yes | [GPL-3.0](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE) | |
 | [URLhaus filter](https://gitlab.com/malware-filter/urlhaus-filter) | No | [CC0 and MIT](https://gitlab.com/malware-filter/urlhaus-filter#license), according to that project | Its data is from [URLhaus](https://urlhaus.abuse.ch/). The [terms of abuse.ch](https://abuse.ch/terms-of-use/) may ask commercial users for a paid plan |

@@ -22,13 +22,15 @@ public extension AspisConfiguration {
     func resetting(_ reset: SettingsReset) -> AspisConfiguration {
         var result = AspisConfiguration()
         result.derivedState = derivedState
+        result.knownLanguages = knownLanguages
+        result.set(.ads, isOn: true) // With the lists of these languages, which are no fixed default.
         guard reset == .advanced else { return result }
 
         // What standard mode shows stays, so everything new is reset unless it is named here.
         result.schemaVersion = schemaVersion
         result.isBlockingOn = isBlockingOn
         for category in ProtectionCategory.allCases {
-            category.set(enabled: !enabledListIDs.isDisjoint(with: category.recommendedListIDs), in: &result.enabledListIDs)
+            result.set(category, isOn: !enabledListIDs.isDisjoint(with: category.recommendedListIDs))
         }
         result.allowlistedDomains = allowlistedDomains
         result.customRulesText = rulesOfHiddenParts

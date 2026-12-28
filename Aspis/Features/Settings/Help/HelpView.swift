@@ -132,7 +132,7 @@ private struct AcknowledgementsView: View {
             Section {
                 project("uBlock Origin", about: .creditsUblock, homepage: "https://github.com/uBlockOrigin/uAssets", licence: "https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE")
                 project("EasyList and EasyPrivacy", about: .creditsEasylist, homepage: "https://easylist.to/", licence: "https://easylist.to/pages/licence.html")
-                project("AdGuard Mobile Ads filter", about: .creditsAdguard, homepage: "https://github.com/AdguardTeam/AdguardFilters", licence: "https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE")
+                project("AdGuard filters", about: .creditsAdguard, homepage: "https://github.com/AdguardTeam/AdguardFilters", licence: "https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE")
                 project("Peter Lowe's list", about: .creditsPeterLowe, homepage: "https://pgl.yoyo.org/adservers/", licence: "https://pgl.yoyo.org/license/")
                 project("HaGeZi's DNS Blocklists", about: .creditsHagezi, homepage: "https://github.com/hagezi/dns-blocklists", licence: "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE")
                 project("URLhaus filter", about: .creditsUrlhaus, homepage: "https://gitlab.com/malware-filter/urlhaus-filter", licence: "https://gitlab.com/malware-filter/urlhaus-filter#license")
