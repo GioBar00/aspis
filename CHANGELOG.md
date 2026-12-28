@@ -11,6 +11,9 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   open by themselves, ads inside videos and dialogs in the way. What is left would mostly run code from a list, which Aspis never does.
 - **Fewer websites notice that an ad was blocked**: Aspis: Extra lets the page believe that a blocked script, image or request arrived, where a
   filter list asks for it. It also takes scripts out of a page before they run (HTML filters).
+- **Videos play on more websites whose player waits for an ad**: about 400 websites need Google's ad program, which the lists block. Aspis: Extra
+  now gives the player a stand-in that says the ad is over. There are others for Google's and Amazon's ad scripts, Google Analytics, and blocked
+  videos and sounds.
 - **Help, What Is New, Privacy and Acknowledgements are in the settings on the Mac too**, as on iPhone and iPad. The Help menu opens them there.
 - **The list of pages stays visible on an iPad held upright**, in Settings, Filters and DNS Shield. Before, it was behind the button at the top left.
 - Fixed, on Apple Vision Pro: the popup of Aspis: Extra in Safari was too narrow to read.

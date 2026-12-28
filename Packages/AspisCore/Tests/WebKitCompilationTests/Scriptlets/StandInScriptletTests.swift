@@ -53,6 +53,41 @@ struct StandInScriptletTests: ScriptletSuite {
             ].join();
             """,
             expected: "load 200 [],error,200 [] https://blocked.example/ads,TypeError,AbortError,load 200 [],error,0"
+        ),
+        PageCase(
+            "A blocked request for a list of ads is answered with an empty list", ["stand-in", "request", "/ads/", "vast-3"], blocked: "blocked",
+            script: """
+            const list = new DOMParser().parseFromString(await (await fetch("https://blocked.example/ads")).text(), "text/xml").documentElement;
+            return [list.localName, list.getAttribute("version"), list.children.length].join();
+            """,
+            expected: "VAST,3.0,0"
+        ),
+        PageCase(
+            "A blocked video is a moment of silence", ["stand-in", "media", "/ad\\./"],
+            html: "<video id='tag'><source src='https://blocked.example/ad.mp4'></video>", blocked: "blocked",
+            script: """
+            // WebKit loads no video in a page without a window, so its error is made here.
+            const heard = [], fail = (media, element = media) => {
+              media.onerror = () => heard.push("error");
+              element.dispatchEvent(new Event("error"));
+              return media.src.slice(0, 27);
+            };
+            const video = (name) => Object.assign(document.createElement("video"), { src: `https://blocked.example/${name}.mp4` });
+            const tag = document.getElementById("tag");
+            return [fail(video("ad")), fail(video("other")), fail(tag, tag.firstChild), heard].join();
+            """,
+            expected: "data:audio/wav;base64,UklGR,https://blocked.example/oth,data:audio/wav;base64,UklGR,error"
+        ),
+        PageCase(
+            "A video that the rule itself blocks is never asked for", ["stand-in", "media", "/ad\\./", "always"],
+            script: """
+            const video = document.createElement("video");
+            video.src = "https://open.example/ad.mp4";
+            const ad = video.src.slice(0, 14);
+            video.src = "https://open.example/film.mp4";
+            return [ad, video.src].join();
+            """,
+            expected: "data:audio/wav,https://open.example/film.mp4"
         )
     ])
     func inPage(_ test: PageCase) async throws {

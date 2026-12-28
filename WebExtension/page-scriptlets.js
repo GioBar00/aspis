@@ -2062,46 +2062,525 @@ define({
 {
 
 /* Something harmless in place of a file that was blocked, for `$redirect` rules. The network rules of Safari can only block, and many
-   pages take a file that fails to load for a sign of an ad blocker. */
+   pages take a file that fails to load for a sign of an ad blocker, or need the program in it. */
 
 const EMPTY_IMAGE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
-/// Turns the news that an element could not load its file into the news that it did.
-function standInForFile(tag, pattern) {
-  if (typeof document === "undefined") return false;
-  const onError = (event) => {
-    const element = event.target;
-    if (element?.localName !== tag || !matchNeedle(pattern, element.src)) return;
-    if (tag === "img") {
-      // A page can also look at the size of an image. The new one brings its own `load`.
-      if (element.src === EMPTY_IMAGE) return;
-      event.stopImmediatePropagation();
-      element.removeAttribute("srcset");
-      element.src = EMPTY_IMAGE;
-    } else {
-      event.stopImmediatePropagation();
-      element.dispatchEvent(new Event("load"));
+/// A tenth of a second of silence: 800 samples of one byte, after the header of a WAV file.
+const makeSilence = () =>
+  `data:audio/wav;base64,${btoa(`RIFF\x44\x03\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x20\x03\0\0${"\x80".repeat(800)}`)}`;
+
+/// Runs in the page as the blocked file would have.
+const PROGRAMS = {
+"ad-block-detector"() {
+
+/* FuckAdBlock and BlockAdBlock, with which a page asks whether ads are blocked: never. */
+
+class FuckAdBlock {
+  setOption() { return this; }
+  check() { return true; }
+  clearEvent() {}
+  emitEvent() { return this; }
+  onDetected() { return this; }
+  onNotDetected(then) { setTimeout(then, 0); return this; }
+  on(isDetected, then) { return isDetected ? this : this.onNotDetected(then); }
+}
+window.FuckAdBlock = window.BlockAdBlock = FuckAdBlock;
+window.fuckAdBlock = window.blockAdBlock = window.sniffAdBlock = new FuckAdBlock();
+},
+"ads-allowed"() {
+
+/* A script named like one for ads, by which a page tells whether ads are blocked (`prebid-ads.js`). */
+
+window.canRunAds = true;
+window.isAdBlockActive = false;
+},
+"amazon-apstag"() {
+
+/* Amazon's bidding for ads (apstag): there are never any bids. */
+
+const queue = window.apstag?._Q || [];
+const apstag = {
+  _Q: queue,
+  fetchBids: (options, done) => { if (typeof done === "function") setTimeout(done, 0, []); return Promise.resolve([]); },
+  debug() {}, init: (options, done) => { if (typeof done === "function") setTimeout(done, 0); }, setDisplayBids() {}, targetingKeys: () => [],
+  punt() {}, rpa() {}, upa() {}, dpa() {}
+};
+window.apstag = apstag;
+for (const [command, values] of queue.splice(0)) {
+  if (command === "f") apstag.fetchBids(...values);
+  if (command === "i") apstag.init(...values);
+}
+},
+"fingerprint2"() {
+
+/* FingerprintJS 2, which recognises a browser by its properties: a new random answer on every page. */
+
+const answer = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+const last = (values) => values.findLast((value) => typeof value === "function");
+class Fingerprint2 {
+  get(...values) { setTimeout(() => last(values)?.(answer(), []), 0); }
+  static get(...values) { setTimeout(() => last(values)?.([]), 0); }
+  static getPromise() { return Promise.resolve([]); }
+  static getV18(...values) { setTimeout(() => last(values)?.(answer(), []), 0); }
+  static x64hash128() { return answer(); }
+}
+window.Fingerprint2 = Fingerprint2;
+},
+"google-adsense"() {
+
+/* Google AdSense: the page puts an object into `adsbygoogle` for each ad, and looks at the element afterwards. */
+
+const waiting = Array.isArray(window.adsbygoogle) ? window.adsbygoogle : [];
+const fill = () => {
+  const place = document.querySelector("ins.adsbygoogle:not([data-adsbygoogle-status])");
+  place?.setAttribute("data-adsbygoogle-status", "done");
+  place?.setAttribute("data-ad-status", "unfilled");
+};
+window.adsbygoogle = { loaded: true, length: undefined, push: fill };
+waiting.forEach(fill);
+},
+"google-analytics"() {
+
+/* Google Analytics, Tag Manager and gtag.js: nothing is measured, but what a page wants to do after a measurement happens. */
+
+/// The page can wait in several ways: https://developers.google.com/analytics/devguides/collection/analyticsjs
+function goOn(fields) {
+  for (const name of ["hitCallback", "eventCallback", "event_callback"]) {
+    if (typeof fields?.[name] === "function") setTimeout(fields[name], 0);
+  }
+}
+
+const makeTracker = (name) => ({ get: (field) => (field === "name" ? name : undefined), set() {}, send: (...values) => values.forEach(goOn) });
+const trackers = [];
+const queueName = typeof window.GoogleAnalyticsObject === "string" ? window.GoogleAnalyticsObject : "ga";
+const before = window[queueName]?.q;
+const ga = (...values) => {
+  const [command] = values;
+  if (typeof command === "function") return void setTimeout(command, 0, trackers[0] ?? makeTracker("t0"));
+  if (command === "create") trackers.push(makeTracker(values.find((value) => value?.name)?.name ?? "t0"));
+  values.forEach(goOn);
+};
+Object.assign(ga, {
+  create: (...values) => { ga("create", ...values); return trackers.at(-1); }, getAll: () => [...trackers], loaded: true, remove() {},
+  getByName: (name) => trackers.find((tracker) => tracker.get("name") === name) ?? null
+});
+window[queueName] = ga;
+for (const values of before || []) ga(...values);
+
+/// `gtag` and Tag Manager both pass everything on through `dataLayer`, as an object or as arguments.
+const handle = (entry) => (entry && typeof entry === "object" && "length" in entry ? Array.from(entry).forEach(goOn) : goOn(entry));
+const layer = Array.isArray(window.dataLayer) ? window.dataLayer : (window.dataLayer = []);
+const push = layer.push;
+layer.push = (...entries) => { const length = push.apply(layer, entries); entries.forEach(handle); return length; };
+[...layer].forEach(handle);
+// Hides the page until an experiment has begun, or for four seconds.
+try { layer.hide?.end?.(); } catch {}
+},
+"google-ima"() {
+
+/* Google's IMA SDK, which video players use for ads: https://developers.google.com/interactive-media-ads/docs/sdks/html5/client-side/reference
+ * Every ad is over as soon as it begins, so the player goes on with the video. A player that finds no SDK, or hears of an error, often stops. */
+
+const ima = {};
+const nothing = () => {};
+
+/// An object with a method for each name, which gives back what stands here.
+const answering = (answers) => Object.fromEntries(Object.entries(answers).map(([name, value]) => [name, () => value]));
+
+class Target {
+  #listeners = new Map();
+  addEventListener(types, listener, options, scope) {
+    for (const type of [types].flat()) {
+      const listeners = this.#listeners.get(type) || new Map();
+      listeners.set(listener, scope ?? this);
+      this.#listeners.set(type, listeners);
     }
+  }
+  removeEventListener(types, listener) {
+    for (const type of [types].flat()) this.#listeners.get(type)?.delete(listener);
+  }
+  tell(event) {
+    for (const [listener, scope] of [...(this.#listeners.get(event.type) || [])]) {
+      try {
+        if (typeof listener === "function") listener.call(scope, event);
+        else listener?.handleEvent?.(event);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  }
+  forget() { this.#listeners.clear(); }
+}
+
+const POD = answering({ getAdPosition: 1, getIsBumper: false, getMaxDuration: -1, getPodIndex: 0, getTimeOffset: 0, getTotalAds: 1 });
+const AD = {
+  ...answering({
+    getAdId: "", getAdPodInfo: POD, getAdSystem: "", getAdvertiserName: "", getApiFramework: null, getCompanionAds: [], getContentType: "",
+    getCreativeAdId: "", getCreativeId: "", getDealId: "", getDescription: "", getDuration: 0, getHeight: 0, getMediaUrl: null,
+    getMinSuggestedDuration: -2, getSkipTimeOffset: -1, getSurveyUrl: null, getTitle: "", getTraffickingParameters: {},
+    getTraffickingParametersString: "", getUiElements: [""], getUniversalAdIdRegistry: "unknown", getUniversalAdIdValue: "unknown",
+    getUniversalAdIds: [], getVastMediaBitrate: 0, getVastMediaHeight: 0, getVastMediaWidth: 0, getWidth: 0, getWrapperAdIds: [],
+    getWrapperAdSystems: [], getWrapperCreativeIds: [], isLinear: true, isSkippable: true, isUiDisabled: false
+  })
+};
+
+class AdEvent {
+  constructor(type, ad = AD, data = {}) {
+    this.type = type;
+    Object.assign(this, answering({ getAd: ad, getAdData: data }));
+  }
+  stopPropagation() {}
+  preventDefault() {}
+}
+AdEvent.Type = {
+  AD_BREAK_READY: "adBreakReady", AD_BUFFERING: "adBuffering", AD_CAN_PLAY: "adCanPlay", AD_METADATA: "adMetadata", AD_PROGRESS: "adProgress",
+  ALL_ADS_COMPLETED: "allAdsCompleted", CLICK: "click", COMPLETE: "complete", CONTENT_PAUSE_REQUESTED: "contentPauseRequested",
+  CONTENT_RESUME_REQUESTED: "contentResumeRequested", DURATION_CHANGE: "durationChange", EXPANDED_CHANGED: "expandedChanged",
+  FIRST_QUARTILE: "firstQuartile", IMPRESSION: "impression", INTERACTION: "interaction", LINEAR_CHANGED: "linearChanged", LOADED: "loaded",
+  LOG: "log", MIDPOINT: "midpoint", PAUSED: "pause", RESUMED: "resume", SKIPPABLE_STATE_CHANGED: "skippableStateChanged", SKIPPED: "skip",
+  STARTED: "start", THIRD_QUARTILE: "thirdQuartile", USER_CLOSE: "userClose", VIDEO_CLICKED: "videoClicked",
+  VIDEO_ICON_CLICKED: "videoIconClicked", VOLUME_CHANGED: "volumeChange", VOLUME_MUTED: "mute"
+};
+/// An ad from its beginning to its end.
+const COURSE = [
+  "LOADED", "CONTENT_PAUSE_REQUESTED", "IMPRESSION", "STARTED", "FIRST_QUARTILE", "MIDPOINT", "THIRD_QUARTILE", "COMPLETE",
+  "CONTENT_RESUME_REQUESTED", "ALL_ADS_COMPLETED"
+];
+
+class AdError extends Error {
+  #type; #code; #vastCode;
+  constructor(type, code, vastCode, message, adsRequest, userRequestContext) {
+    super(message);
+    [this.#type, this.#code, this.#vastCode] = [type, code, vastCode];
+    Object.assign(this, { adsRequest, userRequestContext });
+  }
+  getErrorCode() { return this.#code; }
+  getInnerError() { return null; }
+  getMessage() { return this.message; }
+  getType() { return this.#type; }
+  getVastErrorCode() { return this.#vastCode; }
+  toString() { return `AdError ${this.#code}: ${this.message}`; }
+}
+AdError.ErrorCode = {
+  ADS_REQUEST_NETWORK_ERROR: 1012, COMPANION_AD_LOADING_FAILED: 603, COMPANION_REQUIRED_ERROR: 602, FAILED_TO_REQUEST_ADS: 1005,
+  INVALID_ADX_EXTENSION: 1105, INVALID_ARGUMENTS: 1101, NONLINEAR_DIMENSIONS_ERROR: 501, OVERLAY_AD_LOADING_FAILED: 502,
+  OVERLAY_AD_PLAYING_FAILED: 500, STREAM_INITIALIZATION_FAILED: 1020, TRAFFICKING_ERROR: 200, UNKNOWN_AD_RESPONSE: 1010,
+  UNKNOWN_ERROR: 900, UNSUPPORTED_LOCALE: 1011, VAST_ASSET_NOT_FOUND: 1007, VAST_EMPTY_RESPONSE: 1009,
+  VAST_LINEAR_ASSET_MISMATCH: 403, VAST_LOAD_TIMEOUT: 301, VAST_MALFORMED_RESPONSE: 100, VAST_MEDIA_LOAD_TIMEOUT: 402,
+  VAST_NONLINEAR_ASSET_MISMATCH: 503, VAST_NO_ADS_AFTER_WRAPPER: 303, VAST_SCHEMA_VALIDATION_ERROR: 101,
+  VAST_TOO_MANY_REDIRECTS: 302, VAST_TRAFFICKING_ERROR: 200, VAST_UNEXPECTED_DURATION_ERROR: 202, VAST_UNEXPECTED_LINEARITY: 201,
+  VAST_UNSUPPORTED_VERSION: 102, VAST_WRAPPER_ERROR: 300, VIDEO_PLAY_ERROR: 400, VPAID_ERROR: 901
+};
+AdError.Type = { AD_LOAD: "adLoadError", AD_PLAY: "adPlayError" };
+
+class AdErrorEvent {
+  type = "adError";
+  #error; #context;
+  constructor(error, context) { [this.#error, this.#context] = [error, context]; }
+  getError() { return this.#error; }
+  getUserRequestContext() { return this.#context; }
+}
+AdErrorEvent.Type = { AD_ERROR: "adError" };
+
+class AdsManager extends Target {
+  #volume = 1; #isOver = false;
+  /// The events one after the other, as with a real ad: a player may end everything in one of them.
+  start() {
+    const next = (index) => {
+      if (this.#isOver || index === COURSE.length) return;
+      this.tell(new AdEvent(AdEvent.Type[COURSE[index]]));
+      setTimeout(next, 0, index + 1);
+    };
+    setTimeout(next, 0, 0);
+  }
+  destroy() { this.#isOver = true; this.forget(); }
+  getVolume() { return this.#volume; }
+  setVolume(volume) { this.#volume = volume; }
+  getCuePoints() { return [0]; }
+  getRemainingTime() { return 0; }
+  getAdSkippableState() { return false; }
+  isCustomClickTrackingUsed() { return false; }
+  isCustomPlaybackUsed() { return false; }
+}
+for (const name of ["clicked", "collapse", "discardAdBreak", "expand", "focus", "init", "pause", "resize", "resume", "skip", "stop", "updateAdsRenderingSettings"]) {
+  AdsManager.prototype[name] = nothing;
+}
+
+class AdsManagerLoadedEvent {
+  type = "adsManagerLoaded";
+  #manager; #context;
+  constructor(manager, context) { [this.#manager, this.#context] = [manager, context]; }
+  getAdsManager() { return this.#manager; }
+  getUserRequestContext() { return this.#context; }
+}
+AdsManagerLoadedEvent.Type = { ADS_MANAGER_LOADED: "adsManagerLoaded" };
+
+class ImaSdkSettings {
+  #values = {};
+  static {
+    const defaults = {
+      AutoPlayAdBreaks: true, CompanionBackfill: "always", CookiesEnabled: true, DisableCustomPlaybackForIOS10Plus: false, DisableFlashAds: true,
+      FeatureFlags: {}, Locale: "en", NumRedirects: 4, PlayerType: "", PlayerVersion: "", Ppid: "", SessionId: "",
+      VpaidAllowed: false, VpaidMode: 1
+    };
+    for (const [name, value] of Object.entries(defaults)) {
+      this.prototype[`get${name}`] = function () { return this.#values[name] ?? value; };
+      this.prototype[`set${name}`] = function (newValue) { this.#values[name] = newValue; };
+    }
+    this.prototype.isAutoPlayAdBreaks = this.prototype.getAutoPlayAdBreaks;
+    this.prototype.isCookiesEnabled = this.prototype.getCookiesEnabled;
+    this.prototype.isVpaidAdapter = () => false;
+  }
+}
+ImaSdkSettings.CompanionBackfillMode = { ALWAYS: "always", ON_MASTER_AD: "on_master_ad" };
+ImaSdkSettings.VpaidMode = { DISABLED: 0, ENABLED: 1, INSECURE: 2 };
+
+const settings = new ImaSdkSettings();
+
+class AdsLoader extends Target {
+  requestAds(request, context) {
+    setTimeout(() => this.tell(new AdsManagerLoadedEvent(new AdsManager(), context ?? {})), 0);
+  }
+  contentComplete() {}
+  destroy() { this.forget(); }
+  getSettings() { return settings; }
+  getVersion() { return ima.VERSION; }
+}
+
+class AdDisplayContainer {
+  // Players look for what the SDK puts there.
+  constructor(container) {
+    try { container?.appendChild?.(document.createElement("div")); } catch {}
+  }
+  initialize() {}
+  destroy() {}
+}
+
+class AdsRequest {
+  setAdWillAutoPlay() {}
+  setAdWillPlayMuted() {}
+  setContinuousPlayback() {}
+}
+
+class AdsRenderingSettings {}
+class CompanionAdSelectionSettings {}
+CompanionAdSelectionSettings.CreativeType = { ALL: "All", FLASH: "Flash", IMAGE: "Image" };
+CompanionAdSelectionSettings.ResourceType = { ALL: "All", HTML: "Html", IFRAME: "IFrame", STATIC: "Static" };
+CompanionAdSelectionSettings.SizeCriteria = { IGNORE: "IgnoreSize", SELECT_EXACT_MATCH: "SelectExactMatch", SELECT_NEAR_MATCH: "SelectNearMatch", SELECT_FLUID: "SelectFluid" };
+
+/// Streams with ads inside come from Google. Hearing of an error, a player plays the stream it has for this case.
+class StreamManager extends Target {
+  requestStream() {
+    setTimeout(() => this.tell(Object.assign(new AdEvent("error", null), answering({ getStreamData: { errorMessage: "No stream" } }))), 0);
+  }
+  contentTimeForStreamTime(time) { return time; }
+  streamTimeForContentTime(time) { return time; }
+  previousCuePointForStreamTime() { return null; }
+}
+for (const name of ["focus", "loadStreamMetadata", "onTimedMetadata", "processMetadata", "replaceAdTagParameters", "reset", "setClickElement"]) {
+  StreamManager.prototype[name] = nothing;
+}
+class StreamRequest {}
+class StreamEvent extends AdEvent {}
+StreamEvent.Type = {
+  AD_BREAK_ENDED: "adBreakEnded", AD_BREAK_STARTED: "adBreakStarted", AD_PERIOD_ENDED: "adPeriodEnded", AD_PERIOD_STARTED: "adPeriodStarted",
+  AD_PROGRESS: "adProgress", CLICK: "click", COMPLETE: "complete", CUEPOINTS_CHANGED: "cuepointsChanged", ERROR: "error",
+  FIRST_QUARTILE: "firstQuartile", LOADED: "loaded", MIDPOINT: "midpoint", PAUSED: "paused", RESUMED: "resumed",
+  SKIPPABLE_STATE_CHANGED: "skippableStateChanged", SKIPPED: "skip", STARTED: "started", STREAM_INITIALIZED: "streamInitialized",
+  THIRD_QUARTILE: "thirdQuartile", VIDEO_CLICKED: "videoClicked"
+};
+
+Object.assign(ima, {
+  AdDisplayContainer, AdError, AdErrorEvent, AdEvent, AdsLoader, AdsManager, AdsManagerLoadedEvent, AdsRenderingSettings, AdsRequest,
+  CompanionAdSelectionSettings, ImaSdkSettings, settings,
+  AdCuePoints: class { getCuePoints() { return []; } },
+  AdPodInfo: class { constructor() { Object.assign(this, POD); } },
+  Ad: class { constructor() { Object.assign(this, AD); } },
+  CompanionAd: class { getAdSlotId() { return ""; } getContent() { return ""; } getContentType() { return ""; } getHeight() { return 1; } getWidth() { return 1; } },
+  UniversalAdIdInfo: class { getAdIdRegistry() { return ""; } getAdIdValue() { return ""; } },
+  OmidAccessMode: { DOMAIN: "domain", FULL: "full", LIMITED: "limited" },
+  OmidVerificationVendor: { OTHER: 1, GOOGLE: 9 },
+  UiElements: { AD_ATTRIBUTION: "adAttribution", COUNTDOWN: "countdown" },
+  ViewMode: { FULLSCREEN: "fullscreen", NORMAL: "normal" },
+  secureSignals: { clearAllCache: nothing },
+  dai: { api: { StreamManager, StreamRequest, StreamEvent, LiveStreamRequest: StreamRequest, VODStreamRequest: StreamRequest, DaiSdkSettings: ImaSdkSettings, UiSettings: class { getLocale() { return "en"; } setLocale() {} } } },
+  VERSION: "3.700.0"
+});
+(window.google ??= {}).ima = ima;
+},
+"google-publisher-tag"() {
+
+/* Google Publisher Tag: https://developers.google.com/publisher-tag/reference. Every place for an ad stays empty, and the page is told so. */
+
+const nothing = () => {};
+const queue = Array.isArray(window.googletag?.cmd) ? window.googletag.cmd : [];
+const slots = [];
+const listeners = new Map();
+
+function tell(type, slot) {
+  for (const listener of listeners.get(type) || []) {
+    try { listener({ slot, serviceName: "publisher_ads", isEmpty: true, size: null }); } catch (error) { console.error(error); }
+  }
+}
+function show(slot) {
+  setTimeout(() => ["slotRequested", "slotResponseReceived", "slotRenderEnded"].forEach((type) => tell(type, slot)), 0);
+}
+
+/// An object whose methods named here give the object back, so that calls can follow each other.
+function chaining(names, others) {
+  const object = { ...others };
+  for (const name of names) object[name] = () => object;
+  return object;
+}
+
+function makeSlot(path, id) {
+  const targeting = {};
+  const slot = chaining(
+    ["addService", "clearCategoryExclusions", "defineSizeMapping", "set", "setCategoryExclusion", "setClickUrl", "setCollapseEmptyDiv", "setConfig", "setForceSafeFrame", "setSafeFrameConfig"],
+    {
+      clearTargeting: (key) => { for (const name of key ? [key] : Object.keys(targeting)) delete targeting[name]; return slot; },
+      get: () => null, getAdUnitPath: () => path, getAttributeKeys: () => [], getCategoryExclusions: () => [], getConfig: () => ({}),
+      getResponseInformation: () => null, getSlotElementId: () => id, getTargeting: (key) => targeting[key] ?? [],
+      getTargetingKeys: () => Object.keys(targeting),
+      setTargeting: (key, value) => { targeting[key] = [value].flat().map(String); return slot; },
+      updateTargetingFromMap: (map) => { Object.entries(map || {}).forEach(([key, value]) => slot.setTargeting(key, value)); return slot; }
+    }
+  );
+  slots.push(slot);
+  return slot;
+}
+
+const pageTargeting = makeSlot("", "");
+slots.length = 0;
+const service = chaining(
+  ["clearCategoryExclusions", "set", "setCategoryExclusion", "setCentering", "setForceSafeFrame", "setLocation", "setPrivacySettings", "setPublisherProvidedId", "setRequestNonPersonalizedAds", "setSafeFrameConfig", "setTagForChildDirectedTreatment", "setTagForUnderAgeOfConsent", "setVideoContent"],
+  {
+    addEventListener: (type, listener) => { listeners.set(type, [...(listeners.get(type) || []), listener]); return service; },
+    removeEventListener: (type, listener) => listeners.set(type, (listeners.get(type) || []).filter((other) => other !== listener)),
+    clear: () => true, clearTargeting: (key) => { pageTargeting.clearTargeting(key); return service; },
+    collapseEmptyDivs: () => true, disableInitialLoad: nothing, display: nothing, enableAsyncRendering: () => true,
+    enableLazyLoad: nothing, enableSingleRequest: () => true, enableSyncRendering: () => true, enableVideoAds: nothing,
+    get: () => null, getAttributeKeys: () => [], getName: () => "publisher_ads", getSlots: () => [...slots],
+    getTargeting: (key) => pageTargeting.getTargeting(key), getTargetingKeys: () => pageTargeting.getTargetingKeys(),
+    isInitialLoadDisabled: () => false, refresh: (some) => (some || slots).forEach(show),
+    setTargeting: (key, value) => { pageTargeting.setTargeting(key, value); return service; }, updateCorrelator: () => service
+  }
+);
+
+const googletag = Object.assign(window.googletag || {}, {
+  apiReady: true, pubadsReady: true,
+  companionAds: () => chaining(["addEventListener", "setRefreshUnfilledSlots"], {}),
+  content: () => chaining(["addEventListener", "setContent"], {}),
+  defineSlot: (path, size, id) => makeSlot(path, id ?? ""),
+  defineOutOfPageSlot: (path, id) => makeSlot(path, typeof id === "string" ? id : ""),
+  destroySlots: (some) => { for (const slot of some || [...slots]) slots.splice(slots.indexOf(slot) >>> 0, 1); return true; },
+  disablePublisherConsole: nothing, enableServices: nothing, getVersion: () => "1", openConsole: nothing, setAdIframeTitle: nothing, setConfig: nothing,
+  getConfig: () => ({}),
+  display: (which) => {
+    const slot = slots.find((one) => one === which || one.getSlotElementId() === (which?.id ?? which));
+    if (slot) show(slot);
+  },
+  pubads: () => service,
+  sizeMapping: () => chaining(["addSize"], { build: () => null }),
+  enums: {
+    OutOfPageFormat: { TOP_ANCHOR: 2, BOTTOM_ANCHOR: 3, REWARDED: 4, INTERSTITIAL: 5, GAME_MANUAL_INTERSTITIAL: 7, LEFT_SIDE_RAIL: 8, RIGHT_SIDE_RAIL: 9 },
+    TrafficSource: { ORGANIC: 1, PURCHASED: 2 }
+  },
+  cmd: { push: (...commands) => { commands.forEach(run); return commands.length; } }
+});
+function run(command) {
+  try { command?.call?.(googletag); } catch (error) { console.error(error); }
+}
+window.googletag = googletag;
+queue.forEach(run);
+},
+};
+
+const TEXTS = {
+  "": "", json: "{}", "vast-2": '<VAST version="2.0"></VAST>', "vast-3": '<VAST version="3.0"></VAST>', "vast-4": '<VAST version="4.0"></VAST>',
+  vmap: '<vmap:VMAP xmlns:vmap="http://www.iab.net/videosuite/vmap" version="1.0"></vmap:VMAP>'
+};
+
+/// Calls `replace(element)` instead of telling the page that an element with one of these tags could not load its file. Gives back the
+/// listener, for elements that are not in the page: only they hear of their error.
+function whenFileFails(tags, pattern, replace) {
+  if (typeof document === "undefined") return null;
+  const onError = (event) => {
+    const element = event.target?.localName === "source" ? event.target.parentNode : event.target;
+    if (!tags.includes(element?.localName) || !matchNeedle(pattern, event.target.src)) return;
+    event.stopImmediatePropagation();
+    replace(element);
   };
   globalThis.addEventListener("error", onError, true);
-  // An image loads without being in the page, and then only it hears of the error.
-  const { get, set } = (tag === "img" && _getOwnPropertyDescriptor(HTMLImageElement.prototype, "src")) || {};
-  if (set) {
-    _defineProperty(HTMLImageElement.prototype, "src", {
-      configurable: true,
-      enumerable: true,
-      get,
-      set(value) {
-        if (!this.isConnected) this.addEventListener("error", onError, true);
-        set.call(this, value);
-      }
-    });
-  }
+  return onError;
+}
+
+/// Calls `onSet(element, address)` when the page gives an element an address, and uses the address that comes back.
+function whenAddressIsSet(prototype, onSet) {
+  const { get, set } = _getOwnPropertyDescriptor(prototype, "src") || {};
+  if (!set) return false;
+  _defineProperty(prototype, "src", {
+    configurable: true, enumerable: true, get, set(value) { set.call(this, onSet(this, value)); }
+  });
   return true;
 }
 
-/// Answers a request that failed with an empty text.
-function standInForAnswer(pattern) {
+/// Calls `found(script)` for the scripts in the HTML of the page, each before anything after it runs.
+function whenParserAddsScript(pattern, found) {
+  const observer = new MutationObserver((changes) => {
+    for (const { addedNodes } of changes) {
+      for (const node of addedNodes) if (node.localName === "script" && node.src && matchNeedle(pattern, node.src)) found(node);
+    }
+  });
+  observer.observe(document, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", () => observer.disconnect(), { once: true });
+}
+
+function standInForScript(pattern, name) {
+  let program = name ? PROGRAMS[name] : () => {};
+  if (!program) return false;
+  const runOnce = () => {
+    const run = program;
+    program = () => {};
+    try { run(); } catch {}
+  };
+  if (!whenFileFails(["script"], pattern, (script) => { runOnce(); script.dispatchEvent(new Event("load")); })) return false;
+  // The error comes only after the next script of the page, which may already need the program.
+  if (name) whenParserAddsScript(pattern, runOnce);
+  return true;
+}
+
+function standInForImage(pattern) {
+  // A page can also look at the size of an image. The new one brings its own `load`.
+  const onError = whenFileFails(["img"], pattern, (image) => {
+    image.removeAttribute("srcset");
+    image.src = EMPTY_IMAGE;
+  });
+  return Boolean(onError) && whenAddressIsSet(HTMLImageElement.prototype, (image, address) => {
+    if (!image.isConnected) image.addEventListener("error", onError, true);
+    return address;
+  });
+}
+
+/// Silence instead of an ad. With `always` the page's own address is never asked for, else only after something blocked it.
+function standInForMedia(pattern, always) {
+  const silence = makeSilence();
+  const onError = whenFileFails(["audio", "video"], pattern, (media) => {
+    if (media.src === silence) return;
+    media.src = silence;
+    // Without this, it stays at the sources that failed.
+    media.load();
+  });
+  return Boolean(onError) && whenAddressIsSet(HTMLMediaElement.prototype, (media, address) => {
+    if (always && matchNeedle(pattern, fetchDetails([address]).url)) return silence;
+    if (!media.isConnected) media.addEventListener("error", onError, true);
+    return address;
+  });
+}
+
+/// Answers a request that failed.
+function standInForAnswer(pattern, text) {
   if (typeof XMLHttpRequest === "undefined" || typeof Response === "undefined") return false;
   const requests = rememberXHR();
   const watched = new _WeakMap();
@@ -2114,7 +2593,7 @@ function standInForAnswer(pattern) {
         const url = address();
         if (!matchNeedle(pattern, url)) return;
         event.stopImmediatePropagation();
-        describeAnswer(thisArg, url, "");
+        describeAnswer(thisArg, url, text);
         emitAll(thisArg, ["readystatechange", "load"]);
       }, true);
     }
@@ -2127,7 +2606,7 @@ function standInForAnswer(pattern) {
     // The page itself ended a request that fails with anything but a TypeError.
     return answer.catch((error) => {
       if (error?.name !== "TypeError") throw error;
-      const response = new Response("", { status: 200, statusText: "OK" });
+      const response = new Response(text, { status: 200, statusText: "OK" });
       _defineProperty(response, "url", { value: url, configurable: true });
       return response;
     });
@@ -2136,13 +2615,14 @@ function standInForAnswer(pattern) {
 }
 
 define({
-  // stand-in(kind, pattern): what `RedirectRule` in Swift makes of `$redirect` and `$redirect-rule`.
-  "stand-in"(args) {
-    if (!args[1]) return false;
-    switch (args[0]) {
-      case "script": return standInForFile("script", args[1]);
-      case "image": return standInForFile("img", args[1]);
-      case "request": return standInForAnswer(args[1]);
+  // stand-in(kind, pattern, content): what `RedirectRule` in Swift makes of `$redirect` and `$redirect-rule`.
+  "stand-in"([kind, pattern, content = ""]) {
+    if (!pattern) return false;
+    switch (kind) {
+      case "script": return standInForScript(pattern, content);
+      case "image": return standInForImage(pattern);
+      case "media": return standInForMedia(pattern, content === "always");
+      case "request": return _hasOwn.call(TEXTS, content) && standInForAnswer(pattern, TEXTS[content]);
       default: return false;
     }
   }

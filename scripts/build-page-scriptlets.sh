@@ -24,20 +24,33 @@ shared() {
 groups() {
   for file in groups/${1:-*}.js; do
     echo "{"
-    content "$file"
+    content "$file" | expand
     echo "}"
   done
 }
 
-build() {
+# What takes the place of a blocked program, as functions with the name of the file.
+programs() {
+  for file in programs/*.js; do
+    echo "\"$(basename "$file" .js)\"() {"
+    content "$file"
+    echo "},"
+  done
+}
+
+# Puts the parts in the places marked in the input.
+expand() {
   while IFS= read -r line; do
     case "$line" in
       *"// @shared") shared ;;
       *"// @groups") groups "${1:-}" ;;
+      *"// @programs") programs ;;
       *) printf '%s\n' "$line" ;;
     esac
-  done < page-scriptlets.js
+  done
 }
+
+build() { expand "${1:-}" < page-scriptlets.js; }
 
 if [ "${1:-}" = --print ]; then
   build "${2:-}"
