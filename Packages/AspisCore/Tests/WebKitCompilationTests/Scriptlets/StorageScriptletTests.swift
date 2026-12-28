@@ -82,7 +82,7 @@ struct StorageScriptletTests: ScriptletSuite {
         "set-cookie", "set-cookie-reload", "set-local-storage-item", "set-session-storage-item"
     ])
     func freeValues(name: String) throws {
-        let list = FilterParser().parse(["id-4711", "9999999999999", "accepted"].map { "a.test##+js(\(name), a, \($0))" }.joined(separator: "\n"), listID: "custom", slot: .custom)
+        let list = FilterParser().parse(["id-4711", "9999999999999", "1; Domain=.evil.com", "accepted"].map { "a.test##+js(\(name), a, \($0))" }.joined(separator: "\n"), listID: "custom", slot: .custom)
         #expect(WebExtensionCompiler().compile(parsedLists: [list]).scriptletsByDomain == [
             "a.test": [CompiledScriptletInvocation(name: name, args: ["a", "accepted"], excludedDomains: nil)]
         ])
