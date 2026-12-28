@@ -7,7 +7,7 @@ import SwiftUI
 
 /// The pages of the filters on iPhone and iPad. The Mac has them all in one.
 private enum FilterPage: Hashable {
-    case rules, helper, lists(ContentBlockerSlot), ownLists
+    case rules, helper, lists(FilterListsViewModel.Group.ID), ownLists
 }
 
 /// All filter lists, and the ways to rules of one's own. Advanced mode.
