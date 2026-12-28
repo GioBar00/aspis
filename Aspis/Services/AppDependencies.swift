@@ -25,6 +25,8 @@ struct AppDependencies {
     var notifier: any Notifying
     /// The domains the network gives its devices.
     var networkDomains: @Sendable () -> [String]
+    /// The languages of the device, the favourite first.
+    var languages: @Sendable () -> [String]
     /// Nil if this build does not know where its new versions come from.
     var newVersions: (any NewVersionSource)?
 
@@ -41,6 +43,7 @@ struct AppDependencies {
             cloud: CloudKitSettingsCloud(),
             notifier: SystemNotifier(),
             networkDomains: { NetworkDNS.searchDomains() },
+            languages: { Locale.preferredLanguages },
             newVersions: newVersionSource
         )
     }

@@ -30,6 +30,7 @@ public enum ProtectionCategory: String, CaseIterable, Identifiable, Sendable {
     /// The lists that switching the category off disables. Also those someone added to it in advanced mode.
     public var allListIDs: Set<String> {
         switch self {
+        case .ads: recommendedListIDs.union(LanguageLists.all.map(\.id))
         case .dangerousSites: recommendedListIDs.union(["urlhaus-1"])
         default: recommendedListIDs
         }
@@ -40,7 +41,7 @@ public enum ProtectionCategory: String, CaseIterable, Identifiable, Sendable {
         return enabledListIDs.isDisjoint(with: allListIDs) ? .off : .partlyOn
     }
 
-    public func set(enabled: Bool, in enabledListIDs: inout Set<String>) {
+    func set(enabled: Bool, in enabledListIDs: inout Set<String>) {
         if enabled {
             enabledListIDs.formUnion(recommendedListIDs)
         } else {

@@ -2653,6 +2653,11 @@ function standInForAnswer(pattern, text) {
   return sendOK && fetchOK;
 }
 
+function runProgram(name) {
+  PROGRAMS[name]();
+  return true;
+}
+
 define({
   // stand-in(kind, pattern, content): what `RedirectRule` in Swift makes of `$redirect` and `$redirect-rule`.
   "stand-in"([kind, pattern, content = ""]) {
@@ -2664,7 +2669,9 @@ define({
       case "request": return _hasOwn.call(TEXTS, content) && standInForAnswer(pattern, TEXTS[content]);
       default: return false;
     }
-  }
+  },
+  "google-ima": () => runProgram("google-ima"),
+  "fingerprint2": () => runProgram("fingerprint2")
 });
 }
 {

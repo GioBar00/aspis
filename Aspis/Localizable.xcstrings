@@ -6830,49 +6830,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Werbung in Apps und auf Websites für Smartphones"
+            "value" : "Werbung auf Websites für Smartphones und in elf Sprachen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ads in apps and on websites made for phones"
+            "value" : "Ads on websites for phones and in eleven languages"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ads in apps and on websites made for phones"
+            "value" : "Ads on websites for phones and in eleven languages"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anuncios en apps y en sitios web para móviles"
+            "value" : "Anuncios en sitios web para móviles y en once idiomas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Publicités dans les apps et sur les sites web pour téléphones"
+            "value" : "Publicités sur les sites web pour téléphones et en onze langues"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pubblicità nelle app e sui siti per telefoni"
+            "value" : "Pubblicità sui siti per telefoni e in undici lingue"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アプリとスマートフォン向けWebサイトの広告"
+            "value" : "スマートフォン向けと11言語のWebサイトの広告"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anúncios em apps e em sites para celular"
+            "value" : "Anúncios em sites para celular e em onze idiomas"
           }
         }
       }
@@ -13535,6 +13535,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível atualizar: %@"
+          }
+        }
+      }
+    },
+    "lists.languages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprachen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Languages"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Languages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idiomas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langues"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idiomas"
           }
         }
       }

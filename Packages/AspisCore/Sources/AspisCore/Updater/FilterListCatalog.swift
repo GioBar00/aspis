@@ -14,6 +14,8 @@ public struct BuiltInFilterList: Identifiable, Equatable, Sendable, Hashable {
     public let defaultRefreshIntervalHours: Int
     public let defaultEnabled: Bool
     public var bundledFallbackName: String?
+    /// Set for a list about websites in some languages only.
+    public var languages: Set<String> = []
 }
 
 /// Built-in curated catalog using the same published files as uBlock Origin's `cdnURLs`.
@@ -21,7 +23,9 @@ public struct BuiltInFilterList: Identifiable, Equatable, Sendable, Hashable {
 /// `uAssetsCDN` holds the built lists: `!#include` is already expanded and `! Diff-Path:` is filled
 /// in. The `uAssets` repository holds the sources, which have neither, so never point here at those.
 public enum FilterListCatalog {
-    public static let all: [BuiltInFilterList] = [
+    public static let all = everywhere + LanguageLists.all
+
+    private static let everywhere: [BuiltInFilterList] = [
         // MARK: Ads Slot
         BuiltInFilterList(
             id: "ublock-filters",

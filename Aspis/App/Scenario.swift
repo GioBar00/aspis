@@ -79,6 +79,7 @@ enum Scenario: String, CaseIterable {
             cloud: SimulatedCloud(isReachable: self != .updateFails, hasOtherDevice: self == .syncOn),
             notifier: SimulatedNotifier(),
             networkDomains: { ["home.example"] },
+            languages: { [] }, // Not those of the Mac the tests run on.
             newVersions: self == .newVersion ? simulatedVersions : nil
         )
     }

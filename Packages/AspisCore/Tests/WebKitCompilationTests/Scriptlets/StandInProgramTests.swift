@@ -59,6 +59,14 @@ struct StandInProgramTests: ScriptletSuite {
             expected: "1,contentPauseRequested,1,start,1,contentResumeRequested,1,allAdsCompleted,1"
         ),
         PageCase(
+            "A list can also ask for a program by its name, before the page asks for any file", ["google-ima"],
+            html: "<script>window.early = typeof window.google?.ima?.AdsLoader;</script>", script: "return early;", expected: "function"
+        ),
+        PageCase(
+            "The same for a fingerprint", ["fingerprint2"],
+            html: "<script>window.early = typeof window.Fingerprint2;</script>", script: "return early;", expected: "function"
+        ),
+        PageCase(
             "The program is there for the script right after its tag, and runs once",
             ["stand-in", "script", "/sdk\\.js/", "google-ima"],
             html: """
