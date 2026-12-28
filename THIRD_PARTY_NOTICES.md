@@ -45,7 +45,7 @@ snapshot does so under version 3.
 
 | List | On by default | Licence | Conditions |
 |---|---|---|---|
-| [uBlock filters](https://github.com/uBlockOrigin/uAssets) | Yes, except Other Annoyances | [GPL-3.0](https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE) | |
+| [uBlock filters](https://github.com/uBlockOrigin/uAssets) | Yes, except Other Annoyances and Local Network | [GPL-3.0](https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE) | |
 | [EasyList, EasyPrivacy](https://easylist.to/) and EasyList's lists against annoyances | Yes, of the last only Cookie Notices | [GPL-3.0-or-later or CC BY-SA 3.0 or later](https://easylist.to/pages/licence.html) | Name the EasyList authors |
 | [AdGuard filters](https://github.com/AdguardTeam/AdguardFilters): Mobile Ads, and those for eleven languages | Mobile Ads, and those for the languages of the device | [GPL-3.0](https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE) | |
 | [Peter Lowe's list](https://pgl.yoyo.org/adservers/) | Yes | [McRae General Public License](https://pgl.yoyo.org/license/) | **No use that makes money**: remove it if Aspis ever costs something |

@@ -99,6 +99,14 @@ struct AspisEngineTests {
         #expect(DomainNormalizer.normalizeWebKitDomain("foo*bar.com") == nil)
         #expect(DomainNormalizer.normalizeWebKitDomain("example.com:8080") == nil)
         #expect(DomainNormalizer.normalizeWebKitDomain("google.*") == nil)
+        // Only a rule may name an ending or an address of this device.
+        for (name, scope) in ["PL": "pl", "localhost": "localhost", "рф": "xn--p1ai", "[::1]": "[::1]", "127.0.0.1": "127.0.0.1", "a.example.com": "a.example.com"] {
+            #expect(DomainNormalizer.ruleScope(name) == scope)
+        }
+        for name in ["", "a", "12", "-pl", "p l", "pl:80", "*", "[ad]x", "[a.*]", "[::1", "https://a.example"] {
+            #expect(DomainNormalizer.ruleScope(name) == nil, "\(name)")
+        }
+        #expect(SafariContentBlockerRule.pausing(on: ["com"]) == nil, "A person who pauses `com` means no website")
 
         // Plain domain heuristic rejects web asset filenames & IPv4 addresses
         #expect(DomainNormalizer.normalizePlainDomainLine("ad.js") == nil)

@@ -58,10 +58,10 @@ function extractHostnameFromURL(rawURL) {
   return "";
 }
 
+/// The host and all it is part of, up to the ending: `www.example.pl`, `example.pl`, `pl`.
 function domainSuffixes(host) {
   const parts = normalizeHost(host).split(".").filter(Boolean);
-  if (parts.length < 2) return parts;
-  return parts.slice(0, -1).map((_, i) => parts.slice(i).join("."));
+  return parts.map((_, i) => parts.slice(i).join("."));
 }
 
 function isDomainInList(host, list) {

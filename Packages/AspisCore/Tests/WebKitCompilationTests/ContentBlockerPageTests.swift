@@ -113,6 +113,59 @@ struct ContentBlockerPageTests {
         blocker.close()
     }
 
+    @Test("The list against intruders keeps websites away from devices at home, but not those devices from each other")
+    func localNetwork() async throws {
+        let part = #"(?:[1-9]?\d|1\d\d|2(?:[0-4]\d|5[0-5]))"#
+        let atHome = "$3p,domain=~localhost|~127.0.0.1|~[::1]|~0.0.0.0|~[::]|~local"
+        let devices = ["10.0.0.138", "172.16.0.1", "172.31.255.254", "192.168.1.1", "fritz.box", "nas.local", "[fd00::1]"]
+        let others = ["172.32.0.1", "192.169.1.1", "10.example", "local.example"]
+        let body = Self.page((devices + others).map { #"<script src="http://\#($0)/a.js"></script>"# }.joined() + #"<p data-k="done">d</p>"#)
+        let blocker = try await ContentBlockerPage(
+            lists: [(
+                #"""
+                [uBlock Origin]
+                /^\w+:\/\/10\.(?:(?:\#(part))\.){2}(?:\#(part))[:/]/\#(atHome)
+                /^\w+:\/\/172\.(?:1[6-9]|2\d|3[01])(?:\.\#(part)){2}[:/]/\#(atHome)
+                /^\w+:\/\/192\.168(?:\.\#(part)){2}[:/]/\#(atHome)
+                /^\w+:\/\/\[f(?:[cd][0-9a-f]|e[89a-f])[0-9a-f]:[0-9a-f:]+\][:/]/\#(atHome)
+                ||local^\#(atHome)
+                ||fritz.box^\#(atHome)
+                """#, .security
+            )],
+            pages: ["site.example": body, "nas.local": body, "192.168.1.1": body]
+        )
+        func reached(from page: String) async throws -> Set<String> {
+            let before = blocker.proxy.requests().count
+            #expect(try await blocker.load("http://\(page)/"), "\(page)")
+            try await blocker.waitForRequest("GET \(page)/report?k=done")
+            let asked = blocker.proxy.requests().dropFirst(before)
+            return Set((devices + others).filter { host in asked.contains { $0.hasPrefix("GET \(host)/a.js") } })
+        }
+        #expect(try await reached(from: "site.example") == Set(others))
+        #expect(try await reached(from: "nas.local") == Set(devices + others))
+        // The page of a router opens, and may load its own files.
+        #expect(try await reached(from: "192.168.1.1").contains("192.168.1.1"))
+        blocker.close()
+    }
+
+    @Test("A rule can name the ending of many websites, or leave it out")
+    func endings() async throws {
+        let body = Self.page(#"""
+            <div class="ad" data-k="ad">a</div><div class="promo" data-k="promo">p</div><script src="http://cdn.example/x.js"></script>
+            """#)
+        let pages = ["news.pl": body, "www.shop.pl": body, "notpl.example": body, "school.edu": body]
+        let blocker = try await ContentBlockerPage(
+            lists: [("pl##.ad\n~edu##.promo\n||cdn.example^$domain=pl|top", .ads)], pages: pages
+        )
+        for (page, ad, promo) in [("news.pl", true, true), ("www.shop.pl", true, true), ("notpl.example", false, true), ("school.edu", false, false)] {
+            #expect(try await blocker.load("http://\(page)/"))
+            try await blocker.waitForRequest("GET \(page)/report?k=ad&d=\(ad ? "none" : "block")")
+            try await blocker.waitForRequest("GET \(page)/report?k=promo&d=\(promo ? "none" : "block")")
+        }
+        #expect(blocker.proxy.requests().filter { $0.hasPrefix("GET cdn.example/x.js") }.count == 2)
+        blocker.close()
+    }
+
     @Test("$generichide, $specifichide and $elemhide turn off just those hides, on just those sites (engine-5)")
     func hideExceptions() async throws {
         let body = Self.page(#"<div class="ad" data-k="generic">g</div><div class="spec" data-k="specific">s</div>"#)

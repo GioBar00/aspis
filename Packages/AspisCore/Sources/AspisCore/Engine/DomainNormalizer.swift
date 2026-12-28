@@ -106,43 +106,39 @@ public enum DomainNormalizer {
         encodedLabels.reserveCapacity(rawLabels.count)
 
         for rawLabel in rawLabels {
-            guard !rawLabel.isEmpty, rawLabel.count <= 63 else { return nil }
-            let lowered = String(rawLabel).lowercased()
-            let asciiLabel: String
-            if lowered.utf8.allSatisfy({ $0 < 0x80 }) {
-                asciiLabel = lowered
-            } else {
-                guard let encoded = punycodeEncodeLabel(lowered) else { return nil }
-                asciiLabel = encoded
-            }
-
-            guard !asciiLabel.isEmpty,
-                  asciiLabel.utf8.count <= 63,
-                  !asciiLabel.hasPrefix("-"),
-                  !asciiLabel.hasSuffix("-")
-            else {
-                return nil
-            }
-            for byte in asciiLabel.utf8 {
-                let valid = (byte >= 97 && byte <= 122) // a-z
-                    || (byte >= 48 && byte <= 57)       // 0-9
-                    || byte == 45                       // -
-                if !valid { return nil }
-            }
-            encodedLabels.append(asciiLabel)
+            guard let label = encodedLabel(rawLabel) else { return nil }
+            encodedLabels.append(label)
         }
-
-        // Reject numeric-only or 1-character TLDs (not valid DNS TLDs)
-        guard let tld = encodedLabels.last,
-              tld.count >= 2,
-              !tld.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 })
-        else {
-            return nil
-        }
+        guard let tld = encodedLabels.last, isEnding(tld) else { return nil }
 
         let normalized = encodedLabels.joined(separator: ".")
         guard normalized.utf8.count <= 253 else { return nil }
         return normalized
+    }
+
+    /// One part of a name, in lowercase ASCII.
+    private static func encodedLabel(_ raw: Substring) -> String? {
+        guard !raw.isEmpty, raw.count <= 63 else { return nil }
+        let lowered = raw.lowercased()
+        guard let label = lowered.utf8.allSatisfy({ $0 < 0x80 }) ? lowered : punycodeEncodeLabel(lowered),
+              label.utf8.count <= 63, !label.hasPrefix("-"), !label.hasSuffix("-"),
+              label.utf8.allSatisfy({ ($0 >= 97 && $0 <= 122) || ($0 >= 48 && $0 <= 57) || $0 == 45 }) // a-z, 0-9, -
+        else { return nil }
+        return label
+    }
+
+    /// No name ends in a number or in a single letter.
+    private static func isEnding(_ label: String) -> Bool {
+        label.count >= 2 && !label.utf8.allSatisfy { $0 >= 48 && $0 <= 57 }
+    }
+
+    /// What a rule may name as a place: a website, an address (`127.0.0.1`, `[::1]`), or the ending of many names (`pl`, `local`).
+    /// WebKit takes an IPv6 address, but never matches it (tried on macOS 27.3), so `~[::1]` leaves nothing out. Only pages on this device
+    /// have that address, and no list names another. Only for rules: what a person types as a website needs `normalizeDomain`, because an ending there is a mistake.
+    static func ruleScope(_ raw: String) -> String? {
+        if let domain = normalizeDomain(raw, allowIPv4: true) { return domain }
+        if raw.hasPrefix("[") { return raw.wholeMatch(of: /\[[0-9A-Fa-f:.]+\]/) == nil ? nil : raw.lowercased() }
+        return encodedLabel(raw[...]).flatMap { isEnding($0) ? $0 : nil }
     }
 
     /// Normalizes a domain into Safari Content Blocker `if-domain` / `unless-domain` syntax

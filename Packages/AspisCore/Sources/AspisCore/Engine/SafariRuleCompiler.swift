@@ -32,7 +32,7 @@ public struct SafariRuleCompiler: Sendable {
             }
         }
 
-        var urlFilter: String? {
+        var urlFilter: String {
             switch self {
             case .host(let host): return WebKitRegexTranslator.regexForDomain(host)
             case .entity(let entity): return entity.urlFilter
@@ -207,11 +207,9 @@ public struct SafariRuleCompiler: Sendable {
                 }
                 dns.blocked.insert(normalized)
                 dns.deliberate.insert(normalized)
-                if let regex = WebKitRegexTranslator.regexForDomain(normalized) {
-                    buckets[host.slot]?.networkBlocks.append(
-                        SafariContentBlockerRule(trigger: .init(urlFilter: regex), action: .init(type: .block))
-                    )
-                }
+                buckets[host.slot]?.networkBlocks.append(
+                    SafariContentBlockerRule(trigger: .init(urlFilter: WebKitRegexTranslator.regexForDomain(normalized)), action: .init(type: .block))
+                )
             }
 
             // 2b. Network rules
@@ -552,7 +550,7 @@ public struct SafariRuleCompiler: Sendable {
         var group = compiled(urlFilters, on: sites, lifts: false)
         guard !group.isEmpty else { return nil }
         if let hosts {
-            group += compiled(hosts.exclude.map(WebKitRegexTranslator.regexForHostOrSuffix), on: sites, lifts: true)
+            group += compiled(hosts.exclude.map(WebKitRegexTranslator.regexForDomain), on: sites, lifts: true)
         }
         if !sites.isEmpty && !otherSites.isEmpty {
             group += compiled(urlFilters, on: otherSites, lifts: true)
@@ -711,13 +709,7 @@ public struct SafariRuleCompiler: Sendable {
     ) -> CosmeticRules {
         var output: CosmeticRules = ([], [])
         for (scope, selectors) in groups.sorted(by: { $0.key < $1.key }) {
-            let urlFilter: String
-            if let frame = scope.frame {
-                guard let frameFilter = frame.urlFilter else { continue }
-                urlFilter = frameFilter
-            } else {
-                urlFilter = ".*"
-            }
+            let urlFilter = scope.frame?.urlFilter ?? ".*"
             var result: [SafariContentBlockerRule] = []
             // A site's hides match only the frame's own document load: WebKit adds a hiding rule's selectors
             // for every load it matches, so a widget's image on another site would otherwise bring the

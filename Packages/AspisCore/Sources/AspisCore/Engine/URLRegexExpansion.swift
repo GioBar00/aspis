@@ -9,6 +9,7 @@
 /// - `a|b` becomes one expression per alternative,
 /// - `a{2,4}` becomes `aaa?a?`, and `a{2,}` becomes `aa+`,
 /// - a lazy quantifier becomes a normal one, which finds the same URLs,
+/// - a number from 0 to 255 in the host becomes "some digits", because no browser opens an address with a larger one,
 /// - `\b` after a letter at the end becomes "another character, or the end of the URL".
 ///
 /// What cannot be written exactly, such as a lookahead, gives `nil`: a looser expression would block too much.
@@ -38,7 +39,7 @@ struct URLRegexExpansion {
 
     /// The expressions that together match the same URLs as `raw`, which is printable ASCII.
     static func expand(_ raw: String) -> [String]? {
-        var parser = URLRegexExpansion(bytes: Array(raw.utf8))
+        var parser = URLRegexExpansion(bytes: Array(withPlainNumbers(raw).utf8))
         guard let alternatives = parser.parseAlternatives(depth: 0), parser.index == parser.bytes.count,
               let branches = branches(ofAny: alternatives, isLast: true)
         else { return nil }
@@ -47,6 +48,16 @@ struct URLRegexExpansion {
         // An alternative that matches everything means the expression was not understood.
         guard !texts.isEmpty, !texts.contains(where: { $0.isEmpty || $0 == "^" || $0 == "$" || $0 == "^$" }) else { return nil }
         return texts
+    }
+
+    /// A part of an address such as `192.168.0.1`, as the lists write it. Written out, four of them would be 256 expressions.
+    private static let addressPart = #"(?:[1-9]?\d|1\d\d|2(?:[0-4]\d|5[0-5]))"#
+
+    private static func withPlainNumbers(_ raw: String) -> String {
+        let scheme = #"^\w+:\/\/"#
+        guard raw.hasPrefix(scheme), raw.contains(addressPart) else { return raw }
+        let host = raw.dropFirst(scheme.count).prefix { $0 != "/" }
+        return scheme + host.replacing(addressPart, with: #"\d+"#) + raw[host.endIndex...]
     }
 
     private init(bytes: [UInt8]) { self.bytes = bytes }

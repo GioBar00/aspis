@@ -23,6 +23,9 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   each language of the device. All of them are in Filters, under Languages.
 - **Fewer ads in new windows and hidden workers** on about 40 websites, where a filter list gives a page a content policy.
   "Page Policies" in Advanced Mode switches it off.
+- **Websites can be kept out of your home network**: a new list under Filters, Security, stops them from reaching the router, a printer or an app on
+  this device. It is off at first, because a few websites need that.
+- **More rules of the lists work**: those for all websites with one ending, such as `.pl`, or for all but some.
 - **Links lead straight to their page**: about 250 kinds of links go through a page that counts clicks, as in many emails and shops. Aspis: Extra
   opens the page behind them instead. "Skip Tracking Pages" in Advanced Mode switches it off.
 - **Help, What Is New, Privacy and Acknowledgements are in the settings on the Mac too**, as on iPhone and iPad. The Help menu opens them there.

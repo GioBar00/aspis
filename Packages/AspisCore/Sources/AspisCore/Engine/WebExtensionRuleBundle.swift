@@ -89,12 +89,7 @@ public struct WebExtensionRuleBundle: Codable, Equatable, Sendable {
     /// The host and its parent domains, as the extension looks them up (`domainSuffixes` in `background/state.js`).
     static func domainSuffixes(of host: String) -> [String] {
         let parts = host.split(separator: ".")
-        guard parts.count >= 2 else { return [host] }
-        var result: [String] = []
-        for i in 0..<(parts.count - 1) {
-            result.append(parts[i...].joined(separator: "."))
-        }
-        return result
+        return parts.indices.map { parts[$0...].joined(separator: ".") }
     }
 
     /// The bundle after the paused websites changed. Reading the lists again would take more memory than iOS gives the extension.

@@ -75,7 +75,7 @@ public struct FilterParser: Sendable {
         var list = ParsedFilterList(listID: listID, slot: slot)
 
         for line in processed.lines {
-            if line.isEmpty || line.hasPrefix("!") || line.hasPrefix("[Adblock") {
+            if line.isEmpty || line.hasPrefix("!") || FilterPreprocessor.isHeader(line) {
                 continue
             }
             // A comment as in hosts files. `##.ad` also begins with a `#`.
@@ -598,7 +598,7 @@ private extension DomainConstraints {
 
             if token.containsAny(of: "*"), let entity = EntityDomain(token: token) {
                 if isNegated { entities.exclude.append(entity) } else { entities.include.append(entity) }
-            } else if let domain = DomainNormalizer.normalizeDomain(token, allowIPv4: true) {
+            } else if let domain = DomainNormalizer.ruleScope(token) {
                 if isNegated { exclude.append(domain) } else { include.append(domain) }
             } else {
                 if isNegated { entities.hasOtherUnsupportedExclude = true } else { entities.hasOtherUnsupportedInclude = true }

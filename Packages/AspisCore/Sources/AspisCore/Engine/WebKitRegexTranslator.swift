@@ -44,19 +44,9 @@ public enum WebKitRegexTranslator {
         return translateFilterPattern(pattern)
     }
 
-    /// Translates a bare domain (from a hosts file or `||domain^` rule) into a fast WebKit regex.
-    public static func regexForDomain(_ domain: String) -> String? {
-        guard let normalized = DomainNormalizer.normalizeDomain(domain, allowIPv4: true) else {
-            return nil
-        }
-        let escaped = escapeRegexLiterals(normalized)
-        // WebKit normalizes every HTTP(S) request URL to include at least `/` after host,
-        // so `[:/?#]` cleanly terminates the domain without allowing `$` inside a group.
-        return "\(domainAnchorPrefix)\(escaped)[:/?#]"
-    }
-
-    /// Like `regexForDomain`, for a host that is already normalized or a bare suffix (`com`).
-    static func regexForHostOrSuffix(_ host: String) -> String { startOfAddress(on: host) + "[:/?#]" }
+    /// Matches every address on a website, or on all with this ending. The name comes from `DomainNormalizer`. WebKit gives each address at
+    /// least a `/` after the name, so no rule for the end of the address is needed.
+    static func regexForDomain(_ domain: String) -> String { startOfAddress(on: domain) + "[:/?#]" }
 
     /// Matches an address on `host` or below it, up to the end of the host's name.
     static func startOfAddress(on host: String) -> String { domainAnchorPrefix + escapeRegexLiterals(host) }
