@@ -43,17 +43,24 @@ public enum AuditedScriptlet: String, CaseIterable, Codable, Sendable, Hashable 
     case removeCookie = "remove-cookie"
     case setLocalStorageItem = "set-local-storage-item"
     case setSessionStorageItem = "set-session-storage-item"
+    case trustedSetLocalStorageItem = "trusted-set-local-storage-item"
+    case trustedSetSessionStorageItem = "trusted-set-session-storage-item"
+    case trustedClickElement = "trusted-click-element"
     case hrefSanitizer = "href-sanitizer"
     case babDefuser = "bab-defuser"
     case fuckAdBlockDefuser = "fuckadblock-defuser"
     case preserveScrolling = "preserve-scrolling"
 
-    /// Whether the scriptlet can do so much, such as rewriting answers and cookies, that only the trusted lists may use it
+    /// Whether `page-scriptlets.js` has the scriptlet. Clicking has a script and a switch of its own (see `ClickRule`).
+    public var runsInPage: Bool { self != .trustedClickElement }
+
+    /// Whether the scriptlet can do so much, such as rewriting answers and cookies or clicking, that only the trusted lists may use it
     /// (`WebExtensionCompiler.defaultTrustedListIDs`), never a subscription.
     public var isTrustedOnly: Bool {
         switch self {
         case .replaceXHRResponse, .replaceFetchResponse, .trustedSetCookie, .trustedSetCookieReload,
-             .trustedJSONEditFetchResponse, .trustedJSONEditXHRResponse, .trustedEditInboundObject, .preventDOMBypass:
+             .trustedJSONEditFetchResponse, .trustedJSONEditXHRResponse, .trustedEditInboundObject, .preventDOMBypass,
+             .trustedSetLocalStorageItem, .trustedSetSessionStorageItem, .trustedClickElement:
             return true
         default:
             return false
@@ -134,14 +141,16 @@ public enum AuditedScriptlet: String, CaseIterable, Codable, Sendable, Hashable 
         case .setConstant: return (2, ["as"])
         case .addEventListenerDefuser: return (2, ["elements", "protect"])
         case .noSetTimeoutIf, .noSetIntervalIf, .noXHRIf, .jsonPrune, .removeAttr, .removeClass,
-             .setLocalStorageItem, .setSessionStorageItem, .hrefSanitizer, .preventDOMBypass:
+             .setLocalStorageItem, .setSessionStorageItem, .trustedSetLocalStorageItem, .trustedSetSessionStorageItem,
+             .hrefSanitizer, .preventDOMBypass:
             return (2, [])
         case .jsonEditFetchResponse, .trustedJSONEditFetchResponse, .jsonEditXHRResponse, .trustedJSONEditXHRResponse:
             return (1, ["propsToMatch"])
         case .jsonPruneFetchResponse, .jsonPruneXHRResponse: return (2, ["propsToMatch"])
         case .removeNodeText: return (2, ["includes", "excludes", "condition", "stay", "quitAfter"])
         case .abortCurrentScript, .nanoSetTimeoutBooster, .nanoSetIntervalBooster, .noFetchIf,
-             .replaceXHRResponse, .replaceFetchResponse, .editInboundObject, .trustedEditInboundObject:
+             .replaceXHRResponse, .replaceFetchResponse, .editInboundObject, .trustedEditInboundObject,
+             .trustedClickElement:
             return (3, [])
         // uBlock Origin ignores `domain` for the untrusted cookie scriptlets; so does Aspis.
         case .setCookie, .setCookieReload: return (3, ["reload", "dontOverwrite", "domain"])
@@ -221,6 +230,10 @@ public enum AuditedScriptlet: String, CaseIterable, Codable, Sendable, Hashable 
         case .preventDOMBypass:
             // Without a second argument uBlock Origin gives the frame the page's whole window; Aspis does not.
             return isPropertyPath(arg(0)) && isPropertyPath(arg(1))
+        case .trustedSetLocalStorageItem, .trustedSetSessionStorageItem:
+            return !arg(0).isEmpty && args.count >= 2
+        case .trustedClickElement:
+            return ClickRule(arguments: args) != nil
         case .hrefSanitizer:
             let source = arg(1)
             return source.isEmpty || source == "text" || source.hasPrefix("?")

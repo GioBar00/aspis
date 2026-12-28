@@ -117,6 +117,58 @@ struct WebExtensionListSyntaxTests {
         #expect(bundle.unsupportedScriptletCount == 1)
     }
 
+    @Test("Rules that click or store any value: what the lists write is accepted, what Aspis cannot do is refused", arguments: [
+        ("trusted-click-element, button.reject-all", true),
+        ("trusted-click-element, 'button.settings, button.save', , 1000", true),
+        ("trusted-click-element, '31000, .VerifyBtn, 100, .NextBtn, 33000'", true),
+        ("trusted-click-element, 'button[title=\"Yes, I agree\"], :is(.a, .b)'", true),
+        ("trusted-click-element, #cmpwrapper >>> .cmpboxbtnyes, '', 1500", true),
+        ("trusted-click-element, when-visible:#reject-all", true),
+        (#"trusted-click-element, a[href="javascript:Didomi.setUserDisagreeToAll()"], , 1000"#, true),
+        (#"trusted-click-element, 'xpath://button[contains(text(), "Reject")]'"#, true),
+        ("trusted-click-element, #accept, !cookie:/^gpt_ppid[^=]+=/, 5000", true),
+        ("trusted-click-element, #accept, 'cookie:consent, localStorage:promo=yes'", true),
+        ("trusted-set-local-storage-item, consent, '{\"ads\":false,\"at\":$now$}'", true),
+        ("trusted-set-session-storage-item, consent, ''", true),
+        ("trusted-click-element", false),
+        ("trusted-click-element, 1000", false),
+        ("trusted-click-element, '.a, , .b'", false),
+        ("trusted-click-element, 'button:nonsense(x)'", false),
+        ("trusted-click-element, #host >>>", false),
+        ("trusted-click-element, xpath:", false),
+        ("trusted-click-element, .a, 1000", false),
+        ("trusted-click-element, .a, sessionStorage:x", false),
+        ("trusted-click-element, .a, , soon", false),
+        ("trusted-click-element, .a, , , reloadAfterClick:200", false),
+        ("trusted-set-local-storage-item, consent", false),
+        ("trusted-set-local-storage-item, , x", false)
+    ])
+    func clickAndStorageArguments(call: String, isAccepted: Bool) {
+        func active(_ listID: String) -> Int {
+            let parsed = FilterParser().parse("a.test##+js(\(call))", listID: listID, slot: .annoyances)
+            return WebExtensionCompiler().compile(parsedLists: [parsed]).activeScriptletCount
+        }
+        #expect(active("ublock-annoyances-cookies") == (isAccepted ? 1 : 0))
+        #expect(active("some-subscription") == 0, "only trusted lists may click or store any value")
+    }
+
+    @Test("A rule that clicks is not a scriptlet of the page, and exceptions and paused sites hold for it too")
+    func clicksAreRulesOfTheirOwn() {
+        let parsed = FilterParser().parse("""
+        a.test,b.test,c.test##+js(trusted-click-element, .no)
+        a.test##+js(trusted-click-element, .no)
+        a.test##+js(set-constant, ads, false)
+        b.test#@#+js(trusted-click-element)
+        sub.a.test#@#+js(trusted-click-element, .no)
+        @@||c.test^$document
+        """, listID: "user-custom-rules", slot: .annoyances)
+        let bundle = WebExtensionCompiler().compile(parsedLists: [parsed])
+        #expect(bundle.clicksByDomain?.keys.sorted() == ["a.test"])
+        #expect(bundle.clicksByDomain?["a.test"]?.map(\.excludedDomains) == [["sub.a.test"]])
+        #expect(bundle.scriptletsByDomain["a.test"]?.map(\.name) == ["set-constant"])
+        #expect(bundle.activeScriptletCount == 2)
+    }
+
     // MARK: webext-9 / webext-2
 
     @Test("Paused sites keep their scriptlets and procedural rules in the bundle; only DNR excludes them")

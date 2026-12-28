@@ -185,11 +185,9 @@ public struct SafariRuleCompiler: Sendable {
         skip(.unsupportedModifier, count: hideExceptions.unsupportedCount)
         var specificHideHosts = hideExceptions.specificHosts
         // The lists hide the whole of a page such as consent.google.com, because a scriptlet answers it with "Reject all".
-        // Aspis does not have that scriptlet, so the hide would leave an empty page nobody can get past.
-        if AuditedScriptlet.resolve("trusted-click-element") == nil {
-            for rule in parsedLists.lazy.flatMap(\.scriptletRules) where rule.name == "trusted-click-element" && !rule.isException {
-                specificHideHosts.formUnion(rule.expandedIncludeDomains.filter { $0.hasPrefix("consent.") })
-            }
+        // The blockers also work while Aspis: Extra is off in Safari, and then the hide would leave an empty page nobody can get past.
+        for rule in parsedLists.lazy.flatMap(\.scriptletRules) where rule.name == "trusted-click-element" && !rule.isException {
+            specificHideHosts.formUnion(rule.expandedIncludeDomains.filter { $0.hasPrefix("consent.") })
         }
 
         let (cosmeticExceptions, unsupportedExceptions) = cosmeticExceptions(in: parsedLists)

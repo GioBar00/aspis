@@ -32,6 +32,7 @@ async function resolveRulesForFrame(frameHostname, topLevelHostname) {
   const applying = (rules) => (Array.isArray(rules) ? rules.filter((rule) => !isExcluded(host, rule.excludedDomains)) : []);
   const scriptlets = siteKeys.flatMap((key) => applying(bundle.scriptletsByDomain?.[key]));
   const procedural = siteKeys.flatMap((key) => applying(bundle.proceduralByDomain?.[key]));
+  const bannerClicks = settings.enableBannerClicks ? siteKeys.flatMap((key) => applying(bundle.clicksByDomain?.[key])) : [];
   if (siteKeys.length > 0) procedural.push(...applying(bundle.globalProcedural));
 
   return {
@@ -40,6 +41,7 @@ async function resolveRulesForFrame(frameHostname, topLevelHostname) {
     enableProceduralCosmetics: !allowlisted && Boolean(settings.enableProceduralCosmetics),
     scriptlets: uniqueBy(scriptlets, callKey),
     procedural: uniqueBy(procedural, (rule) => rule.raw),
+    bannerClicks: uniqueBy(bannerClicks, ({ conditions, delay, steps }) => JSON.stringify([conditions, delay, steps])),
     // The calls a registered shard runs on this host, in its top-level frame.
     atStartKeys: new Set(scriptlets.filter((inv) => inv.atDocumentStart).map(callKey))
   };

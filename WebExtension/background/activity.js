@@ -6,7 +6,7 @@
 "use strict";
 
 const MAX_TAB_LOGS = 60;
-const ACTIVITY_KINDS = ["scriptlet", "procedural", "ai", "rule", "add-on"];
+const ACTIVITY_KINDS = ["scriptlet", "procedural", "click", "ai", "rule", "add-on"];
 const tabLogQueues = new Map();
 
 function tabLogKey(tabId) {

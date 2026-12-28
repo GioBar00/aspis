@@ -43,7 +43,9 @@
         "https://*/*"
       ],
       "js": [
+        "matching.js",
         "procedural.js",
+        "banner-clicks.js",
         "content.js"
       ],
       "run_at": "document_start",

@@ -213,9 +213,9 @@ struct WebExtensionRuntimeTests {
 
         // 1. Verify exact 1:1 parity between Swift AuditedScriptlet enum and JS registry
         let jsNames = source.matches(of: /(?m)^ {6}"([A-Za-z-]+)"\(/).map { String($0.output.1) }
-        let swiftNames = Set(AuditedScriptlet.allCases.map(\.rawValue))
+        let swiftNames = Set(AuditedScriptlet.allCases.filter(\.runsInPage).map(\.rawValue))
         #expect(Set(jsNames) == swiftNames)
-        #expect(jsNames.count == AuditedScriptlet.allCases.count)
+        #expect(jsNames.count == swiftNames.count)
 
         // 2. Test abort-on-property-read, abort-on-property-write, abort-current-script + zero Aspis global leak
         let abortCtx = try makeFreshContext()
@@ -637,7 +637,7 @@ struct WebExtensionRuntimeTests {
     @Test("procedural.js is idempotent on :style(), leaks zero data-aspis-hidden attributes, and protects <html>")
     func proceduralRuntimeStealthIdempotencyAndRootSafety() throws {
         let root = webExtensionResourcesURL
-        let source = try String(contentsOf: root.appendingPathComponent("procedural.js"), encoding: .utf8)
+        let source = try ["matching.js", "procedural.js"].map { try String(contentsOf: root.appendingPathComponent($0), encoding: .utf8) }.joined(separator: "\n")
         let context = try #require(JSContext())
         context.exception = nil
 
@@ -717,7 +717,9 @@ struct WebExtensionRuntimeTests {
             globalThis.getComputedStyle = (el) => ({ getPropertyValue: () => el.textContent });
             globalThis.document = { querySelectorAll: () => items };
         """)
-        context.evaluateScript(try String(contentsOf: webExtensionResourcesURL.appendingPathComponent("procedural.js"), encoding: .utf8))
+        for file in ["matching.js", "procedural.js"] {
+            context.evaluateScript(try String(contentsOf: webExtensionResourcesURL.appendingPathComponent(file), encoding: .utf8))
+        }
         for flag in ["g", "y"] {
             for (op, arg) in [("has-text", "/ad/"), ("matches-attr", "title=/ad/"), ("matches-css", "content: /ad/")] {
                 context.evaluateScript("""
