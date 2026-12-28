@@ -47,12 +47,15 @@ function standInForAnswer(pattern) {
   const requests = rememberXHR();
   const watched = new _WeakMap();
   const sendOK = wrapApply(XMLHttpRequest.prototype, "send", (target, thisArg, callArgs) => {
-    const { url } = fetchDetails([requests.get(thisArg)?.url]);
-    if (matchNeedle(pattern, url) && !watched.has(thisArg)) {
+    const address = () => fetchDetails([requests.get(thisArg)?.url]).url;
+    if (matchNeedle(pattern, address()) && !watched.has(thisArg)) {
       watched.set(thisArg, true);
       thisArg.addEventListener("error", (event) => {
+        // The page may have opened it again for another address.
+        const url = address();
+        if (!matchNeedle(pattern, url)) return;
         event.stopImmediatePropagation();
-        describeAnswer(thisArg, fetchDetails([requests.get(thisArg)?.url]).url, "");
+        describeAnswer(thisArg, url, "");
         emitAll(thisArg, ["readystatechange", "load"]);
       }, true);
     }

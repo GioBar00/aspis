@@ -33,6 +33,10 @@ struct RequestScriptletTests: ScriptletSuite {
             script: #"const a = await fetch("https://ads.example/ads.js"), b = await fetch("/gone.js"); const n = (await b.text()).length; return [(await a.text()).length, a.type, a.ok, b.ok, b.statusText, n >= 20 && n <= 30].join();"#, expected: #"10,cors,true,false,Not Found,true"#
         ),
         PageCase(
+            "The same request, opened again for another address, has its own answer", ["no-xhr-if", "ads.js", "true"],
+            script: #"const x = new XMLHttpRequest(); const get = (url) => new Promise((done) => { x.onload = () => done(x.responseText); x.open("GET", url); x.send(); }); const first = await get("/ads.js"); return [first.length, await get("data:text/plain,real"), x.status].join();"#, expected: "30,real,200"
+        ),
+        PageCase(
             "Trusted answers are any text", ["trusted-prevent-fetch", "vast", #"<VAST version="3.0"></VAST>"#], ["trusted-prevent-xhr", "outbrain", #"{"a":1}"#],
             script: #"const xhr = (type) => new Promise((done) => { const x = new XMLHttpRequest(); x.open("GET", "https://outbrain.example/"); x.responseType = type; x.onload = () => done(JSON.stringify(x.response)); x.send(); }); return [await (await fetch("/vast")).text(), await xhr(""), await xhr("json")].join(" ");"#, expected: #"<VAST version="3.0"></VAST> "{\"a\":1}" {"a":1}"#
         )

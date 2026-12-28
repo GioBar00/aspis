@@ -107,21 +107,30 @@ function cloneResponsePreservingMetadata(body, original) {
 function rememberXHR() {
   const requests = new _WeakMap();
   wrapApply(XMLHttpRequest.prototype, "open", (target, thisArg, callArgs) => {
+    forgetAnswer(thisArg);
     requests.set(thisArg, { method: String(callArgs[0] ?? "GET").toUpperCase(), url: String(callArgs[1] ?? "") });
     return callNative(target, thisArg, callArgs);
   });
   return requests;
 }
 
+const ANSWER_FIELDS = ["readyState", "status", "statusText", "responseText", "response", "responseURL"];
 /// Makes `xhr` look as if `body` had come from `url`.
 function describeAnswer(xhr, url, body) {
   let response = body;
   if (xhr.responseType === "json") {
     try { response = _jsonParse(body); } catch { response = null; }
   }
-  const fields = { readyState: 4, status: 200, statusText: "OK", responseText: body, response, responseURL: url };
-  for (const key of _keys(fields)) {
-    try { _defineProperty(xhr, key, { value: fields[key], configurable: true }); } catch {}
+  const values = [4, 200, "OK", body, response, url];
+  ANSWER_FIELDS.forEach((key, index) => {
+    try { _defineProperty(xhr, key, { value: values[index], configurable: true }); } catch {}
+  });
+}
+
+/// A page can open the same object again for another address, and then the browser's own values count.
+function forgetAnswer(xhr) {
+  for (const key of ANSWER_FIELDS) {
+    try { delete xhr[key]; } catch {}
   }
 }
 

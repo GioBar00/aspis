@@ -38,20 +38,21 @@ struct StandInScriptletTests: ScriptletSuite {
         PageCase(
             "A blocked request is answered with nothing, and one the page ended stays ended", ["stand-in", "request", "/ads/"], blocked: "blocked",
             script: """
-            const xhr = (src) => new Promise((done) => {
-              const request = new XMLHttpRequest();
+            const xhr = (src, request = new XMLHttpRequest()) => new Promise((done) => {
               request.onload = () => done(`load ${request.status} [${request.responseText}]`); request.onerror = () => done("error");
               request.open("GET", src); request.send();
             });
             const get = async (src, init) => { const answer = await fetch(src, init); return `${answer.status} [${await answer.text()}] ${answer.url}`; };
             const ended = new AbortController(); ended.abort();
+            const twice = new XMLHttpRequest();
             return [
               await xhr("https://blocked.example/ads"), await xhr("https://blocked.example/other"),
               await attempt(() => get("https://blocked.example/ads")), await attempt(() => get("https://blocked.example/other")),
-              await attempt(() => get("https://blocked.example/ads", { signal: ended.signal }))
+              await attempt(() => get("https://blocked.example/ads", { signal: ended.signal })),
+              await xhr("https://blocked.example/ads", twice), await xhr("https://blocked.example/other", twice), twice.status
             ].join();
             """,
-            expected: "load 200 [],error,200 [] https://blocked.example/ads,TypeError,AbortError"
+            expected: "load 200 [],error,200 [] https://blocked.example/ads,TypeError,AbortError,load 200 [],error,0"
         )
     ])
     func inPage(_ test: PageCase) async throws {

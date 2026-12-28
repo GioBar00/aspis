@@ -54,6 +54,7 @@ function preventXHR(args, trusted) {
     try {
       if (typeof location !== "undefined") url = new URL(url, location.href).href;
     } catch {}
+    forgetAnswer(thisArg);
     details.set(thisArg, {
       method: String(callArgs[0] ?? "GET").toUpperCase(),
       url,
