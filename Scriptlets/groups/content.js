@@ -136,6 +136,35 @@ define({
     return true;
   },
 
+  // remove-html(selector, text, …): an HTML filter (`##^script:has-text(ads)`). Takes the elements out while the page is being read. The
+  // browser tells what is new before it runs a script, and does not run one that is no longer there.
+  "remove-html"(args) {
+    if (typeof document === "undefined" || typeof MutationObserver === "undefined" || !args[0]) return false;
+    const patterns = args.slice(1).map((text) => toRegex(text));
+    const check = (node) => {
+      if (node?.nodeType === 1 && isMatch(node, args[0]) && patterns.every((pattern) => testAnew(pattern, node.textContent))) node.remove();
+    };
+    const handle = (mutations) => {
+      for (const { target, addedNodes } of mutations) {
+        // Text can come in pieces.
+        check(target.nodeType === 3 ? target.parentNode : target);
+        addedNodes.forEach(check);
+      }
+    };
+    const checkAll = () => {
+      try { document.querySelectorAll(args[0]).forEach(check); } catch {}
+    };
+    checkAll();
+    const observer = new MutationObserver(handle);
+    observer.observe(document, { childList: true, characterData: true, subtree: true });
+    // Only what the page came with.
+    whenInteractive(() => {
+      observer.disconnect();
+      checkAll();
+    });
+    return true;
+  },
+
   "remove-attr"(args) {
     if (typeof document === "undefined") return false;
     const attrs = (args[0] || "").split("|").map((a) => a.trim()).filter(Boolean);

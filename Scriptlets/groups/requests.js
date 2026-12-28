@@ -54,6 +54,7 @@ function preventXHR(args, trusted) {
     try {
       if (typeof location !== "undefined") url = new URL(url, location.href).href;
     } catch {}
+    forgetAnswer(thisArg);
     details.set(thisArg, {
       method: String(callArgs[0] ?? "GET").toUpperCase(),
       url,
@@ -69,27 +70,8 @@ function preventXHR(args, trusted) {
       return callNative(target, thisArg, callArgs);
     }
     const body = answer();
-    let response = body;
-    if (thisArg.responseType === "json") {
-      try { response = _jsonParse(body); } catch { response = null; }
-    }
-    const fields = {
-      readyState: 4, status: 200, statusText: "OK", responseText: body, response, responseURL: request.url
-    };
-    for (const key of _keys(fields)) {
-      try { _defineProperty(thisArg, key, { value: fields[key], configurable: true }); } catch {}
-    }
-    const emit = () => {
-      for (const type of ["readystatechange", "load", "loadend"]) {
-        try {
-          if (typeof thisArg.dispatchEvent === "function" && typeof Event === "function") {
-            thisArg.dispatchEvent(new Event(type));
-          } else if (typeof thisArg["on" + type] === "function") {
-            thisArg["on" + type]({ type });
-          }
-        } catch {}
-      }
-    };
+    describeAnswer(thisArg, request.url, body);
+    const emit = () => emitAll(thisArg, ["readystatechange", "load", "loadend"]);
     if (_setTimeout) _setTimeout(emit, 1);
     else emit();
     return undefined;

@@ -21,6 +21,8 @@ extension ScriptletGroup {
         AuditedScriptlet("trusted-set-attr", isTrustedOnly: true, positional: 3, accepts: canSetAttribute),
         AuditedScriptlet("prevent-innerHTML", positional: 2) { !$0[0].isEmpty || !$0[1].isEmpty },
         AuditedScriptlet("prevent-dialog", positional: 1),
+        // Not uBlock Origin's: what `HTMLFilter` makes of `##^script:has-text(…)`.
+        AuditedScriptlet("remove-html", positional: .max) { !$0[0].isEmpty },
         AuditedScriptlet("href-sanitizer", positional: 2) {
             let source = $0[1]
             return source.isEmpty || source == "text" || source.hasPrefix("?")

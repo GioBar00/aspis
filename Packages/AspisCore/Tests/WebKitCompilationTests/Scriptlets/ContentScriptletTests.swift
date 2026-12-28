@@ -34,6 +34,15 @@ struct ContentScriptletTests: ScriptletSuite {
             script: #"const [d, p] = ["div", "p"].map((n) => document.createElement(n)); d.innerHTML = "a"; d.innerHTML = "Werbeblocker!"; p.innerHTML = "Werbeblocker!"; return `${d.innerHTML} ${p.innerHTML}`;"#, expected: #"a Werbeblocker!"#
         ),
         PageCase(
+            "remove-html stops scripts before they run, and only those that fit", ["remove-html", "script", "/ad(blocker|shield)/", "check"], ["remove-html", "i[ad]"],
+            html: """
+            <script>window.ran = ["first"];</script><script>/* adblocker check */ ran.push("bad");</script>
+            <script>/* adblocker */ ran.push("last");</script><i ad>x</i><i>y</i><script>/* \(String(repeating: "long ", count: 40_000)) */
+            ran.push("long"); /* adshield check */</script>
+            """,
+            script: #"return `${ran} ${document.querySelectorAll("i").length} ${document.scripts.length}`;"#, expected: "first,last 1 2"
+        ),
+        PageCase(
             "prevent-dialog closes the dialogs the selector fits", ["prevent-dialog", ".wall"],
             html: #"<dialog class='wall'></dialog><dialog></dialog>"#,
             script: #"const until = async (f) => { for (let i = 0; i < 500 && !f(); i++) await new Promise((done) => setTimeout(done, 20)); }; const [wall, other] = document.querySelectorAll("dialog"); wall.showModal(); other.show(); await until(() => !wall.open); return `${wall.open} ${other.open}`;"#, expected: #"false true"#

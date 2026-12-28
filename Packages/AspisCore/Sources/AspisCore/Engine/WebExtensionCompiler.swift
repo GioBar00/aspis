@@ -120,7 +120,10 @@ public struct WebExtensionCompiler: Sendable {
             let args: [String]
         }
         var scriptletExceptions: Set<ScriptletException> = []
-        for rule in parsedLists.lazy.flatMap(\.scriptletRules) where rule.isException {
+        let scriptletRules = parsedLists.map { list in
+            list.scriptletRules + list.networkRules.filter { !$0.advancedModifiers.isEmpty && !badFilters.cancels($0) }.flatMap(RedirectRule.scriptletRules)
+        }
+        for rule in scriptletRules.lazy.joined() where rule.isException {
             if rule.widensWithoutEntities(expandsExcludedEntities: true) { continue }
             // `~bad.com#@#+js(…)` leaves bad.com out of the exception. Not supported, so the scriptlet stays on.
             if rule.includeKeys.isEmpty && !rule.excludeKeys.isEmpty { continue }
@@ -140,9 +143,9 @@ public struct WebExtensionCompiler: Sendable {
 
         // `#@#+js()` switches every scriptlet off, and then none counts as unsupported.
         let allScriptletsAreOff = scriptletExceptions.contains(ScriptletException(domain: "", scriptlet: nil, args: []))
-        for list in allScriptletsAreOff ? [] : parsedLists {
+        for (list, rules) in allScriptletsAreOff ? [] : Array(zip(parsedLists, scriptletRules)) {
             let isTrustedList = trustedListIDs.contains(list.listID)
-            for rule in list.scriptletRules where !rule.isException {
+            for rule in rules where !rule.isException {
                 // `trusted-…` scriptlets are only for the trusted lists.
                 // Arguments the bundled implementation cannot honour would make an active rule that does nothing.
                 let rawLower = rule.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()

@@ -54,12 +54,14 @@ struct PageCase: Sendable, CustomTestStringConvertible {
     let name: String
     var rules: [[String]]
     var html = ""
+    /// What a content blocker holds back, as WebKit's regular expression.
+    var blocked: String?
     /// The body of an asynchronous function that returns text.
     let script: String
     let expected: String
 
-    init(_ name: String, _ rules: [String]..., html: String = "", script: String, expected: String) {
-        (self.name, self.rules, self.html, self.script, self.expected) = (name, rules, html, script, expected)
+    init(_ name: String, _ rules: [String]..., html: String = "", blocked: String? = nil, script: String, expected: String) {
+        (self.name, self.rules, self.html, self.blocked, self.script, self.expected) = (name, rules, html, blocked, script, expected)
     }
 
     var testDescription: String { name }
@@ -83,6 +85,15 @@ extension ScriptletSuite {
             """,
             injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page
         ))
+        if let blocked = test.blocked {
+            let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let rules = [["trigger": ["url-filter": blocked], "action": ["type": "block"]]]
+            let json = String(decoding: try JSONSerialization.data(withJSONObject: rules), as: UTF8.self)
+            let store = try #require(WKContentRuleListStore(url: folder))
+            let list = try #require(try await store.compileContentRuleList(forIdentifier: "blocked", encodedContentRuleList: json))
+            configuration.userContentController.add(list)
+        }
         let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600), configuration: configuration)
         webView.loadHTMLString("<!DOCTYPE html><html><head></head><body>\(test.html)</body></html>", baseURL: URL(string: "https://www.example.com/"))
         // What is not there yet when the view has only just begun to load.

@@ -107,10 +107,43 @@ function cloneResponsePreservingMetadata(body, original) {
 function rememberXHR() {
   const requests = new _WeakMap();
   wrapApply(XMLHttpRequest.prototype, "open", (target, thisArg, callArgs) => {
+    forgetAnswer(thisArg);
     requests.set(thisArg, { method: String(callArgs[0] ?? "GET").toUpperCase(), url: String(callArgs[1] ?? "") });
     return callNative(target, thisArg, callArgs);
   });
   return requests;
+}
+
+const ANSWER_FIELDS = ["readyState", "status", "statusText", "responseText", "response", "responseURL"];
+/// Makes `xhr` look as if `body` had come from `url`.
+function describeAnswer(xhr, url, body) {
+  let response = body;
+  if (xhr.responseType === "json") {
+    try { response = _jsonParse(body); } catch { response = null; }
+  }
+  const values = [4, 200, "OK", body, response, url];
+  ANSWER_FIELDS.forEach((key, index) => {
+    try { _defineProperty(xhr, key, { value: values[index], configurable: true }); } catch {}
+  });
+}
+
+/// A page can open the same object again for another address, and then the browser's own values count.
+function forgetAnswer(xhr) {
+  for (const key of ANSWER_FIELDS) {
+    try { delete xhr[key]; } catch {}
+  }
+}
+
+function emitAll(xhr, types) {
+  for (const type of types) {
+    try {
+      if (typeof xhr.dispatchEvent === "function" && typeof Event === "function") {
+        xhr.dispatchEvent(new Event(type));
+      } else if (typeof xhr["on" + type] === "function") {
+        xhr["on" + type]({ type });
+      }
+    } catch {}
+  }
 }
 
 // Gives the page `edit(answer)` for the XHR requests that match `props`. The answer is a string or a parsed object.
