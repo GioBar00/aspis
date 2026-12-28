@@ -2,6 +2,10 @@
 
 What changed for people who use Aspis. Version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- Fixed, on Apple Vision Pro: the popup of Aspis: Extra in Safari was too narrow to read.
+
 ## [1.2.3] - 2026-12-28
 
 - **Explanations stand at the switch they are about**: in the settings for updates, and for Aspis: Extra in Advanced Mode.
