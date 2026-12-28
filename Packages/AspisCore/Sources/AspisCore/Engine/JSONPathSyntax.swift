@@ -7,7 +7,7 @@ import Foundation
 /// Checks the JSONPath queries of the `edit` scriptlets, such as `..contents.*[?.adSlotRenderer]`.
 ///
 /// `compileJSONPath` in `page-scriptlets.js` runs the queries; this type only decides when compiling whether it can, so
-/// that a rule it refuses counts as unsupported. The two must accept the same queries (`ScriptletSemanticsTests`).
+/// that a rule it refuses counts as unsupported. The two must accept the same queries (`JSONScriptletTests`).
 ///
 /// The syntax is uBlock Origin's (wiki page "uBO-flavored JSONPath"), without chains (`;`), filters inside filters and
 /// `=call(...)`: that one names a function to call, and lists only choose arguments, never code.

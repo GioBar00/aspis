@@ -42,8 +42,9 @@ connection. `scripts/try-scenario.sh` starts one and takes a picture. A new stat
 **A new filter list** goes into `FilterListCatalog.all`. Check that its licence allows the use, and name it in `THIRD_PARTY_NOTICES.md` and in
 `Aspis/Features/Settings/Help/HelpView.swift`.
 
-**A new scriptlet** needs a case in `AuditedScriptlet` (`AuditedScriptlet.swift`), its code in `WebExtension/page-scriptlets.js`, tests in
-`WebExtensionRuntimeTests`, and a run of `scripts/refresh-scriptlet-snapshot.sh`. Follow uBlock Origin's behaviour, but write it from the documentation, not
+**A new scriptlet** goes into the group that does this kind of work: an entry in its Swift file (`Engine/Scriptlets/ScriptletGroup+….swift`), a function in
+the JavaScript file with the same name (`Scriptlets/groups`), and tests in its suite, which runs with that group alone. Then run
+`scripts/build-page-scriptlets.sh` and `scripts/refresh-scriptlet-snapshot.sh`. Helpers two groups need go into `Scriptlets/shared`. Follow uBlock Origin's behaviour, but write it from the documentation, not
 from its code. Refuse arguments you do not support: a rule that silently does less can break a page.
 
 ## Licence of contributions

@@ -106,7 +106,7 @@ struct WebExtensionRuntimeTests {
         }
     }
 
-    @Test("All audited scriptlets maintain 1:1 Swift/JS parity, execute cleanly, and leave zero Aspis fingerprints")
+    @Test("All audited scriptlets execute cleanly and leave zero Aspis fingerprints")
     func allThirtyScriptletsRuntimeVerification() throws {
         let root = webExtensionResourcesURL
         let source = try String(contentsOf: root.appendingPathComponent("page-scriptlets.js"), encoding: .utf8)
@@ -210,12 +210,6 @@ struct WebExtensionRuntimeTests {
             """)
             return ctx
         }
-
-        // 1. Verify exact 1:1 parity between Swift AuditedScriptlet enum and JS registry
-        let jsNames = source.matches(of: /(?m)^ {6}"([A-Za-z-]+)"\(/).map { String($0.output.1) }
-        let swiftNames = Set(AuditedScriptlet.allCases.filter(\.runsInPage).map(\.rawValue))
-        #expect(Set(jsNames) == swiftNames)
-        #expect(jsNames.count == swiftNames.count)
 
         // 2. Test abort-on-property-read, abort-on-property-write, abort-current-script + zero Aspis global leak
         let abortCtx = try makeFreshContext()

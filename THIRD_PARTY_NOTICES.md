@@ -16,7 +16,7 @@ licences: the full text is in `Aspis/Sparkle-LICENSE.txt` and in the app. Source
 
 ### uBlock Origin
 
-- **Code**: `WebExtension/page-scriptlets.js` contains functions ported from uBlock Origin's scriptlets, changed for Aspis
+- **Code**: `WebExtension/page-scriptlets.js`, made from the files in `Scriptlets`, contains functions ported from uBlock Origin's scriptlets, changed for Aspis
   in 2026. The list of safe cookie values there and in
   `Packages/AspisCore/Sources/AspisCore/Engine/WebExtensionCompiler.swift` is uBlock Origin's too. The names, arguments and
   behaviour of all scriptlets follow uBlock Origin's, so that its lists work.

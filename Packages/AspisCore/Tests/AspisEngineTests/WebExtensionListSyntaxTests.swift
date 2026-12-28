@@ -107,9 +107,9 @@ struct WebExtensionListSyntaxTests {
 
     @Test("trusted-set-cookie is its own scriptlet and only trusted lists may use it")
     func trustedSetCookieNeedsTrustedList() {
-        #expect(AuditedScriptlet.resolve("trusted-set-cookie") == .trustedSetCookie)
-        #expect(AuditedScriptlet.resolve("trusted-set-cookie-reload") == .trustedSetCookieReload)
-        #expect(AuditedScriptlet.resolve("set-cookie-reload") == .setCookieReload)
+        #expect(AuditedScriptlet.resolve("trusted-set-cookie")?.name == "trusted-set-cookie")
+        #expect(AuditedScriptlet.resolve("trusted-set-cookie-reload")?.name == "trusted-set-cookie-reload")
+        #expect(AuditedScriptlet.resolve("set-cookie-reload")?.name == "set-cookie-reload")
         let line = "a.test##+js(trusted-set-cookie, cb, x, 1year)"
         let untrusted = FilterParser().parse(line, listID: "some-subscription", slot: .custom)
         let bundle = WebExtensionCompiler().compile(parsedLists: [untrusted])
