@@ -39,12 +39,13 @@ body {
   }
 }
 
-/* iPhone and iPad only: Safari shows the popup in a sheet with a width of its own. */
+/* iPhone, iPad and Apple Vision Pro only. An iPhone's sheet has a width of its own, and on Apple Vision Pro the popup gets only the width it asks for. */
 @supports (-webkit-touch-callout: none) {
   :root { --radius-card: 26px; }
 
   body {
     width: auto;
+    min-width: 320px;
     font: -apple-system-body;
   }
 
