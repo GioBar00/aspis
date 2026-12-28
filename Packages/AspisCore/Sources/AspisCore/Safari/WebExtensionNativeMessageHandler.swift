@@ -245,6 +245,9 @@ public actor WebExtensionNativeMessageHandler {
         var settingsDict: [String: Any] = [
             "isBlockingOn": config.isBlockingOn,
             "enableScriptlets": extra.enableScriptlets,
+            "enableStandIns": extra.enableStandIns,
+            "enableHTMLFilters": extra.enableHTMLFilters,
+            "enablePagePolicies": extra.enablePagePolicies,
             "enableProceduralCosmetics": extra.enableProceduralCosmetics,
             "enableBannerClicks": extra.enableBannerClicks,
             "enableTrackingParamStripping": extra.enableTrackingParamStripping,

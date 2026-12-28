@@ -140,13 +140,15 @@ struct StoredStateTests {
 
     // MARK: Files of other versions
 
-    @Test("Who had scriptlets off before Aspis could click does not get clicks with the update", arguments: [true, false])
-    func clicksFollowScriptletsOnce(scriptlets: Bool) throws {
+    @Test("Who had scriptlets off does not get newer features like them with the update", arguments: [
+        \WebExtensionSettings.enableBannerClicks, \.enableStandIns, \.enableHTMLFilters, \.enablePagePolicies
+    ] as [WritableKeyPath<WebExtensionSettings, Bool> & Sendable], [true, false])
+    func newerFeaturesFollowScriptletsOnce(field: WritableKeyPath<WebExtensionSettings, Bool> & Sendable, scriptlets: Bool) throws {
         let old = Data(#"{"enableScriptlets":\#(scriptlets)}"#.utf8)
-        #expect(try JSONDecoder().decode(WebExtensionSettings.self, from: old).enableBannerClicks == scriptlets)
+        #expect(try JSONDecoder().decode(WebExtensionSettings.self, from: old)[keyPath: field] == scriptlets)
         var chosen = WebExtensionSettings()
         chosen.enableScriptlets = scriptlets
-        chosen.enableBannerClicks = !scriptlets
+        chosen[keyPath: field] = !scriptlets
         #expect(try JSONDecoder().decode(WebExtensionSettings.self, from: JSONEncoder().encode(chosen)) == chosen)
     }
 

@@ -30,7 +30,7 @@ async function resolveRulesForFrame(frameHostname, topLevelHostname) {
   const allowlisted = isDomainInList(topLevelHostname, allowlist) || isDomainInList(host, allowlist);
   const siteKeys = allowlisted || !bundle ? [] : [...domainSuffixes(host), ...entityKeys(host)];
   const applying = (rules) => (Array.isArray(rules) ? rules.filter((rule) => !isExcluded(host, rule.excludedDomains)) : []);
-  const scriptlets = siteKeys.flatMap((key) => applying(bundle.scriptletsByDomain?.[key]));
+  const scriptlets = siteKeys.flatMap((key) => applying(bundle.scriptletsByDomain?.[key])).filter((inv) => isScriptletOn(inv, settings));
   const procedural = siteKeys.flatMap((key) => applying(bundle.proceduralByDomain?.[key]));
   const bannerClicks = settings.enableBannerClicks ? siteKeys.flatMap((key) => applying(bundle.clicksByDomain?.[key])) : [];
   if (siteKeys.length > 0) procedural.push(...applying(bundle.globalProcedural));
@@ -105,13 +105,13 @@ async function injectScriptletsForNavigation(details) {
 
   const resolved = await resolveRulesForFrame(frameHost, topHost);
   if (frameId === 0) refreshIfStale(memCache, frameHost);
-  if (resolved.allowlisted || !resolved.enableScriptlets) return;
+  if (resolved.allowlisted) return;
 
   // Invocations a registered snapshot shard already ran at document_start are not injected again.
   // Shards run in top-level frames only, and Safari's `*.host` patterns may not match a host
   // written with a trailing dot.
   const shardRan = frameId === 0 && !new URL(url).hostname.endsWith(".") ? resolved.atStartKeys : new Set();
-  if (isDomainInList(frameHost, YOUTUBE_DOMAINS)) {
+  if (resolved.enableScriptlets && isDomainInList(frameHost, YOUTUBE_DOMAINS)) {
     const { rules, markers } = youTubeRequestRules(memCache?.bundle);
     sendYouTubeMarkers(tabId, frameId, markers);
     const known = new Set(resolved.scriptlets.map(callKey));

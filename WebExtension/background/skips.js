@@ -70,16 +70,15 @@ async function skippedAddress(address, from) {
   return current === address ? null : current;
 }
 
-async function skipTrackingPage({ tabId, frameId, url }) {
+/// If a tab goes to a tracking page, `open` gets the tab and the page behind it.
+async function leaveTrackingPage({ tabId, frameId, url }, open) {
   const address = frameId === 0 && await skippedAddress(url, "");
-  if (address) await api.tabs.update(tabId, { url: address });
+  if (address) await open(tabId, address);
 }
 
+const openInTab = (tabId, url) => api.tabs.update(tabId, { url });
+
 /// For a tracking page that a server led to: Safari does not say so before the page is there. Replaced, it is not in the way of the back button.
-async function leaveTrackingPage({ tabId, frameId, url }) {
-  const address = frameId === 0 && await skippedAddress(url, "");
-  if (!address) return;
-  await api.scripting.executeScript({
-    target: { tabId }, injectImmediately: true, func: (page) => location.replace(page), args: [address]
-  });
-}
+const replacePage = (tabId, address) => api.scripting.executeScript({
+  target: { tabId }, injectImmediately: true, func: (page) => location.replace(page), args: [address]
+});

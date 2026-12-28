@@ -19,9 +19,12 @@ const STORAGE_KEYS = {
 };
 
 const DEFAULT_SETTINGS = Object.freeze({
-  // While it is off, the app sends the next four as off too. The add-ons go on.
+  // While it is off, the app sends all others that block as off too. The add-ons go on.
   isBlockingOn: true,
   enableScriptlets: true,
+  enableStandIns: true,
+  enableHTMLFilters: true,
+  enablePagePolicies: true,
   enableProceduralCosmetics: true,
   enableBannerClicks: true,
   enableTrackingParamStripping: true,
@@ -31,6 +34,11 @@ const DEFAULT_SETTINGS = Object.freeze({
   showsDislikes: false,
   showsBetterTitles: false
 });
+
+/// The scriptlets behind a feature with a switch of its own. All others belong to `enableScriptlets`.
+const SETTING_OF_SCRIPTLET = new Map([["stand-in", "enableStandIns"], ["remove-html", "enableHTMLFilters"], ["forbid", "enablePagePolicies"]]);
+const SCRIPTLET_SETTINGS = ["enableScriptlets", ...SETTING_OF_SCRIPTLET.values()];
+const isScriptletOn = ({ name }, settings) => Boolean(settings[SETTING_OF_SCRIPTLET.get(name) ?? "enableScriptlets"]);
 
 // Ephemeral in-memory SW cache (strictly hydrated from storage.local and invalidated on storage.onChanged)
 let memCache = null;
