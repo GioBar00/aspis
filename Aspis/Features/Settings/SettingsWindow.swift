@@ -16,7 +16,7 @@ struct SettingsWindow: View {
     let services: AppServices
     @State private var model: SettingsViewModel
     @AppStorage(SettingsPane.key) private var pane = SettingsPane.general
-    @State private var path: [AddOn] = []
+    @State private var path = NavigationPath()
     @FocusState private var isSidebarFocused: Bool
 
     init(services: AppServices) {
@@ -24,19 +24,15 @@ struct SettingsWindow: View {
         _model = State(initialValue: SettingsViewModel(services))
     }
 
-    private var panes: [SettingsPane] {
-        SettingsPane.main(hasAddOns: model.hasAddOns)
-    }
+    private var mainPanes: [SettingsPane] { SettingsPane.main(hasAddOns: model.hasAddOns) }
 
     var body: some View {
         NavigationSplitView {
             // Without the list's own selection: the Mac marks it in the app's standard colour, whatever the theme, and that mark
             // cannot be changed or hidden. It showed for a moment wherever Aspis drew over it.
-            List(panes) { row in
-                SidebarRow(pane: row, isChosen: row == pane) {
-                    pane = row
-                    isSidebarFocused = true
-                }
+            List {
+                ForEach(mainPanes, content: row)
+                Section(.helpSection) { ForEach(SettingsPane.helpPages, content: row) }
             }
             .focusable()
             .focusEffectDisabled() // The mark shows it already.
@@ -60,13 +56,21 @@ struct SettingsWindow: View {
                 // The page would become far taller than the window.
                 .overlay(alignment: .bottom) { FeedbackBannerOverlay(services: services) }
         }
-        .onChange(of: pane) { path = [] }
+        .onChange(of: pane) { path = NavigationPath() }
         .frame(width: Self.width)
-        .frame(minHeight: 440, idealHeight: 540, maxHeight: .infinity)
+        .frame(minHeight: 520, idealHeight: 560, maxHeight: .infinity)
+    }
+
+    private func row(_ row: SettingsPane) -> some View {
+        SidebarRow(pane: row, isChosen: row == pane) {
+            pane = row
+            isSidebarFocused = true
+        }
     }
 
     /// The arrow keys, which a list without a selection leaves to us.
     private func move(_ direction: MoveCommandDirection) {
+        let panes = mainPanes + SettingsPane.helpPages
         guard let index = panes.firstIndex(of: pane) else { return }
         switch direction {
         case .up: pane = panes[max(index - 1, 0)]
@@ -108,22 +112,11 @@ private struct SidebarRow: View {
 }
 
 extension OpenWindowAction {
-    @MainActor func settings() {
+    /// Without a page, the window shows the one it showed last.
+    @MainActor func settings(at pane: SettingsPane? = nil) {
+        if let pane { SettingsPane.current = pane }
         MacAppDelegate.comeForward()
         self(id: SettingsWindow.id)
-    }
-}
-
-/// What the Help menu opens.
-struct HelpWindow: View {
-    let features: Set<BuildFeature>
-
-    var body: some View {
-        NavigationStack {
-            Form { HelpSection() }
-                .navigationTitle(.helpWindow)
-                .navigationDestination(for: SettingsPane.self) { HelpPage(pane: $0, features: features) }
-        }
     }
 }
 #endif

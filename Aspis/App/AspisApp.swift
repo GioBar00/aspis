@@ -36,16 +36,6 @@ struct AspisApp: App {
             .handlesExternalEvents(matching: [])
             .commands { commands }
 
-        Window(.helpWindow, id: "help") {
-            HelpWindow(features: model.services.features)
-                .theme(model.theme)
-        }
-        .defaultSize(width: 560, height: 560)
-        .defaultLaunchBehavior(.suppressed)
-        .restorationBehavior(.disabled)
-        .handlesExternalEvents(matching: [])
-        .commandsRemoved() // The Help menu opens it, so it needs no entry in the Window menu.
-
         MenuBarExtra(.commonAspis, systemImage: model.protection.menuBarSymbol) {
             MenuBarPanel(services: model.services, protection: model.protection)
                 .theme(model.theme)
@@ -107,10 +97,7 @@ struct AspisApp: App {
                 .keyboardShortcut(",")
         }
         CommandGroup(replacing: .help) {
-            Button(.helpWindow) {
-                MacAppDelegate.comeForward()
-                openWindow(id: "help")
-            }
+            Button(.helpWindow) { openWindow.settings(at: .help) }
             .keyboardShortcut("?")
         }
     }
