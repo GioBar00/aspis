@@ -22,8 +22,8 @@ public enum ProtectionCategory: String, CaseIterable, Identifiable, Sendable {
         case .ads: ["ublock-filters", "easylist", "adguard-mobile", "plowe-0", "hagezi-light"]
         case .trackers: ["ublock-privacy", "easyprivacy"]
         case .dangerousSites: ["ublock-badware"]
-        case .cookieBanners: ["ublock-annoyances-cookies"]
-        case .popups: ["ublock-annoyances-others"]
+        case .cookieBanners: ["ublock-annoyances-cookies", "easylist-cookies"]
+        case .popups: ["ublock-annoyances-others", "easylist-newsletters", "easylist-notifications", "easylist-chat", "easylist-annoyances"]
         }
     }
 
@@ -31,8 +31,10 @@ public enum ProtectionCategory: String, CaseIterable, Identifiable, Sendable {
     public var allListIDs: Set<String> {
         switch self {
         case .ads: recommendedListIDs.union(LanguageLists.all.map(\.id))
+        case .trackers: recommendedListIDs.union(["ublock-url-tracking"])
         case .dangerousSites: recommendedListIDs.union(["urlhaus-1"])
-        default: recommendedListIDs
+        case .popups: recommendedListIDs.union(["easylist-social", "easylist-ai"])
+        case .cookieBanners: recommendedListIDs
         }
     }
 
