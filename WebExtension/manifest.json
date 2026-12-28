@@ -46,6 +46,7 @@
         "matching.js",
         "procedural.js",
         "banner-clicks.js",
+        "link-skips.js",
         "content.js"
       ],
       "run_at": "document_start",

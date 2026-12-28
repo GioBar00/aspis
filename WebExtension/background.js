@@ -24,6 +24,7 @@ importScripts(
   "background/sync.js",
   "background/activity.js",
   "background/rules.js",
+  "background/skips.js",
   "background/messages.js"
 );
 
@@ -60,6 +61,11 @@ loadCachedState().then(({ settings }) => showThemeInButton(settings)).catch(() =
 
 if (api.webNavigation?.onCommitted) {
   api.webNavigation.onCommitted.addListener(injectScriptletsForNavigation);
+  api.webNavigation.onCommitted.addListener((details) => leaveTrackingPage(details).catch(() => {}));
+}
+
+if (api.webNavigation?.onBeforeNavigate) {
+  api.webNavigation.onBeforeNavigate.addListener((details) => skipTrackingPage(details).catch(() => {}));
 }
 
 api.tabs.onRemoved.addListener((tabId) => clearTabActivity(tabId));

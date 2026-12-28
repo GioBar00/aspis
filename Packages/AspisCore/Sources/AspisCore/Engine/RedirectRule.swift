@@ -90,7 +90,7 @@ enum RedirectRule {
         if rule.isException {
             return [ScriptletRule(raw: rule.raw, name: "stand-in", arguments: [], isException: true, domains: sites)]
         }
-        guard rule.advancedModifiers.count == 1, !rule.hasConflictingLoadType, let file = File(name: redirect.file), let pattern = expression(for: rule)
+        guard rule.advancedModifiers.count == 1, !rule.hasConflictingLoadType, let file = File(name: redirect.file), let pattern = rule.expressionForJavaScript
         else { return [] }
         // The page's side does not know which sites belong together. That matters only where nothing else has blocked the file, and a host
         // in the pattern says enough.
@@ -139,14 +139,5 @@ enum RedirectRule {
             case .request: rule.resourceTypes.contains(.fetch)
             }
         }
-    }
-
-    /// The addresses as a regular expression for JavaScript.
-    private static func expression(for rule: NetworkRule) -> String? {
-        let flags = rule.matchCase ? "" : "i"
-        if rule.isRegex { return rule.pattern + flags }
-        guard case .regexes(let expressions) = WebKitRegexTranslator.translate(pattern: rule.pattern, isRegex: false), expressions.count == 1
-        else { return nil }
-        return expressions[0] == ".*" ? "*" : "/\(expressions[0])/\(flags)"
     }
 }

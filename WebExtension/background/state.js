@@ -25,6 +25,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   enableProceduralCosmetics: true,
   enableBannerClicks: true,
   enableTrackingParamStripping: true,
+  skipsTrackingPages: true,
   showBadgeCounts: true,
   skipsSponsors: false,
   showsDislikes: false,

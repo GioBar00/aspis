@@ -260,6 +260,24 @@ struct WebExtensionBrowserTests {
         browser.close()
     }
 
+    @Test("A tracking page that opens in a tab is left for the page behind it")
+    func trackingPageIsSkipped() async throws {
+        guard #available(macOS 15.4, *) else { return }
+        let page = "<html><head><title>tracker</title></head><body></body></html>"
+        let rules = "||track.test/go?$doc,urlskip=?url"
+        let browser = try await ExtensionBrowser(snapshotRules: rules, liveRules: rules, pages: [
+            "track.test": page, "goal.test": page.replacing("tracker", with: "goal")
+        ])
+        let address = try await browser.eventually("the page behind") {
+            _ = try await browser.load("http://track.test/go?url=http%3A%2F%2Fgoal.test%2Fnews")
+            try await Task.sleep(for: .milliseconds(500))
+            return browser.webView.url?.host() == "goal.test" ? browser.webView.url : nil
+        }
+        #expect(address.absoluteString == "http://goal.test/news")
+        #expect(try await browser.load("http://track.test/other?url=http%3A%2F%2Fgoal.test%2F").title == "tracker")
+        browser.close()
+    }
+
     @Test("Frames and pages the content blockers block stay blocked while Aspis: Extra strips parameters")
     func parameterRulesLeaveBlockedDocumentsBlocked() async throws {
         guard #available(macOS 15.4, *) else { return }
