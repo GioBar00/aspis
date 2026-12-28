@@ -11,14 +11,14 @@ struct WebExtensionCompilerTests {
 
     @Test("AuditedScriptlet resolves official uBO short aliases and rejects unknown names")
     func scriptletAliasResolution() {
-        #expect(AuditedScriptlet.resolve("aopr") == .abortOnPropertyRead)
-        #expect(AuditedScriptlet.resolve("aopr.js") == .abortOnPropertyRead)
-        #expect(AuditedScriptlet.resolve("acs") == .abortCurrentScript)
-        #expect(AuditedScriptlet.resolve("set") == .setConstant)
-        #expect(AuditedScriptlet.resolve("aeld") == .addEventListenerDefuser)
-        #expect(AuditedScriptlet.resolve("nostif") == .noSetTimeoutIf)
-        #expect(AuditedScriptlet.resolve("trusted-rpfr") == .replaceFetchResponse)
-        #expect(AuditedScriptlet.resolve("rmnt") == .removeNodeText)
+        #expect(AuditedScriptlet.resolve("aopr")?.name == "abort-on-property-read")
+        #expect(AuditedScriptlet.resolve("aopr.js")?.name == "abort-on-property-read")
+        #expect(AuditedScriptlet.resolve("acs")?.name == "abort-current-script")
+        #expect(AuditedScriptlet.resolve("set")?.name == "set-constant")
+        #expect(AuditedScriptlet.resolve("aeld")?.name == "addEventListener-defuser")
+        #expect(AuditedScriptlet.resolve("nostif")?.name == "no-setTimeout-if")
+        #expect(AuditedScriptlet.resolve("trusted-rpfr")?.name == "trusted-replace-fetch-response")
+        #expect(AuditedScriptlet.resolve("rmnt")?.name == "remove-node-text")
         #expect(AuditedScriptlet.resolve("unknown-evil-eval") == nil)
     }
 

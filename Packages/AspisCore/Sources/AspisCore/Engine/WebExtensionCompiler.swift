@@ -162,7 +162,7 @@ public struct WebExtensionCompiler: Sendable {
                 if exceptions.contains(where: \.domain.isEmpty) { continue }
                 let exceptedSites = exemptSites.union(exceptions.map(\.domain))
 
-                let click = resolved == .trustedClickElement ? ClickRule(arguments: rule.arguments) : nil
+                let click = resolved.runsInPage ? nil : ClickRule(arguments: rule.arguments)
 
                 // For safety and performance, scriptlets must be scoped to at least one site.
                 for domain in rule.includeKeys {
@@ -176,7 +176,7 @@ public struct WebExtensionCompiler: Sendable {
                         clicks.add(click, for: domain)
                     } else {
                         scriptlets.add(
-                            CompiledScriptletInvocation(name: resolved.rawValue, args: rule.arguments, excludedDomains: excludedDomains),
+                            CompiledScriptletInvocation(name: resolved.name, args: rule.arguments, excludedDomains: excludedDomains),
                             for: domain
                         )
                     }
