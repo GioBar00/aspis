@@ -43,7 +43,10 @@ struct URLRegexExpansionTests {
             "https://abcdefghijklmnop.xyz/1/", "http://abcdefgh.xyz/0NaN.html", "http://abcdefgh.xyz/0NaN.htmlx"
         ]),
         (#"\/(?:com|net)\/[a-z-]{3,5}\.html$"#, ["https://a.b/com/abc.html", "https://a.b/net/a-b-c.html", "https://a.b/org/abc.html", "https://a.b/net/ab.html"]),
-        (#"^https:\/\/s\.example/[0-9]+\.js\b"#, ["https://s.example/1.js", "https://s.example/1.js?x", "https://s.example/1.json", "https://s.example/a.js"])
+        (#"^https:\/\/s\.example/[0-9]+\.js\b"#, ["https://s.example/1.js", "https://s.example/1.js?x", "https://s.example/1.json", "https://s.example/a.js"]),
+        (#"^\w+:\/\/172\.(?:1[6-9]|2\d|3[01])(?:\.(?:[1-9]?\d|1\d\d|2(?:[0-4]\d|5[0-5]))){2}[:/]"#, [
+            "http://172.16.0.1/", "https://172.31.255.254:8443/x", "http://172.32.0.1/", "http://172.16.0.1.example/", "https://a.example/172.16.0.1/"
+        ])
     ])
     func sameMatches(raw: String, addresses: [String]) throws {
         func matches(_ expression: String, _ address: String) throws -> Bool {

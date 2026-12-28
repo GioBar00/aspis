@@ -11,7 +11,7 @@ import Testing
 struct RuleCompilerRevisionTests {
     /// Existing installs recompile after an app update only if `RuleCompilerRevision.current` changed.
     /// So whenever this test fails: raise that number by one, then copy the new fingerprint here.
-    private static let expected = (revision: 10, fingerprint: "49e3adbd03c61e7f")
+    private static let expected = (revision: 11, fingerprint: "49e3adbd03c61e7f")
 
     /// One example per kind of rule. Extend it when the compiler learns a new one.
     private static let sample = """

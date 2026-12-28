@@ -53,6 +53,9 @@ public struct FilterPreprocessor: Sendable {
 
     public var environment: PreprocessorEnvironment = .currentPlatformSafari
 
+    /// The line some lists begin with, such as `[Adblock Plus 2.0]` or `[uBlock Origin]`. It is no rule.
+    static func isHeader(_ line: String) -> Bool { line.hasPrefix("[Adblock") || line.hasPrefix("[uBlock") }
+
     /// What the lines at the top of a list say about it. Stops at the first rule, because a list can have 80,000.
     public static func extractMetadata(from rawText: String) -> FilterListMetadata {
         var metadata = FilterListMetadata()
@@ -64,7 +67,7 @@ public struct FilterPreprocessor: Sendable {
                 return
             }
             let trimmed = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
-            if trimmed.isEmpty || trimmed.hasPrefix("[Adblock") {
+            if trimmed.isEmpty || Self.isHeader(trimmed) {
                 return
             }
             if trimmed.hasPrefix("!#") {
@@ -100,7 +103,7 @@ public struct FilterPreprocessor: Sendable {
             guard stack.last?.isActive ?? true else { return }
 
             if inHeader {
-                if trimmed.hasPrefix("[Adblock") {
+                if Self.isHeader(trimmed) {
                     isAdblockHeader = true
                     return
                 }

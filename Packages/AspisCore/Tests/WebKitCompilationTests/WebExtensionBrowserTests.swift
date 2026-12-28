@@ -783,7 +783,7 @@ final class LocalProxy: @unchecked Sendable {
                 }
                 let host = lines.dropFirst()
                     .first { $0.lowercased().hasPrefix("host:") }
-                    .map { $0.dropFirst(5).trimmingCharacters(in: .whitespaces).components(separatedBy: ":")[0] } ?? ""
+                    .map { $0.dropFirst(5).trimmingCharacters(in: .whitespaces).replacing(/:\d+$/, with: "") } ?? ""
                 lock.withLock { log.append("\(method) \(host)\(requestLine[1])") }
                 let body = method == "HEAD" ? "" : (pages[host] ?? "ok")
                 let response = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\n"

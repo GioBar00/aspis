@@ -3764,6 +3764,59 @@
         }
       }
     },
+    "list.local_network" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hält Websites vom Router und anderen Geräten zu Hause fern. Manche Websites erreichen dann keine App auf diesem Gerät mehr."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps websites away from the router and other devices at home. Some websites can no longer talk to an app on this device."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps websites away from the router and other devices at home. Some websites can no longer talk to an app on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantiene los sitios web lejos del router y otros dispositivos de casa. Algunos ya no podrán hablar con una app de este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tient les sites web à l’écart du routeur et des autres appareils de la maison. Certains ne pourront plus parler à une app de cet appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiene i siti lontani dal router e dagli altri dispositivi di casa. Alcuni non potranno più parlare con un’app su questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webサイトを家のルーターやほかの機器に近づけません。このデバイスのアプリと通信できなくなるサイトもあります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantém os sites longe do roteador e de outros aparelhos de casa. Alguns não poderão mais falar com um app deste dispositivo."
+          }
+        }
+      }
+    },
     "list.peter_lowe" : {
       "extractionState" : "manual",
       "localizations" : {

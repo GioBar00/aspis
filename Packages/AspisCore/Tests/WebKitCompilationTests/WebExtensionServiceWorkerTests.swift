@@ -789,6 +789,20 @@ struct WebExtensionServiceWorkerTests {
         #expect(h.strings("executedNames()") == ["forbid(workers)"])
     }
 
+    @Test("A rule can name the ending of many websites, or leave it out")
+    func endings() async throws {
+        let h = try await Harness(customRules: """
+        [uBlock Origin]
+        pl##+js(set-constant, polish, true)
+        shop.pl,~pl,example##+js(set-constant, shop, true)
+        """)
+        try h.loadWorker()
+        for (page, scriptlets) in ["news.pl": ["set-constant(polish,true)"], "www.shop.pl": ["set-constant(polish,true)"], "a.example": ["set-constant(shop,true)"], "npl.test": []] {
+            h.js("__executeCalls.length = 0; commit(1, 0, 'http://\(page)/');")
+            #expect(h.strings("executedNames()") == scriptlets, "\(page)")
+        }
+    }
+
     @Test("A tracking page that a server led to is replaced, unless the switch is off", arguments: [true, false])
     func trackingPageIsReplaced(isOn: Bool) async throws {
         let h = try await Harness(customRules: #"||t.test/go?$doc,urlskip=/url=(.+)/"#)

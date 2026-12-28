@@ -28,22 +28,16 @@ struct RequestHosts: Equatable, Sendable {
                 let name = String(isNegated ? token.dropFirst() : token)
                 if isDenyAllow || isNegated {
                     // An entity has no complete list of hosts, so leaving one out would block some of them.
-                    guard !(isDenyAllow && isNegated), let host = Self.host(name) else { return nil }
+                    guard !(isDenyAllow && isNegated), let host = DomainNormalizer.ruleScope(name) else { return nil }
                     exclude.append(host)
                 } else if let entity = EntityDomain(token: name) {
                     includeEntities.append(entity)
                 } else {
-                    guard let host = Self.host(name) else { return nil }
+                    guard let host = DomainNormalizer.ruleScope(name) else { return nil }
                     include.append(host)
                 }
             }
         }
-    }
-
-    private static func host(_ name: String) -> String? {
-        if let domain = DomainNormalizer.normalizeDomain(name, allowIPv4: true) { return domain }
-        let suffix = name.lowercased()
-        return (2...63).contains(suffix.utf8.count) && suffix.utf8.allSatisfy { $0 >= 97 && $0 <= 122 } ? suffix : nil
     }
 
     /// The address filters for `pattern` on the included hosts, or `nil` when Aspis cannot tell the two together.
@@ -51,7 +45,7 @@ struct RequestHosts: Equatable, Sendable {
         guard case .regexes(let filters) = WebKitRegexTranslator.translate(pattern: pattern, isRegex: isRegex) else { return nil }
         if include.isEmpty && includeEntities.isEmpty { return filters }
         if pattern.isEmpty || pattern == "*" {
-            return include.map(WebKitRegexTranslator.regexForHostOrSuffix) + includeEntities.map(\.urlFilter)
+            return include.map(WebKitRegexTranslator.regexForDomain) + includeEntities.map(\.urlFilter)
         }
         guard includeEntities.isEmpty else { return nil }
         if isRegex { return filtersOnIncludedHosts(filters) }

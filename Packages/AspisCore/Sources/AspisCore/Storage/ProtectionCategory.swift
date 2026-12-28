@@ -32,7 +32,7 @@ public enum ProtectionCategory: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .ads: recommendedListIDs.union(LanguageLists.all.map(\.id))
         case .trackers: recommendedListIDs.union(["ublock-url-tracking"])
-        case .dangerousSites: recommendedListIDs.union(["urlhaus-1"])
+        case .dangerousSites: recommendedListIDs.union(["urlhaus-1", "ublock-lan-block"])
         case .popups: recommendedListIDs.union(["easylist-social", "easylist-ai"])
         case .cookieBanners: recommendedListIDs
         }

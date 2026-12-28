@@ -138,6 +138,16 @@ public enum FilterListCatalog {
             defaultEnabled: false
         ),
 
+        BuiltInFilterList(
+            id: "ublock-lan-block",
+            name: "uBlock filters — Local Network",
+            description: String(localized: "list.local_network", defaultValue: "Keeps websites away from the router and other devices at home. Some websites can no longer talk to an app on this device.", bundle: .module),
+            slot: .security,
+            urls: uAssets("filters/lan-block.txt"),
+            defaultRefreshIntervalHours: 168,
+            defaultEnabled: false
+        ),
+
         // MARK: Annoyances Slot
         BuiltInFilterList(
             id: "ublock-annoyances-cookies",

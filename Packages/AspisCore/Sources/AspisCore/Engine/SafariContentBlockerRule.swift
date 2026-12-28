@@ -56,13 +56,13 @@ public struct SafariContentBlockerRule: Codable, Equatable, Sendable, Hashable {
 
     /// The rule for the paused websites, or nil without any. It has to be the last one of each blocker, to lift all others.
     static func pausing(on websites: [String]) -> SafariContentBlockerRule? {
-        let domains = domains(websites)
+        let domains = Set(websites.compactMap(DomainNormalizer.normalizeWebKitDomain)).sorted()
         return domains.isEmpty ? nil : exemptingPages(of: domains)
     }
 
     /// Names as `if-domain` and `unless-domain` take them, each once and in order. A name that WebKit would refuse is left out, because it
     /// would refuse all rules with it.
     static func domains(_ names: some Collection<String>) -> [String] {
-        Set(names.compactMap(DomainNormalizer.normalizeWebKitDomain)).sorted()
+        Set(names.compactMap(DomainNormalizer.ruleScope)).map { "*" + $0 }.sorted()
     }
 }
