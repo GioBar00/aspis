@@ -8,7 +8,7 @@ import SwiftUI
 /// The pages of the settings, the same on every device.
 enum SettingsPane: String, Identifiable {
     case general, addOns, backup, advanced
-    // On the Mac in the Help menu.
+    // On the Mac, the Help menu opens the first of these.
     case help, news, privacy, credits
 
     static let key = "aspis.settingsPane"

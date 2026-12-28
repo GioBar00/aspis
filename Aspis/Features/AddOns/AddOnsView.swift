@@ -15,25 +15,18 @@ struct AddOnsView: View {
         Form {
             Section {
                 ForEach(model.addOns) { addOn in
-                    let row = DetailRow(
-                        title: Text(addOn.title), detail: Text(verbatim: addOn.origin), systemImage: addOn.systemImage
-                    ) { Text(model[isOn: addOn] ? .commonOn : .commonOff) }
-                    // A link by value does nothing on a page that was itself opened by a link with a view, as on iPhone. The
-                    // Mac's settings need one: with a view in it, their window stays empty.
-                    #if os(iOS)
-                    NavigationLink { page(of: addOn) } label: { row }
-                    #else
-                    NavigationLink(value: addOn) { row }
-                    #endif
+                    SubpageLink(value: addOn, page: page) {
+                        DetailRow(
+                            title: Text(addOn.title), detail: Text(verbatim: addOn.origin), systemImage: addOn.systemImage
+                        ) { Text(model[isOn: addOn] ? .commonOn : .commonOff) }
+                    }
                 }
             } footer: {
                 Text(.addOnsHelp)
             }
         }
         .pageTitle(.addOnsTitle, isInline: true)
-        #if os(macOS)
-        .navigationDestination(for: AddOn.self) { page(of: $0) }
-        #endif
+        .subpages(page: page)
     }
 
     private func page(of addOn: AddOn) -> some View {

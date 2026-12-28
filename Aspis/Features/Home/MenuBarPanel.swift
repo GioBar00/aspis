@@ -78,8 +78,7 @@ struct MenuBarPanel: View {
                 Button(.menuSafariSettings, systemImage: "safari") { model.openSafariSettings() }
                 Button(.helpWindow, systemImage: "questionmark.circle") {
                     dismiss()
-                    MacAppDelegate.comeForward()
-                    openWindow(id: "help")
+                    openWindow.settings(at: .help)
                 }
                 Divider()
                 Button(.menuQuit) { NSApplication.shared.terminate(nil) }
