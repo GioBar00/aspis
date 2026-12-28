@@ -49,11 +49,14 @@ struct RuleJobsTests {
         private(set) var mostAtOnce = 0
         private var now = 0
         private let refuses: Bool
+        private var turnedOff: Set<ContentBlockerSlot> = []
 
         init(refuses: Bool = false) { self.refuses = refuses }
 
+        func turnOff(_ slots: Set<ContentBlockerSlot>) { turnedOff = slots }
+
         func state(for slot: ContentBlockerSlot) async -> SlotExtensionState { .enabled }
-        func allStates() async -> [ContentBlockerSlot: SlotExtensionState] { [:] }
+        func allStates() async -> [ContentBlockerSlot: SlotExtensionState] { Dictionary(uniqueKeysWithValues: turnedOff.map { ($0, .disabled) }) }
         func webExtensionState() async -> SlotExtensionState { .enabled }
         func reload(slots: [ContentBlockerSlot]) async -> [ContentBlockerSlot: String] {
             now += 1
@@ -108,6 +111,20 @@ struct RuleJobsTests {
     }
 
     // MARK: Builds
+
+    @Test("A blocker that was off when the rules changed gets them once it is on")
+    func blockerTurnedOnLater() async throws {
+        let safari = Safari(), jobs = try await makeJobs(safari: safari)
+        await safari.turnOff([.annoyances])
+        try await block("one.example")
+        _ = await jobs.build()
+        #expect(await store.loadConfiguration().slotsPendingSafariReload == [.annoyances])
+
+        await safari.turnOff([])
+        _ = await jobs.build()
+        #expect(await safari.reloads.last == [.annoyances])
+        #expect(await store.loadConfiguration().slotsPendingSafariReload.isEmpty)
+    }
 
     @Test("A change made while a build runs is built afterwards, and its call returns only then")
     func changeDuringBuild() async throws {

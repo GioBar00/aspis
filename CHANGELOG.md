@@ -21,6 +21,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   opens the page behind them instead. "Skip Tracking Pages" in Advanced Mode switches it off.
 - **Help, What Is New, Privacy and Acknowledgements are in the settings on the Mac too**, as on iPhone and iPad. The Help menu opens them there.
 - **The list of pages stays visible on an iPad held upright**, in Settings, Filters and DNS Shield. Before, it was behind the button at the top left.
+- Fixed: a blocker that was off in Safari while the rules changed kept its old rules after it was turned on again.
 - Fixed, on Apple Vision Pro: the popup of Aspis: Extra in Safari was too narrow to read.
 
 ## [1.2.3] - 2026-12-28

@@ -61,8 +61,10 @@ public extension SafariBlockerCoordinating {
     func reload(_ slots: [ContentBlockerSlot], recordingIn store: any AspisStoring) async -> [ContentBlockerSlot: String] {
         guard !slots.isEmpty else { return [:] }
         let served = await store.loadConfiguration()
+        // For a blocker that is off, Safari says yes without asking for its rules, and uses the ones it had once it is on again.
+        let states = await allStates()
         let failures = await reload(slots: slots)
-        try? await store.recordReloadedSlots(slots.filter { failures[$0] == nil }, served: served)
+        try? await store.recordReloadedSlots(slots.filter { failures[$0] == nil && states[$0] != .disabled }, served: served)
         return failures
     }
 }
