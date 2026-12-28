@@ -69,5 +69,37 @@ struct PropertyScriptletTests: ScriptletSuite {
         #expect(ctx.evaluateScript("adEmpty === '' && adCb()() === 1")?.toBool() == true)
         #expect(ctx.evaluateScript("typeof free")?.toString() == "undefined")
     }
+
+    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+        PageCase(
+            "aost aborts only for the calls the pattern names", ["abort-on-stack-trace", "Math.random", "findBlocker"],
+            script: #"function findBlocker() { return typeof Math.random(); } function play() { return typeof Math.random(); } return [await attempt(() => findBlocker()), await attempt(() => play())].join();"#, expected: #"ReferenceError,number"#
+        ),
+        PageCase(
+            "aost knows a script in the page itself", ["abort-on-stack-trace", "document.title", "inlineScript"],
+            html: #"<script>try { window.title1 = document.title; } catch (error) { window.title1 = error.name; }</script>"#,
+            script: #"return [window.title1, await attempt(() => document.title)].join();"#, expected: #"ReferenceError,"#
+        ),
+        PageCase(
+            "aost with ! aborts for all other calls", ["abort-on-stack-trace", "Math.max", "!play"],
+            script: #"function play() { return Math.max(1, 2) + 0; } return [await attempt(() => play()), await attempt(() => Math.max(1, 2))].join();"#, expected: #"2,ReferenceError"#
+        ),
+        PageCase(
+            "a trap keeps the browser's own getter and setter", ["abort-on-stack-trace", "document.cookie", "neverThere"], ["abort-on-property-write", "document.body.neverThere"],
+            script: #"document.cookie = "a=1"; document.cookie = "b=2"; return `${document.cookie} ${document.body.tagName}`;"#, expected: #"a=1; b=2 BODY"#
+        ),
+        PageCase(
+            "set-constant waits as runAt says", ["set-constant", "early", "1", "runAt", "interactive"], ["set-constant", "late", "null", "3"],
+            html: #"<script>var seen = String(window.early); window.early = 5; window.late = 5;</script>"#,
+            script: #"return `${seen} ${early} ${late}`;"#, expected: #"undefined 1 null"#
+        ),
+        PageCase(
+            "trusted-set-constant sets text, JSON and constants", ["trusted-set-constant", "a", "visible"], ["trusted-set-constant", "b", #"json:[{"x":0}]"#], ["trusted-set-constant", "c", #"{"value": {"y": 1}}"#], ["trusted-set-constant", "d", "noopFunc"], ["trusted-set-constant", "navigator.platform", "iPhone"],
+            script: #"return [a, JSON.stringify([b, c]), typeof d, navigator.platform].join();"#, expected: #"visible,[[{"x":0}],{"y":1}],function,iPhone"#
+        )
+    ])
+    func inPage(_ test: PageCase) async throws {
+        #expect(try await result(of: test) == test.expected)
+    }
 }
 #endif

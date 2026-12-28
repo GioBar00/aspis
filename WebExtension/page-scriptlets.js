@@ -36,6 +36,7 @@
 // Natives captured before any scriptlet (or the page) can replace them.
 const _defineProperty = Object.defineProperty;
 const _getOwnPropertyDescriptor = Object.getOwnPropertyDescriptor;
+const _getPrototypeOf = Object.getPrototypeOf;
 const _hasOwn = Object.prototype.hasOwnProperty;
 const _keys = Object.keys;
 const _isArray = Array.isArray;
@@ -49,10 +50,13 @@ const _WeakMap = WeakMap;
 const _Promise = Promise;
 const _Proxy = Proxy;
 const callNative = Reflect.apply;
+const constructNative = Reflect.construct;
 const _Math = Math;
 const _Number = Number;
 const _Date = Date;
 const _setTimeout = typeof setTimeout === "function" ? setTimeout : null;
+const _requestAnimationFrame = typeof requestAnimationFrame === "function" ? requestAnimationFrame : null;
+const _matches = typeof Element !== "undefined" ? Element.prototype.matches : null;
 const _textContentGetter = typeof Node !== "undefined"
   ? _getOwnPropertyDescriptor(Node.prototype, "textContent")?.get
   : undefined;
@@ -72,6 +76,11 @@ function installErrorSilencer() {
       ev.stopImmediatePropagation();
     }
   }, true);
+}
+
+/// Stops the page's script that is running. `installErrorSilencer` must have been called before.
+function abort() {
+  throw new _ReferenceError(ABORT_TOKEN);
 }
 
 // `defaultFlags` apply when the pattern carries none, as uBlock Origin's patternToRegex does.
@@ -114,18 +123,84 @@ function matchNeedle(pattern, value) {
   return negated ? !matched : matched;
 }
 
-/// Replaces `owner[prop]` with a Proxy whose calls go to `onApply(target, thisArg, args)`.
-function wrapApply(owner, prop, onApply) {
+/// Replaces `owner[prop]` with a Proxy whose calls go to `onApply(target, thisArg, args)`, and `new` to `onConstruct(target, args, newTarget)`.
+function wrapApply(owner, prop, onApply, onConstruct) {
   if (!owner) return false;
   const native = owner[prop];
   if (typeof native !== "function") return false;
-  const proxied = new _Proxy(native, { apply: onApply });
+  const proxied = new _Proxy(native, onConstruct ? { apply: onApply, construct: onConstruct } : { apply: onApply });
   try {
     owner[prop] = proxied;
   } catch {
     return false;
   }
   return owner[prop] === proxied;
+}
+
+/// The object that holds the last name of `path`, such as `Node.prototype` for `Node.prototype.appendChild`, and that name.
+function ownerOf(path) {
+  const names = String(path || "").split(".");
+  const name = names.pop();
+  let owner = globalThis;
+  for (const step of names) owner = owner?.[step];
+  return [owner, name];
+}
+
+/// Replaces the function at `path`, also for `new`. `onCall` gets the call and gives the answer. It can change `self` and `args`
+/// before it lets the browser do the work with `run()`.
+function wrapCalls(path, onCall) {
+  const [owner, name] = ownerOf(path);
+  return wrapApply(owner, name, (target, self, args) => {
+    const call = { self, args, run: () => callNative(target, call.self, call.args) };
+    return onCall(call);
+  }, (target, args, newTarget) => {
+    const call = { self: undefined, args, isNew: true, run: () => constructNative(target, call.args, newTarget) };
+    return onCall(call);
+  });
+}
+
+function isMatch(element, selector) {
+  try {
+    return _matches ? callNative(_matches, element, [selector]) : Boolean(element?.matches?.(selector));
+  } catch {
+    return false; // Not an element, such as the window.
+  }
+}
+
+/// The calls that led here, written as uBlock Origin does: `stackDepth:2`, then a tab and `name address:line:1` for each, the last
+/// one first. `inlineScript` stands for the page's own address, `injectedScript` for code without one.
+function callStack() {
+  const frames = [];
+  const page = typeof location !== "undefined" ? String(location.href).split("#")[0] : "";
+  for (const line of String(new _Error().stack || "").split("\n")) {
+    if (line.includes("[native code]")) continue;
+    // `name@address:line:column`, without the name for a function that has none. An address can contain an @, too.
+    const at = line.indexOf("@");
+    const hasName = at >= 0 && !line.slice(0, at).includes("://");
+    const place = /^(.*?)(?::(\d+))?(?::\d+)?$/.exec(hasName ? line.slice(at + 1) : line);
+    frames.push({ name: hasName ? line.slice(0, at) : "", address: place[1], line: place[2] ?? "1" });
+  }
+  // The first ones are Aspis's own.
+  const own = frames[0]?.address;
+  while (frames.length && frames[0].address === own) frames.shift();
+  const lines = frames.map(({ name, address, line }) => {
+    const source = address === "" ? "injectedScript" : address.split("#")[0] === page ? "inlineScript" : address;
+    return `${name} ${source}:${line}:1`.trim();
+  });
+  return [`stackDepth:${lines.length}`, ...lines].join("\t");
+}
+
+let isReadingStack = false;
+/// Whether `pattern` fits the calls that led here.
+function matchesStack(pattern) {
+  // Reading it uses functions a rule may watch itself.
+  if (isReadingStack) return false;
+  isReadingStack = true;
+  try {
+    return matchNeedle(pattern, callStack());
+  } finally {
+    isReadingStack = false;
+  }
 }
 
 function extraOptions(args, startIndex) {
@@ -148,6 +223,17 @@ function whenInteractive(fn) {
     fn();
   };
   document.addEventListener("readystatechange", onChange, true);
+}
+
+/// Runs `fn` when uBlock Origin's `runAt` says: at once, when the page has been read, or when everything on it has loaded.
+function runAt(moment, fn) {
+  if (["complete", "idle", "3"].includes(moment) && document.readyState !== "complete") {
+    globalThis.addEventListener("load", () => fn(), { once: true });
+  } else if (["interactive", "end", "2"].includes(moment)) {
+    whenInteractive(fn);
+  } else {
+    fn();
+  }
 }
 
 /* Watching and setting properties of the page, such as `app.ads.enabled`. */
@@ -183,6 +269,28 @@ function isObjectLike(value) {
   return Boolean(value) && (typeof value === "object" || typeof value === "function");
 }
 
+/// Like `parseConstantValue`, but also any text, and JSON after `json:` or in `{ "value": … }`. For trusted lists only.
+function parseTrustedValue(raw) {
+  const known = parseConstantValue(raw);
+  if (known !== INVALID) return known;
+  try {
+    if (raw.startsWith("json:")) return _jsonParse(raw.slice(5));
+    if (raw.startsWith("{") && raw.endsWith("}")) return _jsonParse(raw).value;
+  } catch {
+    return INVALID;
+  }
+  return raw;
+}
+
+/// The getter and setter behind `owner[prop]`, its own or inherited ones such as `document.cookie` has. Undefined for a plain value.
+function accessorOf(owner, prop) {
+  for (let at = owner; isObjectLike(at); at = _getPrototypeOf(at)) {
+    const found = _getOwnPropertyDescriptor(at, prop);
+    if (found) return found.get || found.set ? found : undefined;
+  }
+  return undefined;
+}
+
 /// Calls `install(owner, prop)` for the last name of `chain`, and again whenever the page makes a missing object on the way.
 function watchChain(chain, install) {
   const parts = chain.split(".").filter(Boolean);
@@ -200,8 +308,9 @@ function watchChain(chain, install) {
     if (isObjectLike(current)) {
       walk(current, idx + 1);
     } else {
-      // Another trap may watch this property already, such as the YouTube script's: it keeps working.
-      const earlier = _getOwnPropertyDescriptor(obj, prop);
+      // Another trap may watch this property already, such as the YouTube script's, or it is the browser's own, such as
+      // `document.body` before there is one: it keeps working.
+      const earlier = accessorOf(obj, prop);
       try {
         _defineProperty(obj, prop, {
           configurable: true,
@@ -227,6 +336,29 @@ function setConstantChain(chain, constantVal) {
         configurable: true,
         get() { return constantVal; },
         set() {}
+      });
+    } catch {}
+  });
+}
+
+/// Aborts the script that reads the last name of `chain` while `onRead` returns true, or writes it while `onWrite` does.
+function installAbortTrap(chain, onRead, onWrite) {
+  installErrorSilencer();
+  watchChain(chain, (owner, prop) => {
+    const native = accessorOf(owner, prop);
+    let value = native ? undefined : owner[prop];
+    try {
+      _defineProperty(owner, prop, {
+        configurable: true,
+        get() {
+          if (onRead()) abort();
+          return native ? native.get?.call(this ?? owner) : value;
+        },
+        set(next) {
+          if (onWrite()) abort();
+          if (native) native.set?.call(this ?? owner, next);
+          else value = next;
+        }
       });
     } catch {}
   });
@@ -333,15 +465,21 @@ function cloneResponsePreservingMetadata(body, original) {
   return next;
 }
 
+/// What each XMLHttpRequest was opened with.
+function rememberXHR() {
+  const requests = new _WeakMap();
+  wrapApply(XMLHttpRequest.prototype, "open", (target, thisArg, callArgs) => {
+    requests.set(thisArg, { method: String(callArgs[0] ?? "GET").toUpperCase(), url: String(callArgs[1] ?? "") });
+    return callNative(target, thisArg, callArgs);
+  });
+  return requests;
+}
+
 // Gives the page `edit(answer)` for the XHR requests that match `props`. The answer is a string or a parsed object.
 function editXHRResponses(props, edit) {
   if (typeof XMLHttpRequest === "undefined") return false;
   const proto = XMLHttpRequest.prototype;
-  const requests = new _WeakMap();
-  wrapApply(proto, "open", (target, thisArg, callArgs) => {
-    requests.set(thisArg, { method: String(callArgs[0] ?? "GET").toUpperCase(), url: String(callArgs[1] ?? "") });
-    return callNative(target, thisArg, callArgs);
-  });
+  const requests = rememberXHR();
   for (const name of ["responseText", "response"]) {
     const native = _getOwnPropertyDescriptor(proto, name)?.get;
     if (!native) continue;
@@ -414,6 +552,126 @@ function preventTimer(prop, args) {
 
 {
 
+/* Calls of the page to any function: refuse some, or change what goes in and what comes out. For trusted lists only.
+ * Swift refuses rules that would hand a function text to run as code. */
+
+/// `repl:/pattern/replacement/`, or a value as for `trusted-set-constant`. Null if it is neither.
+function argumentChange(raw) {
+  if (raw.startsWith("repl:")) {
+    const parts = /^\/((?:\\.|[^\\/])+)\/((?:\\.|[^\\/])*)\/([a-z]*)$/s.exec(raw.slice(5));
+    if (!parts) return null;
+    const pattern = new _RegExp(parts[1], parts[3]);
+    const replacement = parts[2].replaceAll("\\/", "/");
+    return (value) => typeof value === "string" ? value.replace(pattern, replacement) : value;
+  }
+  const value = parseTrustedValue(raw);
+  return value === INVALID ? null : () => value;
+}
+
+/// The arguments a rule of trusted-suppress-native-method means, separated by `|`: text or a pattern, with or without quotes around it,
+/// a value such as `null` or `5`, or JSON of which an object must have every part. An empty one fits anything.
+function readSignature(text) {
+  const parts = text.match(/\s*(?:"(?:\\.|[^"\\])*"|\/(?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\[])+\/[a-z]*|\{.*?\}(?=\s*(?:\||$))|\[.*?\](?=\s*(?:\||$))|[^|]*)\s*(?:\||$)/gs) ?? [];
+  // The pattern above also finds the empty text at the end.
+  if (parts.length > 1 && parts.at(-1) === "" && !parts.at(-2).endsWith("|")) parts.pop();
+  return parts.map((part) => {
+    const raw = part.replace(/\|$/, "").trim();
+    if (raw === "") return () => true;
+    if (raw === '""') return (value) => value === "";
+    if (/^(?:true|false|null|-?\d+(?:\.\d+)?)$/.test(raw)) return (value) => value === _jsonParse(raw);
+    if (raw === "undefined") return (value) => value === undefined;
+    if (/^[{[]/.test(raw)) {
+      const wanted = _jsonParse(raw);
+      return (value) => hasParts(value, wanted);
+    }
+    const pattern = toRegex(/^".*"$/s.test(raw) ? raw.slice(1, -1) : raw);
+    return (value) => testAnew(pattern, String(value));
+  });
+}
+
+function hasParts(value, wanted) {
+  if (_isArray(wanted)) return _isArray(value) && wanted.every((item) => value.some((candidate) => hasParts(candidate, item)));
+  if (wanted && typeof wanted === "object") return isObjectLike(value) && _keys(wanted).every((key) => hasParts(value[key], wanted[key]));
+  return typeof wanted === "string" ? typeof value === "string" && value.includes(wanted) : value === wanted;
+}
+
+/// What a refused call gives back. `new` must give an object.
+function nothing(call) {
+  return call.isNew ? {} : undefined;
+}
+
+define({
+  // trusted-replace-argument(method, position or `this`, value), and `condition` for what must be there before
+  "trusted-replace-argument"(args) {
+    const change = argumentChange(args[2] ?? "");
+    const { condition } = extraOptions(args, 3);
+    const position = _Number(args[1] || "x");
+    if (!change || (args[1] !== "this" && !_Number.isInteger(position))) return false;
+    return wrapCalls(args[0], (call) => {
+      if (args[1] === "this") {
+        if (matchNeedle(condition, call.self)) call.self = change(call.self);
+      } else {
+        const index = position < 0 ? call.args.length + position : position;
+        if (index >= 0 && matchNeedle(condition, call.args[index])) call.args[index] = change(call.args[index]);
+      }
+      return call.run();
+    });
+  },
+
+  // trusted-replace-outbound-text(method, pattern, replacement), with `condition` and `encoding, base64`
+  "trusted-replace-outbound-text"(args) {
+    if (!args[1]) return false;
+    const pattern = toRegex(args[1]);
+    const { condition, encoding } = extraOptions(args, 3);
+    let replacement = args[2] ?? "";
+    if (replacement.startsWith("json:")) replacement = String(_jsonParse(replacement.slice(5)));
+    return wrapCalls(args[0], (call) => {
+      const result = call.run();
+      if (typeof result !== "string") return result;
+      try {
+        const text = encoding === "base64" ? atob(result) : result;
+        if (!matchNeedle(condition, text)) return result;
+        const next = text.replace(pattern, replacement);
+        return encoding === "base64" ? btoa(next) : next;
+      } catch {
+        return result;
+      }
+    });
+  },
+
+  // trusted-suppress-native-method(method, signature, `abort` or `prevent`, pattern for the calls that led there)
+  "trusted-suppress-native-method"(args) {
+    if (!args[1]) return false;
+    const signature = readSignature(args[1]);
+    const how = args[2] || "abort";
+    if (how !== "abort" && how !== "prevent") return false;
+    installErrorSilencer();
+    return wrapCalls(args[0], (call) => {
+      let fits = false;
+      try {
+        fits = signature.every((test, index) => test(call.args[index])) && (!args[3] || matchesStack(args[3]));
+      } catch {}
+      if (!fits) return call.run();
+      if (how === "abort") abort();
+      return nothing(call);
+    });
+  },
+
+  // trusted-override-element-method(method, selector, `throw` or a value of set-constant)
+  "trusted-override-element-method"(args) {
+    const answer = args[2] ? parseConstantValue(args[2]) : undefined;
+    if (answer === INVALID && args[2] !== "throw") return false;
+    installErrorSilencer();
+    return wrapCalls(args[0], (call) => {
+      if (args[1] && !isMatch(call.self, args[1])) return call.run();
+      if (args[2] === "throw") abort();
+      return answer;
+    });
+  }
+});
+}
+{
+
 /* The page itself: remove texts, attributes and classes, and clean links. */
 
 function escapeCSSIdent(ident) {
@@ -432,20 +690,55 @@ function createThrottledRunner(fn) {
       scheduled = false;
       fn();
     };
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
+    if (_requestAnimationFrame) _requestAnimationFrame(run);
     else if (_setTimeout) _setTimeout(run, 50);
     else run();
   };
 }
 
-/// Runs `fn` again, at most once for each picture drawn, after elements were added or what `attributes` names changed.
-function runOnChanges(fn, attributes) {
-  if (typeof MutationObserver === "undefined") return;
-  new MutationObserver(createThrottledRunner(fn)).observe(document.documentElement || document, {
-    ...attributes,
-    childList: true,
-    subtree: true
+/// Runs `fn` again after elements were added or what `attributes` names changed: at most once for each picture drawn, or `isInstant`.
+/// Returns how to stop it.
+function runOnChanges(fn, attributes, isInstant) {
+  if (typeof MutationObserver === "undefined") return () => {};
+  const observer = new MutationObserver(isInstant ? () => fn() : createThrottledRunner(fn));
+  observer.observe(document.documentElement || document, { ...attributes, childList: true, subtree: true });
+  return () => observer.disconnect();
+}
+
+/// The third argument of remove-attr and remove-class, words with spaces between them. Aspis goes on by itself, as with `stay`.
+/// `asap` does not wait for the next picture. `complete` waits for everything to load, and then runs once unless `stay` is there, too.
+/// `quitAfter` (in milliseconds after the page has been read) ends it.
+function keepRemoving(remove, attributes, args) {
+  const words = (args[2] || "").split(/\s+/);
+  const quitAfter = _Number(extraOptions(args, 3).quitAfter) || 0;
+  const waits = words.includes("complete");
+  runAt(waits ? "complete" : "", () => {
+    remove();
+    if (waits && !words.includes("stay")) return;
+    const stop = runOnChanges(remove, { attributes: true, attributeFilter: attributes }, words.includes("asap"));
+    if (quitAfter > 0) whenInteractive(() => _setTimeout(stop, quitAfter));
   });
+}
+
+/// set-attr and trusted-set-attr. `valueFor(element)` gives the value, or null to leave it as it is.
+function keepSetting(selector, name, valueFor, attributes) {
+  const set = () => {
+    try {
+      for (const element of document.querySelectorAll(selector)) {
+        const value = valueFor(element);
+        if (value !== null && element.getAttribute(name) !== value) element.setAttribute(name, value);
+      }
+    } catch {}
+  };
+  whenInteractive(() => {
+    set();
+    runOnChanges(set, { attributes: true, attributeFilter: attributes });
+  });
+}
+
+/// Attributes whose value is a script. No list may write those.
+function holdsCode(name) {
+  return /^(?:on.*|srcdoc)$/i.test(name);
 }
 
 define({
@@ -527,8 +820,7 @@ define({
         }
       } catch {}
     };
-    runOnChanges(clean, { attributes: true, attributeFilter: attrs });
-    clean();
+    keepRemoving(clean, attrs, args);
     return true;
   },
 
@@ -546,8 +838,57 @@ define({
         }
       } catch {}
     };
-    runOnChanges(clean, { attributes: true, attributeFilter: ["class"] });
-    clean();
+    keepRemoving(clean, ["class"], args);
+    return true;
+  },
+
+  // set-attr(selector, name, value): only uBlock Origin's safe values, or `[other]` for the value of another attribute.
+  "set-attr"(args) {
+    const [selector, name, value = ""] = args;
+    if (typeof document === "undefined" || !selector || !name || holdsCode(name)) return false;
+    const other = /^\[([^\]]+)\]$/.exec(value)?.[1];
+    if (!other && !["", "true", "false"].includes(value) && !(/^\d+$/.test(value) && _Number(value) <= 0x7FFF)) return false;
+    keepSetting(selector, name, (element) => {
+      if (!other) return value;
+      const copied = element.getAttribute(other);
+      return copied === null || /^\s*javascript:/i.test(copied) ? null : copied;
+    }, other ? [name, other] : [name]);
+    return true;
+  },
+
+  // trusted-set-attr(selector, name, value)
+  "trusted-set-attr"(args) {
+    const [selector, name, value = ""] = args;
+    if (typeof document === "undefined" || !selector || !name || holdsCode(name)) return false;
+    keepSetting(selector, name, () => value, [name]);
+    return true;
+  },
+
+  // prevent-innerHTML(selector, pattern)
+  "prevent-innerHTML"(args) {
+    const native = typeof Element === "undefined" ? undefined : _getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+    if (!native?.set || (!args[0] && !args[1])) return false;
+    _defineProperty(Element.prototype, "innerHTML", {
+      ...native,
+      set(value) {
+        if ((args[0] && !isMatch(this, args[0])) || !matchNeedle(args[1], String(value))) native.set.call(this, value);
+      }
+    });
+    return true;
+  },
+
+  // prevent-dialog(selector): closes every `<dialog>`, or only those the selector fits.
+  "prevent-dialog"(args) {
+    if (typeof document === "undefined") return false;
+    const close = () => {
+      try {
+        for (const dialog of document.querySelectorAll(`dialog${args[0] || ""}`)) {
+          if (dialog.open) dialog.close();
+        }
+      } catch {}
+    };
+    close();
+    runOnChanges(close, { attributes: true, attributeFilter: ["open"] });
     return true;
   },
 
@@ -647,6 +988,19 @@ define({
     setConstantChain("BlockAdBlock", noopFab);
     setConstantChain("fuckAdBlock", instance);
     setConstantChain("blockAdBlock", instance);
+    return true;
+  },
+
+  // For pages that ask whether the script of PopAds has run.
+  "popads-dummy"() {
+    setConstantChain("PopAds", {});
+    setConstantChain("popns", {});
+    return true;
+  },
+
+  "popads.net"() {
+    installAbortTrap("PopAds", () => false, () => true);
+    installAbortTrap("popns", () => false, () => true);
     return true;
   }
 });
@@ -917,44 +1271,152 @@ function compileJSONPath(source, trusted) {
 // Shared by the `json-edit-*` scriptlets: the edited answer, or the same one when the query matches nothing.
 function editJSONAnswer(edit, raw) {
   if (typeof raw !== "string") return typeof raw === "object" ? edit(raw) ?? raw : raw;
-  const edited = edit(_jsonParse(raw));
-  return edited === undefined ? raw : _jsonStringify(edited);
+  const next = edit(_jsonParse(raw));
+  return next === undefined ? raw : _jsonStringify(next);
 }
 
-// json-edit-xhr-response(query, propsToMatch) and its trusted form
-function jsonEditXHRResponse(args, trusted) {
-  const edit = compileJSONPath(args[0] || "", trusted);
-  return Boolean(edit) && editXHRResponses(extraPropsToMatch(args, 1), (raw) => editJSONAnswer(edit, raw));
+// The same for JSONL: one JSON text in each line.
+function editJSONLines(edit, raw) {
+  if (typeof raw !== "string") return raw;
+  return raw.split("\n").map((line) => {
+    try {
+      return editJSONAnswer(edit, line);
+    } catch {
+      return line;
+    }
+  }).join("\n");
 }
 
-// json-edit-fetch-response(query, propsToMatch) and its trusted form
-function jsonEditFetchResponse(args, trusted) {
+// Each scriptlet below has a trusted form, whose query may also write values.
+
+// json-edit(query): what `JSON.parse` returns. With `matches`, only if that pattern fits the JSON text.
+function jsonEdit(args, trusted) {
   const edit = compileJSONPath(args[0] || "", trusted);
-  return Boolean(edit) && editFetchResponses(extraPropsToMatch(args, 1), (text, response) => {
-    const edited = editJSONAnswer(edit, text);
-    return edited === text ? response : cloneResponsePreservingMetadata(edited, response);
+  const { matches } = extraOptions(args, 1);
+  return Boolean(edit) && wrapApply(JSON, "parse", (target, thisArg, callArgs) => {
+    const parsed = callNative(target, thisArg, callArgs);
+    try {
+      return matchNeedle(matches, callArgs[0]) ? edited(edit, parsed) : parsed;
+    } catch {
+      return parsed;
+    }
   });
 }
 
-// edit-inbound-object(method, argument position, query) and its trusted form
-function editInboundObject(args, trusted) {
-  const path = String(args[0] || "").split(".");
-  const position = _Number(args[1] || "x");
-  const edit = compileJSONPath(args[2] || "", trusted);
-  if (!edit || !_Number.isInteger(position)) return false;
-  const method = path.pop();
-  let owner = globalThis;
-  for (const name of path) owner = owner?.[name];
-  return wrapApply(owner, method, (target, thisArg, callArgs) => {
+function edited(edit, value, isShared) {
+  if (!value || typeof value !== "object") return value;
+  const next = edit(value, isShared);
+  return next === undefined ? value : next;
+}
+
+// json-edit-xhr-response(query, propsToMatch), and with `editJSONLines` jsonl-edit-xhr-response
+function jsonEditXHRResponse(args, trusted, editText = editJSONAnswer) {
+  const edit = compileJSONPath(args[0] || "", trusted);
+  return Boolean(edit) && editXHRResponses(extraPropsToMatch(args, 1), (raw) => editText(edit, raw));
+}
+
+// json-edit-fetch-response(query, propsToMatch), and with `editJSONLines` jsonl-edit-fetch-response
+function jsonEditFetchResponse(args, trusted, editText = editJSONAnswer) {
+  const edit = compileJSONPath(args[0] || "", trusted);
+  return Boolean(edit) && editFetchResponses(extraPropsToMatch(args, 1), (text, response) => {
+    const next = editText(edit, text);
+    return next === text ? response : cloneResponsePreservingMetadata(next, response);
+  });
+}
+
+// json-edit-fetch-request(query, propsToMatch): the text the page sends.
+function jsonEditFetchRequest(args, trusted) {
+  const edit = compileJSONPath(args[0] || "", trusted);
+  const props = extraPropsToMatch(args, 1);
+  return Boolean(edit) && wrapApply(globalThis, "fetch", (target, thisArg, callArgs) => {
     try {
-      const index = position < 0 ? callArgs.length + position : position;
-      const value = callArgs[index];
-      // A copy, because the page keeps using its own object.
-      const edited = value && typeof value === "object" ? edit(value, true) : undefined;
-      if (edited !== undefined) callArgs[index] = edited;
+      const init = callArgs[1];
+      if (typeof init?.body === "string" && matchProps(props, fetchDetails(callArgs))) {
+        callArgs[1] = { ...init, body: editJSONAnswer(edit, init.body) };
+      }
     } catch {}
     return callNative(target, thisArg, callArgs);
   });
+}
+
+// json-edit-xhr-request(query, propsToMatch)
+function jsonEditXHRRequest(args, trusted) {
+  const edit = compileJSONPath(args[0] || "", trusted);
+  const props = extraPropsToMatch(args, 1);
+  if (!edit || typeof XMLHttpRequest === "undefined") return false;
+  const requests = rememberXHR();
+  return wrapApply(XMLHttpRequest.prototype, "send", (target, thisArg, callArgs) => {
+    try {
+      const request = requests.get(thisArg);
+      if (typeof callArgs[0] === "string" && request && matchProps(props, request)) callArgs[0] = editJSONAnswer(edit, callArgs[0]);
+    } catch {}
+    return callNative(target, thisArg, callArgs);
+  });
+}
+
+// edit-inbound-object(method, argument position, query)
+function editInboundObject(args, trusted) {
+  const position = _Number(args[1] || "x");
+  const edit = compileJSONPath(args[2] || "", trusted);
+  if (!edit || !_Number.isInteger(position)) return false;
+  return wrapCalls(args[0], (call) => {
+    try {
+      const index = position < 0 ? call.args.length + position : position;
+      // A copy, because the page keeps using its own object.
+      if (index in call.args) call.args[index] = edited(edit, call.args[index], true);
+    } catch {}
+    return call.run();
+  });
+}
+
+// edit-outbound-object(method, query)
+function editOutboundObject(args, trusted) {
+  const edit = compileJSONPath(args[1] || "", trusted);
+  return Boolean(edit) && wrapCalls(args[0], (call) => {
+    const result = call.run();
+    try {
+      return edited(edit, result);
+    } catch {
+      return result;
+    }
+  });
+}
+
+// edit-this-object(method, query)
+function editThisObject(args, trusted) {
+  const edit = compileJSONPath(args[1] || "", trusted);
+  return Boolean(edit) && wrapCalls(args[0], (call) => {
+    try { edited(edit, call.self); } catch {}
+    return call.run();
+  });
+}
+
+// edit-object-on-setter(property, query): each object the page puts there.
+function editObjectOnSetter(args, trusted) {
+  const edit = compileJSONPath(args[1] || "", trusted);
+  if (!args[0] || !edit) return false;
+  const clean = (value) => {
+    try {
+      return edited(edit, value);
+    } catch {
+      return value;
+    }
+  };
+  watchChain(args[0], (owner, prop) => {
+    const native = accessorOf(owner, prop);
+    let value = native ? undefined : clean(owner[prop]);
+    try {
+      _defineProperty(owner, prop, {
+        configurable: true,
+        get() { return native ? native.get?.call(this ?? owner) : value; },
+        set(next) {
+          if (native) native.set?.call(this ?? owner, clean(next));
+          else value = clean(next);
+        }
+      });
+    } catch {}
+  });
+  return true;
 }
 
 define({
@@ -992,30 +1454,115 @@ define({
     return editXHRResponses(extraPropsToMatch(args, 2), (raw) => typeof raw === "string"
       ? _jsonStringify(pruneObjectByPaths(_jsonParse(raw), paths, needlePaths))
       : pruneObjectByPaths(raw, paths, needlePaths));
+  }
+});
+
+const EDITS = {
+  "json-edit": jsonEdit,
+  "json-edit-xhr-response": jsonEditXHRResponse,
+  "json-edit-xhr-request": jsonEditXHRRequest,
+  "json-edit-fetch-response": jsonEditFetchResponse,
+  "json-edit-fetch-request": jsonEditFetchRequest,
+  "jsonl-edit-xhr-response": (args, trusted) => jsonEditXHRResponse(args, trusted, editJSONLines),
+  "jsonl-edit-fetch-response": (args, trusted) => jsonEditFetchResponse(args, trusted, editJSONLines),
+  "edit-inbound-object": editInboundObject,
+  "edit-outbound-object": editOutboundObject,
+  "edit-this-object": editThisObject,
+  "edit-object-on-setter": editObjectOnSetter
+};
+for (const name of _keys(EDITS)) {
+  define({
+    [name]: (args) => EDITS[name](args, false),
+    ["trusted-" + name]: (args) => EDITS[name](args, true)
+  });
+}
+}
+{
+
+/* Playlists of videos: remove the parts that are advertisements. */
+
+/// Edits every text the page loads from an address that fits `address`, with `edit(text)`.
+function editTexts(address, edit) {
+  const props = address ? new Map([["url", address]]) : null;
+  const viaFetch = editFetchResponses(props, (text, response) => {
+    const edited = edit(text);
+    return edited === text ? response : cloneResponsePreservingMetadata(edited, response);
+  });
+  const viaXHR = editXHRResponses(props, (raw) => {
+    if (typeof raw === "string") return edit(raw);
+    if (!(raw instanceof ArrayBuffer)) return raw;
+    const text = new TextDecoder().decode(raw);
+    const edited = edit(text);
+    return edited === text ? raw : new TextEncoder().encode(edited).buffer;
+  });
+  return viaFetch || viaXHR;
+}
+
+// m3u-prune(pattern, address). A pattern with the flag `m` is looked for in the whole playlist, and what it finds is removed if it is
+// whole lines. Any other one is compared with the address of each piece of the video.
+function prunePlaylist(text, pattern) {
+  if (!text.trimStart().startsWith("#EXTM3U")) return text;
+  if (pattern.multiline) {
+    return text.replace(pattern, (found, ...rest) => {
+      const start = rest.find((value) => typeof value === "number");
+      const end = start + found.length;
+      const isWhole = (start === 0 || text[start - 1] === "\n") && (found.endsWith("\n") || end === text.length || /[\r\n]/.test(text[end]));
+      return isWhole ? "" : found;
+    });
+  }
+  const kept = [];
+  let hasRemoved = false;
+  for (const line of text.split("\n")) {
+    const isAddress = line.trim() !== "" && !line.startsWith("#");
+    if (isAddress && testAnew(pattern, line)) {
+      const start = kept.findLastIndex((earlier) => earlier.startsWith("#EXTINF"));
+      if (start >= 0 && kept.slice(start).every((earlier) => earlier.startsWith("#"))) kept.length = start;
+      hasRemoved = true;
+      continue;
+    }
+    // The mark of the change back from the advertisement.
+    if (hasRemoved && line.startsWith("#EXT-X-DISCONTINUITY") && !line.startsWith("#EXT-X-DISCONTINUITY-")) {
+      hasRemoved = false;
+      continue;
+    }
+    if (isAddress) hasRemoved = false;
+    kept.push(line);
+  }
+  return kept.join("\n");
+}
+
+/// The elements or attributes of an XML document that a selector or `xpath(…)` finds.
+function selectNodes(xml, selector) {
+  const xpath = /^xpath\((.+)\)$/s.exec(selector);
+  if (!xpath) return [...xml.querySelectorAll(selector)];
+  const found = xml.evaluate(xpath[1], xml, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE);
+  return Array.from({ length: found.snapshotLength }, (_, index) => found.snapshotItem(index));
+}
+
+// xml-prune(selector, selector that must find something, address)
+function pruneXML(text, selector, condition) {
+  if (!text.trimStart().startsWith("<")) return text;
+  const xml = new DOMParser().parseFromString(text, "text/xml");
+  if (xml.querySelector("parsererror") || (condition && selectNodes(xml, condition).length === 0)) return text;
+  const nodes = selectNodes(xml, selector);
+  if (nodes.length === 0) return text;
+  for (const node of nodes) {
+    if (node.nodeType === 2) node.ownerElement?.removeAttributeNode(node);
+    else node.remove();
+  }
+  return new XMLSerializer().serializeToString(xml);
+}
+
+define({
+  "m3u-prune"(args) {
+    if (!args[0]) return false;
+    const pattern = toRegex(args[0]);
+    return editTexts(args[1], (text) => prunePlaylist(text, pattern));
   },
 
-  "json-edit-fetch-response"(args) {
-    return jsonEditFetchResponse(args, false);
-  },
-
-  "trusted-json-edit-fetch-response"(args) {
-    return jsonEditFetchResponse(args, true);
-  },
-
-  "json-edit-xhr-response"(args) {
-    return jsonEditXHRResponse(args, false);
-  },
-
-  "trusted-json-edit-xhr-response"(args) {
-    return jsonEditXHRResponse(args, true);
-  },
-
-  "edit-inbound-object"(args) {
-    return editInboundObject(args, false);
-  },
-
-  "trusted-edit-inbound-object"(args) {
-    return editInboundObject(args, true);
+  "xml-prune"(args) {
+    if (!args[0]) return false;
+    return editTexts(args[2], (text) => pruneXML(text, args[0], args[1]));
   }
 });
 }
@@ -1063,19 +1610,6 @@ define({
     return installed;
   },
 
-  // The pattern is tested against all of window.open's arguments joined by spaces (URL, target,
-  // features), as uBlock Origin does, so `nowoif, _blank` works.
-  "no-window-open-if"(args) {
-    const needle = args[0] || "";
-    return wrapApply(globalThis, "open", (target, thisArg, callArgs) => {
-      const haystack = Array.prototype.map.call(callArgs, (a) => String(a ?? "")).join(" ");
-      if (matchNeedle(needle, haystack)) {
-        return null;
-      }
-      return callNative(target, thisArg, callArgs);
-    });
-  },
-
   "noeval-if"(args) {
     const needle = args[0] || "";
     return wrapApply(globalThis, "eval", (target, thisArg, callArgs) => {
@@ -1100,28 +1634,88 @@ define({
     return true;
   },
 
+  // prevent-canvas(kind): `getContext` answers that the browser cannot do it.
+  "prevent-canvas"(args) {
+    if (typeof HTMLCanvasElement === "undefined") return false;
+    return wrapApply(HTMLCanvasElement.prototype, "getContext", (target, thisArg, callArgs) =>
+      matchNeedle(args[0], String(callArgs[0])) ? null : callNative(target, thisArg, callArgs));
+  },
+
+  "alert-buster"() {
+    return wrapApply(globalThis, "alert", () => undefined);
+  },
+
+  // prevent-clipboard-write(pattern): against pages that put a command into the clipboard and ask people to run it. Text that also fits
+  // `excludeMatches` is fine.
+  "prevent-clipboard-write"(args) {
+    if (!args[0]) return false;
+    const { excludeMatches } = extraOptions(args, 1);
+    const isBad = (text) => matchNeedle(args[0], text) && !(excludeMatches && matchNeedle(excludeMatches, text));
+    const viaClipboard = typeof navigator !== "undefined" && wrapApply(navigator.clipboard, "writeText", (target, thisArg, callArgs) =>
+      isBad(String(callArgs[0])) ? _Promise.resolve() : callNative(target, thisArg, callArgs));
+    const viaCommand = typeof document !== "undefined" && wrapApply(document, "execCommand", (target, thisArg, callArgs) => {
+      if (/^(?:copy|cut)$/i.test(callArgs[0])) {
+        const field = document.activeElement;
+        const isField = typeof field?.value === "string" && typeof field.selectionStart === "number";
+        const text = isField ? field.value.slice(field.selectionStart, field.selectionEnd) : String(document.getSelection() ?? "");
+        if (isBad(text)) return true;
+      }
+      return callNative(target, thisArg, callArgs);
+    });
+    return viaClipboard || viaCommand;
+  },
+
+  // spoof-css(selector, property, value, …): what the page reads about these elements, not how they look.
+  "spoof-css"(args) {
+    const camelCase = (name) => name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+    const values = new Map();
+    for (let i = 1; i + 1 < args.length; i += 2) values.set(camelCase(args[i]), args[i + 1]);
+    if (!args[0] || values.size === 0 || typeof Element === "undefined") return false;
+    const readsStyle = wrapApply(globalThis, "getComputedStyle", (target, thisArg, callArgs) => {
+      const style = callNative(target, thisArg, callArgs);
+      if (!isMatch(callArgs[0], args[0])) return style;
+      return new _Proxy(style, {
+        get(real, name) {
+          if (typeof name === "string" && values.has(camelCase(name))) return values.get(camelCase(name));
+          if (name === "getPropertyValue") return (wanted) => values.get(camelCase(String(wanted))) ?? real.getPropertyValue(wanted);
+          const value = real[name];
+          return typeof value === "function" ? value.bind(real) : value;
+        }
+      });
+    });
+    const readsPlace = wrapApply(Element.prototype, "getBoundingClientRect", (target, thisArg, callArgs) => {
+      const real = callNative(target, thisArg, callArgs);
+      if (!isMatch(thisArg, args[0])) return real;
+      const number = (...names) => names.map((name) => parseFloat(values.get(name))).find(_Number.isFinite);
+      return new DOMRect(
+        number("_rectx") ?? real.x, number("_recty") ?? real.y,
+        number("_rectw", "width") ?? real.width, number("_recth", "height") ?? real.height
+      );
+    });
+    return readsStyle && readsPlace;
+  },
+
   // trusted-prevent-dom-bypass(method, target): a page can add an empty frame and take the browser's own functions
-  // from it, which no scriptlet has changed. After `method` added a frame, its `target` is the page's.
+  // from it, which no scriptlet has changed. After `method` added a frame, its `target` is the page's. There can be more than one.
   "trusted-prevent-dom-bypass"(args) {
-    const path = String(args[0] || "").split(".");
-    const targetPath = String(args[1] || "").split(".");
-    const targetName = targetPath.pop();
-    if (!targetName) return false;
-    const method = path.pop();
-    let owner = globalThis;
-    for (const name of path) owner = owner?.[name];
+    const targets = String(args[1] || "").split(" ").filter(Boolean).map((target) => target.split("."));
+    if (targets.length === 0) return false;
+    const [owner, method] = ownerOf(args[0]);
     return wrapApply(owner, method, (target, thisArg, callArgs) => {
       const result = callNative(target, thisArg, callArgs);
       for (const element of callArgs) {
         try {
-          let theirs = typeof element === "object" ? element?.contentWindow : null;
-          if (!theirs) continue;
-          let ours = globalThis;
-          for (const name of targetPath) {
-            theirs = theirs[name];
-            ours = ours[name];
+          const frame = typeof element === "object" ? element?.contentWindow : null;
+          if (!frame) continue;
+          for (const target of targets) {
+            let theirs = frame;
+            let ours = globalThis;
+            for (const name of target.slice(0, -1)) {
+              theirs = theirs[name];
+              ours = ours[name];
+            }
+            theirs[target.at(-1)] = ours[target.at(-1)];
           }
-          theirs[targetName] = ours[targetName];
         } catch {
           // A frame of another website, which the page cannot use this way either.
         }
@@ -1151,40 +1745,39 @@ function wrapConstant(value, mode) {
   }
 }
 
-function installAbortTrap(chain, trapOnRead, trapOnWrite) {
-  const triggerAbort = () => {
-    throw new _ReferenceError(ABORT_TOKEN);
-  };
+const always = () => true;
+const never = () => false;
 
-  installErrorSilencer();
-  watchChain(chain, (owner, prop) => {
-    let currentVal = owner[prop];
-    try {
-      _defineProperty(owner, prop, {
-        configurable: true,
-        get() {
-          if (trapOnRead) triggerAbort();
-          return currentVal;
-        },
-        set(v) {
-          if (trapOnWrite) triggerAbort();
-          currentVal = v;
-        }
-      });
-    } catch {}
-  });
+// set-constant(property, value) with the extra arguments `as` and `runAt`. Older rules have the moment as a third argument.
+function setConstant(args, parse) {
+  if (!args[0]) return false;
+  const parsed = parse(args[1] ?? "");
+  if (parsed === INVALID) return false;
+  const options = extraOptions(args, 2);
+  const value = wrapConstant(parsed, options.as);
+  if (value === INVALID) return false;
+  runAt(options.runAt ?? (args.length === 3 ? args[2] : ""), () => setConstantChain(args[0], value));
+  return true;
 }
 
 define({
   "abort-on-property-read"(args) {
     if (!args[0]) return false;
-    installAbortTrap(args[0], true, false);
+    installAbortTrap(args[0], always, never);
     return true;
   },
 
   "abort-on-property-write"(args) {
     if (!args[0]) return false;
-    installAbortTrap(args[0], false, true);
+    installAbortTrap(args[0], never, always);
+    return true;
+  },
+
+  // abort-on-stack-trace(property, pattern): only for a script whose calls fit the pattern. Without one it would only log.
+  "abort-on-stack-trace"(args) {
+    if (!args[0] || !args[1]) return false;
+    const fits = () => matchesStack(args[1]);
+    installAbortTrap(args[0], fits, fits);
     return true;
   },
 
@@ -1234,7 +1827,7 @@ define({
       if (elem === thisScript) return;
       if (context !== "" && !testAnew(reContext, elem.src)) return;
       if (!testAnew(reNeedle, scriptText(elem))) return;
-      throw new _ReferenceError(ABORT_TOKEN);
+      abort();
     };
     installErrorSilencer();
     try {
@@ -1257,13 +1850,11 @@ define({
   },
 
   "set-constant"(args) {
-    if (!args[0]) return false;
-    const parsed = parseConstantValue(args[1] ?? "");
-    if (parsed === INVALID) return false;
-    const value = wrapConstant(parsed, extraOptions(args, 2).as);
-    if (value === INVALID) return false;
-    setConstantChain(args[0], value);
-    return true;
+    return setConstant(args, parseConstantValue);
+  },
+
+  "trusted-set-constant"(args) {
+    return setConstant(args, parseTrustedValue);
   }
 });
 }
@@ -1279,83 +1870,129 @@ function randomText(length) {
   return out.slice(0, length);
 }
 
-define({
-  // prevent-xhr(propsToMatch, randomize)
-  "no-xhr-if"(args) {
-    if (typeof XMLHttpRequest === "undefined") return false;
-    const props = parsePropsToMatch(args[0]);
-    if (!props) return false;
-    const bodyArg = args[1] || "";
-    if (bodyArg !== "" && bodyArg !== "true") return false;
-    const details = new _WeakMap();
-    const proto = XMLHttpRequest.prototype;
-    const openOK = wrapApply(proto, "open", (target, thisArg, callArgs) => {
-      let url = String(callArgs[1] ?? "");
-      try {
-        if (typeof location !== "undefined") url = new URL(url, location.href).href;
-      } catch {}
-      details.set(thisArg, {
-        method: String(callArgs[0] ?? "GET").toUpperCase(),
-        url,
-        async: callArgs.length > 2 ? String(callArgs[2]) : "true",
-        user: callArgs[3],
-        password: callArgs[4]
-      });
+/// What a request that is held back gets for an answer: one of uBlock Origin's words, or for trusted lists any text. Null if Aspis
+/// does not know the word.
+function standIn(directive, trusted) {
+  const known = { "": "", emptyStr: "", emptyObj: "{}", emptyArr: "[]" };
+  if (_hasOwn.call(known, directive)) return () => known[directive];
+  if (directive === "true") return () => randomText(30);
+  const length = /^length:(\d+)(?:-(\d+))?$/.exec(directive);
+  if (length) {
+    const least = _Math.min(_Number(length[1]), 500000);
+    const most = _Math.max(least, _Math.min(_Number(length[2] ?? 0), 500000));
+    return () => randomText(least + _Math.floor(_Math.random() * (most - least + 1)));
+  }
+  return trusted && !/^(?:length|war):/.test(directive) ? () => directive : null;
+}
+
+const RESPONSE_TYPES = ["basic", "cors", "default", "error", "opaque"];
+/// The third argument of prevent-fetch: a type, or JSON with what the answer must say of itself.
+function responseOptions(raw, trusted) {
+  if (raw === "") return {};
+  if (RESPONSE_TYPES.includes(raw)) return { type: raw };
+  try {
+    const options = _jsonParse(raw);
+    const allowed = trusted ? ["ok", "type", "statusText", "headers"] : ["ok", "type", "statusText"];
+    return _keys(options).every((key) => allowed.includes(key)) ? options : null;
+  } catch {
+    return null;
+  }
+}
+
+// prevent-xhr(propsToMatch, answer)
+function preventXHR(args, trusted) {
+  if (typeof XMLHttpRequest === "undefined") return false;
+  const props = parsePropsToMatch(args[0]);
+  const answer = standIn(args[1] || "", trusted);
+  if (!props || !answer) return false;
+  const details = new _WeakMap();
+  const proto = XMLHttpRequest.prototype;
+  const openOK = wrapApply(proto, "open", (target, thisArg, callArgs) => {
+    let url = String(callArgs[1] ?? "");
+    try {
+      if (typeof location !== "undefined") url = new URL(url, location.href).href;
+    } catch {}
+    details.set(thisArg, {
+      method: String(callArgs[0] ?? "GET").toUpperCase(),
+      url,
+      async: callArgs.length > 2 ? String(callArgs[2]) : "true",
+      user: callArgs[3],
+      password: callArgs[4]
+    });
+    return callNative(target, thisArg, callArgs);
+  });
+  const sendOK = wrapApply(proto, "send", (target, thisArg, callArgs) => {
+    const request = details.get(thisArg);
+    if (!request || !matchProps(props, request)) {
       return callNative(target, thisArg, callArgs);
-    });
-    const sendOK = wrapApply(proto, "send", (target, thisArg, callArgs) => {
-      const request = details.get(thisArg);
-      if (!request || !matchProps(props, request)) {
-        return callNative(target, thisArg, callArgs);
+    }
+    const body = answer();
+    let response = body;
+    if (thisArg.responseType === "json") {
+      try { response = _jsonParse(body); } catch { response = null; }
+    }
+    const fields = {
+      readyState: 4, status: 200, statusText: "OK", responseText: body, response, responseURL: request.url
+    };
+    for (const key of _keys(fields)) {
+      try { _defineProperty(thisArg, key, { value: fields[key], configurable: true }); } catch {}
+    }
+    const emit = () => {
+      for (const type of ["readystatechange", "load", "loadend"]) {
+        try {
+          if (typeof thisArg.dispatchEvent === "function" && typeof Event === "function") {
+            thisArg.dispatchEvent(new Event(type));
+          } else if (typeof thisArg["on" + type] === "function") {
+            thisArg["on" + type]({ type });
+          }
+        } catch {}
       }
-      const body = bodyArg === "true" ? randomText(30) : "";
-      const fields = {
-        readyState: 4, status: 200, statusText: "OK", responseText: body, response: body, responseURL: request.url
-      };
-      for (const key of _keys(fields)) {
-        try { _defineProperty(thisArg, key, { value: fields[key], configurable: true }); } catch {}
+    };
+    if (_setTimeout) _setTimeout(emit, 1);
+    else emit();
+    return undefined;
+  });
+  return openOK && sendOK;
+}
+
+// prevent-fetch(propsToMatch, answer, type or options)
+function preventFetch(args, trusted) {
+  if (typeof Response === "undefined") return false;
+  const props = parsePropsToMatch(args[0]);
+  const answer = standIn(args[1] || "", trusted);
+  const options = responseOptions(args[2] || "", trusted);
+  if (!props || !answer || !options) return false;
+  return wrapApply(globalThis, "fetch", (target, thisArg, callArgs) => {
+    const details = fetchDetails(callArgs);
+    if (!matchProps(props, details)) {
+      return callNative(target, thisArg, callArgs);
+    }
+    const response = new Response(answer(), { status: 200, statusText: options.statusText ?? "OK", headers: options.headers });
+    try {
+      _defineProperty(response, "url", { value: details.url || "", configurable: true });
+      for (const key of ["ok", "type"]) {
+        if (_hasOwn.call(options, key)) _defineProperty(response, key, { value: options[key], configurable: true });
       }
-      const emit = () => {
-        for (const type of ["readystatechange", "load", "loadend"]) {
-          try {
-            if (typeof thisArg.dispatchEvent === "function" && typeof Event === "function") {
-              thisArg.dispatchEvent(new Event(type));
-            } else if (typeof thisArg["on" + type] === "function") {
-              thisArg["on" + type]({ type });
-            }
-          } catch {}
-        }
-      };
-      if (_setTimeout) _setTimeout(emit, 1);
-      else emit();
-      return undefined;
-    });
-    return openOK && sendOK;
+    } catch {}
+    return _Promise.resolve(response);
+  });
+}
+
+define({
+  "no-xhr-if"(args) {
+    return preventXHR(args, false);
   },
 
-  // prevent-fetch(propsToMatch, responseBody, responseType)
+  "trusted-prevent-xhr"(args) {
+    return preventXHR(args, true);
+  },
+
   "no-fetch-if"(args) {
-    if (typeof Response === "undefined") return false;
-    const props = parsePropsToMatch(args[0]);
-    if (!props) return false;
-    const bodyArg = args[1] || "";
-    const bodies = { "": "", emptyStr: "", emptyObj: "{}", emptyArr: "[]", true: null };
-    if (!_hasOwn.call(bodies, bodyArg)) return false;
-    const typeArg = args[2] || "";
-    if (!["", "basic", "cors", "default", "error", "opaque"].includes(typeArg)) return false;
-    return wrapApply(globalThis, "fetch", (target, thisArg, callArgs) => {
-      const details = fetchDetails(callArgs);
-      if (!matchProps(props, details)) {
-        return callNative(target, thisArg, callArgs);
-      }
-      const body = bodyArg === "true" ? randomText(30) : bodies[bodyArg];
-      const response = new Response(body, { status: 200, statusText: "OK" });
-      try {
-        _defineProperty(response, "url", { value: details.url || "", configurable: true });
-        if (typeArg) _defineProperty(response, "type", { value: typeArg, configurable: true });
-      } catch {}
-      return _Promise.resolve(response);
-    });
+    return preventFetch(args, false);
+  },
+
+  "trusted-prevent-fetch"(args) {
+    return preventFetch(args, true);
   },
 
   "trusted-replace-xhr-response"(args) {
@@ -1449,15 +2086,17 @@ const SAFE_COOKIE_VALUES = [
   "mandatory", "disagree", "agree"
 ];
 
+function isSafeValue(value) {
+  const lower = value.toLowerCase();
+  const unquoted = /^".+"$/.test(lower) ? lower.slice(1, -1) : lower;
+  return SAFE_COOKIE_VALUES.includes(unquoted) || (/^-?\d+$/.test(unquoted) && _Math.abs(_Number(unquoted)) <= 0x7FFF);
+}
+
 function setSafeCookie(args, reload) {
   const name = String(args[0] ?? "");
   const value = String(args[1] ?? "");
   if (!name) return false;
-  const lower = value.toLowerCase();
-  const unquoted = /^".+"$/.test(lower) ? lower.slice(1, -1) : lower;
-  if (!SAFE_COOKIE_VALUES.includes(unquoted)) {
-    if (!/^-?\d+$/.test(unquoted) || _Math.abs(_Number(unquoted)) > 0x7FFF) return false;
-  }
+  if (!isSafeValue(value)) return false;
   const options = extraOptions(args, 3);
   if (reload) options.reload = "1";
   return writeCookie(false, name, value, "", String(args[2] ?? ""), options);
@@ -1491,6 +2130,39 @@ function setTrustedCookie(args, reload) {
   return writeCookie(true, name, value, expires, String(args[3] ?? ""), options);
 }
 
+/// Removes the cookies whose name fits `pattern`, for this website and the ones above it.
+function removeCookies(pattern) {
+  try {
+    const host = (typeof location !== "undefined" && location.hostname) ? location.hostname : "";
+    const hostParts = host ? host.split(".") : [];
+    const domainCandidates = [""];
+    if (host) {
+      domainCandidates.push(`; domain=${host}`, `; domain=.${host}`);
+      for (let i = 1; i < hostParts.length - 1; i++) {
+        const parent = hostParts.slice(i).join(".");
+        domainCandidates.push(`; domain=.${parent}`, `; domain=${parent}`);
+      }
+    }
+    const path = (typeof location !== "undefined" && location.pathname) ? location.pathname : "/";
+    const paths = path !== "/" ? ["/", path] : ["/"];
+
+    for (const pair of (document.cookie || "").split(";")) {
+      const eq = pair.indexOf("=");
+      const name = (eq >= 0 ? pair.slice(0, eq) : pair).trim();
+      if (name && testAnew(pattern, name)) {
+        for (const p of paths) {
+          for (const d of domainCandidates) {
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=${p}${d}`;
+          }
+        }
+      }
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function setStorageItem(storageName, args) {
   const storage = globalThis[storageName];
   if (typeof storage === "undefined" || !args[0]) return false;
@@ -1501,6 +2173,13 @@ function setStorageItem(storageName, args) {
   } catch {
     return false;
   }
+}
+
+/// Only uBlock Origin's safe values, as for cookies, and a few that stand for nothing.
+function setSafeStorageItem(storageName, args) {
+  const value = args[1] ?? "";
+  const isEmpty = ["", '""', "''", "null", "undefined", "{}", "[]", "$remove$"].includes(value);
+  return (isEmpty || isSafeValue(value)) && setStorageItem(storageName, [args[0], value === "''" ? "" : value]);
 }
 
 function setTrustedStorageItem(storageName, args) {
@@ -1528,46 +2207,34 @@ define({
     return setTrustedCookie(args, true);
   },
 
+  // remove-cookie(pattern): at once and before the page is left. With `when`, instead half a second after these events.
   "remove-cookie"(args) {
     if (typeof document === "undefined") return false;
-    const rx = toRegex(args[0] || "", true);
-    try {
-      const host = (typeof location !== "undefined" && location.hostname) ? location.hostname : "";
-      const hostParts = host ? host.split(".") : [];
-      const domainCandidates = [""];
-      if (host) {
-        domainCandidates.push(`; domain=${host}`, `; domain=.${host}`);
-        for (let i = 1; i < hostParts.length - 1; i++) {
-          const parent = hostParts.slice(i).join(".");
-          domainCandidates.push(`; domain=.${parent}`, `; domain=${parent}`);
-        }
-      }
-      const path = (typeof location !== "undefined" && location.pathname) ? location.pathname : "/";
-      const paths = path !== "/" ? ["/", path] : ["/"];
-
-      for (const pair of (document.cookie || "").split(";")) {
-        const eq = pair.indexOf("=");
-        const name = (eq >= 0 ? pair.slice(0, eq) : pair).trim();
-        if (name && testAnew(rx, name)) {
-          for (const p of paths) {
-            for (const d of domainCandidates) {
-              document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=${p}${d}`;
-            }
-          }
-        }
-      }
-      return true;
-    } catch {
-      return false;
+    const pattern = toRegex(args[0] || "", true);
+    const { when } = extraOptions(args, 1);
+    if (when === undefined) {
+      globalThis.addEventListener?.("beforeunload", () => removeCookies(pattern));
+      return removeCookies(pattern);
     }
+    let isWaiting = false;
+    const removeSoon = () => {
+      if (isWaiting) return;
+      isWaiting = true;
+      _setTimeout(() => {
+        isWaiting = false;
+        removeCookies(pattern);
+      }, 500);
+    };
+    for (const type of when.split(/\s+/).filter(Boolean)) document.addEventListener(type, removeSoon, { passive: true });
+    return true;
   },
 
   "set-local-storage-item"(args) {
-    return setStorageItem("localStorage", args);
+    return setSafeStorageItem("localStorage", args);
   },
 
   "set-session-storage-item"(args) {
-    return setStorageItem("sessionStorage", args);
+    return setSafeStorageItem("sessionStorage", args);
   },
 
   // trusted-set-local-storage-item(key, value): any value, with the keywords for the time.
@@ -1611,6 +2278,12 @@ define({
     return preventTimer("setInterval", args);
   },
 
+  "no-requestAnimationFrame-if"(args) {
+    if (!args[0]) return false;
+    return wrapApply(globalThis, "requestAnimationFrame", (target, thisArg, callArgs) =>
+      callNative(target, thisArg, matchNeedle(args[0], callArgs[0]) ? [() => {}] : callArgs));
+  },
+
   // uBlock Origin defaults: an omitted delay means 1000 ms, `*` any delay; the boost factor is
   // clamped to 0.001–50 and defaults to 0.05.
   "nano-setTimeout-booster"(args) {
@@ -1619,6 +2292,78 @@ define({
 
   "nano-setInterval-booster"(args) {
     return installBooster("setInterval", args);
+  }
+});
+}
+{
+
+/* Windows and tabs: ones the page opens, and pages that load themselves anew. */
+
+/// What a page gets instead of the window it wanted: the empty window of a frame nobody sees, for `seconds`. It loads nothing.
+function decoyWindow(seconds, useObject) {
+  const parent = document.body || document.documentElement;
+  if (!parent) return null;
+  const make = (name, source) => {
+    const element = document.createElement(name);
+    element[source] = "about:blank";
+    element.style.setProperty("position", "fixed", "important");
+    element.style.setProperty("top", "-10px", "important");
+    element.style.setProperty("width", "1px", "important");
+    element.style.setProperty("height", "1px", "important");
+    element.style.setProperty("visibility", "hidden", "important");
+    parent.append(element);
+    if (_setTimeout) _setTimeout(() => element.remove(), seconds * 1000);
+    return element.contentWindow;
+  };
+  return (useObject ? make("object", "data") : null) ?? make("iframe", "src");
+}
+
+define({
+  // prevent-window-open(pattern, seconds, `obj` or `blank`). The pattern is tested against all of window.open's arguments joined by
+  // spaces (URL, target, features), as uBlock Origin does, so `nowoif, _blank` works. With seconds, the page gets a window that works.
+  "no-window-open-if"(args) {
+    const seconds = _Number(args[1] || 0);
+    return wrapApply(globalThis, "open", (target, thisArg, callArgs) => {
+      const haystack = Array.prototype.map.call(callArgs, (a) => String(a ?? "")).join(" ");
+      if (!matchNeedle(args[0], haystack)) {
+        return callNative(target, thisArg, callArgs);
+      }
+      if (args[2] === "blank") {
+        callArgs[0] = "about:blank";
+        return callNative(target, thisArg, callArgs);
+      }
+      return seconds > 0 ? decoyWindow(seconds, args[2] === "obj") : null;
+    });
+  },
+
+  // Links that would open a new tab do nothing.
+  "disable-newtab-links"() {
+    if (typeof document === "undefined") return false;
+    document.addEventListener("click", (event) => {
+      if (!event.target?.closest?.("a[target]")) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+    return true;
+  },
+
+  // window-close-if(pattern): text is looked for in the path and the query, a pattern in the whole address.
+  "window-close-if"(args) {
+    const text = /^\/.+\/[a-z]*$/.test(args[0] || "") ? location.href : `${location.pathname}${location.search}`;
+    if (matchNeedle(args[0], text)) globalThis.close();
+    return true;
+  },
+
+  // prevent-refresh(seconds): stops `<meta http-equiv="refresh">`, which cannot be taken back once the page has been read.
+  "refresh-defuser"(args) {
+    if (typeof document === "undefined") return false;
+    whenInteractive(() => {
+      const meta = document.querySelector('meta[http-equiv="refresh" i][content]');
+      if (!meta) return;
+      const seconds = parseFloat(args[0] || meta.getAttribute("content"));
+      _setTimeout(() => globalThis.stop(), _Math.max((_Number.isFinite(seconds) ? seconds : 0) * 1000 - 50, 0));
+    });
+    return true;
   }
 });
 }

@@ -16,9 +16,11 @@ struct ScriptletGroupTests: ScriptletSuite {
     func swiftMatchesJavaScript() throws {
         let files = try FileManager.default.contentsOfDirectory(at: ScriptletBuild.groups, includingPropertiesForKeys: nil)
         let inJavaScript = try Dictionary(uniqueKeysWithValues: files.map { file in
-            let names = try String(contentsOf: file, encoding: .utf8).matches(of: /(?m)^ {2}"([A-Za-z-]+)"\(/).map { String($0.output.1) }
-            #expect(Set(names).count == names.count, "\(file.lastPathComponent)")
-            return (file.deletingPathExtension().lastPathComponent, Set(names))
+            let name = file.deletingPathExtension().lastPathComponent
+            // The same code, but it ends with the names of what it can run instead of running something.
+            let source = try ScriptletBuild.source(ofGroup: name).replacing("const applied = [];", with: "return _keys(SCRIPTLETS);")
+            let names = JSContext()?.evaluateScript("\(source); __aspisTestScriptlets.executeScriptlets([{}])")?.toArray() as? [String]
+            return try (name, Set(#require(names)))
         })
         let inSwift = Dictionary(uniqueKeysWithValues: ScriptletGroup.all.map { group in
             (group.name, Set(group.scriptlets.filter(\.runsInPage).map(\.name)))

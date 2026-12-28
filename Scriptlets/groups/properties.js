@@ -20,40 +20,39 @@ function wrapConstant(value, mode) {
   }
 }
 
-function installAbortTrap(chain, trapOnRead, trapOnWrite) {
-  const triggerAbort = () => {
-    throw new _ReferenceError(ABORT_TOKEN);
-  };
+const always = () => true;
+const never = () => false;
 
-  installErrorSilencer();
-  watchChain(chain, (owner, prop) => {
-    let currentVal = owner[prop];
-    try {
-      _defineProperty(owner, prop, {
-        configurable: true,
-        get() {
-          if (trapOnRead) triggerAbort();
-          return currentVal;
-        },
-        set(v) {
-          if (trapOnWrite) triggerAbort();
-          currentVal = v;
-        }
-      });
-    } catch {}
-  });
+// set-constant(property, value) with the extra arguments `as` and `runAt`. Older rules have the moment as a third argument.
+function setConstant(args, parse) {
+  if (!args[0]) return false;
+  const parsed = parse(args[1] ?? "");
+  if (parsed === INVALID) return false;
+  const options = extraOptions(args, 2);
+  const value = wrapConstant(parsed, options.as);
+  if (value === INVALID) return false;
+  runAt(options.runAt ?? (args.length === 3 ? args[2] : ""), () => setConstantChain(args[0], value));
+  return true;
 }
 
 define({
   "abort-on-property-read"(args) {
     if (!args[0]) return false;
-    installAbortTrap(args[0], true, false);
+    installAbortTrap(args[0], always, never);
     return true;
   },
 
   "abort-on-property-write"(args) {
     if (!args[0]) return false;
-    installAbortTrap(args[0], false, true);
+    installAbortTrap(args[0], never, always);
+    return true;
+  },
+
+  // abort-on-stack-trace(property, pattern): only for a script whose calls fit the pattern. Without one it would only log.
+  "abort-on-stack-trace"(args) {
+    if (!args[0] || !args[1]) return false;
+    const fits = () => matchesStack(args[1]);
+    installAbortTrap(args[0], fits, fits);
     return true;
   },
 
@@ -103,7 +102,7 @@ define({
       if (elem === thisScript) return;
       if (context !== "" && !testAnew(reContext, elem.src)) return;
       if (!testAnew(reNeedle, scriptText(elem))) return;
-      throw new _ReferenceError(ABORT_TOKEN);
+      abort();
     };
     installErrorSilencer();
     try {
@@ -126,12 +125,10 @@ define({
   },
 
   "set-constant"(args) {
-    if (!args[0]) return false;
-    const parsed = parseConstantValue(args[1] ?? "");
-    if (parsed === INVALID) return false;
-    const value = wrapConstant(parsed, extraOptions(args, 2).as);
-    if (value === INVALID) return false;
-    setConstantChain(args[0], value);
-    return true;
+    return setConstant(args, parseConstantValue);
+  },
+
+  "trusted-set-constant"(args) {
+    return setConstant(args, parseTrustedValue);
   }
 });

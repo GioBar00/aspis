@@ -103,15 +103,21 @@ function cloneResponsePreservingMetadata(body, original) {
   return next;
 }
 
+/// What each XMLHttpRequest was opened with.
+function rememberXHR() {
+  const requests = new _WeakMap();
+  wrapApply(XMLHttpRequest.prototype, "open", (target, thisArg, callArgs) => {
+    requests.set(thisArg, { method: String(callArgs[0] ?? "GET").toUpperCase(), url: String(callArgs[1] ?? "") });
+    return callNative(target, thisArg, callArgs);
+  });
+  return requests;
+}
+
 // Gives the page `edit(answer)` for the XHR requests that match `props`. The answer is a string or a parsed object.
 function editXHRResponses(props, edit) {
   if (typeof XMLHttpRequest === "undefined") return false;
   const proto = XMLHttpRequest.prototype;
-  const requests = new _WeakMap();
-  wrapApply(proto, "open", (target, thisArg, callArgs) => {
-    requests.set(thisArg, { method: String(callArgs[0] ?? "GET").toUpperCase(), url: String(callArgs[1] ?? "") });
-    return callNative(target, thisArg, callArgs);
-  });
+  const requests = rememberXHR();
   for (const name of ["responseText", "response"]) {
     const native = _getOwnPropertyDescriptor(proto, name)?.get;
     if (!native) continue;

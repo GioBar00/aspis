@@ -78,5 +78,27 @@ struct StorageScriptletTests: ScriptletSuite {
               && Object.keys(localStorage.items).join() === "consent" && sessionStorage.items.empty === ""
         """)?.toBool() == true)
     }
+
+    @Test("A free value for a stored item is refused in Swift and in JavaScript", arguments: ["id-4711", "9999999999999"])
+    func freeValues(value: String) throws {
+        let ctx = try context()
+        ctx.evaluateScript("globalThis.localStorage = { setItem() {} };")
+        #expect(!run(ctx, "set-local-storage-item", ["a", value]))
+        #expect(AuditedScriptlet.resolve("set-local-storage-item")?.acceptsArguments(["a", value]) == false)
+    }
+
+    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+        PageCase(
+            "remove-cookie waits for the events that when names", ["remove-cookie", "_track", "when", "scroll keydown"],
+            script: #"const until = async (f) => { for (let i = 0; i < 500 && !f(); i++) await new Promise((done) => setTimeout(done, 20)); }; document.cookie = "_track=1"; document.cookie = "keep=1"; const before = document.cookie; document.dispatchEvent(new Event("keydown")); await until(() => !document.cookie.includes("_track")); return `${before} | ${document.cookie}`;"#, expected: #"_track=1; keep=1 | keep=1"#
+        ),
+        PageCase(
+            "Lists that are not trusted store only safe values", ["set-local-storage-item", "a", "accepted"], ["set-local-storage-item", "b", "{}"], ["set-session-storage-item", "c", "''"],
+            script: #"return JSON.stringify([localStorage.a, localStorage.b, sessionStorage.c]);"#, expected: #"["accepted","{}",""]"#
+        )
+    ])
+    func inPage(_ test: PageCase) async throws {
+        #expect(try await result(of: test) == test.expected)
+    }
 }
 #endif

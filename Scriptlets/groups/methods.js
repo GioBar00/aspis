@@ -44,19 +44,6 @@ define({
     return installed;
   },
 
-  // The pattern is tested against all of window.open's arguments joined by spaces (URL, target,
-  // features), as uBlock Origin does, so `nowoif, _blank` works.
-  "no-window-open-if"(args) {
-    const needle = args[0] || "";
-    return wrapApply(globalThis, "open", (target, thisArg, callArgs) => {
-      const haystack = Array.prototype.map.call(callArgs, (a) => String(a ?? "")).join(" ");
-      if (matchNeedle(needle, haystack)) {
-        return null;
-      }
-      return callNative(target, thisArg, callArgs);
-    });
-  },
-
   "noeval-if"(args) {
     const needle = args[0] || "";
     return wrapApply(globalThis, "eval", (target, thisArg, callArgs) => {
@@ -81,28 +68,88 @@ define({
     return true;
   },
 
+  // prevent-canvas(kind): `getContext` answers that the browser cannot do it.
+  "prevent-canvas"(args) {
+    if (typeof HTMLCanvasElement === "undefined") return false;
+    return wrapApply(HTMLCanvasElement.prototype, "getContext", (target, thisArg, callArgs) =>
+      matchNeedle(args[0], String(callArgs[0])) ? null : callNative(target, thisArg, callArgs));
+  },
+
+  "alert-buster"() {
+    return wrapApply(globalThis, "alert", () => undefined);
+  },
+
+  // prevent-clipboard-write(pattern): against pages that put a command into the clipboard and ask people to run it. Text that also fits
+  // `excludeMatches` is fine.
+  "prevent-clipboard-write"(args) {
+    if (!args[0]) return false;
+    const { excludeMatches } = extraOptions(args, 1);
+    const isBad = (text) => matchNeedle(args[0], text) && !(excludeMatches && matchNeedle(excludeMatches, text));
+    const viaClipboard = typeof navigator !== "undefined" && wrapApply(navigator.clipboard, "writeText", (target, thisArg, callArgs) =>
+      isBad(String(callArgs[0])) ? _Promise.resolve() : callNative(target, thisArg, callArgs));
+    const viaCommand = typeof document !== "undefined" && wrapApply(document, "execCommand", (target, thisArg, callArgs) => {
+      if (/^(?:copy|cut)$/i.test(callArgs[0])) {
+        const field = document.activeElement;
+        const isField = typeof field?.value === "string" && typeof field.selectionStart === "number";
+        const text = isField ? field.value.slice(field.selectionStart, field.selectionEnd) : String(document.getSelection() ?? "");
+        if (isBad(text)) return true;
+      }
+      return callNative(target, thisArg, callArgs);
+    });
+    return viaClipboard || viaCommand;
+  },
+
+  // spoof-css(selector, property, value, …): what the page reads about these elements, not how they look.
+  "spoof-css"(args) {
+    const camelCase = (name) => name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+    const values = new Map();
+    for (let i = 1; i + 1 < args.length; i += 2) values.set(camelCase(args[i]), args[i + 1]);
+    if (!args[0] || values.size === 0 || typeof Element === "undefined") return false;
+    const readsStyle = wrapApply(globalThis, "getComputedStyle", (target, thisArg, callArgs) => {
+      const style = callNative(target, thisArg, callArgs);
+      if (!isMatch(callArgs[0], args[0])) return style;
+      return new _Proxy(style, {
+        get(real, name) {
+          if (typeof name === "string" && values.has(camelCase(name))) return values.get(camelCase(name));
+          if (name === "getPropertyValue") return (wanted) => values.get(camelCase(String(wanted))) ?? real.getPropertyValue(wanted);
+          const value = real[name];
+          return typeof value === "function" ? value.bind(real) : value;
+        }
+      });
+    });
+    const readsPlace = wrapApply(Element.prototype, "getBoundingClientRect", (target, thisArg, callArgs) => {
+      const real = callNative(target, thisArg, callArgs);
+      if (!isMatch(thisArg, args[0])) return real;
+      const number = (...names) => names.map((name) => parseFloat(values.get(name))).find(_Number.isFinite);
+      return new DOMRect(
+        number("_rectx") ?? real.x, number("_recty") ?? real.y,
+        number("_rectw", "width") ?? real.width, number("_recth", "height") ?? real.height
+      );
+    });
+    return readsStyle && readsPlace;
+  },
+
   // trusted-prevent-dom-bypass(method, target): a page can add an empty frame and take the browser's own functions
-  // from it, which no scriptlet has changed. After `method` added a frame, its `target` is the page's.
+  // from it, which no scriptlet has changed. After `method` added a frame, its `target` is the page's. There can be more than one.
   "trusted-prevent-dom-bypass"(args) {
-    const path = String(args[0] || "").split(".");
-    const targetPath = String(args[1] || "").split(".");
-    const targetName = targetPath.pop();
-    if (!targetName) return false;
-    const method = path.pop();
-    let owner = globalThis;
-    for (const name of path) owner = owner?.[name];
+    const targets = String(args[1] || "").split(" ").filter(Boolean).map((target) => target.split("."));
+    if (targets.length === 0) return false;
+    const [owner, method] = ownerOf(args[0]);
     return wrapApply(owner, method, (target, thisArg, callArgs) => {
       const result = callNative(target, thisArg, callArgs);
       for (const element of callArgs) {
         try {
-          let theirs = typeof element === "object" ? element?.contentWindow : null;
-          if (!theirs) continue;
-          let ours = globalThis;
-          for (const name of targetPath) {
-            theirs = theirs[name];
-            ours = ours[name];
+          const frame = typeof element === "object" ? element?.contentWindow : null;
+          if (!frame) continue;
+          for (const target of targets) {
+            let theirs = frame;
+            let ours = globalThis;
+            for (const name of target.slice(0, -1)) {
+              theirs = theirs[name];
+              ours = ours[name];
+            }
+            theirs[target.at(-1)] = ours[target.at(-1)];
           }
-          theirs[targetName] = ours[targetName];
         } catch {
           // A frame of another website, which the page cannot use this way either.
         }

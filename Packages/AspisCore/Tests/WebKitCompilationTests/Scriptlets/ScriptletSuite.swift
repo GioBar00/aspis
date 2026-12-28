@@ -7,6 +7,7 @@
 import Foundation
 import JavaScriptCore
 import Testing
+import WebKit
 
 /// Tests of one group of scriptlets, with the arguments uBlock Origin's lists use. The JavaScript they run holds no other group, so
 /// they fail when a group needs another one.
@@ -48,13 +49,67 @@ extension ScriptletSuite {
     }
 }
 
+/// A rule and something to try on a page.
+struct PageCase: Sendable, CustomTestStringConvertible {
+    let name: String
+    var rules: [[String]]
+    var html = ""
+    /// The body of an asynchronous function that returns text.
+    let script: String
+    let expected: String
+
+    init(_ name: String, _ rules: [String]..., html: String = "", script: String, expected: String) {
+        (self.name, self.rules, self.html, self.script, self.expected) = (name, rules, html, script, expected)
+    }
+
+    var testDescription: String { name }
+}
+
+extension ScriptletSuite {
+    /// Runs the rules in a real page before its own scripts, as Safari does, then the script of the case.
+    @MainActor func result(of test: PageCase) async throws -> String? {
+        let invocations = test.rules.map { ["name": $0[0], "args": Array($0.dropFirst())] as [String: Any] }
+        let json = String(decoding: try JSONSerialization.data(withJSONObject: invocations), as: UTF8.self)
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        configuration.userContentController.addUserScript(WKUserScript(
+            source: """
+            // A page without a window is never drawn.
+            globalThis.requestAnimationFrame = (draw) => setTimeout(draw, 16);
+            // Never the clipboard of the Mac that runs the tests.
+            Clipboard.prototype.writeText = async (text) => { globalThis.copied = text; };
+            \(try ScriptletBuild.source(of: Self.group))
+            globalThis.applied = __aspisExecuteScriptlets(\(json)).length; delete globalThis.__aspisExecuteScriptlets;
+            """,
+            injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page
+        ))
+        let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600), configuration: configuration)
+        webView.loadHTMLString("<!DOCTYPE html><html><head></head><body>\(test.html)</body></html>", baseURL: URL(string: "https://www.example.com/"))
+        // What is not there yet when the view has only just begun to load.
+        let deadline = ContinuousClock.now + .seconds(30)
+        while try await webView.evaluateJavaScript("location.host === 'www.example.com' && document.readyState === 'complete'") as? Bool != true {
+            try #require(ContinuousClock.now < deadline, "The page did not load")
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let applied = try await webView.evaluateJavaScript("applied") as? Int
+        #expect(applied == test.rules.count, "Not every scriptlet did its work")
+        return try await webView.callAsyncJavaScript(
+            "const attempt = async (f) => { try { return String(await f()); } catch (error) { return error.name; } };\n" + test.script,
+            contentWorld: .page
+        ) as? String
+    }
+}
+
 /// What `scripts/build-page-scriptlets.sh` makes.
 enum ScriptletBuild {
     static let repository = WebExtensionServiceWorkerTests.resourcesURL.deletingLastPathComponent()
     static let groups = repository.appending(path: "Scriptlets/groups")
 
-    static func source(of group: ScriptletGroup?) throws -> String {
-        try sources[group?.name ?? "", default: .failure(CocoaError(.fileNoSuchFile))].get()
+    static func source(of group: ScriptletGroup?) throws -> String { try source(ofGroup: group?.name ?? "") }
+
+    /// All of them for an empty name.
+    static func source(ofGroup name: String) throws -> String {
+        try sources[name, default: .failure(CocoaError(.fileNoSuchFile))].get()
     }
 
     /// One for each group, and one with all.

@@ -110,5 +110,43 @@ struct JSONScriptletTests: ScriptletSuite {
         #expect(ctx.evaluateScript("JSON.stringify(r)")?.toString()
             == #"{"items":[{"id":2}],"slots":{"b":{"x":1}},"list":[{"v":1}],"map":{"k":{"v":2}}}"#)
     }
+
+    @Test("What the page sends is edited, only for the requests a rule means")
+    func requests() throws {
+        let ctx = try context()
+        ctx.evaluateScript("""
+            globalThis.sent = [];
+            globalThis.fetch = function fetch(url, init) { sent.push(init.body); };
+            globalThis.XMLHttpRequest = class { open() {} send(body) { sent.push(body); } };
+        """)
+        #expect(run(ctx, "json-edit-fetch-request", [#"$[?.op=="Track"].*"#, "propsToMatch", "/graphql"]))
+        #expect(run(ctx, "trusted-json-edit-xhr-request", [".q=1", "propsToMatch", "/graphql"]))
+        ctx.evaluateScript("""
+            for (const url of ["/graphql", "/other"]) {
+              for (const op of ["Track", "Play"]) fetch(url, { body: JSON.stringify({ op }) });
+              const xhr = new XMLHttpRequest(); xhr.open("POST", url); xhr.send('{"q":5}'); xhr.send("q=5");
+            }
+        """)
+        #expect(ctx.evaluateScript("sent.join(' ')")?.toString()
+            == #"{} {"op":"Play"} {"q":1} q=5 {"op":"Track"} {"op":"Play"} {"q":5} q=5"#)
+    }
+
+    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+        PageCase(
+            "json-edit edits what JSON.parse gives, if the text fits", ["json-edit", "..ad"], ["trusted-json-edit", ".on=false", "matches", "/shield/"],
+            script: #"return JSON.stringify([JSON.parse('{"ad":1,"on":true}'), JSON.parse('{"shield":1,"on":true}'), JSON.parse("5")]);"#, expected: #"[{"on":true},{"shield":1,"on":false},5]"#
+        ),
+        PageCase(
+            "Methods and properties hold objects without ads", ["edit-outbound-object", "Object.assign", ".ad"], ["edit-this-object", "Array.prototype.join", ".*[?.ad]"], ["edit-object-on-setter", "player.config", ".advertising"],
+            script: #"const made = Object.assign({}, { ad: 1, b: 2 }); const list = [{ ad: 1 }, 7]; const text = list.join("-"); window.player = {}; player.config = { advertising: 1, file: 2 }; return JSON.stringify([made, text, player.config]);"#, expected: #"[{"b":2},"7",{"file":2}]"#
+        ),
+        PageCase(
+            "JSONL answers are edited line by line", ["jsonl-edit-fetch-response", ".ad"], ["jsonl-edit-xhr-response", ".ad"],
+            script: #"const address = URL.createObjectURL(new Blob(['{"ad":1,"b":1}\n\nno json\n{"b":2}'])); const viaXHR = await new Promise((done) => { const x = new XMLHttpRequest(); x.open("GET", address); x.onload = () => done(x.responseText); x.send(); }); return JSON.stringify([await (await fetch(address)).text(), viaXHR]);"#, expected: #"["{\"b\":1}\n\nno json\n{\"b\":2}","{\"b\":1}\n\nno json\n{\"b\":2}"]"#
+        )
+    ])
+    func inPage(_ test: PageCase) async throws {
+        #expect(try await result(of: test) == test.expected)
+    }
 }
 #endif
