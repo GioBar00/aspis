@@ -113,6 +113,30 @@ function rememberXHR() {
   return requests;
 }
 
+/// Makes `xhr` look as if `body` had come from `url`.
+function describeAnswer(xhr, url, body) {
+  let response = body;
+  if (xhr.responseType === "json") {
+    try { response = _jsonParse(body); } catch { response = null; }
+  }
+  const fields = { readyState: 4, status: 200, statusText: "OK", responseText: body, response, responseURL: url };
+  for (const key of _keys(fields)) {
+    try { _defineProperty(xhr, key, { value: fields[key], configurable: true }); } catch {}
+  }
+}
+
+function emitAll(xhr, types) {
+  for (const type of types) {
+    try {
+      if (typeof xhr.dispatchEvent === "function" && typeof Event === "function") {
+        xhr.dispatchEvent(new Event(type));
+      } else if (typeof xhr["on" + type] === "function") {
+        xhr["on" + type]({ type });
+      }
+    } catch {}
+  }
+}
+
 // Gives the page `edit(answer)` for the XHR requests that match `props`. The answer is a string or a parsed object.
 function editXHRResponses(props, edit) {
   if (typeof XMLHttpRequest === "undefined") return false;

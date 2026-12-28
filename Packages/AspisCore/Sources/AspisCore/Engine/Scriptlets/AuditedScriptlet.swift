@@ -103,7 +103,7 @@ public struct ScriptletGroup: Sendable {
     public let scriptlets: [AuditedScriptlet]
 
     public static let all: [ScriptletGroup] = [
-        .properties, .timers, .requests, .json, .media, .content, .methods, .calls, .windows, .storage, .detectors, .clicks
+        .properties, .timers, .requests, .json, .media, .content, .methods, .calls, .windows, .storage, .detectors, .standIns, .clicks
     ]
 }
 
