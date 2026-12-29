@@ -31,6 +31,11 @@ struct LinkCleanerTests {
         ("https://www.video.test/watch?v=1&si=abc", "https://www.video.test/watch?v=1"), ("https://other.test/?si=abc", nil),
         ("https://shop.test/item/7?ref=home&size=2", "https://shop.test/item/7?size=2"), ("https://shop.test/list?ref=home", nil),
         ("https://social.test/p/1?share=me", "https://social.test/p/1"), ("https://other.test/p/1?share=me", nil),
+        // Codes from sharing, but not what chooses the page: the time in a video, a search, a size.
+        ("https://youtu.be/abc?si=x&t=42", "https://youtu.be/abc?t=42"), ("https://x.com/a/status/1?s=20&t=y", "https://x.com/a/status/1"),
+        ("https://www.amazon.co.uk/dp/B0?ref_=s&th=1&psc=1", "https://www.amazon.co.uk/dp/B0?th=1&psc=1"),
+        ("https://www.google.com/search?q=cats&ved=1&udm=2", "https://www.google.com/search?q=cats&udm=2"),
+        ("https://www.facebook.com/a?__cft__%5B0%5D=x&v=1", "https://www.facebook.com/a?v=1"), ("https://notyoutube.com/?si=x", nil),
         // Nothing to remove, or no website.
         ("https://news.test/a?id=5", nil), ("https://news.test/?", nil), ("mailto:a@b.test?utm_source=x", nil),
     ] as [(String, String?)])

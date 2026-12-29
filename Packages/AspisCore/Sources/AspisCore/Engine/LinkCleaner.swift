@@ -4,7 +4,8 @@
 
 import Foundation
 
-/// Takes tracking codes out of a link before someone passes it on, with the rules that Safari uses for the pages it opens.
+/// Takes tracking codes out of a link before someone passes it on, with the rules that Safari uses for the pages it opens, and
+/// the codes in `shareCodes`.
 /// It works whether or not Safari does the same, and also on websites where Aspis is paused: here someone asks for it.
 public struct LinkCleaner: Sendable {
     private let rules: [DNRRule]
@@ -32,7 +33,7 @@ public struct LinkCleaner: Sendable {
         else { return link }
 
         let names = Set(items.map { $0.name.removingPercentEncoding ?? $0.name })
-        var codes = known.intersection(names)
+        var codes = known.union(Self.shareCodes(on: host)).intersection(names)
         for rule in rules {
             // Only a few rules are about a code in this link, so the slow look at the address comes last.
             let found = names.intersection(rule.action.redirect?.transform.queryTransform.removeParams ?? []).subtracting(codes)
