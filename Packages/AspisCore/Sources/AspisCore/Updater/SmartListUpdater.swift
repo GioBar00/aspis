@@ -585,7 +585,7 @@ public actor SmartListUpdater {
         // 3. The user's own uBO rules, in the Custom slot
         let trimmedCustom = config.activeRulesText
         if !trimmedCustom.isEmpty {
-            texts.append((trimmedCustom, "user-custom-rules", .custom))
+            texts.append((trimmedCustom, ParsedFilterList.ownRulesID, .custom))
         }
 
         let parsedLists = texts.concurrentMap { [parser] in parser.parse($0.text, listID: $0.id, slot: $0.slot) }

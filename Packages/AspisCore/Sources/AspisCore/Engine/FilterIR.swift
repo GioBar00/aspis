@@ -282,6 +282,8 @@ public enum SkipReason: String, Codable, Sendable, Hashable {
     case unsupportedRegex
     case nonASCIIDomainOrPattern
     case invalidSelector
+    /// Hides whatever happens to be at one place of the page.
+    case positionOnly
     case mixedDomainConstraints
     case unsupportedDomainConstraint
     case unsupportedExtendedSyntax
@@ -297,6 +299,9 @@ public struct SkippedRule: Equatable, Sendable, Hashable {
 
 /// Complete typed IR produced by `FilterParser` for a single filter list or custom rule block.
 public struct ParsedFilterList: Sendable {
+    /// The `listID` of the rules someone wrote in Aspis.
+    static let ownRulesID = "user-custom-rules"
+
     public let listID: String
     public let slot: ContentBlockerSlot
     public internal(set) var networkRules: [NetworkRule] = []

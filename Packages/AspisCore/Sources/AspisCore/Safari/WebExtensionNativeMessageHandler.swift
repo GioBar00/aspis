@@ -520,7 +520,7 @@ public actor WebExtensionNativeMessageHandler {
 
     /// Adds one rule to the compiled files. Compiles the lists if the rule is an exception, because that can touch every blocker.
     private func patchCustomRuleIncrementallyOrCompile(ruleText: String) async throws -> [ContentBlockerSlot] {
-        let parsedDelta = FilterParser().parse(ruleText, listID: "user-custom-rules", slot: .custom)
+        let parsedDelta = FilterParser().parse(ruleText, listID: ParsedFilterList.ownRulesID, slot: .custom)
 
         let isCrossSlotException = parsedDelta.networkRules.contains(where: { $0.isException || $0.isBadFilter })
             || parsedDelta.cosmeticRules.contains(where: \.isException)
@@ -594,7 +594,7 @@ public actor WebExtensionNativeMessageHandler {
 
     /// Takes one selector out of the `.custom` slot, where it can share a rule with others of its website.
     private func unpatchHiddenPartOrCompile(_ part: HiddenPart) async throws -> [ContentBlockerSlot] {
-        let parsed = FilterParser().parse(part.rule, listID: "user-custom-rules", slot: .custom)
+        let parsed = FilterParser().parse(part.rule, listID: ParsedFilterList.ownRulesID, slot: .custom)
         let customURL = await store.compiledSlotURL(for: .custom)
         guard let own = SafariRuleCompiler().compile(parsedLists: [parsed]).payloads[.custom],
               let hide = try? JSONDecoder().decode([SafariContentBlockerRule].self, from: own.jsonData).first,

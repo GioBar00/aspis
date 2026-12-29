@@ -304,6 +304,10 @@ public struct FilterParser: Sendable {
         let converted = convertInlineBraceCosmetic(body)
         if separator.kind == .style && converted == nil { return list.skip(line, .unsupportedExtendedSyntax) }
         let selector = Self.withoutHidingStyle(converted ?? body)
+        // Someone's own rule may do it: they see what it hides.
+        if !separator.isException, list.listID != ParsedFilterList.ownRulesID, CSSSelectorValidator.isPositionInBody(selector) {
+            return list.skip(line, .positionOnly)
+        }
         // Every operator has a `:`, and most selectors have none.
         let isProcedural = converted != nil || separator.kind == .procedural
             || (selector.containsAny(of: ":") && Self.proceduralOperators.contains(where: selector.containsText))

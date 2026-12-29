@@ -19,10 +19,23 @@ struct LanguageListTests {
         (["pt-BR"], ["adguard-spanish-portuguese"]),
         (["es-419", "pt-PT", "de-CH"], ["adguard-spanish-portuguese", "adguard-german"]),
         (["zh-Hant-TW"], ["adguard-chinese"]),
-        (["en-GB", "sv-SE"], []),
+        (["nb-NO", "nn-NO"], ["dandelion-nordic"]),
+        (["is-IS"], ["dandelion-nordic", "icelandic"]),
+        (["sr-Latn-RS", "id-ID"], ["dandelion-serbo-croatian", "abpindo", "adblockid"]),
+        (["en-GB", "eo"], []),
     ])
     func byLanguage(languages: [String], lists: [String]) {
         #expect(added(languages) == Set(lists))
+    }
+
+    @Test("The public notices name every list of a single author, with its licence")
+    func notices() throws {
+        let notices = try String(contentsOf: LocalizationTests.root.appending(path: "THIRD_PARTY_NOTICES.md"), encoding: .utf8)
+        for list in FilterListCatalog.all {
+            guard let credit = list.credit else { continue }
+            #expect(notices.contains("[\(list.name)](\(credit.homepage)) | \(credit.licence == nil ? "None named" : "[")"))
+            #expect(notices.contains(credit.licence ?? credit.homepage))
+        }
     }
 
     @Test("A list turned off stays off, and a new language still gets its own")

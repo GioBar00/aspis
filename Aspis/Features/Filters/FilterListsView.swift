@@ -74,7 +74,11 @@ struct FilterListsView: View {
                 .labelStyle(.themed)
                 ownRulesSwitch
                 ForEach(model.groups) { group in
-                    Section { rows(of: group) } header: { header(of: group) }
+                    if group.id == .languages {
+                        Section { NavigationLink { languages(group) } label: { header(of: group) } }
+                    } else {
+                        Section { rows(of: group) } header: { header(of: group) }
+                    }
                 }
                 Section(.listsOwn) { ownRows }
             }
@@ -84,6 +88,11 @@ struct FilterListsView: View {
                 SettingsToolbarButton()
             }
         }
+    }
+
+    /// So many that they would push one's own lists far down.
+    private func languages(_ group: FilterListsViewModel.Group) -> some View {
+        Form { rows(of: group) }.pageTitle(Text(verbatim: group.title))
     }
     #endif
 

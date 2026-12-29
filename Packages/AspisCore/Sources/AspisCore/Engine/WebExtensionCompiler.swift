@@ -78,7 +78,7 @@ public struct WebExtensionCompiler: Sendable {
         "ublock-annoyances-others",
         "ublock-unbreak",
         "ublock-quick-fixes",
-        "user-custom-rules"
+        ParsedFilterList.ownRulesID
     ]
 
     /// Built-in high-confidence tracking query parameters stripped when tracking cleanup is enabled.

@@ -66,7 +66,7 @@ if renderOnly {
 } else {
     guard let starter = BundledStarterLists.webExtensionStarterBaseline() else { fail("starter-extra list missing") }
     var sources: [(BuiltInFilterList, String)] = []
-    for list in FilterListCatalog.all {
+    for list in FilterListCatalog.all where list.shipsInSnapshot {
         let text: String?
         if let listsDir {
             text = try? String(contentsOfFile: "\(listsDir)/\(list.id).txt", encoding: .utf8)

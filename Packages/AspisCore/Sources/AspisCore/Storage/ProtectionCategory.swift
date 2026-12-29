@@ -23,18 +23,18 @@ public enum ProtectionCategory: String, CaseIterable, Identifiable, Sendable {
         case .trackers: ["ublock-privacy", "easyprivacy"]
         case .dangerousSites: ["ublock-badware"]
         case .cookieBanners: ["ublock-annoyances-cookies", "easylist-cookies"]
-        case .popups: ["ublock-annoyances-others", "easylist-newsletters", "easylist-notifications", "easylist-chat", "easylist-annoyances"]
+        case .popups: ["ublock-annoyances-others", "easylist-newsletters", "easylist-notifications", "easylist-chat", "easylist-annoyances", "adguard-popups", "adguard-app-banners"]
         }
     }
 
     /// The lists that switching the category off disables. Also those someone added to it in advanced mode.
     public var allListIDs: Set<String> {
         switch self {
-        case .ads: recommendedListIDs.union(LanguageLists.all.map(\.id))
-        case .trackers: recommendedListIDs.union(["ublock-url-tracking"])
-        case .dangerousSites: recommendedListIDs.union(["urlhaus-1", "ublock-lan-block"])
-        case .popups: recommendedListIDs.union(["easylist-social", "easylist-ai"])
-        case .cookieBanners: recommendedListIDs
+        case .ads: recommendedListIDs.union(["adguard-base"]).union(LanguageLists.all.map(\.id))
+        case .trackers: recommendedListIDs.union(["ublock-url-tracking", "dandelion-url-shortener"])
+        case .dangerousSites: recommendedListIDs.union(["urlhaus-1", "ublock-lan-block", "dandelion-malware", "phishing-filter", "kad-anti-scam"])
+        case .popups: recommendedListIDs.union(["easylist-social", "easylist-ai", "adguard-annoyances", "adguard-widgets", "adguard-social", "stevo-ai"])
+        case .cookieBanners: recommendedListIDs.union(["adguard-cookies"])
         }
     }
 

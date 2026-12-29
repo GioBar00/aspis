@@ -16,6 +16,27 @@ public struct BuiltInFilterList: Identifiable, Equatable, Sendable, Hashable {
     public var bundledFallbackName: String?
     /// Set for a list about websites in some languages only.
     public var languages: Set<String> = []
+    /// Set for a list that the acknowledgements show by itself. The others are among those of a project they name.
+    public var credit: Credit?
+
+    public struct Credit: Hashable, Sendable {
+        public let homepage: String
+        /// Missing where the author names none.
+        public var licence: String?
+    }
+
+    /// Whether Aspis: Extra contains the list's scriptlet rules, to run them before the page does. Not for the many lists of
+    /// single authors: Aspis may download them, but not every licence would let it contain them.
+    public var shipsInSnapshot: Bool { credit == nil }
+}
+
+extension URL {
+    /// A file of an open repository or package at jsDelivr.
+    static func jsDelivr(_ path: String) -> URL { URL(string: "https://cdn.jsdelivr.net/\(path)")! }
+
+    /// AdGuard's copy of a list, its own or another author's, in uBlock Origin's syntax and with `!#include` expanded.
+    static func adGuardRegistry(_ name: String) -> URL { jsDelivr("gh/AdguardTeam/FiltersRegistry@master/platforms/extension/ublock/filters/\(name).txt") }
+    static func adGuardRegistry(_ number: Int) -> URL { adGuardRegistry(String(number)) }
 }
 
 /// Built-in curated catalog using the same published files as uBlock Origin's `cdnURLs`.
@@ -56,11 +77,18 @@ public enum FilterListCatalog {
             name: "AdGuard — Mobile Ads",
             description: String(localized: "list.adguard_mobile", defaultValue: "Ads in apps and on websites made for phones.", bundle: .module),
             slot: .ads,
-            urls: [
-                URL(string: "https://cdn.jsdelivr.net/gh/AdguardTeam/FiltersRegistry@master/platforms/extension/ublock/filters/11.txt")!
-            ],
+            urls: [.adGuardRegistry(11)],
             defaultRefreshIntervalHours: 120,
             defaultEnabled: true
+        ),
+        BuiltInFilterList(
+            id: "adguard-base",
+            name: "AdGuard — Base",
+            description: String(localized: "list.adguard_base", defaultValue: "AdGuard's main list. It adds to EasyList.", bundle: .module),
+            slot: .ads,
+            urls: [.adGuardRegistry("2_without_easylist")],
+            defaultRefreshIntervalHours: 120,
+            defaultEnabled: false
         ),
 
         // MARK: Privacy Slot
@@ -92,6 +120,16 @@ public enum FilterListCatalog {
             defaultRefreshIntervalHours: 168,
             defaultEnabled: false
         ),
+        BuiltInFilterList(
+            id: "dandelion-url-shortener",
+            name: "Legitimate URL Shortener",
+            description: String(localized: "list.url_shortener", defaultValue: "Removes tracking codes and other needless parts from many more links. Can break some links.", bundle: .module),
+            slot: .privacy,
+            urls: [.adGuardRegistry(251)],
+            defaultRefreshIntervalHours: 168,
+            defaultEnabled: false,
+            credit: .init(homepage: "https://github.com/DandelionSprout/adfilt", licence: "https://github.com/DandelionSprout/adfilt/blob/master/LICENSE.md")
+        ),
 
         // MARK: Security Slot
         BuiltInFilterList(
@@ -120,9 +158,7 @@ public enum FilterListCatalog {
             name: "HaGeZi — Multi Light",
             description: String(localized: "list.hagezi_light", defaultValue: "Many more ad and tracking servers, also of apps and devices. Can block pages for advertisers.", bundle: .module),
             slot: .security,
-            urls: [
-                URL(string: "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/light.txt")!
-            ],
+            urls: [.jsDelivr("gh/hagezi/dns-blocklists@latest/adblock/light.txt")],
             defaultRefreshIntervalHours: 72,
             defaultEnabled: true
         ),
@@ -137,7 +173,6 @@ public enum FilterListCatalog {
             defaultRefreshIntervalHours: 24,
             defaultEnabled: false
         ),
-
         BuiltInFilterList(
             id: "ublock-lan-block",
             name: "uBlock filters — Local Network",
@@ -146,6 +181,36 @@ public enum FilterListCatalog {
             urls: uAssets("filters/lan-block.txt"),
             defaultRefreshIntervalHours: 168,
             defaultEnabled: false
+        ),
+        BuiltInFilterList(
+            id: "dandelion-malware",
+            name: "Dandelion Sprout's Anti-Malware List",
+            description: String(localized: "list.dandelion_malware", defaultValue: "More websites with malware and scams.", bundle: .module),
+            slot: .security,
+            urls: [.adGuardRegistry(259)],
+            defaultRefreshIntervalHours: 120,
+            defaultEnabled: false,
+            credit: .init(homepage: "https://github.com/DandelionSprout/adfilt", licence: "https://github.com/DandelionSprout/adfilt/blob/master/LICENSE.md")
+        ),
+        BuiltInFilterList(
+            id: "phishing-filter",
+            name: "Phishing URL Blocklist",
+            description: String(localized: "list.phishing", defaultValue: "Websites that steal passwords. Safari warns about many of them itself.", bundle: .module),
+            slot: .security,
+            urls: [URL(string: "https://malware-filter.gitlab.io/phishing-filter/phishing-filter.txt")!],
+            defaultRefreshIntervalHours: 24,
+            defaultEnabled: false,
+            credit: .init(homepage: "https://gitlab.com/malware-filter/phishing-filter", licence: "https://gitlab.com/malware-filter/phishing-filter#license")
+        ),
+        BuiltInFilterList(
+            id: "kad-anti-scam",
+            name: "KAD — Anti-Scam",
+            description: String(localized: "list.kad", defaultValue: "Scams aimed at people in Poland.", bundle: .module),
+            slot: .security,
+            urls: [.adGuardRegistry(232)],
+            defaultRefreshIntervalHours: 72,
+            defaultEnabled: false,
+            credit: .init(homepage: "https://kadantiscam.netlify.app", licence: "https://creativecommons.org/licenses/by-sa/4.0/")
         ),
 
         // MARK: Annoyances Slot
@@ -230,6 +295,70 @@ public enum FilterListCatalog {
             urls: uAssets("thirdparties/easylist-ai.txt"),
             defaultRefreshIntervalHours: 168,
             defaultEnabled: false
+        ),
+        BuiltInFilterList(
+            id: "adguard-cookies",
+            name: "AdGuard — Cookie Notices",
+            description: String(localized: "list.adguard_cookies", defaultValue: "AdGuard's list against cookie banners. It adds to EasyList's.", bundle: .module),
+            slot: .annoyances,
+            urls: [.adGuardRegistry(18)],
+            defaultRefreshIntervalHours: 120,
+            defaultEnabled: false
+        ),
+        BuiltInFilterList(
+            id: "adguard-popups",
+            name: "AdGuard — Popups",
+            description: String(localized: "list.adguard_popups", defaultValue: "Windows inside a page that cover what you read.", bundle: .module),
+            slot: .annoyances,
+            urls: [.adGuardRegistry(19)],
+            defaultRefreshIntervalHours: 120,
+            defaultEnabled: false
+        ),
+        BuiltInFilterList(
+            id: "adguard-app-banners",
+            name: "AdGuard — Mobile App Banners",
+            description: String(localized: "list.adguard_app_banners", defaultValue: "Banners that ask you to open or get an app.", bundle: .module),
+            slot: .annoyances,
+            urls: [.adGuardRegistry(20)],
+            defaultRefreshIntervalHours: 120,
+            defaultEnabled: false
+        ),
+        BuiltInFilterList(
+            id: "adguard-annoyances",
+            name: "AdGuard — Other Annoyances",
+            description: String(localized: "list.adguard_annoyances", defaultValue: "Other distractions, such as surveys and floating videos.", bundle: .module),
+            slot: .annoyances,
+            urls: [.adGuardRegistry(21)],
+            defaultRefreshIntervalHours: 120,
+            defaultEnabled: false
+        ),
+        BuiltInFilterList(
+            id: "adguard-widgets",
+            name: "AdGuard — Widgets",
+            description: String(localized: "list.adguard_widgets", defaultValue: "Chat windows, assistants and other tools of third parties.", bundle: .module),
+            slot: .annoyances,
+            urls: [.adGuardRegistry(22)],
+            defaultRefreshIntervalHours: 120,
+            defaultEnabled: false
+        ),
+        BuiltInFilterList(
+            id: "adguard-social",
+            name: "AdGuard — Social Media",
+            description: String(localized: "list.easylist_social", defaultValue: "Buttons to share and like. Can also hide posts shown in an article.", bundle: .module),
+            slot: .annoyances,
+            urls: [.adGuardRegistry(4)],
+            defaultRefreshIntervalHours: 120,
+            defaultEnabled: false
+        ),
+        BuiltInFilterList(
+            id: "stevo-ai",
+            name: "Stevo's AI Blocklist",
+            description: String(localized: "list.stevo_ai", defaultValue: "AI features that websites add for everyone.", bundle: .module),
+            slot: .annoyances,
+            urls: [.adGuardRegistry(260)],
+            defaultRefreshIntervalHours: 168,
+            defaultEnabled: false,
+            credit: .init(homepage: "https://github.com/Stevoisiak/Stevos-AI-Blocklist", licence: "https://github.com/Stevoisiak/Stevos-AI-Blocklist/blob/main/LICENSE.txt")
         ),
 
         // MARK: Custom & Unbreak Slot
