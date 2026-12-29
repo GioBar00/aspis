@@ -216,45 +216,31 @@ private struct OwnListRow: View {
     @Bindable var model: FilterListsViewModel
 
     var body: some View {
-        HStack {
-            Toggle(isOn: $model[isOn: list]) {
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: Space.s) {
-                        Text(list.name)
-                            .font(.body.weight(.medium))
-                        Text(list.slot.title)
-                            .font(.caption2)
-                            .padding(.horizontal, Space.s)
-                            .padding(.vertical, 2)
-                            .background(.secondary.opacity(0.15), in: .capsule)
-                    }
-                    Text(list.urlString)
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    ListStateText(state: model.state(of: list))
+        Toggle(isOn: $model[isOn: list]) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: Space.s) {
+                    Text(list.name)
+                        .font(.body.weight(.medium))
+                    Text(list.slot.title)
+                        .font(.caption2)
+                        .padding(.horizontal, Space.s)
+                        .padding(.vertical, 2)
+                        .background(.secondary.opacity(0.15), in: .capsule)
                 }
+                Text(list.urlString)
+                    .font(.caption2.monospaced())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                ListStateText(state: model.state(of: list))
             }
-            #if os(macOS)
-            // There is no swipe on the Mac, and nobody looks for a menu behind the right button.
-            deleteButton
-                .labelStyle(.iconOnly)
-                .buttonStyle(.borderless)
-                .help(.listsDelete)
-            #endif
         }
-        .swipeActions(edge: .trailing) { deleteButton }
-        .contextMenu { deleteButton }
+        .deletable(.listsDelete) { model.listToDelete = list }
         // At the row it is about, where an iPad points to it.
         .confirmationDialog(
             .listsDeleteQuestion(list.name), isPresented: $model[isAskingToDelete: list], titleVisibility: .visible
         ) {
             Button(.listsDelete, role: .destructive) { model.delete(list) }
         }
-    }
-
-    private var deleteButton: some View {
-        Button(.listsDelete, systemImage: "trash", role: .destructive) { model.listToDelete = list }
     }
 }
 

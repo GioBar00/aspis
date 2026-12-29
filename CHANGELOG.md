@@ -33,6 +33,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   *Google Without AI* shows only links when you search. *Shorts as Videos* opens YouTube Shorts in the normal player.
 - **New add-on: Fixed Video Quality.** YouTube starts each video in the quality you choose. It is off at first.
 - **New add-on: Apple's Video Controls.** Videos on websites get Safari's own buttons instead of the website's. It is off at first.
+- **Redirects of your own** in Advanced Mode, under Websites: open another address instead of the one you go to, for example Wikipedia's website for
+  computers instead of the one for phones.
 - **New add-on: Stop Autoplay.** Videos on websites start only when you press play. It is off at first, and can be off on single websites.
 - **New add-on: Picture in Picture.** The Aspis button in Safari puts the video of a page into a small window. It is off at first.
 - **Your rules say what is wrong**: each line without effect has its reason, and a tap selects it. Scriptlets Aspis does not have are found too.

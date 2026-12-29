@@ -27,6 +27,7 @@ importScripts(
   "background/rules.js",
   "background/detours.js",
   "background/skips.js",
+  "background/redirects.js",
   "background/other-pages.js",
   "background/do-not-sell.js",
   "background/page-addons.js",

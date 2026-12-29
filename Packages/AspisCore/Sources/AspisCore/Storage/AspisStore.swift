@@ -332,6 +332,7 @@ public actor AspisStore: AspisStoring {
             current.customRulesText = backup.customRulesText
             current.allowlistedDomains = sanitizedAllowlist
             current.websiteExceptions = exceptions ?? current.websiteExceptions
+            current.redirects = backup.redirects.map(AspisConfiguration.cleaned) ?? current.redirects
             // Sync dates describe the device that made the backup, not this one.
             let ownPolicy = current.updatePolicy
             current.updatePolicy = updatePolicy
