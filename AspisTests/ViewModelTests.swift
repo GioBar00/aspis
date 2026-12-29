@@ -242,10 +242,13 @@ struct OwnRulesTests {
         let model = WebsitesViewModel(makeServices())
         #expect(await model.pause("not a website") == String(localized: .domainInvalid))
         #expect(await model.pause("https://www.news.example/today") == nil)
-        #expect(model.paused.contains("news.example"))
+        let pause = try #require(model.pauses.first { $0.website == "news.example" })
+        #expect(pause.end == nil)
         #expect(await model.pause("news.example") == String(localized: .websitesAlreadyPaused))
+        model.setLength(.hour, of: pause)
+        try await wait { model.pauses.contains { $0.website == "news.example" && $0.end != nil } }
         model.resume("news.example")
-        try await wait { !model.paused.contains("news.example") }
+        try await wait { !model.pauses.contains { $0.website == "news.example" } }
     }
 
     @Test("Single parts of Aspis go off on one website, and it leaves the list when all are on again")

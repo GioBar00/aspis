@@ -77,6 +77,26 @@ struct PopupTests {
         #expect(try await logo(isPaused: false, isBlockingOn: false) == "icons/icon-96.png")
     }
 
+    @Test("A pause can get an end, and the popup says when it is")
+    func pauseLength() async throws {
+        let popup = try await Popup(answers: """
+        { GET_POPUP_STATUS: \(Self.shop), TOGGLE_ALLOWLIST: { ok: true, isAllowlisted: true },
+          SET_PAUSE_LENGTH: { ok: true, pauseEnd: new Date().setHours(23, 59, 0, 0) } }
+        """)
+        func press(_ button: String) async throws { _ = try await popup.webView.evaluateJavaScript("document.querySelector('\(button)').click()") }
+        func isAlwaysShown() async throws -> Bool? {
+            try await popup.webView.evaluateJavaScript("document.querySelector('[data-length=always]').checkVisibility()") as? Bool
+        }
+        #expect(try await !popup.isShown("pause-section"))
+        try await press("#site-toggle")
+        try await popup.wait(for: "document.getElementById('site-state').textContent === 'state_paused'")
+        #expect(try await popup.isShown("pause-section"))
+        #expect(try await isAlwaysShown() == false) // It has no end yet.
+        try await press("[data-length=hour]")
+        try await popup.wait(for: "document.getElementById('site-state').textContent.startsWith('state_paused_until 11:59')")
+        #expect(try await isAlwaysShown() == true)
+    }
+
     @Test("Switches for parts are for Advanced Mode, except those that are off and those of add-ons")
     func parts() async throws {
         func titles(isAdvanced: Bool) async throws -> String? {

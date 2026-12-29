@@ -33,6 +33,7 @@ public extension AspisConfiguration {
             result.set(category, isOn: !enabledListIDs.isDisjoint(with: category.recommendedListIDs))
         }
         result.allowlistedDomains = allowlistedDomains
+        result.pauseEnds = pauseEnds
         result.websiteExceptions = websiteExceptions
         result.customRulesText = rulesOfHiddenParts
         result.updatePolicy.backgroundRefreshEnabled = updatePolicy.backgroundRefreshEnabled

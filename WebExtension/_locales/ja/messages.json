@@ -32,6 +32,21 @@
   "state_paused": {
     "message": "このWebサイトでAspisは一時停止中です。"
   },
+  "pause_length": {
+    "message": "いつまで？"
+  },
+  "pause_hour": {
+    "message": "1時間"
+  },
+  "pause_tomorrow": {
+    "message": "明日まで"
+  },
+  "pause_always": {
+    "message": "再開するまで"
+  },
+  "state_paused_until": {
+    "message": "このWebサイトでAspisは$1まで一時停止中です。"
+  },
   "state_off": {
     "message": "すべてのWebサイトでブロックがオフです。"
   },

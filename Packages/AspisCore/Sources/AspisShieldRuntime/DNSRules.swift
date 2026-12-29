@@ -11,16 +11,20 @@ import Network
 /// `AspisCore` inside the 50 MB NE process.
 public struct DNSShieldConfigSlice: Codable, Sendable {
     public let allowlistedDomains: [String]
+    let pauseEnds: [String: Date]
     public let dnsShieldSettings: DNSShieldSettings
 
     public init(allowlistedDomains: [String] = [], dnsShieldSettings: DNSShieldSettings = DNSShieldSettings()) {
         self.allowlistedDomains = allowlistedDomains
+        pauseEnds = [:]
         self.dnsShieldSettings = dnsShieldSettings
     }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         allowlistedDomains = try c.decodeIfPresent([String].self, forKey: .allowlistedDomains) ?? []
+        // The app takes a pause out when it is over, and tells the extensions.
+        pauseEnds = try c.decodeIfPresent([String: Date].self, forKey: .pauseEnds) ?? [:]
         dnsShieldSettings = try c.decodeIfPresent(DNSShieldSettings.self, forKey: .dnsShieldSettings) ?? DNSShieldSettings()
     }
 }
@@ -67,7 +71,7 @@ package struct DNSRules: Sendable {
     func makeMatcher() -> DNSBlocklistMatcher {
         let settings = config.dnsShieldSettings
         let blocked = Set(settings.customBlockedDomains)
-        let allowed = Set(config.allowlistedDomains + settings.customAllowedDomains)
+        let allowed = Set(config.allowlistedDomains + config.pauseEnds.keys + settings.customAllowedDomains)
         let protected = Set([settings.customUpstreamHost].compactMap(\.self))
         return switch blocklist {
         case .table(let table):

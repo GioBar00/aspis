@@ -233,7 +233,10 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
     public var knownLanguages: Set<String> = []
     public var customSubscriptions: [CustomSubscription] = []
     public var customRulesText: String = ""
+    /// Where someone paused Aspis without an end. See `pausedWebsites` for all.
     public var allowlistedDomains: [String] = []
+    /// Until when Aspis is paused on other websites. Changed with `setPauseEnd(_:on:)`.
+    public internal(set) var pauseEnds: [String: Date] = [:]
     /// Where a part of Aspis is left out. Changed with `setPartsOff(_:on:)`.
     public internal(set) var websiteExceptions: [WebsiteException] = []
     /// Added with `add(_:)`.
@@ -271,8 +274,8 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey, CaseIterable {
         case schemaVersion, isBlockingOn, usesOwnRules, enabledListIDs, customSubscriptions, customRulesText
-        case allowlistedDomains, websiteExceptions, redirects, updatePolicy, webExtensionSettings, dnsShieldSettings, aiSettings
-        case interfaceSettings, addOns, pendingRecovery, knownLanguages
+        case allowlistedDomains, pauseEnds, websiteExceptions, redirects, updatePolicy, webExtensionSettings, dnsShieldSettings
+        case aiSettings, interfaceSettings, addOns, pendingRecovery, knownLanguages
     }
 
     public init(from decoder: any Decoder) throws {
@@ -289,6 +292,7 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
         customSubscriptions = try c.decodeIfPresent([CustomSubscription].self, forKey: .customSubscriptions) ?? []
         customRulesText = try c.decodeIfPresent(String.self, forKey: .customRulesText) ?? ""
         allowlistedDomains = try c.decodeIfPresent([String].self, forKey: .allowlistedDomains) ?? []
+        pauseEnds = try c.decodeIfPresent([String: Date].self, forKey: .pauseEnds) ?? [:]
         websiteExceptions = try c.decodeIfPresent([WebsiteException].self, forKey: .websiteExceptions) ?? []
         redirects = try c.decodeIfPresent([OwnRedirect].self, forKey: .redirects) ?? []
         updatePolicy = try c.decodeIfPresent(UpdatePolicy.self, forKey: .updatePolicy) ?? UpdatePolicy()
@@ -323,7 +327,7 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
             lists: enabledListIDs.sorted(),
             subscriptions: customSubscriptions,
             rules: customRulesText,
-            allowlist: allowlistedDomains,
+            allowlist: pausedWebsites,
             stripsTrackingParameters: webExtensionSettings.enableTrackingParamStripping,
             dnsBlocked: dnsShieldSettings.customBlockedDomains,
             dnsAllowed: dnsShieldSettings.customAllowedDomains,
