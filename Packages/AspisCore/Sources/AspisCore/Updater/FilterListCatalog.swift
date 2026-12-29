@@ -200,7 +200,7 @@ public enum FilterListCatalog {
             urls: [URL(string: "https://malware-filter.gitlab.io/phishing-filter/phishing-filter.txt")!],
             defaultRefreshIntervalHours: 24,
             defaultEnabled: false,
-            credit: .init(homepage: "https://gitlab.com/malware-filter/phishing-filter", licence: "https://gitlab.com/malware-filter/phishing-filter#license")
+            credit: .init(homepage: "https://gitlab.com/malware-filter/phishing-filter", licence: "https://creativecommons.org/licenses/by-sa/4.0/")
         ),
         BuiltInFilterList(
             id: "kad-anti-scam",

@@ -15,14 +15,18 @@ page-scriptlets.js
   Contains functions and a list of cookie values from uBlock Origin, changed for Aspis in 2026.
   Copyright (C) 2019-present Raymond Hill and contributors
   GNU General Public License, version 3 or later. https://github.com/gorhill/uBlock
+  The stand-in for Google's program for video ads follows that of Mozilla Firefox in parts, as changed for uBlock Origin.
+  By Mozilla and contributors. Mozilla Public License 2.0, https://mozilla.org/MPL/2.0/
+  https://github.com/gorhill/uBlock/blob/master/src/web_accessible_resources/google-ima.js
 
 snapshot/ and the player parameters in scriptlets-youtube.js
   Generated from filter lists. Their versions are in snapshot/index.json.
   uBlock filters: Copyright (C) the uBlock Origin contributors
   GNU General Public License, version 3. https://github.com/uBlockOrigin/uAssets
-  EasyList and EasyPrivacy: by the EasyList authors (https://easylist.to/)
+  EasyList, EasyPrivacy and EasyList's lists against annoyances: by the EasyList authors (https://easylist.to/)
   GNU General Public License, version 3 or later. https://easylist.to/pages/licence.html
-  AdGuard filters (Mobile Ads, and those for eleven languages): by the AdGuard team (https://github.com/AdguardTeam/AdguardFilters)
+  AdGuard filters (Base, Mobile Ads, Social Media, annoyances, and those for eleven languages): by the AdGuard team
+  https://github.com/AdguardTeam/AdguardFilters
   GNU General Public License, version 3. https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
 
 It asks for the data of others:

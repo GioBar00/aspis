@@ -133,6 +133,7 @@ private struct AcknowledgementsView: View {
             }
             Section {
                 project("uBlock Origin", about: .creditsUblock, homepage: "https://github.com/uBlockOrigin/uAssets", licence: "https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE")
+                project("Mozilla Firefox", about: .creditsMozilla, homepage: "https://github.com/gorhill/uBlock/blob/master/src/web_accessible_resources/google-ima.js", licence: "https://mozilla.org/MPL/2.0/")
                 project("EasyList and EasyPrivacy", about: .creditsEasylist, homepage: "https://easylist.to/", licence: "https://easylist.to/pages/licence.html")
                 project("AdGuard filters", about: .creditsAdguard, homepage: "https://github.com/AdguardTeam/AdguardFilters", licence: "https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE")
                 project("Peter Lowe's list", about: .creditsPeterLowe, homepage: "https://pgl.yoyo.org/adservers/", licence: "https://pgl.yoyo.org/license/")

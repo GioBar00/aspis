@@ -26,15 +26,20 @@ licences: the full text is in `Aspis/Sparkle-LICENSE.txt` and in the app. Source
   `WebExtension/scriptlets-youtube.js` also come from them.
   Copyright © the uBlock Origin contributors. GPL-3.0. Source: <https://github.com/uBlockOrigin/uAssets>
 
-### AdGuard filters: Mobile Ads, and those for eleven languages
+### Mozilla Firefox
+
+`Scriptlets/programs/google-ima.js`, which is also in `WebExtension/page-scriptlets.js`, stands in for Google's program for video ads. Parts of it follow Firefox's stand-in,
+as changed for uBlock Origin. By Mozilla and contributors. [MPL-2.0](https://mozilla.org/MPL/2.0/), which allows its use in a work under the GPL.
+Source: <https://github.com/gorhill/uBlock/blob/master/src/web_accessible_resources/google-ima.js>
+
+### AdGuard filters: Base, Mobile Ads, Social Media, annoyances, and those for eleven languages
 
 Most of their scriptlet rules are in the same snapshot. By the AdGuard team. GPL-3.0.
 Source: <https://github.com/AdguardTeam/AdguardFilters>
 
-### EasyList — Cookie Notices, and EasyPrivacy
+### EasyList, EasyPrivacy, and EasyList's lists against annoyances
 
-About 2,500 scriptlet rules of the cookie list and a few of EasyPrivacy are in the same snapshot. EasyList is read too, but had none when we last checked
-(2026-12-28).
+About 2,500 scriptlet rules of the cookie list and a few of the others are in the same snapshot.
 By the EasyList authors (<https://easylist.to/>). GPL-3.0-or-later or CC BY-SA 3.0 or later, as you choose; Aspis uses them
 under the GPL. [Licence](https://easylist.to/pages/licence.html)
 
@@ -59,9 +64,9 @@ All off by default. Those for a language are turned on where the device uses it.
 
 | List | Licence |
 |---|---|
-| [ABPindo](https://github.com/ABPindo/indonesianadblockrules) | [GPL-3.0](https://github.com/ABPindo/indonesianadblockrules/blob/master/LICENSE) |
+| [ABPindo](https://github.com/ABPindo/indonesianadblockrules) | [GPL-3.0-or-later or CC BY-SA 3.0 or later](https://github.com/ABPindo/indonesianadblockrules/blob/master/LICENSE) |
 | [ABPVN List](https://abpvn.com/) | [GPL-3.0](https://github.com/abpvn/abpvn/blob/master/LICENSE) |
-| [AdBlockID](https://github.com/realodix/AdBlockID) | [Licence](https://github.com/realodix/AdBlockID/blob/main/LICENSE) |
+| [AdBlockID](https://github.com/realodix/AdBlockID) | [GPL-3.0](https://github.com/realodix/AdBlockID/blob/main/LICENSE) |
 | [Adblock List for Albania and Kosovo](https://github.com/AnXh3L0/blocklist) | [Unlicense](https://unlicense.org/) |
 | [Bulgarian List](https://stanev.org/abp) | None named |
 | [Dandelion Sprout's Nordic Filters](https://github.com/DandelionSprout/adfilt) | [Dandelicence](https://github.com/DandelionSprout/adfilt/blob/master/LICENSE.md) |
@@ -69,7 +74,7 @@ All off by default. Those for a language are turned on where the device uses it.
 | [EasyList Czech and Slovak](https://github.com/tomasko126/easylistczechandslovak) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [EasyList Hebrew](https://github.com/easylist/EasyListHebrew) | [GPL-3.0-or-later or CC BY-SA 3.0 or later](https://easylist.to/pages/licence.html) |
 | [EasyList Lithuania](https://github.com/EasyList-Lithuania/easylist_lithuania) | [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html) |
-| [EasyList Thailand](https://github.com/easylist-thailand/easylist-thailand) | [Licence](https://github.com/easylist-thailand/easylist-thailand/blob/master/LICENSE) |
+| [EasyList Thailand](https://github.com/easylist-thailand/easylist-thailand) | [Apache-2.0](https://github.com/easylist-thailand/easylist-thailand/blob/master/LICENSE) |
 | [Estonian List](https://github.com/sander85/uBO-et) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [Adblock List for Finland](https://github.com/finnish-easylist-addition/finnish-easylist-addition) | [Unlicense](https://unlicense.org/) |
 | [Frellwit's Swedish Filter](https://github.com/lassekongo83/Frellwits-filter-lists) | [GPL-3.0](https://github.com/lassekongo83/Frellwits-filter-lists/blob/master/LICENSE) |
@@ -87,11 +92,13 @@ All off by default. Those for a language are turned on where the device uses it.
 | [Slovenian List](https://github.com/betterwebleon/slovenian-list) | [Unlicense](https://unlicense.org/) |
 | [Legitimate URL Shortener](https://github.com/DandelionSprout/adfilt) | [Dandelicence](https://github.com/DandelionSprout/adfilt/blob/master/LICENSE.md) |
 | [Dandelion Sprout's Anti-Malware List](https://github.com/DandelionSprout/adfilt) | [Dandelicence](https://github.com/DandelionSprout/adfilt/blob/master/LICENSE.md) |
-| [Phishing URL Blocklist](https://gitlab.com/malware-filter/phishing-filter) | [CC0 and MIT](https://gitlab.com/malware-filter/phishing-filter#license) |
+| [Phishing URL Blocklist](https://gitlab.com/malware-filter/phishing-filter) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Its [data](https://gitlab.com/malware-filter/phishing-filter#license) is from PhishTank, OpenPhish and IPThreat |
 | [KAD — Anti-Scam](https://kadantiscam.netlify.app) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [Stevo's AI Blocklist](https://github.com/Stevoisiak/Stevos-AI-Blocklist) | [MIT](https://github.com/Stevoisiak/Stevos-AI-Blocklist/blob/main/LICENSE.txt) |
 
-Raajje AdList allows **no use that makes money**: remove it if Aspis ever costs something.
+Two lists name no licence. Their authors publish them for ad blockers to subscribe to, and Aspis only does that: it passes no copy on.
+
+Raajje AdList and the data of OpenPhish in the phishing list ([terms](https://openphish.com/terms.html)) allow **no use that makes money**: remove both lists if Aspis ever costs something.
 
 ## Asked by the app while an add-on is on, not shipped
 
