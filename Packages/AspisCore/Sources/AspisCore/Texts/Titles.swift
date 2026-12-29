@@ -30,6 +30,7 @@ extension WebsitePart {
         case .ads: String(localized: "part.ads", defaultValue: "Ads", bundle: .module)
         case .links: String(localized: "part.links", defaultValue: "Tracking in Links", bundle: .module)
         case .autoplay: String(localized: "part.autoplay", defaultValue: "Stop Autoplay", bundle: .module)
+        case .videoControls: String(localized: "part.video_controls", defaultValue: "Apple’s Video Controls", bundle: .module)
         case .ownRules: String(localized: "part.own_rules", defaultValue: "Own Rules", bundle: .module)
         }
     }

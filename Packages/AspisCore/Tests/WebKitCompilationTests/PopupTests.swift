@@ -77,18 +77,18 @@ struct PopupTests {
         #expect(try await logo(isPaused: false, isBlockingOn: false) == "icons/icon-96.png")
     }
 
-    @Test("Switches for parts are for Advanced Mode, except those that are off and Stop Autoplay")
+    @Test("Switches for parts are for Advanced Mode, except those that are off and those of add-ons")
     func parts() async throws {
         func titles(isAdvanced: Bool) async throws -> String? {
             let popup = try await Popup(answers: """
-            { GET_POPUP_STATUS: { ...\(Self.shop), settings: { isBlockingOn: true, isAdvanced: \(isAdvanced) }, partsInUse: ["ads", "trackers", "autoplay"], partsOff: ["trackers"] } }
+            { GET_POPUP_STATUS: { ...\(Self.shop), settings: { isBlockingOn: true, isAdvanced: \(isAdvanced) }, partsInUse: ["ads", "trackers", "autoplay", "videoControls"], partsOff: ["trackers"] } }
             """)
             return try await popup.webView.evaluateJavaScript("""
             Array.from(document.querySelectorAll("#parts-list [role=switch]"), (row) => row.textContent + row.getAttribute("aria-checked")).join()
             """) as? String
         }
-        #expect(try await titles(isAdvanced: true) == "part_adstrue,part_trackersfalse,part_autoplaytrue")
-        #expect(try await titles(isAdvanced: false) == "part_autoplaytrue,part_trackersfalse")
+        #expect(try await titles(isAdvanced: true) == "part_adstrue,part_trackersfalse,part_autoplaytrue,part_video_controlstrue")
+        #expect(try await titles(isAdvanced: false) == "part_autoplaytrue,part_video_controlstrue,part_trackersfalse")
     }
 }
 #endif

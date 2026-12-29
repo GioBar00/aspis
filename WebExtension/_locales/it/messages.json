@@ -212,6 +212,9 @@
   "part_autoplay": {
     "message": "Blocca riproduzione automatica"
   },
+  "part_video_controls": {
+    "message": "Controlli video di Apple"
+  },
   "picture": {
     "message": "Apri Picture in Picture"
   },
