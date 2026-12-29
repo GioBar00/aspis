@@ -27,23 +27,21 @@ struct AutoplayScriptTests {
     <video id="itself" muted src="\(film)" style="position:absolute;top:0;left:0;width:200px;height:100px"></video>
     <video id="asked" muted src="\(film)" style="position:absolute;top:200px;left:0;width:200px;height:100px"></video>
     <video id="after" muted src="\(film)" style="position:absolute;top:200px;left:0;width:200px;height:100px"></video>
+    <video id="again" muted src="\(film)" style="position:absolute;top:400px;left:0;width:200px;height:100px"></video>
     <iframe></iframe>
     <script>
       const film = (id) => document.getElementById(id);
       let answer = "played";
       // As with `autoplay`, which WebKit ignores without a window: it starts, and nobody called this page's `play()`.
       frames[0].HTMLMediaElement.prototype.play.call(film("itself")).catch(() => {});
-      film("asked").play().catch((error) => { answer = error.name; });
-      setTimeout(() => { document.title = [film("itself").paused, answer, film("asked").paused].join(" "); }, 1200);
+      film("asked").play().catch(() => {});
+      // The page asks before the script is there, and goes on asking. Films that already play are stopped then.
+      setInterval(() => {
+        if (film("again").paused) film("again").play().then(() => { answer = "played"; }, (error) => { answer = error.name; });
+        document.title = [film("itself").paused, film("asked").paused, answer].join(" ");
+      }, 100);
     </script></body></html>
     """
-
-    @available(macOS 15.4, *)
-    private func title(of website: String, in browser: ExtensionBrowser, isAnyOf expected: [String]) async throws -> String? {
-        browser.webView.load(URLRequest(url: try #require(URL(string: "http://\(website)/"))))
-        try await Task.sleep(for: .seconds(1.6))
-        return browser.webView.title.flatMap { expected.contains($0) ? $0 : nil }
-    }
 
     @Test("Videos wait while it is on, not on websites without it, and play for whoever presses something")
     func stops() async throws {
@@ -55,15 +53,28 @@ struct AutoplayScriptTests {
             $0.setPartsOff([.autoplay], on: "other.test")
             $0.setPaused(true, on: "paused.test")
         }
-        // A page this small asks before the script is there. Then its film is stopped at once instead.
-        let waits = ["true NotAllowedError true", "true AbortError true"]
-        _ = try await browser.eventually("films that wait") { try await title(of: "film.test", in: browser, isAnyOf: waits) }
+        func open(_ website: String) throws { browser.webView.load(URLRequest(url: try #require(URL(string: "http://\(website)/")))) }
+        // The first pages may come before the extension is ready. Each has a few seconds, because a busy machine brings the script late.
+        try await browser.eventually("films that wait", timeout: .seconds(60)) {
+            try open("film.test")
+            for _ in 0..<40 {
+                try await Task.sleep(for: .milliseconds(100))
+                if browser.webView.title == "true true NotAllowedError" { return () }
+            }
+            return nil
+        }
         #expect(try await browser.js("(film('asked').play().catch(() => {}), film('asked').paused)") == "0")
         // What follows at the same place belongs to it, also long after the press.
         #expect(try await browser.js("(film('asked').pause(), film('after').play().catch(() => {}), film('after').paused)") == "0")
 
         for website in ["other.test", "paused.test"] {
-            _ = try await browser.eventually("films on \(website)") { try await title(of: website, in: browser, isAnyOf: ["false played false"]) }
+            try open(website)
+            try await browser.eventually("films on \(website)") {
+                browser.webView.url?.host() == website && browser.webView.title == "false false played" ? () : nil
+            }
+            // The script would come a moment after the page.
+            try await Task.sleep(for: .seconds(1))
+            #expect(browser.webView.title == "false false played")
         }
         browser.close()
     }
