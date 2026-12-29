@@ -166,7 +166,7 @@
   function renderFix(step, canStart) {
     fixBtn.hidden = Boolean(step) || !canStart;
     byId("fix-section").hidden = !step;
-    if (step) toggleBtn.hidden = pickerBtn.hidden = true; // The question first.
+    if (step) toggleBtn.hidden = pickerBtn.hidden = pictureBtn.hidden = true; // The question first.
     byId("fix-step").textContent = step ? t("fix_step", partTitles[step] || step) : "";
   }
 
