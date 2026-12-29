@@ -8,8 +8,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   websites it saves an answer before the banner can appear.
 - **"Pop-ups" also covers EasyList's lists** against newsletters, requests for notifications, chat windows and other distractions. New in Filters, all
   off at first: share buttons, AI widgets, and more tracking codes in links.
-- **Cookie banners on over a thousand more websites are answered**, where hiding them was not enough. Aspis: Extra clicks the button the filter
-  list names. Often that is "Reject", but on some websites it is "Accept".
+- **Cookie banners on over a thousand more websites are answered**, where hiding them was not enough. If a banner has a button such as "Reject
+  all", Aspis: Extra presses that one, as on YouTube. On some websites there is only "Accept".
   "Answer Cookie Banners" in Advanced Mode switches it off.
 - **More rules of the filter lists work**, about 770 of the 1,150 that Aspis had to leave out: against pages that detect ad blockers, windows that
   open by themselves, ads inside videos and dialogs in the way. So do those for all websites with one ending, such as `.pl`. What
