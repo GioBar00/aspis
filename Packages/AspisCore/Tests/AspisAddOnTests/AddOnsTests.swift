@@ -22,18 +22,19 @@ struct AddOnsTests {
     }
 
     private static let videoID = "dQw4w9WgXcQ"
+    /// Those that ask a server.
     private static let questions: [AddOn: [String: String]] = [
         .skipSponsors: ["action": "sponsorParts", "videoID": videoID, "length": "212"],
         .showDislikes: ["action": "dislikes", "videoID": videoID],
         .betterTitles: ["action": "videoTitles", "videoIDs": videoID],
     ]
     private static let settingNames: [AddOn: String] = [
-        .skipSponsors: "skipsSponsors", .showDislikes: "showsDislikes", .betterTitles: "showsBetterTitles",
+        .skipSponsors: "skipsSponsors", .showDislikes: "showsDislikes", .betterTitles: "showsBetterTitles", .stopAutoplay: "stopsAutoplay",
     ]
 
     @Test("Each one is off at first, asks its server only while it is on, and never in a build without it", arguments: AddOn.allCases)
     func asksOnlyWhileOn(_ addOn: AddOn) async throws {
-        let question = try #require(Self.questions[addOn]), name = try #require(Self.settingNames[addOn])
+        let question = Self.questions[addOn], name = try #require(Self.settingNames[addOn])
         let store = makeTempStore(), server = Server("[]")
         let handler = WebExtensionNativeMessageHandler(store: store, features: Set(BuildFeature.allCases), httpClient: server, updatesLists: false)
         func isOnInExtension(_ handler: WebExtensionNativeMessageHandler) async -> Bool? {
@@ -42,22 +43,26 @@ struct AddOnsTests {
 
         #expect(!AspisConfiguration().addOns[addOn])
         #expect(await isOnInExtension(handler) == false)
-        #expect(await handler.handleMessageResponse(question).dictionary["ok"] as? Bool == false)
+        func isAnswered(by handler: WebExtensionNativeMessageHandler) async -> Bool? {
+            guard let question else { return nil }
+            return await handler.handleMessageResponse(question).dictionary["ok"] as? Bool
+        }
+        #expect(await isAnswered(by: handler) != true)
         #expect(await server.asked.isEmpty)
 
         try await store.mutateConfiguration { $0.addOns[addOn] = true }
         let settings = await store.loadConfiguration().addOns
         #expect(AddOn.allCases.filter { settings[$0] } == [addOn])
         #expect(await isOnInExtension(handler) == true)
-        _ = await handler.handleMessageResponse(question)
-        #expect(await server.asked.count == 1)
+        _ = await isAnswered(by: handler)
+        #expect(await server.asked.count == (question == nil ? 0 : 1))
 
         let without = WebExtensionNativeMessageHandler(
             store: store, features: Set(BuildFeature.allCases).subtracting([addOn.feature]), httpClient: server, updatesLists: false
         )
         #expect(await isOnInExtension(without) == false)
-        #expect(await without.handleMessageResponse(question).dictionary["ok"] as? Bool == false)
-        #expect(await server.asked.count == 1)
+        #expect(await isAnswered(by: without) != true)
+        #expect(await server.asked.count == (question == nil ? 0 : 1))
     }
 
     @Test("The settings of every add-on survive a save and a backup")

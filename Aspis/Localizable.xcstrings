@@ -698,49 +698,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extras für einzelne Websites in Safari. Sie brauchen Aspis: Extra, und jede Seite sagt, welchen Server sie fragt."
+            "value" : "Extras in Safari. Sie brauchen Aspis: Extra, und jede Seite sagt, ob sie einen Server fragt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extras for single websites in Safari. They need Aspis: Extra, and each page says which server it asks."
+            "value" : "Extras in Safari. They need Aspis: Extra, and each page says whether it asks a server."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extras for single websites in Safari. They need Aspis: Extra, and each page says which server it asks."
+            "value" : "Extras in Safari. They need Aspis: Extra, and each page says whether it asks a server."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extras para sitios concretos en Safari. Necesitan Aspis: Extra, y cada página dice a qué servidor pregunta."
+            "value" : "Extras en Safari. Necesitan Aspis: Extra, y cada página dice si consulta un servidor."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des extras pour certains sites dans Safari. Ils ont besoin d’Aspis: Extra, et chaque page indique quel serveur est interrogé."
+            "value" : "Des extras dans Safari. Ils ont besoin d’Aspis: Extra, et chaque page indique si elle interroge un serveur."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Funzioni extra per singoli siti in Safari. Richiedono Aspis: Extra, e ogni pagina dice a quale server si rivolge."
+            "value" : "Extra in Safari. Richiedono Aspis: Extra, e ogni pagina dice se contatta un server."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Safariの特定のWebサイト向けの追加機能です。Aspis: Extraが必要です。問い合わせ先のサーバは各ページに書かれています。"
+            "value" : "Safariで使える追加機能です。Aspis: Extraが必要で、サーバーに問い合わせるかどうかは各ページに書いてあります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extras para sites específicos no Safari. Eles precisam do Aspis: Extra, e cada página diz a qual servidor pergunta."
+            "value" : "Extras no Safari. Precisam do Aspis: Extra, e cada página diz se consulta um servidor."
           }
         }
       }
@@ -2013,6 +2013,218 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não disponível"
+          }
+        }
+      }
+    },
+    "autoplay.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos auf Websites starten erst, wenn du auf Wiedergabe drückst. Wo sie von selbst starten sollen, schalte das mit der Aspis-Taste in Safari für die Website aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos on websites start only when you press play. Where you want them to start by themselves, switch this off for the website with the Aspis button in Safari."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos on websites start only when you press play. Where you want them to start by themselves, switch this off for the website with the Aspis button in Safari."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los vídeos de los sitios web solo empiezan cuando pulsas reproducir. Donde quieras que empiecen solos, desactívalo para ese sitio web con el botón de Aspis en Safari."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les vidéos des sites web ne démarrent que lorsque vous appuyez sur lecture. Là où elles doivent démarrer seules, désactivez ceci pour le site web avec le bouton Aspis dans Safari."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I video dei siti partono solo quando premi play. Dove vuoi che partano da soli, disattivalo per quel sito con il pulsante di Aspis in Safari."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webサイトの動画は、再生を押したときだけ始まります。自動で始めたいWebサイトでは、SafariのAspisボタンでオフにできます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os vídeos dos sites só começam quando você toca em reproduzir. Onde quiser que comecem sozinhos, desative isto para o site com o botão do Aspis no Safari."
+          }
+        }
+      }
+    },
+    "autoplay.origin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Websites"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Websites"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Websites"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los sitios web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les sites web"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti i siti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのWebサイト"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os sites"
+          }
+        }
+      }
+    },
+    "autoplay.privacy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft nur auf diesem Gerät und fragt keinen Server."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works on this device only and asks no server."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works on this device only and asks no server."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona solo en este dispositivo y no consulta ningún servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctionne uniquement sur cet appareil et n’interroge aucun serveur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funziona solo su questo dispositivo e non contatta alcun server."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイス上だけで動き、サーバーには問い合わせません。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona só neste dispositivo e não consulta nenhum servidor."
+          }
+        }
+      }
+    },
+    "autoplay.toggle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoplay stoppen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Autoplay"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Autoplay"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener la reproducción automática"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter la lecture automatique"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocca riproduzione automatica"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動再生を停止"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar reprodução automática"
           }
         }
       }

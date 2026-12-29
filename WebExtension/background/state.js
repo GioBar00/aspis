@@ -33,7 +33,8 @@ const DEFAULT_SETTINGS = Object.freeze({
   showBadgeCounts: true,
   skipsSponsors: false,
   showsDislikes: false,
-  showsBetterTitles: false
+  showsBetterTitles: false,
+  stopsAutoplay: false
 });
 
 /// The scriptlets behind a feature with a switch of its own. All others belong to `enableScriptlets`.

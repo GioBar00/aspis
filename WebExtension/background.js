@@ -25,6 +25,7 @@ importScripts(
   "background/activity.js",
   "background/rules.js",
   "background/skips.js",
+  "background/autoplay.js",
   "background/fix.js",
   "background/messages.js"
 );
@@ -62,6 +63,7 @@ loadCachedState().then(({ settings }) => showThemeInButton(settings)).catch(() =
 
 if (api.webNavigation?.onCommitted) {
   api.webNavigation.onCommitted.addListener(injectScriptletsForNavigation);
+  api.webNavigation.onCommitted.addListener((details) => stopAutoplay(details).catch(() => {}));
   api.webNavigation.onCommitted.addListener((details) => leaveTrackingPage(details, replacePage).catch(() => {}));
 }
 

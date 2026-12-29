@@ -5,7 +5,7 @@ SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) ASPIS_PERSONAL ASPIS_DNS_SHIE
 
 // What this build includes, by the names in Packages/AspisCore/Sources/AspisModel/BuildFeature.swift.
 // Not betterTitles: DeArrow's author has to allow it first.
-ASPIS_FEATURES = dnsShield iCloudSync skipSponsors showDislikes
+ASPIS_FEATURES = dnsShield iCloudSync skipSponsors showDislikes stopAutoplay
 
 // On the Mac, new versions come through Sparkle, which has its settings in the Info.plist. The App Store version has neither.
 ASPIS_INFOPLIST[sdk=macosx*] = Config/Info-Mac-Personal.plist

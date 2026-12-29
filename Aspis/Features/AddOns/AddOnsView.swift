@@ -17,7 +17,7 @@ struct AddOnsView: View {
                 ForEach(model.addOns) { addOn in
                     SubpageLink(value: addOn, page: page) {
                         DetailRow(
-                            title: Text(addOn.title), detail: Text(verbatim: addOn.origin), systemImage: addOn.systemImage
+                            title: Text(addOn.title), detail: addOn.origin, systemImage: addOn.systemImage
                         ) { Text(model[isOn: addOn] ? .commonOn : .commonOff) }
                     }
                 }
@@ -41,15 +41,17 @@ private extension AddOn {
         case .skipSponsors: .sponsorsToggle
         case .showDislikes: .dislikesToggle
         case .betterTitles: .titlesToggle
+        case .stopAutoplay: .autoplayToggle
         }
     }
 
     /// The website it is for, and where its data is from.
-    var origin: String {
+    var origin: Text {
         switch self {
-        case .skipSponsors: "YouTube · SponsorBlock"
-        case .showDislikes: "YouTube · Return YouTube Dislike"
-        case .betterTitles: "YouTube · DeArrow"
+        case .skipSponsors: Text(verbatim: "YouTube · SponsorBlock")
+        case .showDislikes: Text(verbatim: "YouTube · Return YouTube Dislike")
+        case .betterTitles: Text(verbatim: "YouTube · DeArrow")
+        case .stopAutoplay: Text(.autoplayOrigin)
         }
     }
 
@@ -58,6 +60,7 @@ private extension AddOn {
         case .skipSponsors: .sponsorsHelp
         case .showDislikes: .dislikesHelp
         case .betterTitles: .titlesHelp
+        case .stopAutoplay: .autoplayHelp
         }
     }
 
@@ -66,22 +69,17 @@ private extension AddOn {
         case .skipSponsors: .sponsorsPrivacy
         case .showDislikes: .dislikesPrivacy
         case .betterTitles: .titlesPrivacy
+        case .stopAutoplay: .autoplayPrivacy
         }
     }
 
-    var source: LocalizedStringResource {
+    /// Whose data it shows, for those that ask a server.
+    var source: (title: LocalizedStringResource, address: String)? {
         switch self {
-        case .skipSponsors: .sponsorsSource
-        case .showDislikes: .dislikesSource
-        case .betterTitles: .titlesSource
-        }
-    }
-
-    var website: String {
-        switch self {
-        case .skipSponsors: "https://sponsor.ajay.app/"
-        case .showDislikes: "https://returnyoutubedislike.com/"
-        case .betterTitles: "https://dearrow.ajay.app/"
+        case .skipSponsors: (.sponsorsSource, "https://sponsor.ajay.app/")
+        case .showDislikes: (.dislikesSource, "https://returnyoutubedislike.com/")
+        case .betterTitles: (.titlesSource, "https://dearrow.ajay.app/")
+        case .stopAutoplay: nil
         }
     }
 
@@ -90,6 +88,7 @@ private extension AddOn {
         case .skipSponsors: "forward.end.fill"
         case .showDislikes: "hand.thumbsdown.fill"
         case .betterTitles: "text.quote"
+        case .stopAutoplay: "pause.rectangle.fill"
         }
     }
 }
@@ -108,7 +107,7 @@ private struct AddOnSections: View {
             VStack(alignment: .leading, spacing: Space.s) {
                 Text(addOn.help)
                 Text(addOn.privacy)
-                WebLink(title: addOn.source, address: addOn.website)
+                if let source = addOn.source { WebLink(title: source.title, address: source.address) }
             }
         }
         if addOn == .skipSponsors {
