@@ -42,6 +42,7 @@ private extension AddOn {
         case .showDislikes: .dislikesToggle
         case .betterTitles: .titlesToggle
         case .stopAutoplay: .autoplayToggle
+        case .pictureInPicture: .pictureToggle
         }
     }
 
@@ -51,7 +52,7 @@ private extension AddOn {
         case .skipSponsors: Text(verbatim: "YouTube · SponsorBlock")
         case .showDislikes: Text(verbatim: "YouTube · Return YouTube Dislike")
         case .betterTitles: Text(verbatim: "YouTube · DeArrow")
-        case .stopAutoplay: Text(.autoplayOrigin)
+        case .stopAutoplay, .pictureInPicture: Text(.addOnsAllWebsites)
         }
     }
 
@@ -61,6 +62,7 @@ private extension AddOn {
         case .showDislikes: .dislikesHelp
         case .betterTitles: .titlesHelp
         case .stopAutoplay: .autoplayHelp
+        case .pictureInPicture: .pictureHelp
         }
     }
 
@@ -69,7 +71,7 @@ private extension AddOn {
         case .skipSponsors: .sponsorsPrivacy
         case .showDislikes: .dislikesPrivacy
         case .betterTitles: .titlesPrivacy
-        case .stopAutoplay: .autoplayPrivacy
+        case .stopAutoplay, .pictureInPicture: .addOnsNoServer
         }
     }
 
@@ -79,7 +81,7 @@ private extension AddOn {
         case .skipSponsors: (.sponsorsSource, "https://sponsor.ajay.app/")
         case .showDislikes: (.dislikesSource, "https://returnyoutubedislike.com/")
         case .betterTitles: (.titlesSource, "https://dearrow.ajay.app/")
-        case .stopAutoplay: nil
+        case .stopAutoplay, .pictureInPicture: nil
         }
     }
 
@@ -89,6 +91,7 @@ private extension AddOn {
         case .showDislikes: "hand.thumbsdown.fill"
         case .betterTitles: "text.quote"
         case .stopAutoplay: "pause.rectangle.fill"
+        case .pictureInPicture: "pip.enter"
         }
     }
 }

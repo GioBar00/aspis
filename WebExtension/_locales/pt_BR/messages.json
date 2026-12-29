@@ -196,5 +196,14 @@
   },
   "part_autoplay": {
     "message": "Parar reprodução automática"
+  },
+  "picture": {
+    "message": "Abrir Picture in Picture"
+  },
+  "picture_back": {
+    "message": "Devolver o vídeo à página"
+  },
+  "picture_refused": {
+    "message": "Reproduza primeiro o vídeo na página e tente de novo."
   }
 }

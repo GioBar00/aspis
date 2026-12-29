@@ -27,6 +27,7 @@ importScripts(
   "background/skips.js",
   "background/autoplay.js",
   "background/fix.js",
+  "background/picture.js",
   "background/messages.js"
 );
 

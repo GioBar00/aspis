@@ -6,9 +6,9 @@ SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=macosx*] = $(inherited) ASPIS_APPSTORE A
 
 // What this build includes, by the names in Packages/AspisCore/Sources/AspisModel/BuildFeature.swift.
 // Not betterTitles: DeArrow's author has to allow it first.
-ASPIS_FEATURES = iCloudSync skipSponsors showDislikes stopAutoplay
+ASPIS_FEATURES = iCloudSync skipSponsors showDislikes stopAutoplay pictureInPicture
 // The DNS Shield only on the Mac: on the iPhone it is a VPN, and Apple allows no VPN that filters.
-ASPIS_FEATURES[sdk=macosx*] = dnsShield iCloudSync skipSponsors showDislikes stopAutoplay
+ASPIS_FEATURES[sdk=macosx*] = dnsShield iCloudSync skipSponsors showDislikes stopAutoplay pictureInPicture
 // So the one for iPhone does not contain its code either, because Apple's review may take it for a VPN: the flag ASPIS_DNS_SHIELD above guards its
 // use, the target links `AspisShieldControl` only for the Mac, and this leaves out its pages and texts.
 ASPIS_LEFT_OUT = Sparkle-LICENSE.txt */Features/DNSShield/*

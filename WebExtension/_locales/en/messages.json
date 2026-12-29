@@ -196,5 +196,14 @@
   },
   "part_autoplay": {
     "message": "Stop Autoplay"
+  },
+  "picture": {
+    "message": "Open Picture in Picture"
+  },
+  "picture_back": {
+    "message": "Put Video Back into the Page"
+  },
+  "picture_refused": {
+    "message": "Play the video in the page first, then try again."
   }
 }

@@ -26,6 +26,7 @@ async function handlePopupStatus(tabId, tabURL) {
     hiddenParts: list(website?.hiddenParts),
     partsInUse: list(website?.inUse),
     partsOff: list(website?.off),
+    picture: hostname ? await pictureOf(tabId) : null,
     fixStep: (await storedFixes())[hostname]?.left[0],
     addons: ADDONS.filter(({ setting, domains }) => state.settings[setting] && isDomainInList(hostname, domains)).map(({ setting }) => setting)
   };
@@ -65,6 +66,8 @@ const popupMessages = {
 
   SHOW_HIDDEN_PART: ({ rule, domain }) =>
     sendNative({ action: "showHiddenPart", rule: String(rule || ""), hostname: normalizeHost(domain) }),
+
+  MOVE_PICTURE: ({ tabId }) => movePicture(tabId),
 
   OPEN_ADVANCED_SETTINGS: () => sendNative({ action: "openAdvancedSettings" }),
 

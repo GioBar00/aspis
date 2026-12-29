@@ -196,5 +196,14 @@
   },
   "part_autoplay": {
     "message": "Arrêter la lecture automatique"
+  },
+  "picture": {
+    "message": "Ouvrir l’image dans l’image"
+  },
+  "picture_back": {
+    "message": "Remettre la vidéo dans la page"
+  },
+  "picture_refused": {
+    "message": "Lancez d’abord la vidéo dans la page, puis réessayez."
   }
 }

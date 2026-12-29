@@ -27,6 +27,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   now. Only the part that breaks it stays off there. If Aspis is not the reason, everything goes on again.
 - **Switches for single websites**: ads, trackers, cookie banners and more can be off on one website and stay on everywhere else.
 - **New add-on: Stop Autoplay.** Videos on websites start only when you press play. It is off at first, and can be off on single websites.
+- **New add-on: Picture in Picture.** The Aspis button in Safari puts the video of a page into a small window. It is off at first.
 - **Your rules say what is wrong**: each line without effect has its reason, and a tap selects it. Scriptlets Aspis does not have are found too.
 - **Search in Filters**: finds a filter list by its name, its purpose or its language.
 - **Fewer ads on websites in over 50 languages**, from Italian, German and Japanese to Swedish, Korean, Hindi and Arabic. Aspis turns on the list for
