@@ -210,7 +210,7 @@
     "message": "Informar en GitHub…"
   },
   "report_hint": {
-    "message": "Ayuda a corregirlo para todos. Se abre GitHub con un informe que nombra este sitio y la versión de tu sistema. Solo será público cuando lo envíes."
+    "message": "Ayuda a corregirlo para todos. Se abre GitHub con un informe que nombra este sitio y la versión de tu sistema. Solo será público cuando lo envíes. Necesitas una cuenta de GitHub."
   },
   "fix_not_aspis": {
     "message": "La causa no es Aspis. Todo está activado de nuevo."

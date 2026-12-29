@@ -210,7 +210,7 @@
     "message": "Signaler sur GitHub…"
   },
   "report_hint": {
-    "message": "Aidez à corriger ce problème pour tous. GitHub s’ouvre avec un rapport qui nomme ce site et la version de votre système. Il ne devient public que lorsque vous l’envoyez."
+    "message": "Aidez à corriger ce problème pour tous. GitHub s’ouvre avec un rapport qui nomme ce site et la version de votre système. Il ne devient public que lorsque vous l’envoyez. Il vous faut un compte GitHub."
   },
   "fix_not_aspis": {
     "message": "Aspis n’est pas la cause. Tout est réactivé."

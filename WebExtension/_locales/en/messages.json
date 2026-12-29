@@ -210,7 +210,7 @@
     "message": "Report on GitHub…"
   },
   "report_hint": {
-    "message": "Help fix this for everyone. GitHub opens with a report that names this website and your system version. It becomes public only when you send it."
+    "message": "Help fix this for everyone. GitHub opens with a report that names this website and your system version. It becomes public only when you send it. You need a GitHub account."
   },
   "fix_not_aspis": {
     "message": "Aspis is not the reason. Everything is on again."
