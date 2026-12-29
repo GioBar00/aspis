@@ -10,6 +10,7 @@ struct CustomRulesView: View {
     @State private var model: CustomRulesViewModel
     @FocusState private var isEditing: Bool
     @State private var isAskingToDiscard = false
+    @State private var selection: TextSelection?
 
     init(services: AppServices) { _model = State(initialValue: CustomRulesViewModel(services)) }
 
@@ -26,7 +27,7 @@ struct CustomRulesView: View {
         Subpage(title: .rulesTitle) {
             RuleFormSection(model: model)
             Section {
-                TextEditor(text: $model.text)
+                TextEditor(text: $model.text, selection: $selection)
                     .font(.system(.footnote, design: .monospaced))
                     #if os(macOS)
                     .scrollContentBackground(.hidden) // Otherwise a white box inside the form's box.
@@ -63,10 +64,21 @@ struct CustomRulesView: View {
                 if model.preview.skippedCount > 0 {
                     Notice(.rulesUnsupported(model.preview.skippedCount))
                     ForEach(model.preview.problems) { problem in
-                        Text(.rulesProblem(problem.line, problem.rule))
-                            .font(.footnote.monospaced())
-                            .foregroundStyle(.secondary)
-                            .lineLimit(2)
+                        Button { select(problem) } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(.rulesProblem(problem.line, problem.rule))
+                                    .font(.footnote.monospaced())
+                                    .lineLimit(2)
+                                Text(problem.reason.text)
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(.rulesProblemHint)
                     }
                 }
             } header: {
@@ -102,8 +114,28 @@ struct CustomRulesView: View {
         .task(id: model.text) { await model.updatePreview() }
     }
 
+    /// Marks the line in the editor, so that nobody has to count.
+    private func select(_ problem: OwnRulesCheck.Problem) {
+        guard let range = OwnRulesCheck.range(of: problem, in: model.text) else { return }
+        isEditing = true
+        selection = TextSelection(range: range)
+    }
+
     private func number(_ number: Int, _ title: LocalizedStringResource) -> some View {
         LabeledContent(title) { Text(number, format: .number).monospacedDigit() }
+    }
+}
+
+private extension OwnRulesCheck.Reason {
+    var text: LocalizedStringResource {
+        switch self {
+        case .selector: .rulesReasonSelector
+        case .option: .rulesReasonOption
+        case .website: .rulesReasonWebsite
+        case .scriptlet(let name): .rulesReasonScriptlet(name)
+        case .scriptletArguments(let name): .rulesReasonArguments(name)
+        case .kind: .rulesReasonKind
+        }
     }
 }
 

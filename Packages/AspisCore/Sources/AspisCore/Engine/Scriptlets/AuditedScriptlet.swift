@@ -66,6 +66,16 @@ public extension AuditedScriptlet {
         return byName[name]
     }
 
+    /// What runs for a rule. `nil` if Aspis has no such scriptlet, the list may not use it, or it cannot honour the arguments, which would
+    /// make an active rule that does nothing.
+    internal static func resolve(_ rule: ScriptletRule, inTrustedList isTrusted: Bool) -> AuditedScriptlet? {
+        guard let scriptlet = resolve(rule.name),
+              isTrusted || !(scriptlet.isTrustedOnly || rule.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().hasPrefix("trusted-")),
+              scriptlet.acceptsArguments(rule.arguments)
+        else { return nil }
+        return scriptlet
+    }
+
     private static let byName = Dictionary(
         uniqueKeysWithValues: all.flatMap { scriptlet in
             ([scriptlet.name] + scriptlet.shortNames).map { ($0.lowercased(), scriptlet) }

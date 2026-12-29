@@ -42,6 +42,32 @@ struct RuleFormTests {
         #expect(OwnRulesCheck.problems(in: text, limit: 3).isEmpty)
     }
 
+    @Test("Each line without effect says why", arguments: [
+        ("example.com##a:nonsense(", OwnRulesCheck.Reason.selector),
+        ("||ads.example^$nonsense", .option),
+        ("example.com##+js(nonsense, a)", .scriptlet("nonsense")),
+        ("example.com##+js(set-constant, a, alert(1))", .scriptletArguments("set-constant")),
+        ("example.com#%#alert(1)", .kind),
+    ])
+    func reasons(rule: String, reason: OwnRulesCheck.Reason) {
+        #expect(OwnRulesCheck.problems(in: rule).map(\.reason) == [reason])
+    }
+
+    @Test("Scriptlets that only trusted lists may use work in own rules")
+    func trustedScriptlet() {
+        #expect(OwnRulesCheck.problems(in: "example.com##+js(trusted-click-element, .no)\nexample.com#@#+js(nonsense)").isEmpty)
+    }
+
+    @Test("The line of a problem is found in the text, unless the text has changed since")
+    func place() throws {
+        let text = "||ads.example^\r\n  example.com##a:nonsense(\n||b.example^"
+        let problem = try #require(OwnRulesCheck.problems(in: text).first)
+        #expect(problem.line == 2)
+        #expect(OwnRulesCheck.range(of: problem, in: text).map { String(text[$0]) } == "  example.com##a:nonsense(")
+        #expect(OwnRulesCheck.range(of: problem, in: "||ads.example^") == nil)
+        #expect(OwnRulesCheck.range(of: problem, in: "a\nb") == nil)
+    }
+
     @Test("Safari's version is whole, one text for each rule, and its pieces are the text again")
     func json() throws {
         let rules = (1...60).map { "||ads\($0).example^" }.joined(separator: "\n") + "\nexample.com##a[href=\"x\\\"y: 1\"]"
