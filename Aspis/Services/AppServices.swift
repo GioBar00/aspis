@@ -165,6 +165,16 @@ final class AppServices {
     }
 
     /// Deletes files that nothing uses any more.
+    /// Returns `false` if it could not be saved; a message says why.
+    func addList(from file: FileList, as name: String, slot: ContentBlockerSlot) async -> Bool {
+        do {
+            return await settings.save(try await store.keep(file, as: name, slot: slot))
+        } catch {
+            settings.messages[.error] = error.localizedDescription
+            return false
+        }
+    }
+
     func removeLeftovers() async { _ = try? await store.removeLeftovers() }
 
     func refreshSystemStates() async {

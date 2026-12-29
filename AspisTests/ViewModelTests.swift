@@ -223,6 +223,20 @@ struct OwnRulesTests {
         #expect(!services.settings.configuration.listStates.keys.contains { $0.hasPrefix("custom-") })
     }
 
+    @Test("A list from a file works at once, without a server")
+    func listFromFile() async throws {
+        let services = makeServices()
+        let model = FilterListsViewModel(services)
+        let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).txt")
+        try Data("||ads.example^".utf8).write(to: url)
+        let file = try #require(FileList(contentsOf: url))
+        #expect(await model.add(name: " Mine ", file: file, slot: .ads) == nil)
+        let list = try #require(model.ownLists.first)
+        #expect(list.name == "Mine" && list.isFile)
+        if case .updated = model.state(of: list) {} else { Issue.record("It should be there.") }
+        try await wait { !services.rules.isWorking }
+    }
+
     @Test("Websites are paused once, by whatever someone typed")
     func websites() async throws {
         let model = WebsitesViewModel(makeServices())
