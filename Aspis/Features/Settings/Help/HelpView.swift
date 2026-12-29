@@ -54,6 +54,7 @@ private struct HelpView: View {
             #endif
             Section(.helpWebsiteTitle) {
                 Text(.helpWebsiteText)
+                Text(.helpWebsitePause)
             }
             Section(.helpAdTitle) {
                 Text(.helpAdSetup)

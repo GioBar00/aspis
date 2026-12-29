@@ -44,8 +44,17 @@ private struct NewsPoints: View {
             VStack(alignment: .leading, spacing: Space.xxl) {
                 NewsPoint(title: .newsQuietTitle, text: .newsQuietText, systemImage: "speaker.slash.fill")
                 NewsPoint(title: .newsFixTitle, text: .newsFixText, systemImage: "wrench.and.screwdriver.fill")
+                NewsPoint(title: .newsWebsitesTitle, text: .newsWebsitesText, systemImage: "globe")
                 NewsPoint(title: .newsAddOnsTitle, text: .newsAddOnsText, systemImage: "puzzlepiece.extension.fill")
             }
+            // The privacy policy promises to name here what changes for people.
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(.newsPrivacy).foregroundStyle(.secondary)
+                if let policy = PublicLinks.current.privacyPolicy { WebLink(title: .privacyPolicy, address: policy) }
+            }
+            .font(.footnote)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
