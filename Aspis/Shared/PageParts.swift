@@ -27,7 +27,7 @@ extension Image {
 /// the first line.
 struct DetailRow<Value: View>: View {
     let title: Text
-    let detail: Text
+    let detail: Text?
     let image: Image
     /// Instead of the theme's colour.
     let color: Color?
@@ -36,7 +36,7 @@ struct DetailRow<Value: View>: View {
     /// As wide as the widest symbol, so that all titles begin at the same place.
     @ScaledMetric private var symbolWidth = 34
 
-    init(title: Text, detail: Text, image: Image, color: Color? = nil, @ViewBuilder value: () -> Value) {
+    init(title: Text, detail: Text?, image: Image, color: Color? = nil, @ViewBuilder value: () -> Value) {
         self.title = title
         self.detail = detail
         self.image = image
@@ -44,7 +44,7 @@ struct DetailRow<Value: View>: View {
         self.value = value()
     }
 
-    init(title: Text, detail: Text, systemImage: String, color: Color? = nil, @ViewBuilder value: () -> Value) {
+    init(title: Text, detail: Text?, systemImage: String, color: Color? = nil, @ViewBuilder value: () -> Value) {
         self.init(title: title, detail: detail, image: Image(systemName: systemImage), color: color, value: value)
     }
 

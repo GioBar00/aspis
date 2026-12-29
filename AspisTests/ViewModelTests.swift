@@ -299,6 +299,30 @@ struct OwnRulesTests {
     }
 }
 
+@Suite("Add-ons")
+@MainActor
+struct AddOnsViewModelTests {
+    @Test("Every add-on of this build is in one group, and no group is empty")
+    func groups() {
+        let groups = AddOnsViewModel(makeServices()).groups
+        #expect(groups.flatMap(\.addOns).sorted { $0.rawValue < $1.rawValue } == AddOn.included().sorted { $0.rawValue < $1.rawValue })
+        #expect(groups.allSatisfy { !$0.addOns.isEmpty })
+    }
+
+    @Test("An add-on goes off on one website by whatever someone typed, shows there under Websites, and comes back")
+    func singleWebsites() throws {
+        let services = makeServices()
+        let model = AddOnsViewModel(services), websites = WebsitesViewModel(services)
+        #expect(model.exceptions(for: .doNotSell) == [] && model.exceptions(for: .quietYouTube) == nil && model.exceptions(for: .pictureInPicture) == nil)
+        #expect(model.turnOff(.doNotSell, on: "not a website") == String(localized: .domainInvalid))
+        #expect(model.turnOff(.doNotSell, on: "https://www.news.example/today") == nil)
+        #expect(model.exceptions(for: .doNotSell) == ["news.example"] && model.exceptions(for: .copyAndPaste) == [])
+        #expect(!websites.isOn(.doNotSell, on: "news.example") && websites.isOn(.copyAndPaste, on: "news.example"))
+        model.turnOn(.doNotSell, on: "news.example")
+        #expect(model.exceptions(for: .doNotSell) == [] && !websites.exceptions.contains { $0.website == "news.example" })
+    }
+}
+
 @Suite("Rule Helper")
 @MainActor
 struct RuleHelperTests {

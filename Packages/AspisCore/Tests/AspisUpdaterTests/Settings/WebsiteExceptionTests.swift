@@ -25,6 +25,17 @@ struct WebsiteExceptionTests {
         #expect(config.websiteExceptions.isEmpty)
     }
 
+    @Test("One part goes off and on by itself, and the others stay as they are")
+    func onePart() {
+        var config = AspisConfiguration()
+        config.setPartsOff([.ads], on: "example.com")
+        config.set(.doNotSell, isOn: false, on: "example.com")
+        #expect(config.partsOff(on: "example.com") == [.ads, .doNotSell])
+        #expect(config.exceptions(for: .doNotSell) == ["example.com"] && config.exceptions(for: .trackers).isEmpty)
+        config.set(.doNotSell, isOn: true, on: "example.com")
+        #expect(config.partsOff(on: "example.com") == [.ads])
+    }
+
     @Test("Each blocker does nothing on the paused websites and those where its part is off")
     func compiling() throws {
         let lists = [

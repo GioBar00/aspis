@@ -165,7 +165,7 @@
     "message": "Je n’aime pas (estimation) : $1"
   },
   "addons": {
-    "message": "Modules"
+    "message": "Modules sur ce site web"
   },
   "addon_sponsors": {
     "message": "Passer les parties sponsorisées"
@@ -250,6 +250,9 @@
   },
   "part_copy_and_paste": {
     "message": "Autoriser le copier-coller"
+  },
+  "part_do_not_sell": {
+    "message": "Ne pas vendre mes données"
   },
   "picture": {
     "message": "Ouvrir l’image dans l’image"

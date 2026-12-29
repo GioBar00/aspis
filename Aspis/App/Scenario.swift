@@ -108,6 +108,8 @@ enum Scenario: String, CaseIterable {
         ] {
             configuration.hide("news.example##\(selector)", as: HiddenPartNote(kind: kind, text: text, date: .now.addingTimeInterval(-days * 86_400)))
         }
+        configuration.addOns[.stopAutoplay] = true
+        configuration.set(.autoplay, isOn: false, on: "videos.example")
         if self == .changed {
             configuration.customRulesText += "\n||ads.example^"
             configuration.webExtensionSettings.showBadgeCounts = false

@@ -29,7 +29,9 @@ async function handlePopupStatus(tabId, tabURL) {
     partsOff: list(website?.off),
     picture: hostname ? await pictureOf(tabId) : null,
     fixStep: (await storedFixes())[hostname]?.left[0],
-    addons: addonsFor(hostname).map(({ setting }) => setting).filter((setting) => state.settings[setting])
+    addons: addonsFor(hostname).map(({ setting }) => setting).filter((setting) => state.settings[setting]),
+    /// Which of the parts are add-ons.
+    addonParts: PAGE_ADDONS.map(({ part }) => part)
   };
 }
 

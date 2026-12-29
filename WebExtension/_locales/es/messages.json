@@ -165,7 +165,7 @@
     "message": "No me gusta (estimación): $1"
   },
   "addons": {
-    "message": "Complementos"
+    "message": "Complementos en este sitio web"
   },
   "addon_sponsors": {
     "message": "Omitir patrocinios"
@@ -250,6 +250,9 @@
   },
   "part_copy_and_paste": {
     "message": "Permitir copiar y pegar"
+  },
+  "part_do_not_sell": {
+    "message": "No vender mis datos"
   },
   "picture": {
     "message": "Abrir imagen dentro de imagen"

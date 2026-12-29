@@ -165,7 +165,7 @@
     "message": "Non mi piace (stima): $1"
   },
   "addons": {
-    "message": "Componenti aggiuntivi"
+    "message": "Componenti aggiuntivi su questo sito"
   },
   "addon_sponsors": {
     "message": "Salta gli sponsor"
@@ -250,6 +250,9 @@
   },
   "part_copy_and_paste": {
     "message": "Consenti copia e incolla"
+  },
+  "part_do_not_sell": {
+    "message": "Non vendere i miei dati"
   },
   "picture": {
     "message": "Apri Picture in Picture"

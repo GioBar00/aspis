@@ -165,7 +165,7 @@
     "message": "Geschätzte „Mag ich nicht“-Bewertungen: $1"
   },
   "addons": {
-    "message": "Add-ons"
+    "message": "Add-ons auf dieser Website"
   },
   "addon_sponsors": {
     "message": "Sponsoren überspringen"
@@ -250,6 +250,9 @@
   },
   "part_copy_and_paste": {
     "message": "Kopieren und Einfügen erlauben"
+  },
+  "part_do_not_sell": {
+    "message": "Meine Daten nicht verkaufen"
   },
   "picture": {
     "message": "Bild in Bild öffnen"

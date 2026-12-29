@@ -68,11 +68,7 @@ final class WebsitesViewModel {
     func isOn(_ part: WebsitePart, on website: String) -> Bool { !configuration.partsOff(on: website).contains(part) }
 
     func set(_ part: WebsitePart, isOn: Bool, on website: String) {
-        services.rules.set { settings in
-            var off = settings.partsOff(on: website)
-            if isOn { off.remove(part) } else { off.insert(part) }
-            settings.setPartsOff(off, on: website)
-        }
+        services.rules.set(part, isOn: isOn, on: website)
     }
 
     func resume(_ domain: String) { Task { await websites.resume(domain) } }

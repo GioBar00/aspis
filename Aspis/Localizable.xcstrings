@@ -798,6 +798,59 @@
         }
       }
     },
+    "add_ons.browsing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browsing"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browsing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navegación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブラウズ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navegação"
+          }
+        }
+      }
+    },
     "add_ons.help" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -904,6 +957,255 @@
         }
       }
     },
+    "add_ons.not_on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht auf diesen Websites"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not on These Websites"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not on These Websites"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No en estos sitios web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas sur ces sites web"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non su questi siti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフにするWebサイト"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não nestes sites"
+          }
+        }
+      }
+    },
+    "add_ons.not_on.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das geht auch mit der Aspis-Taste in Safari. Lade die Website neu, um die Änderung zu sehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Aspis button in Safari can do the same. Reload the website to see the change."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Aspis button in Safari can do the same. Reload the website to see the change."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El botón de Aspis en Safari hace lo mismo. Recarga el sitio web para ver el cambio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bouton Aspis dans Safari permet la même chose. Rechargez le site web pour voir le changement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo stesso si può fare con il pulsante di Aspis in Safari. Ricarica il sito per vedere la modifica."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SafariのAspisボタンでも同じことができます。変更を見るにはWebサイトを再読み込みしてください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O botão do Aspis no Safari faz o mesmo. Recarregue o site para ver a mudança."
+          }
+        }
+      }
+    },
+    "add_ons.not_on_count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nicht auf %lld Website"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nicht auf %lld Websites"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not on %lld website"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not on %lld websites"
+                }
+              }
+            }
+          }
+        },
+        "en-US" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not on %lld website"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not on %lld websites"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No en %lld sitio web"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No en %lld sitios web"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pas sur %lld site web"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pas sur %lld sites web"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Non su %lld sito"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Non su %lld siti"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld件のWebサイトではオフ"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Não em %lld site"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Não em %lld sites"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "add_ons.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -953,6 +1255,165 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Complementos"
+          }
+        }
+      }
+    },
+    "add_ons.turn_on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einschalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにする"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar"
+          }
+        }
+      }
+    },
+    "add_ons.turn_on.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %@ einschalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On for %@"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On for %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar en %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer sur %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva su %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@でオンにする"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar em %@"
+          }
+        }
+      }
+    },
+    "add_ons.videos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vídeos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vidéos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動画"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vídeos"
           }
         }
       }
@@ -2182,49 +2643,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos auf Websites starten erst, wenn du auf Wiedergabe drückst. Wo sie von selbst starten sollen, schalte das mit der Aspis-Taste in Safari für die Website aus."
+            "value" : "Videos auf Websites starten erst, wenn du auf Wiedergabe drückst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos on websites start only when you press play. Where you want them to start by themselves, switch this off for the website with the Aspis button in Safari."
+            "value" : "Videos on websites start only when you press play."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos on websites start only when you press play. Where you want them to start by themselves, switch this off for the website with the Aspis button in Safari."
+            "value" : "Videos on websites start only when you press play."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los vídeos de los sitios web solo empiezan cuando pulsas reproducir. Donde quieras que empiecen solos, desactívalo para ese sitio web con el botón de Aspis en Safari."
+            "value" : "Los vídeos de los sitios web solo empiezan cuando pulsas reproducir."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos des sites web ne démarrent que lorsque vous appuyez sur lecture. Là où elles doivent démarrer seules, désactivez ceci pour le site web avec le bouton Aspis dans Safari."
+            "value" : "Les vidéos des sites web ne démarrent que lorsque vous appuyez sur lecture."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I video dei siti partono solo quando premi play. Dove vuoi che partano da soli, disattivalo per quel sito con il pulsante di Aspis in Safari."
+            "value" : "I video dei siti partono solo quando premi play."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Webサイトの動画は、再生を押したときだけ始まります。自動で始めたいWebサイトでは、SafariのAspisボタンでオフにできます。"
+            "value" : "Webサイトの動画は、再生を押したときだけ始まります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os vídeos dos sites só começam quando você toca em reproduzir. Onde quiser que comecem sozinhos, desative isto para o site com o botão do Aspis no Safari."
+            "value" : "Os vídeos dos sites só começam quando você toca em reproduzir."
           }
         }
       }
@@ -5452,49 +5913,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos auf Websites bekommen Safaris Tasten, auch für AirPlay und Bild-in-Bild. Die Tasten der Website verschwinden, zum Beispiel für die Qualität. Wo du sie brauchst, schalte das mit der Aspis-Taste in Safari für die Website aus."
+            "value" : "Videos auf Websites bekommen Safaris Tasten, auch für AirPlay und Bild-in-Bild. Die Tasten der Website verschwinden, zum Beispiel für die Qualität."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos on websites get Safari’s own buttons, also for AirPlay and Picture in Picture. The website’s buttons go away, for example for the quality. Where you need them, switch this off for the website with the Aspis button in Safari."
+            "value" : "Videos on websites get Safari’s own buttons, also for AirPlay and Picture in Picture. The website’s buttons go away, for example for the quality."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos on websites get Safari’s own buttons, also for AirPlay and Picture in Picture. The website’s buttons go away, for example for the quality. Where you need them, switch this off for the website with the Aspis button in Safari."
+            "value" : "Videos on websites get Safari’s own buttons, also for AirPlay and Picture in Picture. The website’s buttons go away, for example for the quality."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los vídeos de los sitios web muestran los botones de Safari, también para AirPlay e Imagen en imagen. Los del sitio web desaparecen, por ejemplo el de calidad. Donde los necesites, desactívalo para ese sitio web con el botón de Aspis en Safari."
+            "value" : "Los vídeos de los sitios web muestran los botones de Safari, también para AirPlay e Imagen en imagen. Los del sitio web desaparecen, por ejemplo el de calidad."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos des sites web reçoivent les boutons de Safari, aussi pour AirPlay et Image dans l’image. Ceux du site web disparaissent, par exemple pour la qualité. Là où il vous les faut, désactivez ceci pour le site web avec le bouton Aspis dans Safari."
+            "value" : "Les vidéos des sites web reçoivent les boutons de Safari, aussi pour AirPlay et Image dans l’image. Ceux du site web disparaissent, par exemple pour la qualité."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I video dei siti hanno i pulsanti di Safari, anche per AirPlay e Picture in Picture. Quelli del sito spariscono, per esempio per la qualità. Dove ti servono, disattivalo per quel sito con il pulsante di Aspis in Safari."
+            "value" : "I video dei siti hanno i pulsanti di Safari, anche per AirPlay e Picture in Picture. Quelli del sito spariscono, per esempio per la qualità."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Webサイトの動画に、Safari標準のボタンを表示します。AirPlayやピクチャインピクチャも使えます。画質の変更など、Webサイト独自のボタンは消えます。必要なWebサイトでは、SafariのAspisボタンでオフにできます。"
+            "value" : "Webサイトの動画に、Safari標準のボタンを表示します。AirPlayやピクチャインピクチャも使えます。画質の変更など、Webサイト独自のボタンは消えます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os vídeos dos sites recebem os botões do Safari, também para AirPlay e Picture in Picture. Os do site desaparecem, por exemplo o de qualidade. Onde precisar deles, desative isto para o site com o botão do Aspis no Safari."
+            "value" : "Os vídeos dos sites recebem os botões do Safari, também para AirPlay e Picture in Picture. Os do site desaparecem, por exemplo o de qualidade."
           }
         }
       }
