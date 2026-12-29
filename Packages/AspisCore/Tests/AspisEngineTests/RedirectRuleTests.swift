@@ -3,6 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 @testable import AspisCore
+import Foundation
 import Testing
 
 @Suite("Redirect rules")
@@ -31,6 +32,18 @@ struct RedirectRuleTests {
     ])
     func kinds(line: String, expected: [[String]]) {
         #expect(standIns(line) == expected)
+    }
+
+    @Test("An empty page in a frame is a block, but not if another rule has to block first", arguments: [
+        ("||ads.example^$subdocument,redirect=noop.html,domain=a.example", 1), ("||ads.example^$frame,redirect=noopframe:100", 1),
+        ("||ads.example^$frame,redirect-rule=noopframe", 0), ("||ads.example^$frame,script,redirect=noopframe", 0),
+        ("||ads.example^$redirect=noopframe", 0), ("@@||ads.example^$frame,redirect=noopframe", 0)
+    ])
+    func frames(rule: String, blocks: Int) throws {
+        let output = SafariRuleCompiler().compile(parsedLists: [FilterParser().parse(rule, listID: "x", slot: .ads)])
+        let rules = try JSONDecoder().decode([SafariContentBlockerRule].self, from: try #require(output.payloads[.ads]).jsonData)
+        let frames = rules.filter { $0.trigger.loadContext == ["child-frame"] && $0.action.type == .block }
+        #expect(frames.count == blocks)
     }
 
     @Test("Leave out what the page's side cannot do", arguments: [

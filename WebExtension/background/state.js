@@ -88,6 +88,18 @@ function entityKeys(host) {
   return keys;
 }
 
+/// The keys of these rules that are a pattern (`/manga[0-9]+\.net/`) which the host matches. See `DomainPattern` in the app.
+function matchingPatterns(host, rulesByKey) {
+  return Object.keys(rulesByKey || {}).filter((key) => {
+    if (!key.startsWith("/")) return false;
+    try {
+      return new RegExp(key.slice(1, -1)).test(host);
+    } catch {
+      return false;
+    }
+  });
+}
+
 function isExcluded(host, excluded) {
   if (!Array.isArray(excluded) || excluded.length === 0) return false;
   return isDomainInList(host, excluded) || entityKeys(host).some((key) => excluded.includes(key));

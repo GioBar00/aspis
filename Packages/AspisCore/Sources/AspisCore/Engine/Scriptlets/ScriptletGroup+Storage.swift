@@ -13,10 +13,10 @@ extension ScriptletGroup {
         AuditedScriptlet("trusted-set-cookie", isTrustedOnly: true, positional: 4, extraNames: cookieOptions, accepts: isCookie),
         AuditedScriptlet("trusted-set-cookie-reload", isTrustedOnly: true, positional: 4, extraNames: cookieOptions, accepts: isCookie),
         AuditedScriptlet("remove-cookie", "cookie-remover", positional: 1, extraNames: ["when"]),
-        AuditedScriptlet("set-local-storage-item", positional: 2, accepts: isSafeItem),
-        AuditedScriptlet("set-session-storage-item", positional: 2, accepts: isSafeItem),
-        AuditedScriptlet("trusted-set-local-storage-item", isTrustedOnly: true, positional: 2, accepts: isItem),
-        AuditedScriptlet("trusted-set-session-storage-item", isTrustedOnly: true, positional: 2, accepts: isItem)
+        AuditedScriptlet("set-local-storage-item", positional: 2, extraNames: ["reload"], accepts: isSafeItem),
+        AuditedScriptlet("set-session-storage-item", positional: 2, extraNames: ["reload"], accepts: isSafeItem),
+        AuditedScriptlet("trusted-set-local-storage-item", isTrustedOnly: true, positional: 2, extraNames: ["reload"], accepts: isItem),
+        AuditedScriptlet("trusted-set-session-storage-item", isTrustedOnly: true, positional: 2, extraNames: ["reload"], accepts: isItem)
     ])
 
     private static let cookieOptions: Set = ["reload", "dontOverwrite", "domain"]

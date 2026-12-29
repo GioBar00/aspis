@@ -150,6 +150,8 @@ struct WebExtensionListSyntaxTests {
         ("trusted-click-element, #accept, 'cookie:consent, localStorage:promo=yes'", true),
         ("trusted-set-local-storage-item, consent, '{\"ads\":false,\"at\":$now$}'", true),
         ("trusted-set-session-storage-item, consent, ''", true),
+        ("trusted-set-local-storage-item, consent, x, , reload, 1", true),
+        ("trusted-set-local-storage-item, consent, x, , renew, 1", false),
         ("trusted-click-element", false),
         ("trusted-click-element, 1000", false),
         ("trusted-click-element, '.a, , .b'", false),

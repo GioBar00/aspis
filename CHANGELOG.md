@@ -14,6 +14,9 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **More rules of the filter lists work**, about 770 of the 1,150 that Aspis had to leave out: against pages that detect ad blockers, windows that
   open by themselves, ads inside videos and dialogs in the way. So do those for all websites with one ending, such as `.pl`. What
   is left would mostly run code from a list, which Aspis never does.
+- **Rules in AdGuard's own writing work**, and rules with several conditions, for websites that keep changing their name, and for frames inside a website. Of
+  almost 12,000 rules that Aspis left out of 70 filter lists, it now uses about 7,000.
+- Fixed: some hiding rules with conditions looked in the wrong place of the page, and hid nothing or too much.
 - **Fewer websites notice that an ad was blocked**: Aspis: Extra lets the page believe that a blocked script, image or request arrived, where a
   filter list asks for it. It also takes scripts out of a page before they run. "Replace Blocked Files" and "HTML Filters" in Advanced Mode
   switch these off.

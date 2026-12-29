@@ -8,12 +8,13 @@
 (() => {
   "use strict";
 
-  /// The pattern of a rule: `/regular expression/flags`, or text to look for.
-  function toRegex(pattern) {
+  /// The pattern of a rule: `/regular expression/flags`, or text to look for, or if `isWhole`, the text itself.
+  function toRegex(pattern, isWhole = false) {
     const literal = /^\/(.+)\/([dgimsuvy]*)$/.exec(pattern);
     try {
       if (literal) return new RegExp(literal[1], literal[2]);
-      return new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const text = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(isWhole ? `^${text}$` : text);
     } catch {
       return /^\b$/;
     }

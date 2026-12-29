@@ -11,7 +11,7 @@ import Testing
 struct RuleCompilerRevisionTests {
     /// Existing installs recompile after an app update only if `RuleCompilerRevision.current` changed.
     /// So whenever this test fails: raise that number by one, then copy the new fingerprint here.
-    private static let expected = (revision: 11, fingerprint: "49e3adbd03c61e7f")
+    private static let expected = (revision: 12, fingerprint: "ef75a30a73d595f6")
 
     /// One example per kind of rule. Extend it when the compiler learns a new one.
     private static let sample = """
@@ -48,6 +48,18 @@ struct RuleCompilerRevisionTests {
     consent.site.example##+js(trusted-click-element, .reject)
     consent.site.example##.whole-page
     0.0.0.0 host.example
+    site.example##.card:has(> a:contains(Ad)), .other:style(top: 0)
+    site.example#$#.adguard { top: 0; }
+    /^moving[0-9]+\\.example$/##.ad
+    /^moving[0-9]+\\.example$/,site.example>>##+js(set-constant, ads.moving, false)
+    ||elsewhere.example^$domain=~entity.*
+    ||moving.example^$domain=/^moving[0-9]+\\.example$/
+    ||frame.example^$frame,redirect=noopframe
+    .gif$image,to=pictures.example
+    $removeparam=ref,to=shop.example|~a.shop.example
+    !#if ext_ublock
+    ||for-ublock.example^
+    !#endif
     """
 
     @Test("The compiled output changes only together with the revision")

@@ -13,7 +13,11 @@ private struct SiteKeyScopes {
         if let found = known[key] { return found }
         let entities: Set<String>
         var all: Set<String>
-        if key.hasSuffix(".*") {
+        if key.hasPrefix("/") || key.hasSuffix(">>") {
+            // Which names a pattern takes in, and what is inside a page, cannot be told from here.
+            entities = []
+            all = []
+        } else if key.hasSuffix(".*") {
             let labels = key.split(separator: ".")
             entities = Set(labels.indices.dropLast().map { labels[$0...].joined(separator: ".") })
             all = entities
@@ -52,7 +56,8 @@ private struct RulesBySite<Rule: Hashable> {
 
 /// Turns what Safari's content blockers cannot do into the rules of Aspis: Extra: scriptlets, procedural hiding rules and `$removeparam`.
 public struct WebExtensionCompiler: Sendable {
-    public static let maxDNRRules = 4_000
+    /// Safari allows 30,000, but counts the old rules too while they are replaced, up to version 27.3.
+    public static let maxDNRRules = 10_000
 
     /// The built-in tracking-parameter rules have the IDs from 1, one per parameter, and the list rules the
     /// IDs from here. The extension installs the built-in ones alone if Safari rejects the list rules.
@@ -124,7 +129,7 @@ public struct WebExtensionCompiler: Sendable {
             list.scriptletRules + list.networkRules.filter { !$0.advancedModifiers.isEmpty && !badFilters.cancels($0) }.flatMap(\.scriptletRules)
         }
         for rule in scriptletRules.lazy.joined() where rule.isException {
-            if rule.widensWithoutEntities(expandsExcludedEntities: true) { continue }
+            if rule.widensInExtension { continue }
             // `~bad.com#@#+js(…)` leaves bad.com out of the exception. Not supported, so the scriptlet stays on.
             if rule.includeKeys.isEmpty && !rule.excludeKeys.isEmpty { continue }
             let scriptlet = AuditedScriptlet.resolve(rule.name)
@@ -156,7 +161,7 @@ public struct WebExtensionCompiler: Sendable {
                     unsupportedScriptletCount += 1
                     continue
                 }
-                if rule.widensWithoutEntities(expandsExcludedEntities: true) { continue }
+                if rule.widensInExtension { continue }
 
                 // The sites without this rule: page-wide `@@||example.com^$document`, and matching `#@#+js()`.
                 let exceptions = scriptletExceptions.filter {
@@ -192,7 +197,7 @@ public struct WebExtensionCompiler: Sendable {
         var negatedProceduralExceptionsBySelector: [String: Set<String>] = [:]
         var globalProceduralExceptions: Set<String> = []
         for rule in parsedLists.lazy.flatMap(\.proceduralRules) where rule.isException {
-            if rule.widensWithoutEntities(expandsExcludedEntities: true) { continue }
+            if rule.widensInExtension { continue }
             if !rule.includeKeys.isEmpty {
                 proceduralExceptionsBySelector[rule.selector, default: []].formUnion(rule.includeKeys)
             } else if rule.excludeKeys.isEmpty {
@@ -211,16 +216,18 @@ public struct WebExtensionCompiler: Sendable {
         var seenGlobalProc: Set<CompiledProceduralRule> = []
 
         for rule in parsedLists.lazy.flatMap(\.proceduralRules) where !rule.isException {
-            if rule.widensWithoutEntities(expandsExcludedEntities: true) { continue }
+            if rule.widensInExtension { continue }
             if globalProceduralExceptions.contains(rule.selector) { continue }
-            guard let (baseSelector, steps) = parseProceduralChain(rule.selector) else { continue }
-            func compiled(excluding domains: Set<String>) -> CompiledProceduralRule {
-                CompiledProceduralRule(
-                    raw: rule.raw,
-                    baseSelector: baseSelector,
-                    steps: steps,
-                    excludedDomains: domains.isEmpty ? nil : domains.sorted()
-                )
+            guard let chains = ProceduralSelectorParser.chains(of: rule.selector) else { continue }
+            func compiled(excluding domains: Set<String>) -> [CompiledProceduralRule] {
+                chains.map { chain in
+                    CompiledProceduralRule(
+                        raw: "##\(rule.selector)",
+                        baseSelector: chain.baseSelector,
+                        steps: chain.steps,
+                        excludedDomains: domains.isEmpty ? nil : domains.sorted()
+                    )
+                }
             }
 
             var includes = rule.includeKeys
@@ -239,9 +246,8 @@ public struct WebExtensionCompiler: Sendable {
 
             if includes.isEmpty {
                 // Only allow global procedural rules with a concrete, non-wildcard base selector
-                guard !baseSelector.isEmpty, baseSelector != "*" else { continue }
-                let compiled = compiled(excluding: excluded.union(hideExceptions.genericHosts))
-                if seenGlobalProc.insert(compiled).inserted {
+                guard chains.allSatisfy({ !$0.baseSelector.isEmpty && $0.baseSelector != "*" }) else { continue }
+                for compiled in compiled(excluding: excluded.union(hideExceptions.genericHosts)) where seenGlobalProc.insert(compiled).inserted {
                     globalProcedural.append(compiled)
                 }
                 continue
@@ -251,7 +257,7 @@ public struct WebExtensionCompiler: Sendable {
                 // Exact or parent-domain `#@#` exception suppresses this domain
                 if excludedSpecific.contains(where: { scopes.isKey(domain, within: $0) }) { continue }
                 // Retain only subdomain exclusions relevant to `domain`
-                procedural.add(compiled(excluding: excludedSpecific.filter { scopes.key($0, narrows: domain) }), for: domain)
+                for rule in compiled(excluding: excludedSpecific.filter { scopes.key($0, narrows: domain) }) { procedural.add(rule, for: domain) }
             }
         }
 

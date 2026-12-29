@@ -99,7 +99,7 @@ const pageMessages = {
   async GET_SITE_RULES(message, sender) {
     const topHost = extractHostnameFromURL(sender?.tab?.url || "");
     const frameHost = extractHostnameFromURL(sender?.url || "") || normalizeHost(message.hostname || "") || topHost;
-    const { allowlisted, enableProceduralCosmetics, procedural, bannerClicks } = await resolveRulesForFrame(frameHost, topHost || frameHost);
+    const { allowlisted, enableProceduralCosmetics, procedural, bannerClicks } = await resolveRulesForFrame(frameHost, topHost || frameHost, sender?.frameId === 0);
     return { allowlisted, enableProceduralCosmetics, procedural, bannerClicks };
   },
 

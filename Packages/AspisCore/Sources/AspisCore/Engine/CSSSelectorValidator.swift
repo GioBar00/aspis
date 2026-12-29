@@ -91,7 +91,6 @@ public enum CSSSelectorValidator {
             let v = scalar.value
             if v < 0x20 || v == 0x7F { return false }
         }
-        if trimmed.lowercased().contains("javascript:") { return false }
 
         let chars = Array(trimmed)
         return validateSelectorList(chars, start: 0, end: chars.count, allowLeadingCombinator: false, &context)

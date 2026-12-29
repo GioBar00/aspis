@@ -94,16 +94,20 @@ extension WebExtensionCompiler {
         for rule in parsedLists.lazy.flatMap(\.networkRules) where !rule.isException && applies(rule) {
             // Skip rules carrying other unsupported advanced modifiers besides `removeparam=`
             guard !rule.hasConflictingLoadType,
-                  rule.advancedModifiers.allSatisfy({ $0.lowercased().hasPrefix("removeparam=") })
+                  let hosts = Self.requestHosts(of: rule)
             else { continue }
 
             let filter = filter(of: rule)
             // WebKit does not block a frame that a redirect rule matched first, so with a rule for every
             // address an advert's frame would get through as soon as its address holds `gclid=`.
-            let isForEveryAddress = filter == "*" && rule.includeDomains.isEmpty && !rule.hasUnsupportedIncludeDomains
+            let isForEveryAddress = filter == "*" && hosts.include.isEmpty && hosts.includeEntities.isEmpty && rule.includeDomains.isEmpty && !rule.hasUnsupportedIncludeDomains
             var dnrTypes = resolveDNRResourceTypes(for: rule)
             if isForEveryAddress { dnrTypes.removeAll { $0 == "sub_frame" } }
-            guard !dnrTypes.isEmpty, isValidDNRURLFilter(filter) else { continue }
+            // `$to=site.com` is the pattern `||site.com^`. Together with another pattern, `declarativeNetRequest` cannot express it.
+            let names = hosts.include + hosts.includeEntities.map { $0.name + ".*" }
+            guard names.isEmpty || filter == "*" else { continue }
+            let filters = names.isEmpty ? [filter] : names.map { "||\($0)^" }
+            guard !dnrTypes.isEmpty, filters.allSatisfy(isValidDNRURLFilter) else { continue }
 
             let domainType: String? = switch rule.loadType {
             case .firstParty: "firstParty"
@@ -120,12 +124,12 @@ extension WebExtensionCompiler {
                 let excludedRequests = exemptSites
                     .union(domainExemptParams[param] ?? [])
                     .union(domainExemptParams["*"] ?? [])
-                for urlFilter in Self.urlFilters(matching: filter, withParam: param) {
+                for urlFilter in filters.flatMap({ Self.urlFilters(matching: $0, withParam: param) }) {
                     let key = RemoveParamBucketKey(
                         urlFilter: urlFilter,
                         initiatorDomains: rule.includeDomains.sorted(),
                         excludedInitiatorDomains: excludedRequests.union(rule.excludeDomains).sorted(),
-                        excludedRequestDomains: excludedRequests.sorted(),
+                        excludedRequestDomains: excludedRequests.union(hosts.exclude).sorted(),
                         domainType: domainType,
                         resourceTypes: dnrTypes
                     )
@@ -152,6 +156,12 @@ extension WebExtensionCompiler {
             )
         }
         return rules
+    }
+
+    /// The hosts in `$to=` and `$denyallow=`, or nil if the rule has more options than these and `$removeparam=`.
+    private static func requestHosts(of rule: NetworkRule) -> RequestHosts? {
+        let others = rule.advancedModifiers.filter { !$0.lowercased().hasPrefix("removeparam=") }
+        return others.isEmpty ? RequestHosts() : RequestHosts(modifiers: others)
     }
 
     /// Narrows a `$removeparam` pattern to the URLs that carry the parameter.

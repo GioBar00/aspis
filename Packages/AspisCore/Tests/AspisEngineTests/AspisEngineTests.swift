@@ -52,6 +52,12 @@ struct AspisEngineTests {
         #expect(FilterListMetadata.parseExpires("-5 days") == nil)
     }
 
+    @Test("Aspis is an uBlock Origin that can only declare its rules, as many lists ask in one of two ways", arguments: ["ext_ublock", "ext_ubol"])
+    func isUBlock(token: String) {
+        let lines = FilterPreprocessor(environment: .safari(isMobile: true)).process("!#if \(token)\n||a.example^\n!#else\n||b.example^\n!#endif").lines
+        #expect(lines.contains("||a.example^") && !lines.contains("||b.example^"))
+    }
+
     @Test("Parser classifies network, cosmetic, ID selector, procedural, scriptlet, and multi-host rules")
     func parserClassifiesUBOTaxonomy() {
         let raw = """
@@ -72,7 +78,7 @@ struct AspisEngineTests {
         example.com##^script:has-text(adblock)
         example.com#%#//scriptlet('set-constant', 'x', '1')
         example.com$$script[tag-content="ad"]
-        example.com#$#.ad { display: none; }
+        example.com#$#.ad { height: 0; }
         """
 
         let parsed = FilterParser(environment: .safari(isMobile: false))
@@ -82,12 +88,11 @@ struct AspisEngineTests {
         #expect(parsed.networkRules.count == 4)
         #expect(parsed.cosmeticRules.count == 3)
         #expect(parsed.cosmeticRules.contains { $0.selector == "#onetrust-consent-sdk" && !$0.isException })
-        #expect(parsed.proceduralRules.count == 1)
-        #expect(parsed.proceduralRules[0].selector == "div:has-text(Sponsored):remove()")
+        #expect(parsed.proceduralRules.map(\.selector) == ["div:has-text(Sponsored):remove()", ".ad:style(height: 0;)"])
         #expect(parsed.scriptletRules.map(\.name) == ["json-prune", "remove-html"])
         #expect(parsed.scriptletRules[0].arguments == ["playerResponse.adPlacements"])
         #expect(parsed.skippedRules.filter { $0.reason == .htmlFilter }.count == 1)
-        #expect(parsed.skippedRules.filter { $0.reason == .unsupportedExtendedSyntax }.count == 2)
+        #expect(parsed.skippedRules.filter { $0.reason == .unsupportedExtendedSyntax }.count == 1)
     }
 
     @Test("DomainNormalizer enforces RFC 3492 Punycode and rejects malformed hosts and filename filters")
@@ -131,7 +136,7 @@ struct AspisEngineTests {
         #expect(compiled.dnsDomains.isEmpty)
     }
 
-    @Test("Entity domains apply to the entity's sites; regex domains and blocks excluding an entity never widen to every site")
+    @Test("Entity domains apply to the entity's sites; patterns and blocks excluding an entity never widen to every site")
     func entityAndRegexDomainsNeverWidenToGlobal() throws {
         let raw = """
         *$script,3p,domain=blogspot.*
@@ -148,10 +153,12 @@ struct AspisEngineTests {
 
         // Nothing became a rule for every site
         #expect(!rules.contains { $0.trigger.urlFilter == ".*" && $0.trigger.ifDomain == nil && $0.trigger.unlessDomain == nil })
-        // The regex-domain hide and the block that excludes an entity are skipped
-        #expect(!rules.contains { $0.action.selector?.contains(".banner") == true })
-        #expect(!rules.contains { $0.trigger.urlFilter.contains("tracker") })
-        #expect((output.report.skippedRuleCounts[.unsupportedDomainConstraint] ?? 0) == 2)
+        // The hide for names by a pattern is only for their own addresses, and the block looks at the page's
+        let banner = try #require(rules.first { $0.action.selector == ".banner" })
+        #expect(banner.trigger.urlFilter.hasPrefix(#"^https?:\/\/(foo\.)"#))
+        let tracker = try #require(rules.first { $0.trigger.urlFilter.contains("tracker") })
+        #expect(tracker.trigger.unlessTopURL == [try #require(EntityDomain(token: "google.*")).urlFilter])
+        #expect(output.report.skippedRuleCounts[.unsupportedDomainConstraint] == nil)
 
         // `google.*##` hides in frames showing a Google site, by the frame's own address
         let sidebar = try #require(rules.first { $0.action.selector == ".sidebar" })

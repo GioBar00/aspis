@@ -95,9 +95,8 @@ struct WebExtensionCompilerTests {
         #expect(bundle.globalProcedural.isEmpty)
 
         let news = bundle.rules(forHostname: "sub.news.example.com")
-        // Expect exactly 4 valid rules: article.card, div.banner, :matches-path .paywall, article > .ad-badge
-        // Rejected: bare `:matches-path(/blank-only)`, `:not(:has-text(...))`, comma list `div.a, div.b:...`
-        #expect(news.procedural.count == 4)
+        // All but the bare `:matches-path(/blank-only)`, which would hide the whole page
+        #expect(news.procedural.map(\.baseSelector) == ["article.card", "div.banner", ".paywall", "article", "div", "div.a, div.b"])
 
         let sponsoredRule = try #require(news.procedural.first { $0.baseSelector == "article.card" })
         #expect(sponsoredRule.steps == [
@@ -123,6 +122,31 @@ struct WebExtensionCompilerTests {
         // Exact and parent-domain exceptions both suppress procedural rules
         #expect(bundle.rules(forHostname: "exempt.example.com").procedural.isEmpty)
         #expect(bundle.rules(forHostname: "sub.parentexempt.example").procedural.isEmpty)
+    }
+
+    @Test("Rules for websites with a changing name, and for the frames inside pages of a website")
+    func patternsAndFrames() {
+        let raw = #"""
+        /^manga\d{1,3}\.(com|net)$/,other.com##+js(set-constant, a, 1)
+        /manga/##.ad:has-text(Ad)
+        /(broken/##.broken:has-text(Ad)
+        video.com>>,video.*>>##+js(set-constant, b, 1)
+        ~/manga/##+js(set-constant, c, 1)
+        """#
+        let bundle = WebExtensionCompiler().compile(
+            parsedLists: [FilterParser().parse(raw, listID: "x", slot: .ads)], enableBaselineTrackingCleanup: false
+        )
+        func run(_ host: String, in page: String? = nil) -> [String] {
+            let found = bundle.rules(forHostname: host, inPageOf: page)
+            return found.scriptlets.map { $0.args[0] } + found.procedural.map(\.baseSelector)
+        }
+        #expect(run("manga12.net") == ["a", ".ad"])
+        #expect(run("www.manga12.net") == [".ad"])
+        #expect(run("m.other.com") == ["a"])
+        #expect(run("player.io", in: "www.video.com") == ["b"])
+        #expect(run("player.io", in: "video.de") == ["b"])
+        #expect(run("www.video.com").isEmpty)
+        #expect(bundle.globalProcedural.isEmpty)
     }
 
     @Test("Entity rules are kept under `name.*`, and exceptions reach across domains and entities")
@@ -185,6 +209,20 @@ struct WebExtensionCompilerTests {
         )
         let rules = snapshot.keys.mapValues { $0.invocations.map { snapshot.invocations[$0].args[0] } }
         #expect(rules == ["both.com": ["a"], "www.child.com": ["a"], "parent.com": ["a"], "own.com": ["b"], "other.com": ["c"]])
+    }
+
+    @Test("$removeparam only for the hosts in $to=, or for all others")
+    func removeParamHosts() {
+        func conditions(_ rule: String) -> [DNRRule.Condition] {
+            let list = FilterParser().parse(rule, listID: "x", slot: .privacy)
+            return WebExtensionCompiler().compile(parsedLists: [list], enableBaselineTrackingCleanup: false).dnrRemoveParamRules.map(\.condition)
+        }
+        #expect(conditions("$removeparam=ref,to=a.example|shop.*").map(\.urlFilter) == ["||a.example^*^ref=", "||shop.*^*^ref=", "||shop.*^ref="])
+        let others = conditions("$removeparam=ref,to=~a.example")
+        #expect(others.map(\.urlFilter) == ["^ref="] && others.map(\.excludedRequestDomains) == [["a.example"]])
+        #expect(others.allSatisfy { $0.excludedInitiatorDomains == nil && $0.resourceTypes == ["main_frame"] })
+        #expect(conditions("/x/$removeparam=ref,to=a.example").isEmpty)
+        #expect(conditions("$removeparam=ref,to=a.example,header=x").isEmpty)
     }
 
     @Test("DNR $removeparam honors $badfilter, @@ exceptions, excludeDomains, loadType, resourceTypes, and deterministic ordering")

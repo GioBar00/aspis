@@ -77,9 +77,7 @@ private extension ClickRule.Step {
             return
         }
         let path = target.components(separatedBy: ">>>").map { $0.trimmingCharacters(in: .whitespaces) }
-        // Some banners' buttons are links such as `a[href="javascript:reject()"]`. A hiding rule may not name them, a click may.
-        guard path.allSatisfy({ CSSSelectorValidator.isValidWebKitSelector($0.replacingOccurrences(of: "javascript:", with: "")) })
-        else { return nil }
+        guard path.allSatisfy(CSSSelectorValidator.isValidWebKitSelector) else { return nil }
         self.init(path: path, whenVisible: whenVisible)
     }
 }

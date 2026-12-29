@@ -12,6 +12,8 @@ struct RequestHosts: Equatable, Sendable {
     var includeEntities: [EntityDomain] = []
     var exclude: [String] = []
 
+    init() {}
+
     /// `nil` when the modifiers hold anything else, or a host Aspis cannot express.
     init?(modifiers: [String]) {
         guard !modifiers.isEmpty else { return nil }
@@ -47,13 +49,16 @@ struct RequestHosts: Equatable, Sendable {
         if pattern.isEmpty || pattern == "*" {
             return include.map(WebKitRegexTranslator.regexForDomain) + includeEntities.map(\.urlFilter)
         }
-        guard includeEntities.isEmpty else { return nil }
-        if isRegex { return filtersOnIncludedHosts(filters) }
-        // A path: it starts right after the host, or anywhere behind it.
-        guard pattern.hasPrefix("/") else { return nil }
-        return include.flatMap { host in
-            let start = WebKitRegexTranslator.startOfAddress(on: host)
-            return filters.flatMap { [start + $0, start + "[:/].*" + $0] }
+        if isRegex { return includeEntities.isEmpty ? filtersOnIncludedHosts(filters) : nil }
+        if let host = WebKitRegexTranslator.anchoredHost(of: pattern) {
+            // `||a.com/x$to=a.com|~b.a.com` names its own host again.
+            return include.contains { DomainNormalizer.domain(host, matchesScope: $0) } ? filters : nil
+        }
+        // Part of a path or file name: it stands anywhere behind the host, or right after it if it begins with a slash.
+        guard !pattern.hasPrefix("|"), !filters.contains(where: { $0.hasPrefix("^") }) else { return nil }
+        let starts = include.map(WebKitRegexTranslator.startOfAddress) + includeEntities.map(\.startOfAddress)
+        return starts.flatMap { start in
+            filters.flatMap { (pattern.hasPrefix("/") ? [start + $0] : []) + [start + "[:/].*" + $0] }
         }
     }
 

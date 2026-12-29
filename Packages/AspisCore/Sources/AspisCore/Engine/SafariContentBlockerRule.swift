@@ -11,6 +11,9 @@ public struct SafariContentBlockerRule: Codable, Equatable, Sendable, Hashable {
         public var urlFilterIsCaseSensitive: Bool?
         public var ifDomain: [String]?
         public var unlessDomain: [String]?
+        /// Regular expressions for the address of the page. A trigger can have only one of these four conditions.
+        public var ifTopURL: [String]?
+        public var unlessTopURL: [String]?
         public var resourceType: [String]?
         public var loadType: [String]?
         public var loadContext: [String]?
@@ -20,6 +23,8 @@ public struct SafariContentBlockerRule: Codable, Equatable, Sendable, Hashable {
             case urlFilterIsCaseSensitive = "url-filter-is-case-sensitive"
             case ifDomain = "if-domain"
             case unlessDomain = "unless-domain"
+            case ifTopURL = "if-top-url"
+            case unlessTopURL = "unless-top-url"
             case resourceType = "resource-type"
             case loadType = "load-type"
             case loadContext = "load-context"

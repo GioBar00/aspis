@@ -3,7 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 /* Applies uBlock Origin's procedural hiding rules (:has-text, :upward, :remove, :style, :xpath, :matches-css, …), which arrive as steps
- * from `WebExtensionCompiler`.
+ * from `ProceduralSelectorParser`.
  *
  * Runs apart from the page's scripts and leaves no marks on its elements that a page could look for: what is hidden is remembered here.
  */
@@ -13,6 +13,7 @@
   const { toRegex, testAnew, elementsByXPath } = globalThis.AspisMatching;
   const hiddenElements = new WeakSet();
   const appliedStyles = new WeakMap();
+  const NON_VISUAL = new Set(["head", "link", "meta", "script", "style"]);
 
   /// What `find` gives for each element, each only once. An element for which it fails, as with a wrong selector, gives nothing.
   function collect(elements, find) {
@@ -25,9 +26,54 @@
     return [...found];
   }
 
+  /// What a selector finds that follows an element: inside it, beside it with `+` or `~`, or `narrow`, the element itself.
+  function follow(el, selector, narrows = false) {
+    if (!narrows && !/^[+~]/.test(selector)) return el.querySelectorAll(selector.startsWith(">") ? `:scope ${selector}` : selector);
+    const parent = el.parentElement;
+    if (!parent) return narrows && el.matches(selector) ? [el] : [];
+    const place = Array.prototype.indexOf.call(parent.children, el) + 1;
+    return parent.querySelectorAll(`:scope > :nth-child(${place})${selector}`);
+  }
+
+  function unquoted(text) {
+    return /^(["']).*\1$/s.test(text) ? text.slice(1, -1) : text;
+  }
+
+  /// The attribute and its value in `name="value"`, `"name"="value"`, `/pattern/=/pattern/` or `"name=value"`.
+  function attributeTest(arg) {
+    const [, name, value] = /^("[^"]*"|'[^']*'|\/(?:\\.|[^/\\])+\/|[^=]*)(?:=(.*))?$/s.exec(arg) || [];
+    if (name === undefined) return () => false;
+    if (value === undefined && unquoted(name).includes("=")) return attributeTest(unquoted(name));
+    const nameRx = toRegex(unquoted(name), true);
+    const valueRx = value ? toRegex(unquoted(value), true) : null;
+    return (el) => el.getAttributeNames().some((attr) => testAnew(nameRx, attr) && (!valueRx || testAnew(valueRx, el.getAttribute(attr))));
+  }
+
+  /// The elements beside the ones to keep and beside all around them, up to the whole page.
+  function othersThan(kept) {
+    const around = new Set();
+    for (let el of kept) for (; el && el !== document.body && el !== document.head; el = el.parentElement) around.add(el);
+    return collect(around, (el) => [...(el.parentElement?.children || [])].filter((other) => !around.has(other) && !NON_VISUAL.has(other.localName)));
+  }
+
+  /// Whether one of the selectors with steps finds something, beginning at the element.
+  function matchesAny(el, chains) {
+    return chains.some(({ baseSelector, steps }) => {
+      let elements = baseSelector ? collect([el], () => follow(el, baseSelector)) : [el];
+      for (const step of steps) elements = elements.length > 0 ? evaluateStep(elements, step) : elements;
+      return elements.length > 0;
+    });
+  }
+
   function evaluateStep(elements, step) {
-    const { op, arg } = step;
+    const { op, arg, inner } = step;
     switch (op) {
+      case "has":
+        return elements.filter((el) => matchesAny(el, inner));
+
+      case "not":
+        return elements.filter((el) => !matchesAny(el, inner));
+
       case "has-text": {
         const rx = toRegex(arg);
         return elements.filter((el) => testAnew(rx, el.textContent || ""));
@@ -38,32 +84,29 @@
         return elements.filter((el) => (el.textContent || "").trim().length >= minLen);
       }
 
-      case "matches-path": {
-        const rx = toRegex(arg);
-        return rx.test(location.pathname + location.search) ? elements : [];
-      }
+      case "matches-path":
+        return testAnew(toRegex(arg), location.pathname + location.search) ? elements : [];
+
+      case "matches-media":
+        return matchMedia(arg).matches ? elements : [];
 
       case "matches-attr": {
-        const eq = arg.indexOf("=");
-        const attrName = (eq >= 0 ? arg.slice(0, eq) : arg).replace(/^["']|["']$/g, "");
-        const expected = eq >= 0 ? arg.slice(eq + 1).replace(/^["']|["']$/g, "") : null;
-        const rx = expected !== null ? toRegex(expected) : null;
-        return elements.filter((el) => el.hasAttribute(attrName) && (!rx || testAnew(rx, el.getAttribute(attrName))));
+        const test = attributeTest(arg);
+        return elements.filter(test);
       }
 
       case "matches-css": {
-        const colon = arg.indexOf(":");
-        if (colon < 0) return [];
-        const prop = arg.slice(0, colon).trim();
-        const rx = toRegex(arg.slice(colon + 1).trim());
-        return elements.filter((el) => testAnew(rx, getComputedStyle(el).getPropertyValue(prop)));
+        const [, pseudo, prop, value] = /^(?:(before|after)\s*,)?\s*([^:]*?)\s*:\s*(.*)$/s.exec(arg) || [];
+        if (!prop) return [];
+        const rx = toRegex(value, true);
+        return elements.filter((el) => testAnew(rx, getComputedStyle(el, pseudo ? `::${pseudo}` : null).getPropertyValue(prop)));
       }
 
-      case "select": {
-        const selector = arg.trim();
-        const query = /^[>+~]/.test(selector) ? `:scope ${selector}` : selector;
-        return collect(elements, (el) => el.querySelectorAll(query));
-      }
+      case "select":
+        return collect(elements, (el) => follow(el, arg));
+
+      case "narrow":
+        return collect(elements, (el) => follow(el, arg, true));
 
       case "upward": {
         const levels = /^\d+$/.test(arg) ? Number(arg) : null;
@@ -78,8 +121,12 @@
       case "xpath":
         return collect(elements, (el) => elementsByXPath(arg, el));
 
+      case "others":
+        return othersThan(elements);
+
       default:
-        return elements;
+        // A rule that this version does not know must not hide more than it says.
+        return [];
     }
   }
 

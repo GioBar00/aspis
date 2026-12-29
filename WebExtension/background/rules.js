@@ -17,7 +17,7 @@ function uniqueBy(items, keyOf) {
   });
 }
 
-async function resolveRulesForFrame(frameHostname, topLevelHostname) {
+async function resolveRulesForFrame(frameHostname, topLevelHostname, isTopFrame) {
   let state = await loadCachedState();
   if (!state.bundle) {
     await syncFromNativeApp(false);
@@ -28,11 +28,17 @@ async function resolveRulesForFrame(frameHostname, topLevelHostname) {
   const host = normalizeHost(frameHostname);
   // Pausing the website of the page pauses all frames in it too.
   const allowlisted = isDomainInList(topLevelHostname, allowlist) || isDomainInList(host, allowlist);
-  const siteKeys = allowlisted || !bundle ? [] : [...domainSuffixes(host), ...entityKeys(host)];
+  // `site.com>>` is about the frames inside pages of the website, whatever they show.
+  const siteKeys = allowlisted || !bundle ? [] : [
+    ...domainSuffixes(host), ...entityKeys(host),
+    ...(isTopFrame ? [] : [...domainSuffixes(topLevelHostname), ...entityKeys(topLevelHostname)].map((key) => `${key}>>`))
+  ];
   const applying = (rules) => (Array.isArray(rules) ? rules.filter((rule) => !isExcluded(host, rule.excludedDomains)) : []);
-  const scriptlets = siteKeys.flatMap((key) => applying(bundle.scriptletsByDomain?.[key])).filter((inv) => isScriptletOn(inv, settings));
-  const procedural = siteKeys.flatMap((key) => applying(bundle.proceduralByDomain?.[key]));
-  const bannerClicks = settings.enableBannerClicks ? siteKeys.flatMap((key) => applying(bundle.clicksByDomain?.[key])) : [];
+  const rulesOf = (rulesByKey) => (siteKeys.length === 0 ? [] : [...siteKeys, ...matchingPatterns(host, rulesByKey)]
+    .flatMap((key) => applying(rulesByKey?.[key])));
+  const scriptlets = rulesOf(bundle?.scriptletsByDomain).filter((inv) => isScriptletOn(inv, settings));
+  const procedural = rulesOf(bundle?.proceduralByDomain);
+  const bannerClicks = settings.enableBannerClicks ? rulesOf(bundle?.clicksByDomain) : [];
   if (siteKeys.length > 0) procedural.push(...applying(bundle.globalProcedural));
 
   return {
@@ -40,7 +46,7 @@ async function resolveRulesForFrame(frameHostname, topLevelHostname) {
     enableScriptlets: !allowlisted && Boolean(settings.enableScriptlets),
     enableProceduralCosmetics: !allowlisted && Boolean(settings.enableProceduralCosmetics),
     scriptlets: uniqueBy(scriptlets, callKey),
-    procedural: uniqueBy(procedural, (rule) => rule.raw),
+    procedural: uniqueBy(procedural, ({ baseSelector, steps }) => JSON.stringify([baseSelector, steps])),
     bannerClicks: uniqueBy(bannerClicks, ({ conditions, delay, steps }) => JSON.stringify([conditions, delay, steps])),
     // The calls a registered shard runs on this host, in its top-level frame.
     atStartKeys: new Set(scriptlets.filter((inv) => inv.atDocumentStart).map(callKey))
@@ -103,7 +109,7 @@ async function injectScriptletsForNavigation(details) {
   let topHost = frameHost;
   if (frameId !== 0) topHost = await hostOfTab(tabId) || frameHost;
 
-  const resolved = await resolveRulesForFrame(frameHost, topHost);
+  const resolved = await resolveRulesForFrame(frameHost, topHost, frameId === 0);
   if (frameId === 0) refreshIfStale(memCache, frameHost);
   if (resolved.allowlisted) return;
 

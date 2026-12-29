@@ -148,7 +148,8 @@ public struct FilterParser: Sendable {
     // MARK: - Cosmetic / Scriptlet / HTML Filtering
 
     private struct CosmeticSeparator {
-        enum Kind { case hide, procedural, unsupportedAdGuard }
+        /// AdGuard's `#$#` always has a style in braces, or is a rule of Adblock Plus that names a script.
+        enum Kind { case hide, procedural, style, script }
         let text: String
         let kind: Kind
         var isException = false
@@ -159,12 +160,14 @@ public struct FilterParser: Sendable {
         .init(text: "##", kind: .hide),
         .init(text: "#@#?", kind: .procedural, isException: true),
         .init(text: "#@?#", kind: .procedural, isException: true),
-        .init(text: "#@$#", kind: .unsupportedAdGuard),
-        .init(text: "#@%#", kind: .unsupportedAdGuard),
+        .init(text: "#@$?#", kind: .style, isException: true),
+        .init(text: "#@$#", kind: .style, isException: true),
+        .init(text: "#@%#", kind: .script, isException: true),
         .init(text: "#@#", kind: .hide, isException: true),
         .init(text: "#?#", kind: .procedural),
-        .init(text: "#$#", kind: .unsupportedAdGuard),
-        .init(text: "#%#", kind: .unsupportedAdGuard)
+        .init(text: "#$?#", kind: .style),
+        .init(text: "#$#", kind: .style),
+        .init(text: "#%#", kind: .script)
     ]
 
     private func findCosmeticSeparator(in line: String) -> (CosmeticSeparator, Range<String.Index>)? {
@@ -246,7 +249,7 @@ public struct FilterParser: Sendable {
         range: Range<String.Index>,
         into list: inout ParsedFilterList
     ) {
-        if separator.kind == .unsupportedAdGuard {
+        if separator.kind == .script {
             return list.skip(line, .unsupportedExtendedSyntax)
         }
 
@@ -299,34 +302,29 @@ public struct FilterParser: Sendable {
         //   `domain##selector {remove:true;}` -> procedural `selector:remove()`
         //   `domain##selector {height: 0px !important;}` -> procedural `selector:style(height: 0px !important;)`
         let converted = convertInlineBraceCosmetic(body)
+        if separator.kind == .style && converted == nil { return list.skip(line, .unsupportedExtendedSyntax) }
+        let selector = Self.withoutHidingStyle(converted ?? body)
         // Every operator has a `:`, and most selectors have none.
-        if converted != nil || separator.kind == .procedural
-            || (body.containsAny(of: ":") && Self.proceduralOperators.contains(where: body.containsText))
-        {
+        let isProcedural = converted != nil || separator.kind == .procedural
+            || (selector.containsAny(of: ":") && Self.proceduralOperators.contains(where: selector.containsText))
+        if CSSSelectorValidator.isValidWebKitSelector(selector) {
+            // `#?#` says that WebKit might not understand the rule. If it does, Safari itself can hide the element.
+            list.cosmeticRules.append(
+                CosmeticRule(raw: line, selector: selector, isException: separator.isException, domains: domains, slot: list.slot)
+            )
+        } else if isProcedural || ProceduralSelectorParser.chains(of: selector) != nil {
             list.proceduralRules.append(
-                ProceduralCosmeticRule(
-                    raw: line,
-                    selector: converted ?? body,
-                    isException: separator.isException,
-                    domains: domains
-                )
+                ProceduralCosmeticRule(raw: line, selector: selector, isException: separator.isException, domains: domains)
             )
-            return
+        } else {
+            list.skip(line, .invalidSelector)
         }
+    }
 
-        guard CSSSelectorValidator.isValidWebKitSelector(body) else {
-            return list.skip(line, .invalidSelector)
-        }
-
-        list.cosmeticRules.append(
-            CosmeticRule(
-                raw: line,
-                selector: body,
-                isException: separator.isException,
-                domains: domains,
-                slot: list.slot
-            )
-        )
+    /// Lists for AdGuard often hide with a style. Then the selector alone is enough, and Safari itself can do it.
+    private static func withoutHidingStyle(_ selector: String) -> String {
+        guard let style = selector.firstRange(of: /:style\(\s*display\s*:\s*none\s*!important\s*;?\s*\)$/) else { return selector }
+        return String(selector[..<style.lowerBound])
     }
 
     /// The same rule in uBlock Origin's procedural form, for Aspis: Extra. Safari's content blockers can only hide.
@@ -590,13 +588,17 @@ private extension DomainConstraints {
     /// Adds the entries of a domain list. A regex (`/^foo\./`) or malformed entry is noted instead of being
     /// dropped silently, which would widen the rule.
     mutating func append(_ list: Substring, delimiter: Character) {
-        for piece in list.split(separator: delimiter) {
+        for piece in Self.split(list, by: delimiter) {
             var token = piece.trimmingCharacters(in: .whitespaces)
             guard !token.isEmpty else { continue }
             let isNegated = token.hasPrefix("~")
             if isNegated { token.removeFirst() }
 
-            if token.containsAny(of: "*"), let entity = EntityDomain(token: token) {
+            if token.hasPrefix("/"), !isNegated, let pattern = DomainPattern(token: token.replacing("\\\(delimiter)", with: "\(delimiter)")) {
+                patterns.append(pattern)
+            } else if token.hasSuffix(">>"), !isNegated, let site = Self.key(of: String(token.dropLast(2))) {
+                framesWithin.append(site)
+            } else if token.containsAny(of: "*"), let entity = EntityDomain(token: token) {
                 if isNegated { entities.exclude.append(entity) } else { entities.include.append(entity) }
             } else if let domain = DomainNormalizer.ruleScope(token) {
                 if isNegated { exclude.append(domain) } else { include.append(domain) }
@@ -604,5 +606,33 @@ private extension DomainConstraints {
                 if isNegated { entities.hasOtherUnsupportedExclude = true } else { entities.hasOtherUnsupportedInclude = true }
             }
         }
+    }
+
+    private static func key(of site: String) -> String? {
+        EntityDomain(token: site).map { $0.name + ".*" } ?? DomainNormalizer.ruleScope(site)
+    }
+
+    /// The entries of the list. A regular expression can contain the delimiter.
+    private static func split(_ list: Substring, by delimiter: Character) -> [Substring] {
+        guard list.containsAny(of: "/") else { return list.split(separator: delimiter) }
+        var entries: [Substring] = []
+        var start = list.startIndex
+        var index = start
+        var isInPattern = false
+        while index < list.endIndex {
+            let character = list[index]
+            if character == "\\" {
+                index = list.index(index, offsetBy: 2, limitedBy: list.endIndex) ?? list.endIndex
+                continue
+            }
+            if character == "/" {
+                isInPattern = !isInPattern && list[start..<index].allSatisfy { $0 == "~" || $0 == " " }
+            } else if character == delimiter, !isInPattern {
+                entries.append(list[start..<index])
+                start = list.index(after: index)
+            }
+            index = list.index(after: index)
+        }
+        return (entries + [list[start...]]).filter { !$0.isEmpty }
     }
 }
