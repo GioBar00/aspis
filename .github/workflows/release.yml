@@ -65,7 +65,7 @@ jobs:
           persist-credentials: false
 
       - name: Run AspisCore unit & WebKit tests
-        run: swift test --package-path Packages/AspisCore
+        run: scripts/test-package.sh
 
       - name: Package the Mac app, unsigned
         run: |

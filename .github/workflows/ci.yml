@@ -77,7 +77,7 @@ jobs:
         timeout-minutes: 25
         run: |
           (sleep 1200; sample swiftpm-testing-helper 5 -file "${RUNNER_TEMP}/standstill.txt") >/dev/null 2>&1 &
-          swift test --package-path Packages/AspisCore
+          scripts/test-package.sh
       - name: Show where the tests stood still
         if: failure()
         run: head -n 400 "${RUNNER_TEMP}/standstill.txt" 2>/dev/null || echo "They did not."

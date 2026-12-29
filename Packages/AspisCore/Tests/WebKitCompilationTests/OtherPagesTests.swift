@@ -32,16 +32,6 @@ struct OtherPagesTests {
         }
     }
 
-    @Test("A search opens in the other tab before Google is asked, and does not go in circles")
-    func search() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        // Not a name of Google's own: WebKit would insist on https, which the local proxy does not speak.
-        let browser = try await ExtensionBrowser(snapshotRules: "", liveRules: "", pages: [:]) { $0.addOns[.searchWithoutAI] = true }
-        try await browser.load("http://www.google.test/search?q=cats", leadsTo: "http://www.google.test/search?q=cats&udm=14")
-        #expect(try await browser.load("http://www.google.test/search?q=cats&udm=2").url?.query() == "q=cats&udm=2")
-        browser.close()
-    }
-
     @Test("A Short opens as a normal video: from its address, from a link, and as YouTube goes to it in the same page")
     func shorts() async throws {
         #expect(try await addressAfter("https://www.youtube.com/shorts/AbCdEfGh_-1?feature=share") == "https://www.youtube.com/watch?v=AbCdEfGh_-1")
@@ -86,6 +76,22 @@ struct OtherPagesTests {
         }
 
         func webView(_: WKWebView, didFinish _: WKNavigation!) { isLoaded = true }
+    }
+}
+
+extension InTheBrowser {
+    @Suite("Google Without AI")
+    @MainActor
+    struct OtherPages {
+        @Test("A search opens in the other tab before Google is asked, and does not go in circles")
+        func search() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            // Not a name of Google's own: WebKit would insist on https, which the local proxy does not speak.
+            let browser = try await ExtensionBrowser(snapshotRules: "", liveRules: "", pages: [:]) { $0.addOns[.searchWithoutAI] = true }
+            try await browser.load("http://www.google.test/search?q=cats", leadsTo: "http://www.google.test/search?q=cats&udm=14")
+            #expect(try await browser.load("http://www.google.test/search?q=cats&udm=2").url?.query() == "q=cats&udm=2")
+            browser.close()
+        }
     }
 }
 #endif

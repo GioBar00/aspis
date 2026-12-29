@@ -8,35 +8,9 @@ import Foundation
 import Testing
 import WebKit
 
-@Suite("Add-ons: Do Not Sell My Data", .serialized)
+@Suite("Add-ons: Do Not Sell My Data")
 @MainActor
 struct DoNotSellTests {
-    @Test("Every request has the signal, also to others and beside the rules for links, but none on or to a paused website")
-    func signal() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        let page = "<html><body><script>answered = fetch('http://other.test/data').catch(() => {})</script></body></html>"
-        let browser = try await ExtensionBrowser(
-            snapshotRules: "", liveRules: "", pages: ["news.test": page, "paused.test": page]
-        ) {
-            $0.addOns[.doNotSell] = true
-            $0.setPaused(true, on: "paused.test")
-        }
-        // `?` is what is left of the address without its tracking parameter: the rules for links go on.
-        try await browser.eventually("the signal in the page and to both websites", timeout: .seconds(30)) {
-            _ = try await browser.load("http://news.test/?utm_source=mail")
-            _ = try await browser.js("await answered") // Or its last request would count as one of the paused website.
-            let isInPage = try await browser.js("navigator.globalPrivacyControl === true") == "1"
-            return isInPage && Set(["GET news.test/?", "GET other.test/data"]).isSubset(of: browser.proxy.requests(with: "sec-gpc: 1")) ? () : nil
-        }
-        let before = browser.proxy.requests(with: "sec-gpc: 1").count
-        _ = try await browser.load("http://paused.test/")
-        _ = try await browser.js("await answered")
-        #expect(browser.proxy.requests().suffix(2) == ["GET paused.test/", "GET other.test/data"])
-        #expect(browser.proxy.requests(with: "sec-gpc: 1").count == before)
-        #expect(try await browser.js("String(navigator.globalPrivacyControl)") != "true")
-        browser.close()
-    }
-
     @Test("Its rule comes and goes with its switch, and leaves the rules for links alone")
     func rule() async throws {
         let h = try await WebExtensionServiceWorkerTests.Harness(customRules: "")
@@ -52,6 +26,38 @@ struct DoNotSellTests {
         #expect(rules(after: "__native.response.allowlistedDomains = ['paused.test']") == "[\(forLinks + 1),[\"paused.test\"]]")
         #expect(rules(after: "__native.response.settings.enableTrackingParamStripping = false") == "[1,[\"paused.test\"]]")
         #expect(rules(after: "__native.response.settings.asksNotToSell = false") == "[0,null]")
+    }
+}
+
+extension InTheBrowser {
+    @Suite("Do Not Sell My Data")
+    @MainActor
+    struct DoNotSell {
+        @Test("Every request has the signal, also to others and beside the rules for links, but none on or to a paused website")
+        func signal() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let page = "<html><body><script>answered = fetch('http://other.test/data').catch(() => {})</script></body></html>"
+            let browser = try await ExtensionBrowser(
+                snapshotRules: "", liveRules: "", pages: ["news.test": page, "paused.test": page]
+            ) {
+                $0.addOns[.doNotSell] = true
+                $0.setPaused(true, on: "paused.test")
+            }
+            // `?` is what is left of the address without its tracking parameter: the rules for links go on.
+            try await browser.eventually("the signal in the page and to both websites") {
+                _ = try await browser.load("http://news.test/?utm_source=mail")
+                _ = try await browser.js("await answered") // Or its last request would count as one of the paused website.
+                let isInPage = try await browser.js("navigator.globalPrivacyControl === true") == "1"
+                return isInPage && Set(["GET news.test/?", "GET other.test/data"]).isSubset(of: browser.proxy.requests(with: "sec-gpc: 1")) ? () : nil
+            }
+            let before = browser.proxy.requests(with: "sec-gpc: 1").count
+            _ = try await browser.load("http://paused.test/")
+            _ = try await browser.js("await answered")
+            #expect(browser.proxy.requests().suffix(2) == ["GET paused.test/", "GET other.test/data"])
+            #expect(browser.proxy.requests(with: "sec-gpc: 1").count == before)
+            #expect(try await browser.js("String(navigator.globalPrivacyControl)") != "true")
+            browser.close()
+        }
     }
 }
 #endif
