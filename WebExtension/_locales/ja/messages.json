@@ -32,6 +32,9 @@
   "failed": {
     "message": "Aspisが応答しませんでした。Aspisアプリを開いてから、もう一度お試しください。"
   },
+  "no_answer": {
+    "message": "Aspis: Extraが応答しません。Safariを終了してから、もう一度開いてください。"
+  },
   "state_on": {
     "message": "Aspisは有効です"
   },

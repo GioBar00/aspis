@@ -17,15 +17,20 @@ struct PopupTests {
 
         /// - Parameters:
         ///   - answers: JavaScript with an answer for each type of message.
+        ///   - stored: JavaScript with what the extension stored before.
         ///   - host: What the popup shows as the website's name once it is ready.
-        init(answers: String, host: String = "shop.test") async throws {
+        init(answers: String, stored: String = "{}", host: String = "shop.test") async throws {
             let configuration = WKWebViewConfiguration()
             configuration.websiteDataStore = .nonPersistent()
             configuration.userContentController.addUserScript(WKUserScript(source: """
-            const answers = \(answers);
+            const answers = \(answers), stored = \(stored);
+            // A tenth of the time, so that no test waits for seconds.
+            const wait = setTimeout;
+            globalThis.setTimeout = (run, delay) => wait(run, delay / 10);
             globalThis.chrome = {
               i18n: { getMessage: (key, values = []) => [key, ...values].join(" "), getUILanguage: () => "en" },
               tabs: { query: async () => [{ id: 1, url: "https://www.shop.test/" }], reload: async () => {} },
+              storage: { local: { get: async () => stored }, onChanged: { addListener: () => {} } },
               runtime: { sendMessage: async ({ type }) => answers[type] ?? { ok: false } }
             };
             """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -51,6 +56,46 @@ struct PopupTests {
     private static let shop = """
     { hostname: "www.shop.test", isWebPage: true, isAllowlisted: false, settings: { isBlockingOn: true }, hiddenParts: [], partsInUse: ["ads"], partsOff: [] }
     """
+
+    private static let nobody = "new Promise(() => {})"
+
+    @Test("While nobody answers, the popup shows what is stored, never a switch that looks off, and then says that nobody answers", arguments: [
+        ("[]", "true"), ("['shop.test']", "false"),
+    ])
+    func withoutAnswer(paused: String, isOn: String) async throws {
+        let popup = try await Popup(answers: "{ GET_POPUP_STATUS: \(Self.nobody) }", stored: "{ aspisAllowlist: \(paused), aspisSettings: { isBlockingOn: true } }")
+        let look = "(({ ariaChecked, disabled }) => [ariaChecked, disabled].join())(document.getElementById('site-toggle'))"
+        #expect(try await popup.webView.evaluateJavaScript(look) as? String == "\(isOn),true")
+        #expect(try await popup.isShown("site-toggle"))
+        try await popup.wait(for: "document.getElementById('status-banner').textContent === 'no_answer'")
+        #expect(try await popup.webView.evaluateJavaScript(look) as? String == "\(isOn),true")
+    }
+
+    @Test("Without anything stored there is no switch before the answer")
+    func nothingKnown() async throws {
+        let popup = try await Popup(answers: "{ GET_POPUP_STATUS: \(Self.nobody) }", host: "Aspis")
+        #expect(try await !popup.isShown("site-toggle"))
+        try await popup.wait(for: "document.getElementById('status-banner').textContent === 'no_answer'")
+        #expect(try await !popup.isShown("site-toggle"))
+    }
+
+    @Test("A switch that only waits is not dimmed")
+    func waiting() async throws {
+        let popup = try await Popup(answers: "{ GET_POPUP_STATUS: \(Self.nobody) }", stored: "{ aspisSettings: { isBlockingOn: true } }")
+        #expect(try await popup.webView.evaluateJavaScript("""
+        document.body.classList.remove("is-ready"); getComputedStyle(document.getElementById("site-toggle")).opacity
+        """) as? String == "1")
+    }
+
+    @Test("The answer replaces what is stored, also when it comes late")
+    func lateAnswer() async throws {
+        let popup = try await Popup(answers: "{ GET_POPUP_STATUS: new Promise((resolve) => { answer = resolve; }) }", stored: "{ aspisSettings: { isBlockingOn: true } }")
+        try await popup.wait(for: "document.getElementById('status-banner').textContent === 'no_answer'")
+        _ = try await popup.webView.evaluateJavaScript("answer({ ...\(Self.shop), isAllowlisted: true }); 0")
+        try await popup.wait(for: "!document.getElementById('site-toggle').disabled")
+        #expect(try await popup.webView.evaluateJavaScript("document.getElementById('site-toggle').ariaChecked") as? String == "false")
+        #expect(try await popup.webView.evaluateJavaScript("document.getElementById('status-banner').textContent") as? String == "")
+    }
 
     @Test("The question whether the website works comes alone, and screen readers go to it")
     func question() async throws {
