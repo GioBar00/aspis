@@ -73,6 +73,59 @@ struct WebExtensionBrowserTests {
         browser.close()
     }
 
+    @Test("Safari never has to ask for a website because of something Aspis: Extra does by itself")
+    func neverAsksForWebsites() async throws {
+        guard #available(macOS 15.4, *) else { return }
+        let page = "<html><body>p</body></html>"
+        let browser = try await ExtensionBrowser(
+            snapshotRules: "unrelated.test##+js(set-constant, a, 1)", liveRules: "static.test##+js(set-constant, gate, 1)",
+            pages: ["static.test": page, "private.test": "<html><body><iframe src='http://static.test/'></iframe></body></html>"], allowedWebsites: ["*://static.test/*", "*://*.youtube.com/*"]
+        )
+        for host in ["static.test", "private.test"] { _ = try await browser.load("http://\(host)/") }
+        // While a website is open that it may not see: an add-on starts, a website is paused, and the popup opens.
+        for message in [
+            "{ type: 'SET_ADDON', setting: 'skipsSponsors', isOn: true }", "{ type: 'TOGGLE_ALLOWLIST', domain: 'static.test' }",
+            "{ type: 'GET_POPUP_STATUS', tabURL: 'http://static.test/' }"
+        ] {
+            #expect(try await browser.askFromPopup(message))
+        }
+        let configuration = await browser.store.loadConfiguration()
+        #expect(configuration.addOns.skipsSponsors && configuration.allowlistedDomains == ["static.test"])
+        // A frame of a website it may see, in one that it may not.
+        _ = try await browser.load("http://private.test/")
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(browser.websitesAskedFor.isEmpty)
+        browser.close()
+    }
+
+    @Test("Scriptlets run in a frame, unless Aspis is paused on the page around it")
+    func scriptletsInFrames() async throws {
+        guard #available(macOS 15.4, *) else { return }
+        // The frame tells the page around it what it sees.
+        let around = "<html><body><script>onmessage = (event) => { window.seen = event.data }</script><iframe src='http://widget.test/'></iframe></body></html>"
+        let browser = try await ExtensionBrowser(
+            snapshotRules: "unrelated.test##+js(set-constant, a, 1)", liveRules: "widget.test##+js(set-constant, gate, 1)",
+            pages: [
+                "news.test": around, "paused.test": around,
+                "widget.test": "<html><body><script>setInterval(() => parent.postMessage(String(window.gate), '*'), 50)</script></body></html>"
+            ],
+            choices: { $0.allowlistedDomains = ["paused.test"] }
+        )
+        _ = try await browser.eventually("the script in the frame") {
+            _ = try await browser.load("http://news.test/")
+            try await Task.sleep(for: .milliseconds(400))
+            return try await browser.js("window.seen") == "1" ? true : nil
+        }
+        _ = try await browser.load("http://paused.test/")
+        let seen = try await browser.eventually("the frame's message") {
+            try await Task.sleep(for: .milliseconds(400))
+            let seen = try await browser.js("window.seen ?? ''")
+            return seen.isEmpty ? nil : seen
+        }
+        #expect(seen == "undefined")
+        browser.close()
+    }
+
     @Test("Rules for an entity (bigsearch.*) run on its sites under any country suffix, except excluded ones")
     func entityRules() async throws {
         guard #available(macOS 15.4, *) else { return }
@@ -593,6 +646,19 @@ final class ExtensionBrowser {
         }
     }
 
+    /// The websites for which Safari would have shown its question to the person.
+    var websitesAskedFor: Set<URL> { delegate.websitesAskedFor }
+
+    /// Sends a message as the popup does, but from an empty page: the popup itself looks at the website in front, for which Safari may ask.
+    /// - Returns: Whether the worker answered.
+    func askFromPopup(_ message: String) async throws -> Bool {
+        let popup = WKWebView(frame: CGRect(x: 0, y: 0, width: 320, height: 600), configuration: try #require(extensionContext.webViewConfiguration))
+        let page = URLRequest(url: extensionContext.baseURL.appending(path: "popup.html"))
+        _ = try await PageLoader(popup).load { $0.loadSimulatedRequest(page, responseHTML: "<body></body>") }
+        let answer = try await popup.callAsyncJavaScript("return Boolean(await chrome.runtime.sendMessage(\(message)))", contentWorld: .page)
+        return answer as? Bool == true
+    }
+
     /// Unloads the extension, so its worker does not keep running beside the next test's.
     func close() {
         controller.didCloseTab(delegate.window.tabs[0], windowIsClosing: true)
@@ -661,6 +727,7 @@ final class ExtensionWindow: NSObject, WKWebExtensionWindow {
 final class ControllerDelegate: NSObject, WKWebExtensionControllerDelegate {
     let handler: WebExtensionNativeMessageHandler
     let window = ExtensionWindow()
+    private(set) var websitesAskedFor: Set<URL> = []
 
     init(handler: WebExtensionNativeMessageHandler) {
         self.handler = handler
@@ -672,6 +739,14 @@ final class ControllerDelegate: NSObject, WKWebExtensionControllerDelegate {
 
     func webExtensionController(_ controller: WKWebExtensionController, focusedWindowFor context: WKWebExtensionContext) -> (any WKWebExtensionWindow)? {
         window
+    }
+
+    func webExtensionController(
+        _ controller: WKWebExtensionController, promptForPermissionToAccess urls: Set<URL>, in tab: (any WKWebExtensionTab)?,
+        for extensionContext: WKWebExtensionContext, completionHandler: @escaping (Set<URL>, Date?) -> Void
+    ) {
+        websitesAskedFor.formUnion(urls)
+        completionHandler([], nil)
     }
 
     /// Native messages go to the real handler, converted the way `SafariWebExtensionBridge` converts them.

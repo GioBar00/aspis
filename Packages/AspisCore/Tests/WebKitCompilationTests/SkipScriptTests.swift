@@ -63,6 +63,23 @@ struct SkipScriptTests {
         }
     }
 
+    @Test("A website that sends people back to the tracking page is not left again and again")
+    func circles() async throws {
+        try await inWorker("""
+        let opened = 0, now = 1_000_000;
+        Date.now = () => now;
+        memCache = { bundle: { skipRules: [{ address: "*", websites: ["t.test"], steps: ["?url"] }] }, allowlist: [], settings: { skipsTrackingPages: true } };
+        const visit = async (tabId) => {
+          opened = 0;
+          for (let count = 0; count < 20; count++) await leaveTrackingPage({ tabId, frameId: 0, url: `https://t.test/go?n=${count}&url=https://goal.test/` }, async () => opened++);
+          return opened;
+        };
+        const results = [await visit(1), await visit(1), await visit(2)];
+        now += 11_000;
+        return [...results, await visit(1)].join(" ");
+        """, [:]) { #expect($0 == "5 0 5 5") }
+    }
+
     @Test("A link is changed as it is pressed, and the worker is asked only about links with an address inside")
     func links() async throws {
         let webView = WKWebView()

@@ -107,8 +107,8 @@ async function injectScriptletsForNavigation(details) {
     clearTabActivity(tabId);
   }
 
-  let topHost = frameHost;
-  if (frameId !== 0) topHost = await hostOfTab(tabId) || frameHost;
+  const topHost = frameId === 0 ? frameHost : await hostOfTab(tabId);
+  if (!topHost) return; // A frame in a page the extension may not see. Safari would ask the person for that page, and run nothing.
 
   const resolved = await resolveRulesForFrame(frameHost, topHost, frameId === 0);
   if (frameId === 0) refreshIfStale(memCache, frameHost);
