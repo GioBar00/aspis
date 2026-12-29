@@ -21,6 +21,8 @@ public enum WebsitePart: String, CaseIterable, Identifiable, Sendable {
     case videoControls
     /// The add-on Allow Copy and Paste.
     case copyAndPaste
+    /// The add-on Do Not Sell My Data.
+    case doNotSell
     case ownRules
 
     public var id: Self { self }
@@ -28,11 +30,22 @@ public enum WebsitePart: String, CaseIterable, Identifiable, Sendable {
     /// The blocker that does this part, or a share of it.
     var slot: ContentBlockerSlot? {
         switch self {
-        case .page, .links, .autoplay, .videoControls, .copyAndPaste: nil
+        case .page, .links, .autoplay, .videoControls, .copyAndPaste, .doNotSell: nil
         case .nuisances: .annoyances
         case .trackers: .privacy
         case .ads: .ads
         case .ownRules: .custom
+        }
+    }
+
+    /// The add-on that this part is.
+    var addOn: AddOn? {
+        switch self {
+        case .autoplay: .stopAutoplay
+        case .videoControls: .appleVideoControls
+        case .copyAndPaste: .copyAndPaste
+        case .doNotSell: .doNotSell
+        case .page, .nuisances, .trackers, .ads, .links, .ownRules: nil
         }
     }
 }
@@ -95,6 +108,16 @@ public extension AspisConfiguration {
         websiteExceptions.filter { DomainNormalizer.domain(website, matchesScope: $0.website) }.reduce(into: []) { $0.formUnion($1.parts) }
     }
 
+    /// The websites with an exception for this part, without the paused ones.
+    func exceptions(for part: WebsitePart) -> [String] { WebsiteExemptions(exceptions: websiteExceptions).websites(without: part) }
+
+    /// Leaves out one part on the website, or lets it work there again.
+    mutating func set(_ part: WebsitePart, isOn: Bool, on website: String) {
+        var off = partsOff(on: website)
+        if isOn { off.remove(part) } else { off.insert(part) }
+        setPartsOff(off, on: website)
+    }
+
     /// Leaves out exactly these parts on the website. As with a pause, what goes on here also goes on for the domain it belongs to.
     mutating func setPartsOff(_ parts: Set<WebsitePart>, on website: String) {
         for index in websiteExceptions.indices where DomainNormalizer.domain(website, matchesScope: websiteExceptions[index].website) {
@@ -117,7 +140,7 @@ public extension AspisConfiguration {
 
     /// The parts that do something at the moment, and so may be what breaks a website.
     var partsInUse: [WebsitePart] {
-        let extra = effectiveWebExtensionSettings
+        let extra = effectiveWebExtensionSettings, addOns = addOns.limited(to: BuildFeature.included)
         var slots = Set(FilterListCatalog.all.filter { enabledListIDs.contains($0.id) }.map(\.slot))
         slots.remove(.custom) // Our lists there mend websites.
         slots.formUnion(activeSubscriptions.map(\.slot))
@@ -127,9 +150,7 @@ public extension AspisConfiguration {
             case .page:
                 extra.enableScriptlets || extra.enableStandIns || extra.enableHTMLFilters || extra.enablePagePolicies || extra.enableProceduralCosmetics
             case .links: extra.enableTrackingParamStripping || extra.skipsTrackingPages
-            case .autoplay: addOns.limited(to: BuildFeature.included)[.stopAutoplay]
-            case .videoControls: addOns.limited(to: BuildFeature.included)[.appleVideoControls]
-            case .copyAndPaste: addOns.limited(to: BuildFeature.included)[.copyAndPaste]
+            case .autoplay, .videoControls, .copyAndPaste, .doNotSell: part.addOn.map { addOns[$0] } ?? false
             case .nuisances: extra.enableBannerClicks || slots.contains(.annoyances)
             case .trackers, .ads, .ownRules: part.slot.map(slots.contains) ?? false
             }

@@ -100,6 +100,8 @@ enum Scenario: String, CaseIterable {
         configuration.allowlistedDomains = ["example.com"]
         configuration.setPauseEnd(PauseLength.hour.end(), on: "example.org")
         configuration.setPartsOff([.nuisances, .page], on: "shop.example")
+        configuration.addOns[.stopAutoplay] = true
+        configuration.set(.autoplay, isOn: false, on: "videos.example")
         configuration.customRulesText = "example.com##.promo"
         if self == .changed {
             configuration.customRulesText += "\n||ads.example^"

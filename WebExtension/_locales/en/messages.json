@@ -162,7 +162,7 @@
     "message": "Estimated dislikes: $1"
   },
   "addons": {
-    "message": "Add-ons"
+    "message": "Add-ons on This Website"
   },
   "addon_sponsors": {
     "message": "Skip Sponsors"
@@ -247,6 +247,9 @@
   },
   "part_copy_and_paste": {
     "message": "Allow Copy and Paste"
+  },
+  "part_do_not_sell": {
+    "message": "Do Not Sell My Data"
   },
   "picture": {
     "message": "Open Picture in Picture"

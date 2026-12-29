@@ -28,6 +28,8 @@
   /// Whether this build has reports, and what "Website Not Working?" just found.
   let offersReports = false;
   let partToReport = "";
+  /// The parts of Aspis that are off on this website now.
+  let partsOffNow = new Set();
 
   function element(tag, { text, className } = {}, ...children) {
     const el = document.createElement(tag);
@@ -158,36 +160,40 @@
     return button;
   }
 
-  /// The add-ons that run on this website. One that is switched off here stays in the list until the popup closes.
-  function renderAddons(settings) {
-    const titles = {
-      skipsSponsors: t("addon_sponsors"), showsDislikes: t("addon_dislikes"), showsBetterTitles: t("addon_titles"),
-      opensShortsAsVideos: t("addon_shorts"), fixesVideoQuality: t("addon_quality"), quietsYouTube: t("addon_quiet"),
-      searchesWithoutAI: t("addon_search")
-    };
-    byId("addons-section").hidden = settings.length === 0;
-    byId("addons-list").replaceChildren(...settings.map((setting) =>
-      switchRow(titles[setting] || setting, true, (isOn) => ({ type: "SET_ADDON", setting, isOn }))));
+  /// By their settings. Those for all websites are in `partTitles`.
+  const addonTitles = {
+    skipsSponsors: t("addon_sponsors"), showsDislikes: t("addon_dislikes"), showsBetterTitles: t("addon_titles"),
+    opensShortsAsVideos: t("addon_shorts"), fixesVideoQuality: t("addon_quality"), quietsYouTube: t("addon_quiet"),
+    searchesWithoutAI: t("addon_search")
+  };
+
+  /// The add-ons that run on this website: those made for it, by their settings, and those for all websites, as parts that can be off
+  /// here alone. One that is switched off here stays in the list until the popup closes.
+  function renderAddons(settings, parts = []) {
+    byId("addons-section").hidden = settings.length + parts.length === 0;
+    byId("addons-list").replaceChildren(
+      ...settings.map((setting) => switchRow(addonTitles[setting] || setting, true, (isOn) => ({ type: "SET_ADDON", setting, isOn }))),
+      ...parts.map(partRow)
+    );
   }
 
   /// By their names in the app (`WebsitePart`).
   const partTitles = {
     page: t("part_page"), nuisances: t("part_nuisances"), trackers: t("part_trackers"), ads: t("part_ads"), links: t("part_links"),
     autoplay: t("part_autoplay"), videoControls: t("part_video_controls"), copyAndPaste: t("part_copy_and_paste"),
-    ownRules: t("part_own_rules"), everything: t("part_everything")
+    doNotSell: t("part_do_not_sell"), ownRules: t("part_own_rules"), everything: t("part_everything")
   };
 
-  const ADDON_PARTS = ["autoplay", "videoControls", "copyAndPaste"];
+  /// A switch for a part of Aspis on this website only.
+  const partRow = (part) => switchRow(partTitles[part] || part, !partsOffNow.has(part), (isOn) => {
+    if (isOn) partsOffNow.delete(part);
+    else partsOffNow.add(part);
+    return { type: "SET_PARTS_OFF", domain: hostname, parts: [...partsOffNow] };
+  });
 
-  /// Switches for parts of Aspis on this website.
-  function renderParts(shown, off) {
-    const offNow = new Set(off);
-    byId("parts-section").hidden = shown.length === 0;
-    byId("parts-list").replaceChildren(...shown.map((part) => switchRow(partTitles[part] || part, !offNow.has(part), (isOn) => {
-      if (isOn) offNow.delete(part);
-      else offNow.add(part);
-      return { type: "SET_PARTS_OFF", domain: hostname, parts: [...offNow] };
-    })));
+  function renderParts(parts) {
+    byId("parts-section").hidden = parts.length === 0;
+    byId("parts-list").replaceChildren(...parts.map(partRow));
   }
 
   /// Asks whether the website works with the part that is left out now, or offers to look for that part.
@@ -206,7 +212,8 @@
       if (res.step) {
         renderState(res.step === "everything");
         renderFix(res.step);
-        renderParts([], []);
+        renderAddons([]);
+        renderParts([]);
         byId("fix-section").focus(); // VoiceOver reads the question. The button that was pressed may be gone.
         return showChange(res);
       }
@@ -259,8 +266,13 @@
       renderActivity(Array.isArray(status.logs) ? status.logs : []);
       renderMeta(status.meta);
 
-      // They go on while blocking is off, but not on a website where Aspis is paused.
-      renderAddons(status.isAllowlisted || !Array.isArray(status.addons) ? [] : status.addons);
+      hostname = status.hostname;
+      const { fixStep, addons = [], addonParts = [], partsInUse = [], partsOff = [] } = status;
+      partsOffNow = new Set(partsOff);
+      const isAddon = (part) => addonParts.includes(part);
+      // They go on while blocking is off, but not on a website where Aspis is paused. While a part is looked for, its question comes alone.
+      const hasSwitches = !status.isAllowlisted && !fixStep;
+      renderAddons(hasSwitches ? addons : [], hasSwitches ? partsInUse.filter(isAddon) : []);
 
       renderPicture(status.picture);
 
@@ -281,19 +293,16 @@
         stateEl.textContent = t("no_website");
         return;
       }
-      hostname = status.hostname;
       hostEl.textContent = hostname;
       renderState(status.isAllowlisted, status.pauseEnd);
       toggleBtn.disabled = pickerBtn.disabled = false;
       scanBtn.hidden = settings.allowWebExtensionPageScan !== true;
       renderHiddenParts(status.hiddenParts);
 
-      const { fixStep, partsInUse = [], partsOff = [] } = status;
       renderFix(fixStep, !status.isAllowlisted);
-      // Not everyone wants these add-ons on every website, so their switches are always there while they are on.
-      const wanted = settings.isAdvanced ? partsInUse : partsInUse.filter((part) => ADDON_PARTS.includes(part));
-      const shown = [...new Set([...wanted, ...partsOff])];
-      renderParts(status.isAllowlisted || fixStep ? [] : shown, partsOff);
+      // The parts of blocking are for Advanced Mode, except those that are off here.
+      const shown = new Set([...(settings.isAdvanced ? partsInUse : []), ...partsOff]);
+      renderParts(hasSwitches ? [...shown].filter((part) => !isAddon(part)) : []);
     } catch (err) {
       console.error("Aspis:", err);
       setStatus(t("failed"));
@@ -307,7 +316,7 @@
       renderFix(null, !res.isAllowlisted);
       if (res.isAllowlisted) {
         renderAddons([]);
-        renderParts([], []);
+        renderParts([]);
       }
       await showChange(res);
     });

@@ -54,10 +54,31 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
     case copyAndPaste
     /// Adds a button for Picture in Picture to the popup.
     case pictureInPicture
-    /// Sends the signal Global Privacy Control with every request.
+    /// Sends the signal Global Privacy Control with every request, except on websites with an exception (`WebsitePart.doNotSell`).
     case doNotSell
 
     public var id: Self { self }
+
+    /// What they are about, in the order of the settings.
+    public enum Group: CaseIterable, Identifiable, Sendable {
+        case youTube
+        /// On every website.
+        case videos
+        case browsing
+
+        public var id: Self { self }
+    }
+
+    public var group: Group {
+        switch self {
+        case .skipSponsors, .showDislikes, .betterTitles, .shortsAsVideos, .fixedVideoQuality, .quietYouTube: .youTube
+        case .stopAutoplay, .appleVideoControls, .pictureInPicture: .videos
+        case .searchWithoutAI, .copyAndPaste, .doNotSell: .browsing
+        }
+    }
+
+    /// Its name in the exceptions for single websites, if it works on all of them.
+    public var websitePart: WebsitePart? { WebsitePart.allCases.first { $0.addOn == self } }
 
     var feature: BuildFeature {
         switch self {

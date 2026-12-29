@@ -29,6 +29,8 @@ struct DomainField: View {
                 VStack(alignment: .leading) { buttons }
             }
         }
+        // Or the line below begins at the button.
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         if let problem {
             Text(problem)
                 .font(.footnote)

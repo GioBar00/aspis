@@ -46,6 +46,9 @@ final class RuleService {
         settings.set(change) { await self.build(tellsExtensions: true) }
     }
 
+    /// Leaves out a part of Aspis on one website, or lets it work there again.
+    func set(_ part: WebsitePart, isOn: Bool, on website: String) { set { $0.set(part, isOn: isOn, on: website) } }
+
     /// The same for a switch of filter lists. A list turned on for the first time still has to be downloaded.
     func setLists(isOn: Bool, _ change: @escaping LiveSettings.Change) {
         settings.set(change) {

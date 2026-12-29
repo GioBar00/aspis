@@ -9,14 +9,15 @@ import Observation
 @Observable
 @MainActor
 final class AddOnsViewModel {
-    let addOns = AddOn.included()
+    /// Only those groups this build has add-ons for.
+    let groups = AddOn.Group.allCases.map { group in (group: group, addOns: AddOn.included().filter { $0.group == group }) }.filter { !$0.addOns.isEmpty }
 
     @ObservationIgnored private let services: AppServices
     private var settings: AddOnSettings { services.settings.configuration.addOns }
 
     init(_ services: AppServices) { self.services = services }
 
-    // No rule depends on the add-ons, so nothing is compiled.
+    // No rule depends on whether an add-on is on, so nothing is compiled.
 
     subscript(isOn addOn: AddOn) -> Bool {
         get { settings[addOn] }
@@ -36,6 +37,24 @@ final class AddOnsViewModel {
     subscript(hides part: YouTubePart) -> Bool {
         get { settings.hiddenOnYouTube.contains(part) }
         set { change { if newValue { $0.hiddenOnYouTube.insert(part) } else { $0.hiddenOnYouTube.remove(part) } } }
+    }
+
+    // MARK: - Single websites
+
+    /// The websites this add-on is off on, or nothing if it is not for all websites.
+    func exceptions(for addOn: AddOn) -> [String]? { addOn.websitePart.map(services.settings.configuration.exceptions) }
+
+    /// Returns what is wrong with the text, or nothing.
+    func turnOff(_ addOn: AddOn, on text: String) -> String? {
+        guard let website = DomainNormalizer.website(from: text) else { return String(localized: .domainInvalid) }
+        set(addOn, isOn: false, on: website)
+        return nil
+    }
+
+    func turnOn(_ addOn: AddOn, on website: String) { set(addOn, isOn: true, on: website) }
+
+    private func set(_ addOn: AddOn, isOn: Bool, on website: String) {
+        if let part = addOn.websitePart { services.rules.set(part, isOn: isOn, on: website) }
     }
 
     private func change(_ change: @escaping @Sendable (inout AddOnSettings) -> Void) {

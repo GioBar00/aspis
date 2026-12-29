@@ -32,6 +32,7 @@ extension WebsitePart {
         case .autoplay: String(localized: "part.autoplay", defaultValue: "Stop Autoplay", bundle: .module)
         case .videoControls: String(localized: "part.video_controls", defaultValue: "Apple’s Video Controls", bundle: .module)
         case .copyAndPaste: String(localized: "part.copy_and_paste", defaultValue: "Allow Copy and Paste", bundle: .module)
+        case .doNotSell: String(localized: "part.do_not_sell", defaultValue: "Do Not Sell My Data", bundle: .module)
         case .ownRules: String(localized: "part.own_rules", defaultValue: "Own Rules", bundle: .module)
         }
     }
