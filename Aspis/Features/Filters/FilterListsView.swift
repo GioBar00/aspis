@@ -13,20 +13,28 @@ private enum FilterPage: Hashable {
 /// All filter lists, and the ways to rules of one's own. Advanced mode.
 struct FilterListsView: View {
     let services: AppServices
+    let navigation: AppNavigation
     @State private var model: FilterListsViewModel
-    @State private var isAdding = false
+    /// What the sheet for a new list begins with: empty, or the list from a link.
+    @State private var newList: OfferedList?
     #if os(iOS)
     @State private var page: FilterPage?
     #endif
 
-    init(services: AppServices) {
+    init(services: AppServices, navigation: AppNavigation) {
         self.services = services
+        self.navigation = navigation
         _model = State(initialValue: FilterListsViewModel(services))
     }
 
     var body: some View {
         content
-            .sheet(isPresented: $isAdding) { AddListSheet(model: model) }
+            .sheet(item: $newList) { AddListSheet(model: model, list: $0) }
+            .onChange(of: navigation.offeredList, initial: true) { _, list in
+                guard let list else { return }
+                navigation.offeredList = nil
+                newList = list
+            }
     }
 
     #if os(iOS)
@@ -115,7 +123,7 @@ struct FilterListsView: View {
 
     private var addButton: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
-            Button(.listsAdd, systemImage: "plus") { isAdding = true }
+            Button(.listsAdd, systemImage: "plus") { newList = OfferedList() }
         }
     }
 
@@ -271,11 +279,19 @@ private struct ListStateText: View {
 /// The sheet for a list of one's own. It is a view of its own, so what was typed is gone with it.
 private struct AddListSheet: View {
     let model: FilterListsViewModel
-    @State private var name = ""
-    @State private var address = ""
+    let list: OfferedList
+    @State private var name: String
+    @State private var address: String
     @State private var slot: ContentBlockerSlot = .custom
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
+
+    init(model: FilterListsViewModel, list: OfferedList) {
+        self.model = model
+        self.list = list
+        _name = State(initialValue: list.name)
+        _address = State(initialValue: list.address)
+    }
 
     var body: some View {
         NavigationStack {
@@ -316,7 +332,7 @@ private struct AddListSheet: View {
             }
         }
         .formStyle(.grouped) // A sheet does not take it from its window.
-        .interactiveDismissDisabled(!(name + address).isEmpty) // Nothing that was typed goes with a swipe.
+        .interactiveDismissDisabled(name != list.name || address != list.address) // Nothing that was typed goes with a swipe.
         #if os(macOS)
         .frame(minWidth: 520, minHeight: 280)
         #endif

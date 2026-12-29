@@ -27,6 +27,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   now. Only the part that breaks it stays off there. If Aspis is not the reason, everything goes on again.
 - **Switches for single websites**: ads, trackers, cookie banners and more can be off on one website and stay on everywhere else.
 - **The Aspis button in Safari is grey** on websites where Aspis is paused, and while blocking is off. Safari showed it in blue then.
+- **Links that add a filter list**, as on filterlists.com, open Aspis with the list filled in. You decide whether to add it. Filters are part of
+  Advanced Mode.
 - **Four more add-ons**, all off at first. *Do Not Sell My Data* tells every website not to sell or share your data (Global Privacy Control).
   *Google Without AI* shows only links when you search. *Shorts as Videos* opens YouTube Shorts in the normal player. *Old Reddit* opens
   Reddit in its old design.

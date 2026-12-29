@@ -685,7 +685,7 @@ struct WebExtensionServiceWorkerTests {
         let info = Self.resourcesURL.deletingLastPathComponent().appendingPathComponent("Aspis/Info.plist")
         let plist = try #require(PropertyListSerialization.propertyList(from: Data(contentsOf: info), format: nil) as? [String: Any])
         let types = try #require(plist["CFBundleURLTypes"] as? [[String: Any]])
-        #expect(types.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] } == [AspisLink.advancedMode.scheme])
+        #expect(types.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] } == [AspisLink.advancedMode.scheme, "abp"])
     }
 
     #if os(macOS)

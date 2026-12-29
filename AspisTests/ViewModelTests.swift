@@ -86,6 +86,21 @@ struct HomeTests {
         #expect(navigation.pointsAtAdvancedMode && navigation.settingsRequests == 1)
     }
 
+    @Test("A link with a filter list leads to Filters, or in standard mode to Advanced Mode, and changes nothing")
+    func listLink() {
+        let link = URL(string: "abp:subscribe?location=https%3A%2F%2Fexample.com%2Flist.txt&title=Example")!
+        let navigation = AppNavigation()
+        navigation.open(link)
+        navigation.showOfferedList(in: AspisSection.visible(isAdvanced: true, features: []))
+        #expect(navigation.section == .filters && !navigation.pointsAtAdvancedMode && navigation.mainWindowRequests == 1)
+        #expect(navigation.offeredList == OfferedList(name: "Example", address: "https://example.com/list.txt"), "The page Filters takes it")
+
+        let standard = AppNavigation()
+        standard.open(link)
+        standard.showOfferedList(in: AspisSection.visible(isAdvanced: false, features: []))
+        #expect(standard.pointsAtAdvancedMode && standard.offeredList != nil)
+    }
+
     @Test("The first tap on a category that is partly on turns all of it on")
     func partlyOn() async throws {
         let services = makeServices()
