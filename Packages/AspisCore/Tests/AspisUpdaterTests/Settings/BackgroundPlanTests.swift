@@ -32,4 +32,14 @@ struct BackgroundPlanTests {
         let nothing = plan(updates: false, checksSafari: false)
         #expect(nothing.refresh == nil && nothing.processing == nil)
     }
+
+    @Test("The end of a pause brings the short task forward, and is a reason of its own for it")
+    func pauseEnd() {
+        var policy = UpdatePolicy()
+        policy.backgroundRefreshEnabled = false
+        let only = BackgroundPlan(policy, checksSafari: false, pauseEnd: Self.hour)
+        #expect(only.refresh == Self.hour && only.processing == nil)
+        #expect(BackgroundPlan(policy, checksSafari: true, pauseEnd: 16 * Self.hour).refresh == 6 * Self.hour)
+        #expect(BackgroundPlan(policy, checksSafari: true, pauseEnd: -5).refresh == 0)
+    }
 }

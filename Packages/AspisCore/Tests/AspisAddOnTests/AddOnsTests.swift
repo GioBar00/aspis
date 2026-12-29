@@ -30,7 +30,7 @@ struct AddOnsTests {
     ]
     private static let settingNames: [AddOn: String] = [
         .skipSponsors: "skipsSponsors", .showDislikes: "showsDislikes", .betterTitles: "showsBetterTitles", .stopAutoplay: "stopsAutoplay", .pictureInPicture: "popsOutVideos",
-        .doNotSell: "asksNotToSell", .appleVideoControls: "usesAppleVideoControls", .shortsAsVideos: "opensShortsAsVideos", .fixedVideoQuality: "fixesVideoQuality", .searchWithoutAI: "searchesWithoutAI",
+        .doNotSell: "asksNotToSell", .appleVideoControls: "usesAppleVideoControls", .copyAndPaste: "allowsCopyAndPaste", .shortsAsVideos: "opensShortsAsVideos", .fixedVideoQuality: "fixesVideoQuality", .quietYouTube: "quietsYouTube", .searchWithoutAI: "searchesWithoutAI",
     ]
 
     @Test("Each one is off at first, asks its server only while it is on, and never in a build without it", arguments: AddOn.allCases)
@@ -68,7 +68,7 @@ struct AddOnsTests {
 
     @Test("The settings of every add-on survive a save and a backup")
     func settings() async throws {
-        var chosen = AddOnSettings(alsoSkips: [.intro], videoQuality: .p480)
+        var chosen = AddOnSettings(alsoSkips: [.intro], videoQuality: .p480, hiddenOnYouTube: [.comments])
         for addOn in AddOn.allCases { chosen[addOn] = true }
         #expect(try JSONDecoder().decode(AddOnSettings.self, from: JSONEncoder().encode(chosen)) == chosen)
         let store = makeTempStore()
@@ -84,6 +84,19 @@ struct AddOnsTests {
         let settings = await handler.handleMessageResponse(["action": "getBundle"]).dictionary["settings"] as? [String: Any]
         #expect(settings?["videoQuality"] as? Int == 1440)
         #expect(try JSONDecoder().decode(AddOnSettings.self, from: Data(#"{"videoQuality":4320}"#.utf8)) == AddOnSettings())
+    }
+
+    @Test("What Quiet YouTube hides reaches Aspis: Extra. Nothing stays nothing, and a part this version does not know is left out")
+    func hiddenOnYouTube() async throws {
+        let store = makeTempStore()
+        try await store.mutateConfiguration { $0.addOns.hiddenOnYouTube = [.home, .comments] }
+        let handler = WebExtensionNativeMessageHandler(store: store, httpClient: Server("[]"), updatesLists: false)
+        let settings = await handler.handleMessageResponse(["action": "getBundle"]).dictionary["settings"] as? [String: Any]
+        #expect(settings?["hiddenOnYouTube"] as? [String] == ["comments", "home"])
+        func saved(_ json: String) throws -> Set<YouTubePart> { try JSONDecoder().decode(AddOnSettings.self, from: Data(json.utf8)).hiddenOnYouTube }
+        #expect(try saved("{}") == [.shorts, .suggestions])
+        #expect(try saved(#"{"hiddenOnYouTube":[]}"#) == [])
+        #expect(try saved(#"{"hiddenOnYouTube":["home","stories"]}"#) == [.home])
     }
 
     @Test("The numbers and titles the server knows reach the page")

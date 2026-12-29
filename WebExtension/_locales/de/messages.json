@@ -11,6 +11,12 @@
   "hide_part": {
     "message": "Teil der Seite ausblenden …"
   },
+  "copy_link": {
+    "message": "Sauberen Link kopieren"
+  },
+  "link_copied": {
+    "message": "Kopiert, ohne Tracking-Codes."
+  },
   "scan": {
     "message": "Nach Störendem suchen"
   },
@@ -31,6 +37,21 @@
   },
   "state_paused": {
     "message": "Aspis pausiert auf dieser Website."
+  },
+  "pause_length": {
+    "message": "Wie lange?"
+  },
+  "pause_hour": {
+    "message": "Eine Stunde lang"
+  },
+  "pause_tomorrow": {
+    "message": "Bis morgen"
+  },
+  "pause_always": {
+    "message": "Bis ich fortsetze"
+  },
+  "state_paused_until": {
+    "message": "Aspis pausiert auf dieser Website bis $1."
   },
   "state_off": {
     "message": "Das Blockieren ist auf allen Websites aus."
@@ -158,6 +179,9 @@
   "addon_quality": {
     "message": "Feste Videoqualität"
   },
+  "addon_quiet": {
+    "message": "YouTube ohne Ablenkung"
+  },
   "addon_search": {
     "message": "Google ohne KI"
   },
@@ -181,6 +205,12 @@
   },
   "fix_found": {
     "message": "Das bleibt auf dieser Website aus. Der Rest von Aspis läuft weiter."
+  },
+  "report": {
+    "message": "Auf GitHub melden …"
+  },
+  "report_hint": {
+    "message": "Hilf mit, das für alle zu beheben. GitHub öffnet sich mit einem Bericht, der diese Website und deine Systemversion nennt. Öffentlich wird er erst, wenn du ihn abschickst. Dafür brauchst du ein GitHub-Konto."
   },
   "fix_not_aspis": {
     "message": "Aspis ist nicht der Grund. Alles ist wieder an."
@@ -214,6 +244,9 @@
   },
   "part_video_controls": {
     "message": "Apples Videosteuerung"
+  },
+  "part_copy_and_paste": {
+    "message": "Kopieren und Einfügen erlauben"
   },
   "picture": {
     "message": "Bild in Bild öffnen"

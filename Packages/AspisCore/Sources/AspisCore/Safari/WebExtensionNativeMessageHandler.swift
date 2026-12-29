@@ -87,6 +87,9 @@ public actor WebExtensionNativeMessageHandler {
         case "toggleAllowlist":
             return try await handleToggleAllowlist(rawDomain: field("domain"))
 
+        case "setPauseLength":
+            return try await handleSetPauseLength(PauseLength(rawValue: field("length")), rawDomain: field("domain"))
+
         case "turnBlockingOn":
             return try await handleTurnBlockingOn()
 
@@ -98,6 +101,16 @@ public actor WebExtensionNativeMessageHandler {
 
         case "website":
             return await handleWebsite(DomainNormalizer.website(from: field("hostname")) ?? "")
+
+        case "cleanLink":
+            guard let link = URL(string: field("link")) else { return ["ok": false, "error": "Invalid link."] }
+            return ["ok": true, "link": await LinkCleaner(store: store).clean(link).absoluteString]
+
+        case "reportAddress":
+            guard features.contains(.websiteReports), let website = DomainNormalizer.website(from: field("domain")), !website.isEmpty,
+                  let address = WebsiteReport(website: website, part: field("part"), system: await WebsiteReport.thisDevice).address
+            else { return ["ok": false, "error": "No report."] }
+            return ["ok": true, "address": address.absoluteString]
 
         case "setPartsOff":
             return try await handleSetPartsOff(
@@ -184,7 +197,7 @@ public actor WebExtensionNativeMessageHandler {
     }
 
     private func handleGetBundle(currentHash: String) async -> [String: Any] {
-        var config = await store.loadConfiguration()
+        var config = await settingsWithoutOldPauses()
 
         // Mostly nothing is new, and then the file with the rules need not be read.
         if !currentHash.isEmpty,
@@ -259,7 +272,9 @@ public actor WebExtensionNativeMessageHandler {
             "skipsTrackingPages": extra.skipsTrackingPages,
             "showBadgeCounts": extra.showBadgeCounts,
             "videoQuality": addOns.videoQuality.rawValue,
+            "hiddenOnYouTube": addOns.hiddenOnYouTube.map(\.rawValue).sorted(),
             "redirects": features.contains(.ownRedirects) ? config.redirects.filter(\.isOn).map { ["from": $0.from, "to": $0.to] } : [],
+            "offersReports": features.contains(.websiteReports),
             "theme": config.interfaceSettings.theme.rawValue,
             "isAdvanced": config.interfaceSettings.isAdvanced,
             "aiEnabled": config.aiSettings.isEnabled,
@@ -273,7 +288,8 @@ public actor WebExtensionNativeMessageHandler {
             "hash": hash,
             "unchanged": unchanged,
             "buildFlavor": buildFlavor.rawValue,
-            "allowlistedDomains": config.allowlistedDomains,
+            "allowlistedDomains": config.pausedWebsites,
+            "nextPauseEnd": Self.milliseconds(config.nextPauseEnd),
             "partsOff": Dictionary(uniqueKeysWithValues: WebsitePart.allCases.map { part in
                 (part.rawValue, WebsiteExemptions(exceptions: config.websiteExceptions).websites(without: part))
             }),
@@ -308,8 +324,7 @@ public actor WebExtensionNativeMessageHandler {
 
         let (old, new) = try await store.mutateConfiguration { config in
             let old = config.exemptions
-            let isPaused = config.allowlistedDomains.contains { DomainNormalizer.domain(normalized, matchesScope: $0) }
-            config.setPaused(!isPaused, on: normalized)
+            config.setPaused(!config.isPaused(on: normalized), on: normalized)
             return (old, config.exemptions)
         }
         return [
@@ -321,12 +336,47 @@ public actor WebExtensionNativeMessageHandler {
         ]
     }
 
+    /// Ends the pauses that are over, for a website opened while the app is closed. If that fails, they go on until the next try.
+    private func settingsWithoutOldPauses() async -> AspisConfiguration {
+        let config = await store.loadConfiguration()
+        guard let end = config.nextPauseEnd, end <= .now else { return config }
+        do {
+            let (old, new) = try await store.mutateConfiguration { config in
+                let old = config.exemptions
+                config.endPauses()
+                return (old, config.exemptions)
+            }
+            _ = await reloadInSafari(try patchExemptionsOrCompile(from: old, to: new))
+        } catch {
+            AspisLog.safari.error("A pause could not be ended: \(error.localizedDescription, privacy: .public)")
+        }
+        return await store.loadConfiguration()
+    }
+
+    /// Since 1970, as JavaScript counts.
+    private static func milliseconds(_ date: Date?) -> Any { date.map { ($0.timeIntervalSince1970 * 1_000).rounded() } ?? NSNull() }
+
+    /// For a website where Aspis is paused already, so the rules stay as they are.
+    private func handleSetPauseLength(_ length: PauseLength?, rawDomain: String) async throws -> [String: Any] {
+        guard let length, let website = DomainNormalizer.website(from: rawDomain), !website.isEmpty else {
+            return ["ok": false, "error": "Invalid domain or length."]
+        }
+        let end = try await store.mutateConfiguration { config -> Date?? in
+            guard config.isPaused(on: website) else { return nil }
+            config.setPauseEnd(length.end(), on: website)
+            return config.pauseEnd(on: website)
+        }
+        guard let end else { return ["ok": false, "error": "Not paused."] }
+        return ["ok": true, "pauseEnd": Self.milliseconds(end)]
+    }
+
     /// What the popup shows about a website.
     private func handleWebsite(_ website: String) async -> [String: Any] {
         let config = await store.loadConfiguration()
         let off = config.partsOff(on: website)
         return [
             "ok": true,
+            "pauseEnd": Self.milliseconds(config.pauseEnd(on: website)),
             "hiddenParts": config.hiddenParts(on: website).map { ["rule": $0.rule, "selector": $0.selector] },
             "inUse": config.partsInUse.map(\.rawValue),
             "off": WebsitePart.allCases.filter(off.contains).map(\.rawValue)

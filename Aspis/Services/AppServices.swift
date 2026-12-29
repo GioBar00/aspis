@@ -35,6 +35,7 @@ final class AppServices {
     private let store: AspisStore
     private let notifier: any Notifying
     private let background: BackgroundRefreshCoordinator
+    private let pauseClock: PauseClock
     private var didStart = false
     private var isSwitchingBlocking = false
     /// Counted up each time a new choice is stored.
@@ -78,6 +79,7 @@ final class AppServices {
             }
         )
         rules = RuleService(jobs: jobs, settings: settings, safari: safari)
+        pauseClock = PauseClock(settings: settings) { [rules] in await rules.catchUp() }
         dnsShield = DNSShieldService(
             settings: settings, rules: rules, isIncluded: features.contains(.dnsShield), dependencies: dependencies
         )
@@ -89,7 +91,9 @@ final class AppServices {
         sync.didReceive = { [weak self] in await self?.takeOverSettings() }
         rules.didUpdate = { [dnsShield] in await dnsShield.refresh() }
         #if os(iOS)
-        notice.didSwitch = { [weak self] in self?.applyUpdatePolicy() } // Its look at Safari is planned with the updates.
+        // Its look at Safari and the end of a pause are planned with the updates.
+        notice.didSwitch = { [weak self] in self?.applyUpdatePolicy() }
+        pauseClock.didMove = { [weak self] in self?.applyUpdatePolicy() }
         #endif
     }
 
@@ -99,7 +103,9 @@ final class AppServices {
         (shared.notifier as? SystemNotifier)?.listenForClicks()
     }
 
-    func applyUpdatePolicy() { background.applyPolicy(settings.configuration.updatePolicy, checksSafari: notice.isOn) }
+    func applyUpdatePolicy() {
+        background.applyPolicy(settings.configuration.updatePolicy, checksSafari: notice.isOn, pauseEnd: settings.configuration.nextPauseEnd)
+    }
 
     // MARK: - Launch and coming back
 
@@ -130,6 +136,7 @@ final class AppServices {
         let languages = languages()
         if !settings.configuration.newLanguages(in: languages).isEmpty { await settings.save { $0.addLists(forLanguages: languages) } }
         await rules.catchUp()
+        pauseClock.start()
         await refreshSystemStates()
         dnsShield.observeStatus()
         Task { [weak self] in
@@ -264,6 +271,9 @@ final class AppServices {
         await rules.build(tellsExtensions: true)
         Task { await rules.getMissingLists() } // Not waited for: a download can take long.
     }
+
+    /// The link without tracking codes.
+    func cleaned(_ link: URL) async -> URL { await LinkCleaner(store: store).clean(link) }
 
     /// Runs a change for Siri or Shortcuts, where nobody sees the app's messages: returns when Safari has the new
     /// rules, and throws what went wrong.

@@ -63,6 +63,16 @@ public actor SmartListUpdater {
         await needsCompile(try await store.loadConfigurationStrictly())
     }
 
+    /// The settings, without pauses that are over.
+    private func currentSettings(at now: Date) async throws -> AspisConfiguration {
+        let settings = try await store.loadConfigurationStrictly()
+        guard settings.nextPauseEnd.map({ $0 <= now }) == true else { return settings }
+        return try await store.mutateConfiguration { settings in
+            settings.endPauses(at: now)
+            return settings
+        }
+    }
+
     private func needsCompile(_ config: AspisConfiguration) async -> Bool {
         if config.lastCompilationReport == nil
             || config.compilerRevision != RuleCompilerRevision.current
@@ -107,7 +117,7 @@ public actor SmartListUpdater {
         forceReloadAll: Bool = false,
         now: Date = .now
     ) async throws -> (report: CompilationReport, changedSlots: [ContentBlockerSlot]) {
-        let snapshot = try await store.loadConfigurationStrictly()
+        let snapshot = try await currentSettings(at: now)
         let record = try await compileAndPersist(
             config: snapshot,
             forceReloadAll: forceReloadAll,
@@ -120,8 +130,8 @@ public actor SmartListUpdater {
     }
 
     /// The same, but only if the rules do not fit the settings and the lists. Otherwise `nil`.
-    public func compileIfNeeded() async throws -> (report: CompilationReport, changedSlots: [ContentBlockerSlot])? {
-        try await needsLocalCompile() ? await compileLocal() : nil
+    public func compileIfNeeded(now: Date = .now) async throws -> (report: CompilationReport, changedSlots: [ContentBlockerSlot])? {
+        await needsCompile(try await currentSettings(at: now)) ? try await compileLocal(now: now) : nil
     }
 
     /// Updates the lists and compiles them. For Aspis: Extra, which runs beside the app. The app itself uses `RuleJobs`.
@@ -609,7 +619,7 @@ public actor SmartListUpdater {
             if !clean.isEmpty, !DNSNames.isPattern(clean) { combinedDNSDomains.insert(clean) }
         }
         let allowedDNSSet = Set(
-            (config.allowlistedDomains + config.dnsShieldSettings.customAllowedDomains)
+            (config.pausedWebsites + config.dnsShieldSettings.customAllowedDomains)
                 .map(DNSDomainListCodec.normalizeDomain)
                 .filter { !$0.isEmpty && !DNSNames.isPattern($0) }
         ).union(output.dnsAllowedDomains)

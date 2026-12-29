@@ -11,6 +11,12 @@
   "hide_part": {
     "message": "Hide Part of This Page…"
   },
+  "copy_link": {
+    "message": "Copy Clean Link"
+  },
+  "link_copied": {
+    "message": "Copied, without tracking codes."
+  },
   "scan": {
     "message": "Look for Distractions"
   },
@@ -31,6 +37,21 @@
   },
   "state_paused": {
     "message": "Aspis is paused on this website."
+  },
+  "pause_length": {
+    "message": "How Long?"
+  },
+  "pause_hour": {
+    "message": "For an Hour"
+  },
+  "pause_tomorrow": {
+    "message": "Until Tomorrow"
+  },
+  "pause_always": {
+    "message": "Until I Resume"
+  },
+  "state_paused_until": {
+    "message": "Aspis is paused on this website until $1."
   },
   "state_off": {
     "message": "Blocking is off on every website."
@@ -158,6 +179,9 @@
   "addon_quality": {
     "message": "Fixed Video Quality"
   },
+  "addon_quiet": {
+    "message": "Quiet YouTube"
+  },
   "addon_search": {
     "message": "Google Without AI"
   },
@@ -181,6 +205,12 @@
   },
   "fix_found": {
     "message": "This stays off on this website. The rest of Aspis goes on."
+  },
+  "report": {
+    "message": "Report on GitHub…"
+  },
+  "report_hint": {
+    "message": "Help fix this for everyone. GitHub opens with a report that names this website and your system version. It becomes public only when you send it. You need a GitHub account."
   },
   "fix_not_aspis": {
     "message": "Aspis is not the reason. Everything is on again."
@@ -214,6 +244,9 @@
   },
   "part_video_controls": {
     "message": "Apple’s Video Controls"
+  },
+  "part_copy_and_paste": {
+    "message": "Allow Copy and Paste"
   },
   "picture": {
     "message": "Open Picture in Picture"

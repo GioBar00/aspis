@@ -11,6 +11,12 @@
   "hide_part": {
     "message": "Masquer une partie de la page…"
   },
+  "copy_link": {
+    "message": "Copier le lien épuré"
+  },
+  "link_copied": {
+    "message": "Copié, sans codes de pistage."
+  },
   "scan": {
     "message": "Chercher les éléments gênants"
   },
@@ -31,6 +37,21 @@
   },
   "state_paused": {
     "message": "Aspis est suspendu sur ce site web."
+  },
+  "pause_length": {
+    "message": "Combien de temps ?"
+  },
+  "pause_hour": {
+    "message": "Pendant une heure"
+  },
+  "pause_tomorrow": {
+    "message": "Jusqu’à demain"
+  },
+  "pause_always": {
+    "message": "Jusqu’à ce que je réactive"
+  },
+  "state_paused_until": {
+    "message": "Aspis est suspendu sur ce site web. Fin : $1"
   },
   "state_off": {
     "message": "Le blocage est désactivé sur tous les sites web."
@@ -158,6 +179,9 @@
   "addon_quality": {
     "message": "Qualité vidéo fixe"
   },
+  "addon_quiet": {
+    "message": "YouTube sans distraction"
+  },
   "addon_search": {
     "message": "Google sans IA"
   },
@@ -181,6 +205,12 @@
   },
   "fix_found": {
     "message": "Cela reste désactivé sur ce site web. Le reste d’Aspis continue."
+  },
+  "report": {
+    "message": "Signaler sur GitHub…"
+  },
+  "report_hint": {
+    "message": "Aidez à corriger ce problème pour tous. GitHub s’ouvre avec un rapport qui nomme ce site et la version de votre système. Il ne devient public que lorsque vous l’envoyez. Il vous faut un compte GitHub."
   },
   "fix_not_aspis": {
     "message": "Aspis n’est pas la cause. Tout est réactivé."
@@ -214,6 +244,9 @@
   },
   "part_video_controls": {
     "message": "Commandes vidéo d’Apple"
+  },
+  "part_copy_and_paste": {
+    "message": "Autoriser le copier-coller"
   },
   "picture": {
     "message": "Ouvrir l’image dans l’image"

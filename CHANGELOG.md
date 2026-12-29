@@ -14,15 +14,17 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **Links lead straight to their page**, past pages that only count the click, as in many emails and shops.
 - **New add-on: Stop Autoplay.** Videos start only when you press play. It is off at first.
 - **New add-on: Picture in Picture.** The Aspis button in Safari puts the video of a page into a small window. It is off at first.
-- **Five more add-ons**, all off at first. *Do Not Sell My Data* tells every website not to sell or share your data (Global Privacy Control).
+- **Seven more add-ons**, all off at first. *Do Not Sell My Data* tells every website not to sell or share your data (Global Privacy Control).
   *Google Without AI* shows only links when you search. *Shorts as Videos* opens YouTube Shorts in the normal player. *Fixed Video Quality* starts
-  YouTube's videos in the quality you choose. *Apple's Video Controls* gives videos Safari's own buttons instead of the website's.
+  YouTube's videos in the quality you choose. *Quiet YouTube* hides Shorts, suggested videos, comments or the videos on the home page. *Apple's Video
+  Controls* gives videos Safari's own buttons instead of the website's. *Allow Copy and Paste* works where a website forbids it.
 - **Hide several parts of a page in one go**: the panel stays open until you press Done, and Undo brings the last part back.
 
 ### When a Website Does Not Work
 
 - **"Website Not Working?"** in the Aspis button in Safari leaves out one part of Aspis after another and asks whether it works now. Only the part that
-  breaks the website stays off there.
+  breaks the website stays off there. You can then report it on GitHub, with a form that is filled in already. Aspis sends nothing by itself.
+- **Pause a website for an hour or until tomorrow**, in the Aspis button, under Websites or with Shortcuts. The pause then ends by itself.
 - **Switches for single websites**: ads, trackers, cookie banners and more can be off on one website and stay on everywhere else.
 - **The Aspis button in Safari is grey** where Aspis is paused, and while blocking is off. Before, Safari showed it in its colour, or in blue.
 - **Videos play on about 400 more websites** whose player waits for an ad, and fewer websites notice that an ad was blocked.
@@ -43,6 +45,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 
 ### Also Better
 
+- **Copy Clean Link** in the Aspis button in Safari copies the page's address without tracking codes. Shortcuts can do the same with any link.
 - **Help, What Is New, Privacy and Acknowledgements are in the settings on the Mac too**, as on iPhone and iPad.
 - **The list of pages stays visible on an iPad held upright**, in Settings, Filters and DNS Shield.
 - **Very large text and VoiceOver**: names and buttons have enough room, and VoiceOver goes to the question of "Website Not Working?".

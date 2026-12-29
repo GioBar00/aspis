@@ -67,6 +67,7 @@ struct WebExtensionServiceWorkerTests {
     globalThis.__tabURL = "";
     globalThis.__frames = {};
     globalThis.__openTabs = [];
+    globalThis.__createdTabs = [];
     globalThis.__tabIcons = {};
     globalThis.chrome = {
       runtime: {
@@ -99,7 +100,7 @@ struct WebExtensionServiceWorkerTests {
         async executeScript(details) { __executeCalls.push(details); return [{ result: [] }]; }
       },
       webNavigation: { async getFrame({ tabId, frameId }) { return { url: (frameId === 0 && __tabURL) || __frames[`${tabId} ${frameId}`] || "" }; }, onCommitted: makeEvent() },
-      tabs: { async query() { return __openTabs; }, onRemoved: makeEvent(), onUpdated: makeEvent(), async sendMessage() { return {}; } },
+      tabs: { async query() { return __openTabs; }, async create({ url }) { __createdTabs.push(url); }, onRemoved: makeEvent(), onUpdated: makeEvent(), async sendMessage() { return {}; } },
       action: { async setBadgeText() {}, async setBadgeBackgroundColor() {}, async setIcon({ path, tabId }) { if (tabId === undefined) globalThis.__buttonIcon = path[48]; else __tabIcons[tabId] = path[48]; } },
       declarativeNetRequest: {
         async getDynamicRules() { return __dnr; },
@@ -274,6 +275,7 @@ struct WebExtensionServiceWorkerTests {
 
     @Test("The other add-ons for YouTube run only there, each while its switch is on", arguments: [
         ("showsDislikes", "dislikes", false), ("showsBetterTitles", "titles", false), ("opensShortsAsVideos", "shorts", false), ("fixesVideoQuality", "quality", true),
+        ("quietsYouTube", "quiet", false),
     ])
     func otherAddOnsFollowTheirSettings(setting: String, script: String, isInPlayersElsewhere: Bool) async throws {
         let h = try await Harness(customRules: "")
@@ -618,6 +620,20 @@ struct WebExtensionServiceWorkerTests {
         #expect(h.js("__native.calls[__native.calls.length - 1].currentHash === __native.response.hash").toBool())
         // Subframes do not trigger it
         h.js("__now += 6 * 60 * 1000; commit(1, 3, 'http://stale.test/frame');")
+        #expect(h.js("__native.calls.length").toInt32() == afterInstall + 1)
+    }
+
+    @Test("The first page after the end of a pause asks the app at once, which ends it")
+    func pauseEndTriggersSync() async throws {
+        let h = try await Harness(customRules: "")
+        try h.loadWorker()
+        h.js("__native.response.nextPauseEnd = __now + 30000; chrome.runtime.onInstalled._fire({ reason: 'install' });")
+        let afterInstall = h.js("__native.calls.length").toInt32()
+        h.js("__now += 29000; commit(1, 0, 'http://shop.test/');")
+        #expect(h.js("__native.calls.length").toInt32() == afterInstall)
+        h.js("__native.response.nextPauseEnd = null; __now += 1000; commit(1, 0, 'http://shop.test/');")
+        #expect(h.js("__native.calls.length").toInt32() == afterInstall + 1)
+        h.js("__now += 1000; commit(1, 0, 'http://shop.test/');")
         #expect(h.js("__native.calls.length").toInt32() == afterInstall + 1)
     }
 

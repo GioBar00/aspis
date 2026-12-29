@@ -22,8 +22,11 @@ struct PauseWebsiteIntent: AppIntent {
     )
     var website: String
 
+    @Parameter(title: LocalizedStringResource("intent.pause.length", defaultValue: "Length"), default: .always)
+    var length: PauseLengthChoice
+
     static var parameterSummary: some ParameterSummary {
-        Summary("Pause Aspis on \(\.$website)")
+        Summary("Pause Aspis on \(\.$website)") { \.$length }
     }
 
     @MainActor
@@ -31,10 +34,29 @@ struct PauseWebsiteIntent: AppIntent {
         let domain = try websiteDomain(from: website)
         let services = AppServices.shared
         try await services.runForShortcut {
-            guard !services.settings.configuration.allowlistedDomains.contains(domain) else { return nil }
-            return await PausedWebsites(settings: services.settings, rules: services.rules).pause(domain)
+            await PausedWebsites(settings: services.settings, rules: services.rules).pause(domain, for: length.length)
         }
         return .result(dialog: IntentDialog(.intentPauseDone(domain)))
+    }
+}
+
+/// `PauseLength` for Shortcuts, which reads the names from the source.
+enum PauseLengthChoice: String, AppEnum {
+    case always, hour, untilTomorrow
+
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: LocalizedStringResource("intent.pause.length", defaultValue: "Length"))
+    static let caseDisplayRepresentations: [PauseLengthChoice: DisplayRepresentation] = [
+        .always: DisplayRepresentation(title: LocalizedStringResource("pause.length.always", defaultValue: "Until I Resume")),
+        .hour: DisplayRepresentation(title: LocalizedStringResource("pause.length.hour", defaultValue: "For an Hour")),
+        .untilTomorrow: DisplayRepresentation(title: LocalizedStringResource("pause.length.tomorrow", defaultValue: "Until Tomorrow")),
+    ]
+
+    var length: PauseLength {
+        switch self {
+        case .always: .always
+        case .hour: .hour
+        case .untilTomorrow: .untilTomorrow
+        }
     }
 }
 
@@ -63,6 +85,25 @@ struct ResumeWebsiteIntent: AppIntent {
             await PausedWebsites(settings: services.settings, rules: services.rules).resume(domain)
         }
         return .result(dialog: IntentDialog(.intentResumeDone(domain)))
+    }
+}
+
+struct CleanLinkIntent: AppIntent {
+    static let title = LocalizedStringResource("intent.clean.title", defaultValue: "Remove Tracking from Link")
+    static let description = IntentDescription(
+        LocalizedStringResource("intent.clean.description", defaultValue: "Takes the codes out of a link that only serve to follow people.")
+    )
+
+    @Parameter(title: LocalizedStringResource("intent.clean.link", defaultValue: "Link"))
+    var link: URL
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Remove tracking from \(\.$link)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<URL> {
+        .result(value: await AppServices.shared.cleaned(link))
     }
 }
 

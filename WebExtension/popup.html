@@ -26,10 +26,21 @@
       <span class="switch" aria-hidden="true"></span>
     </button>
 
+    <section id="pause-section" class="card" hidden>
+      <h2 data-i18n="pause_length"></h2>
+      <div class="buttons">
+        <button type="button" class="small" data-length="hour" data-i18n="pause_hour"></button>
+        <button type="button" class="small" data-length="untilTomorrow" data-i18n="pause_tomorrow"></button>
+        <button type="button" class="small" data-length="always" data-i18n="pause_always"></button>
+      </div>
+    </section>
+
     <button id="picker-btn" type="button" class="row action" data-i18n="hide_part" disabled></button>
     <button id="ai-scan-btn" type="button" class="row action" data-i18n="scan" hidden></button>
 
     <button id="picture-btn" type="button" class="row action" hidden></button>
+
+    <button id="link-btn" type="button" class="row action" data-i18n="copy_link" hidden></button>
 
     <button id="fix-btn" type="button" class="row action" data-i18n="fix" hidden></button>
     <section id="fix-section" class="card" tabindex="-1" aria-labelledby="fix-question" aria-describedby="fix-step" hidden>
@@ -40,6 +51,11 @@
         <button id="fix-no" type="button" class="small" data-i18n="fix_no"></button>
         <button id="fix-stop" type="button" class="small" data-i18n="fix_stop"></button>
       </div>
+    </section>
+
+    <section id="report-section" class="card" hidden>
+      <p data-i18n="report_hint"></p>
+      <button id="report-btn" type="button" class="small" data-i18n="report"></button>
     </section>
 
     <section id="parts-section" hidden>

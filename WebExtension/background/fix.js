@@ -49,7 +49,7 @@ const fixMessages = {
     if (!fix) return { ok: false };
     if (works) {
       await storeFix(website, null);
-      return { ok: true, isFixed: true };
+      return { ok: true, isFixed: true, found: fix.left[0] };
     }
     const left = fix.left.slice(1);
     return left.length > 0 ? tryNext(website, { ...fix, left }) : { ...await endFix(website, fix), isFixed: false };

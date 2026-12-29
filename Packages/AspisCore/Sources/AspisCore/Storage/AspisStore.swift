@@ -331,6 +331,7 @@ public actor AspisStore: AspisStoring {
             current.customSubscriptions = subscriptions + current.customSubscriptions.filter(\.isFile)
             current.customRulesText = backup.customRulesText
             current.allowlistedDomains = sanitizedAllowlist
+            sanitizedAllowlist.forEach { current.pauseEnds[$0] = nil }
             current.websiteExceptions = exceptions ?? current.websiteExceptions
             current.redirects = backup.redirects.map(AspisConfiguration.cleaned) ?? current.redirects
             // Sync dates describe the device that made the backup, not this one.

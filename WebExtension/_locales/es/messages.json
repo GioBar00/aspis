@@ -11,6 +11,12 @@
   "hide_part": {
     "message": "Ocultar parte de la página…"
   },
+  "copy_link": {
+    "message": "Copiar enlace limpio"
+  },
+  "link_copied": {
+    "message": "Copiado, sin códigos de rastreo."
+  },
   "scan": {
     "message": "Buscar distracciones"
   },
@@ -31,6 +37,21 @@
   },
   "state_paused": {
     "message": "Aspis está en pausa en este sitio web."
+  },
+  "pause_length": {
+    "message": "¿Cuánto tiempo?"
+  },
+  "pause_hour": {
+    "message": "Durante una hora"
+  },
+  "pause_tomorrow": {
+    "message": "Hasta mañana"
+  },
+  "pause_always": {
+    "message": "Hasta que lo reanude"
+  },
+  "state_paused_until": {
+    "message": "Aspis está en pausa en este sitio web. Termina: $1"
   },
   "state_off": {
     "message": "El bloqueo está desactivado en todos los sitios web."
@@ -158,6 +179,9 @@
   "addon_quality": {
     "message": "Calidad de vídeo fija"
   },
+  "addon_quiet": {
+    "message": "YouTube sin distracciones"
+  },
   "addon_search": {
     "message": "Google sin IA"
   },
@@ -181,6 +205,12 @@
   },
   "fix_found": {
     "message": "Esto queda desactivado en este sitio web. El resto de Aspis sigue activo."
+  },
+  "report": {
+    "message": "Informar en GitHub…"
+  },
+  "report_hint": {
+    "message": "Ayuda a corregirlo para todos. Se abre GitHub con un informe que nombra este sitio y la versión de tu sistema. Solo será público cuando lo envíes. Necesitas una cuenta de GitHub."
   },
   "fix_not_aspis": {
     "message": "La causa no es Aspis. Todo está activado de nuevo."
@@ -214,6 +244,9 @@
   },
   "part_video_controls": {
     "message": "Controles de vídeo de Apple"
+  },
+  "part_copy_and_paste": {
+    "message": "Permitir copiar y pegar"
   },
   "picture": {
     "message": "Abrir imagen dentro de imagen"

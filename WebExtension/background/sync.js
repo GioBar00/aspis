@@ -110,6 +110,7 @@ async function runSync(force, refreshScripts) {
       totalNativeRules: response.totalNativeRules || 0,
       activeScriptletRules: response.activeScriptletRules || 0,
       everyWebsite,
+      nextPauseEnd: response.nextPauseEnd ?? null,
       lastSyncedAt: Date.now()
     };
 

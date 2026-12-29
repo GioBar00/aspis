@@ -47,6 +47,8 @@ struct WebsiteFixTests {
             return harness.js("__answer").toDictionary() as? [String: Any] ?? [:]
         }
 
+        var openedTabs: [String] { harness.js("__createdTabs").toArray() as? [String] ?? [] }
+
         func status() async throws -> [String: Any] { try await ask("{ type: 'GET_POPUP_STATUS', tabId: 1, tabURL: 'https://www.shop.test/' }") }
     }
 
@@ -60,11 +62,30 @@ struct WebsiteFixTests {
 
         #expect(try await ext.ask("{ type: 'ANSWER_FIX', domain: 'www.shop.test', works: false }")["step"] as? String == "nuisances")
         #expect(await ext.config.partsOff(on: "shop.test") == [.nuisances])
-        #expect(try await ext.ask("{ type: 'ANSWER_FIX', domain: 'www.shop.test', works: true }")["isFixed"] as? Bool == true)
+        let end = try await ext.ask("{ type: 'ANSWER_FIX', domain: 'www.shop.test', works: true }")
+        #expect(end["isFixed"] as? Bool == true && end["found"] as? String == "nuisances")
         #expect(await ext.config.partsOff(on: "shop.test") == [.nuisances])
         let status = try await ext.status()
         #expect(status["fixStep"] == nil || status["fixStep"] is NSNull)
         #expect(status["partsOff"] as? [String] == ["nuisances"])
+    }
+
+    @Test("A report fills in the form on GitHub, names the website but no page, and only the popup can open it")
+    func report() async throws {
+        let form = try String(contentsOf: WebExtensionServiceWorkerTests.resourcesURL.deletingLastPathComponent()
+            .appending(path: ".github/ISSUE_TEMPLATE/website.yml"), encoding: .utf8)
+        let report = WebsiteReport(website: "shop.test", part: "ads", system: "1.3.0, iPhone, iOS 27.3.0")
+        let items = try #require(report.address.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false)?.queryItems })
+        #expect(items.first == URLQueryItem(name: "template", value: "website.yml"))
+        for item in items.dropFirst(2) { #expect(form.contains("    id: \(item.name)\n"), "\(item.name)") }
+
+        let ext = try await Extension(rules: "")
+        let message = "{ type: 'OPEN_REPORT', domain: 'www.shop.test', part: 'ads' }"
+        #expect(try await ext.ask(message, from: "https://shop.test/")["ok"] as? Bool == false)
+        #expect(ext.openedTabs.isEmpty)
+        #expect(try await ext.ask(message)["ok"] as? Bool == true)
+        let opened = ext.openedTabs
+        #expect(opened.count == 1 && opened[0].hasPrefix("https://github.com/GioBar00/aspis/issues/new?template=website.yml&title=shop.test&"))
     }
 
     @Test("If even a pause does not help, everything is as it was before")

@@ -19,6 +19,8 @@ public enum WebsitePart: String, CaseIterable, Identifiable, Sendable {
     case autoplay
     /// The add-on Apple's Video Controls.
     case videoControls
+    /// The add-on Allow Copy and Paste.
+    case copyAndPaste
     case ownRules
 
     public var id: Self { self }
@@ -26,7 +28,7 @@ public enum WebsitePart: String, CaseIterable, Identifiable, Sendable {
     /// The blocker that does this part, or a share of it.
     var slot: ContentBlockerSlot? {
         switch self {
-        case .page, .links, .autoplay, .videoControls: nil
+        case .page, .links, .autoplay, .videoControls, .copyAndPaste: nil
         case .nuisances: .annoyances
         case .trackers: .privacy
         case .ads: .ads
@@ -86,16 +88,7 @@ public struct WebsiteExemptions: Equatable, Sendable {
 }
 
 public extension AspisConfiguration {
-    var exemptions: WebsiteExemptions { WebsiteExemptions(paused: allowlistedDomains, exceptions: websiteExceptions) }
-
-    /// Pausing or resuming `news.example.com`. A pause of `example.com` ends with it, or nothing would change there.
-    mutating func setPaused(_ isPaused: Bool, on website: String) {
-        if isPaused {
-            allowlistedDomains = Set(allowlistedDomains + [website]).sorted()
-        } else {
-            allowlistedDomains.removeAll { DomainNormalizer.domain(website, matchesScope: $0) }
-        }
-    }
+    var exemptions: WebsiteExemptions { WebsiteExemptions(paused: pausedWebsites, exceptions: websiteExceptions) }
 
     /// What is left out on this website, also because of an exception for the domain it belongs to.
     func partsOff(on website: String) -> Set<WebsitePart> {
@@ -136,6 +129,7 @@ public extension AspisConfiguration {
             case .links: extra.enableTrackingParamStripping || extra.skipsTrackingPages
             case .autoplay: addOns.limited(to: BuildFeature.included)[.stopAutoplay]
             case .videoControls: addOns.limited(to: BuildFeature.included)[.appleVideoControls]
+            case .copyAndPaste: addOns.limited(to: BuildFeature.included)[.copyAndPaste]
             case .nuisances: extra.enableBannerClicks || slots.contains(.annoyances)
             case .trackers, .ads, .ownRules: part.slot.map(slots.contains) ?? false
             }

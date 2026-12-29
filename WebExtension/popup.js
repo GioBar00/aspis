@@ -19,10 +19,15 @@
   const syncBtn = byId("sync-btn");
   const fixBtn = byId("fix-btn");
   const pictureBtn = byId("picture-btn");
+  const pauseBtns = [...document.querySelectorAll("[data-length]")];
+  const linkBtn = byId("link-btn");
   const statusEl = byId("status-banner");
 
   let tab = null;
   let hostname = "";
+  /// Whether this build has reports, and what "Website Not Working?" just found.
+  let offersReports = false;
+  let partToReport = "";
 
   function element(tag, { text, className } = {}, ...children) {
     const el = document.createElement(tag);
@@ -75,10 +80,20 @@
     }
   }
 
-  function renderState(isPaused) {
+  /// `end` is when a pause ends by itself, in milliseconds since 1970.
+  function renderState(isPaused, end) {
     toggleBtn.setAttribute("aria-checked", String(!isPaused));
-    stateEl.textContent = t(isPaused ? "state_paused" : "state_on");
+    stateEl.textContent = end ? t("state_paused_until", clockTime(end)) : t(isPaused ? "state_paused" : "state_on");
     showLogo(!isPaused);
+    byId("pause-section").hidden = !isPaused;
+    pauseBtns.find(({ dataset }) => dataset.length === "always").hidden = !end;
+  }
+
+  /// With the day if it is another one.
+  function clockTime(when) {
+    const date = new Date(when);
+    const day = date.toDateString() === new Date().toDateString() ? {} : { weekday: "long" };
+    return date.toLocaleString(api.i18n.getUILanguage(), { ...day, hour: "numeric", minute: "2-digit" });
   }
 
   function renderFindings(findings) {
@@ -147,7 +162,7 @@
   function renderAddons(settings) {
     const titles = {
       skipsSponsors: t("addon_sponsors"), showsDislikes: t("addon_dislikes"), showsBetterTitles: t("addon_titles"),
-      opensShortsAsVideos: t("addon_shorts"), fixesVideoQuality: t("addon_quality"),
+      opensShortsAsVideos: t("addon_shorts"), fixesVideoQuality: t("addon_quality"), quietsYouTube: t("addon_quiet"),
       searchesWithoutAI: t("addon_search")
     };
     byId("addons-section").hidden = settings.length === 0;
@@ -158,8 +173,11 @@
   /// By their names in the app (`WebsitePart`).
   const partTitles = {
     page: t("part_page"), nuisances: t("part_nuisances"), trackers: t("part_trackers"), ads: t("part_ads"), links: t("part_links"),
-    autoplay: t("part_autoplay"), videoControls: t("part_video_controls"), ownRules: t("part_own_rules"), everything: t("part_everything")
+    autoplay: t("part_autoplay"), videoControls: t("part_video_controls"), copyAndPaste: t("part_copy_and_paste"),
+    ownRules: t("part_own_rules"), everything: t("part_everything")
   };
+
+  const ADDON_PARTS = ["autoplay", "videoControls", "copyAndPaste"];
 
   /// Switches for parts of Aspis on this website.
   function renderParts(shown, off) {
@@ -176,23 +194,28 @@
   function renderFix(step, canStart) {
     fixBtn.hidden = Boolean(step) || !canStart;
     byId("fix-section").hidden = !step;
-    if (step) toggleBtn.hidden = pickerBtn.hidden = pictureBtn.hidden = true; // The question first.
+    if (step) toggleBtn.hidden = byId("pause-section").hidden = pickerBtn.hidden = pictureBtn.hidden = linkBtn.hidden = true; // The question first.
     byId("fix-step").textContent = step ? t("fix_step", partTitles[step] || step) : "";
   }
 
   /// Sends an answer about the fix, then shows the next step or how it ended.
   function runFix(button, message) {
+    byId("report-section").hidden = true;
     setStatus(t("switching"));
     run(button, { ...message, domain: hostname }, async (res) => {
       if (res.step) {
-        renderFix(res.step);
         renderState(res.step === "everything");
+        renderFix(res.step);
         renderParts([], []);
         byId("fix-section").focus(); // VoiceOver reads the question. The button that was pressed may be gone.
         return showChange(res);
       }
       await refresh();
-      if (res.isFixed) return setStatus(t("fix_found"));
+      if (res.isFixed) {
+        partToReport = res.found;
+        byId("report-section").hidden = !offersReports;
+        return setStatus(t("fix_found"));
+      }
       await showChange(res);
       if (res.isFixed === false && !res.reloadFailed) setStatus(t("fix_not_aspis"));
     });
@@ -230,6 +253,7 @@
 
       const settings = status.settings || {};
       showTheme(settings.theme);
+      offersReports = settings.offersReports === true;
       byId("advanced-section").hidden = !settings.isAdvanced;
       byId("advanced-hint").hidden = Boolean(settings.isAdvanced);
       renderActivity(Array.isArray(status.logs) ? status.logs : []);
@@ -239,6 +263,8 @@
       renderAddons(status.isAllowlisted || !Array.isArray(status.addons) ? [] : status.addons);
 
       renderPicture(status.picture);
+
+      linkBtn.hidden = !status.isWebPage;
 
       const isOff = settings.isBlockingOn === false;
       turnOnBtn.hidden = !isOff;
@@ -257,7 +283,7 @@
       }
       hostname = status.hostname;
       hostEl.textContent = hostname;
-      renderState(status.isAllowlisted);
+      renderState(status.isAllowlisted, status.pauseEnd);
       toggleBtn.disabled = pickerBtn.disabled = false;
       scanBtn.hidden = settings.allowWebExtensionPageScan !== true;
       renderHiddenParts(status.hiddenParts);
@@ -265,7 +291,7 @@
       const { fixStep, partsInUse = [], partsOff = [] } = status;
       renderFix(fixStep, !status.isAllowlisted);
       // Not everyone wants these add-ons on every website, so their switches are always there while they are on.
-      const wanted = settings.isAdvanced ? partsInUse : partsInUse.filter((part) => part === "autoplay" || part === "videoControls");
+      const wanted = settings.isAdvanced ? partsInUse : partsInUse.filter((part) => ADDON_PARTS.includes(part));
       const shown = [...new Set([...wanted, ...partsOff])];
       renderParts(status.isAllowlisted || fixStep ? [] : shown, partsOff);
     } catch (err) {
@@ -287,6 +313,12 @@
     });
   });
 
+  for (const button of pauseBtns) {
+    button.addEventListener("click", () => run(button, { type: "SET_PAUSE_LENGTH", domain: hostname, length: button.dataset.length }, (res) => {
+      renderState(true, res.pauseEnd);
+    }));
+  }
+
   turnOnBtn.addEventListener("click", () => {
     setStatus(t("switching"));
     run(turnOnBtn, { type: "TURN_BLOCKING_ON" }, async (res) => {
@@ -301,11 +333,29 @@
   byId("fix-no").addEventListener("click", ({ currentTarget }) => runFix(currentTarget, { type: "ANSWER_FIX", works: false }));
   byId("fix-stop").addEventListener("click", ({ currentTarget }) => runFix(currentTarget, { type: "STOP_FIX" }));
 
+  byId("report-btn").addEventListener("click", ({ currentTarget }) =>
+    run(currentTarget, { type: "OPEN_REPORT", domain: hostname, part: partToReport }, () => window.close()));
+
   pictureBtn.addEventListener("click", () => {
     run(pictureBtn, { type: "MOVE_PICTURE", tabId: tab?.id }, (res) => {
       if (res.hasMoved) return window.close();
       setStatus(t("picture_refused")); // Safari lets a video move only after someone has started it.
     });
+  });
+
+  /// Safari lets a page copy only at once after a press, so it gets the promise of a text.
+  linkBtn.addEventListener("click", async () => {
+    const cleaned = api.runtime.sendMessage({ type: "CLEAN_LINK", link: tab.url }).then((res) => {
+      if (!res?.ok) throw new Error(res?.error);
+      return new Blob([res.link], { type: "text/plain" });
+    });
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "text/plain": cleaned })]);
+      setStatus(t("link_copied"));
+    } catch (err) {
+      console.error("Aspis:", err);
+      setStatus(t("failed"));
+    }
   });
 
   pickerBtn.addEventListener("click", () => {

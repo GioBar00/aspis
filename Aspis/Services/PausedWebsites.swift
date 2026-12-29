@@ -17,6 +17,12 @@ struct PausedWebsites {
         await rules.change { $0.setPaused(true, on: domain) }
     }
 
+    /// Also changes the length of a pause that is there already.
+    @discardableResult
+    func pause(_ domain: String, for length: PauseLength) async -> String? {
+        await rules.change { $0.setPauseEnd(length.end(), on: domain) }
+    }
+
     /// Also resumes a parent domain, because pausing example.com pauses news.example.com too.
     @discardableResult
     func resume(_ domain: String) async -> String? {

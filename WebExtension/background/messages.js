@@ -20,6 +20,7 @@ async function handlePopupStatus(tabId, tabURL) {
     hostname,
     isWebPage: Boolean(hostname),
     isAllowlisted: isDomainInList(hostname, state.allowlist),
+    pauseEnd: website?.pauseEnd ?? null,
     logs: list(logs),
     meta: state.meta,
     settings: state.settings,
@@ -63,6 +64,9 @@ const popupMessages = {
 
   TOGGLE_ALLOWLIST: ({ domain }) => changeInApp({ action: "toggleAllowlist", domain: normalizeHost(domain) }),
 
+  /// For a website where Aspis is paused already. `length` is a name of `PauseLength` in the app.
+  SET_PAUSE_LENGTH: ({ domain, length }) => changeInApp({ action: "setPauseLength", domain: normalizeHost(domain), length: String(length || "") }),
+
   /// The parts of Aspis to leave out on a website, and the steps that find the one to leave out.
   SET_PARTS_OFF: ({ domain, parts }) => setPartsOff(normalizeHost(domain), Array.isArray(parts) ? parts.map(String) : []),
   ...Object.fromEntries(Object.entries(fixMessages).map(([type, run]) => [type, (message) => run(normalizeHost(message.domain), message)])),
@@ -75,6 +79,15 @@ const popupMessages = {
 
   SHOW_HIDDEN_PART: ({ rule, domain }) =>
     sendNative({ action: "showHiddenPart", rule: String(rule || ""), hostname: normalizeHost(domain) }),
+
+  CLEAN_LINK: ({ link }) => sendNative({ action: "cleanLink", link: String(link || "") }),
+
+  /// Opens a report on GitHub with what is known already. The person sends it there, or not.
+  async OPEN_REPORT({ domain, part }) {
+    const res = await sendNative({ action: "reportAddress", domain: normalizeHost(domain), part: String(part || "") });
+    if (res?.ok) await api.tabs.create({ url: res.address });
+    return res;
+  },
 
   MOVE_PICTURE: ({ tabId }) => movePicture(tabId),
 

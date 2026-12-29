@@ -97,7 +97,8 @@ enum Scenario: String, CaseIterable {
         if self == .updated { configuration.compilerRevision = 1 }
         configuration.interfaceSettings.isAdvanced = UserDefaults.standard.bool(forKey: "AspisAdvanced")
         guard self != .setupNeeded else { return configuration }
-        configuration.allowlistedDomains = ["example.com", "example.org"]
+        configuration.allowlistedDomains = ["example.com"]
+        configuration.setPauseEnd(PauseLength.hour.end(), on: "example.org")
         configuration.setPartsOff([.nuisances, .page], on: "shop.example")
         configuration.customRulesText = "example.com##.promo"
         if self == .changed {

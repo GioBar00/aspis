@@ -37,9 +37,7 @@ struct OtherPagesTests {
         guard #available(macOS 15.4, *) else { return }
         // Not a name of Google's own: WebKit would insist on https, which the local proxy does not speak.
         let browser = try await ExtensionBrowser(snapshotRules: "", liveRules: "", pages: [:]) { $0.addOns[.searchWithoutAI] = true }
-        try await browser.eventually("the other tab") {
-            try? await browser.load("http://www.google.test/search?q=cats").url?.query() == "q=cats&udm=14" ? () : nil
-        }
+        try await browser.load("http://www.google.test/search?q=cats", leadsTo: "http://www.google.test/search?q=cats&udm=14")
         #expect(try await browser.load("http://www.google.test/search?q=cats&udm=2").url?.query() == "q=cats&udm=2")
         browser.close()
     }

@@ -64,6 +64,18 @@ struct PopupTests {
         #expect(try await popup.webView.evaluateJavaScript("document.activeElement.id") as? String == "fix-section")
     }
 
+    @Test("A report is offered once the part is found, and only in builds that have reports", arguments: [true, false])
+    func report(isOffered: Bool) async throws {
+        let popup = try await Popup(answers: """
+        { GET_POPUP_STATUS: { ...\(Self.shop), settings: { isBlockingOn: true, offersReports: \(isOffered) }, fixStep: "ads" },
+          ANSWER_FIX: { ok: true, isFixed: true, found: "ads" } }
+        """)
+        #expect(try await !popup.isShown("report-section"))
+        _ = try await popup.webView.evaluateJavaScript("document.getElementById('fix-yes').click()")
+        try await popup.wait(for: "document.getElementById('status-banner').textContent === 'fix_found'")
+        #expect(try await popup.isShown("report-section") == isOffered)
+    }
+
     @Test("The shield is grey where nothing is blocked")
     func logo() async throws {
         func logo(isPaused: Bool, isBlockingOn: Bool = true) async throws -> String? {
@@ -75,6 +87,41 @@ struct PopupTests {
         #expect(try await logo(isPaused: false) == "icons/crimson-96.png")
         #expect(try await logo(isPaused: true) == "icons/icon-96.png")
         #expect(try await logo(isPaused: false, isBlockingOn: false) == "icons/icon-96.png")
+    }
+
+    @Test("A pause can get an end, and the popup says when it is")
+    func pauseLength() async throws {
+        let popup = try await Popup(answers: """
+        { GET_POPUP_STATUS: \(Self.shop), TOGGLE_ALLOWLIST: { ok: true, isAllowlisted: true },
+          SET_PAUSE_LENGTH: { ok: true, pauseEnd: new Date().setHours(23, 59, 0, 0) } }
+        """)
+        func press(_ button: String) async throws { _ = try await popup.webView.evaluateJavaScript("document.querySelector('\(button)').click()") }
+        func isAlwaysShown() async throws -> Bool? {
+            try await popup.webView.evaluateJavaScript("document.querySelector('[data-length=always]').checkVisibility()") as? Bool
+        }
+        #expect(try await !popup.isShown("pause-section"))
+        try await press("#site-toggle")
+        try await popup.wait(for: "document.getElementById('site-state').textContent === 'state_paused'")
+        #expect(try await popup.isShown("pause-section"))
+        #expect(try await isAlwaysShown() == false) // It has no end yet.
+        try await press("[data-length=hour]")
+        try await popup.wait(for: "document.getElementById('site-state').textContent.startsWith('state_paused_until 11:59')")
+        #expect(try await isAlwaysShown() == true)
+    }
+
+    @Test("The page's link is copied without its codes, or the popup says that it failed")
+    func cleanLink() async throws {
+        for (answer, expected) in [("{ ok: true, link: 'https://www.shop.test/item' }", "link_copied https://www.shop.test/item"), ("{ ok: false }", "failed ")] {
+            let popup = try await Popup(answers: "{ GET_POPUP_STATUS: \(Self.shop), CLEAN_LINK: \(answer) }")
+            // Never the Mac's own clipboard.
+            _ = try await popup.webView.evaluateJavaScript("""
+            copied = "";
+            globalThis.ClipboardItem = class { constructor(items) { this.items = items; } };
+            Object.defineProperty(navigator, "clipboard", { value: { write: async ([item]) => { copied = await (await item.items["text/plain"]).text(); } } });
+            document.getElementById("link-btn").click();
+            """)
+            try await popup.wait(for: "document.getElementById('status-banner').textContent + ' ' + copied === '\(expected)'")
+        }
     }
 
     @Test("Switches for parts are for Advanced Mode, except those that are off and those of add-ons")

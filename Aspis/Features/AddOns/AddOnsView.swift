@@ -43,10 +43,12 @@ private extension AddOn {
         case .betterTitles: .titlesToggle
         case .stopAutoplay: .autoplayToggle
         case .appleVideoControls: .controlsToggle
+        case .copyAndPaste: .copyToggle
         case .pictureInPicture: .pictureToggle
         case .doNotSell: .doNotSellToggle
         case .shortsAsVideos: .shortsToggle
         case .fixedVideoQuality: .qualityToggle
+        case .quietYouTube: .quietToggle
         case .searchWithoutAI: .searchToggle
         }
     }
@@ -57,9 +59,9 @@ private extension AddOn {
         case .skipSponsors: Text(verbatim: "YouTube · SponsorBlock")
         case .showDislikes: Text(verbatim: "YouTube · Return YouTube Dislike")
         case .betterTitles: Text(verbatim: "YouTube · DeArrow")
-        case .shortsAsVideos, .fixedVideoQuality: Text(verbatim: "YouTube")
+        case .shortsAsVideos, .fixedVideoQuality, .quietYouTube: Text(verbatim: "YouTube")
         case .searchWithoutAI: Text(verbatim: "Google")
-        case .stopAutoplay, .appleVideoControls, .pictureInPicture, .doNotSell: Text(.addOnsAllWebsites)
+        case .stopAutoplay, .appleVideoControls, .copyAndPaste, .pictureInPicture, .doNotSell: Text(.addOnsAllWebsites)
         }
     }
 
@@ -70,10 +72,12 @@ private extension AddOn {
         case .betterTitles: .titlesHelp
         case .stopAutoplay: .autoplayHelp
         case .appleVideoControls: .controlsHelp
+        case .copyAndPaste: .copyHelp
         case .pictureInPicture: .pictureHelp
         case .doNotSell: .doNotSellHelp
         case .shortsAsVideos: .shortsHelp
         case .fixedVideoQuality: .qualityHelp
+        case .quietYouTube: .quietHelp
         case .searchWithoutAI: .searchHelp
         }
     }
@@ -83,7 +87,7 @@ private extension AddOn {
         case .skipSponsors: .sponsorsPrivacy
         case .showDislikes: .dislikesPrivacy
         case .betterTitles: .titlesPrivacy
-        case .shortsAsVideos, .fixedVideoQuality, .searchWithoutAI, .stopAutoplay, .appleVideoControls, .pictureInPicture, .doNotSell: .addOnsNoServer
+        case .shortsAsVideos, .fixedVideoQuality, .quietYouTube, .searchWithoutAI, .stopAutoplay, .appleVideoControls, .copyAndPaste, .pictureInPicture, .doNotSell: .addOnsNoServer
         }
     }
 
@@ -93,7 +97,7 @@ private extension AddOn {
         case .skipSponsors: (.sponsorsSource, "https://sponsor.ajay.app/")
         case .showDislikes: (.dislikesSource, "https://returnyoutubedislike.com/")
         case .betterTitles: (.titlesSource, "https://dearrow.ajay.app/")
-        case .shortsAsVideos, .fixedVideoQuality, .searchWithoutAI, .stopAutoplay, .appleVideoControls, .pictureInPicture, .doNotSell: nil
+        case .shortsAsVideos, .fixedVideoQuality, .quietYouTube, .searchWithoutAI, .stopAutoplay, .appleVideoControls, .copyAndPaste, .pictureInPicture, .doNotSell: nil
         }
     }
 
@@ -104,10 +108,12 @@ private extension AddOn {
         case .betterTitles: "text.quote"
         case .stopAutoplay: "pause.rectangle.fill"
         case .appleVideoControls: "slider.horizontal.below.rectangle"
+        case .copyAndPaste: "doc.on.clipboard.fill"
         case .pictureInPicture: "pip.enter"
         case .doNotSell: "hand.raised.fill"
         case .shortsAsVideos: "play.rectangle.fill"
         case .fixedVideoQuality: "4k.tv.fill"
+        case .quietYouTube: "moon.fill"
         case .searchWithoutAI: "text.magnifyingglass"
         }
     }
@@ -148,6 +154,14 @@ private struct AddOnSections: View {
             }
             .disabled(!model[isOn: .skipSponsors])
         }
+        if addOn == .quietYouTube {
+            Section(.quietHide) {
+                ForEach(YouTubePart.allCases) { part in
+                    Toggle(title(of: part), isOn: $model[hides: part])
+                }
+            }
+            .disabled(!model[isOn: .quietYouTube])
+        }
     }
 
     /// The dot has the category's colour on YouTube's bar.
@@ -165,6 +179,15 @@ private struct AddOnSections: View {
                 .frame(width: 12, height: 12)
                 .accessibilityIgnoresInvertColors()
                 .accessibilityHidden(true)
+        }
+    }
+
+    private func title(of part: YouTubePart) -> LocalizedStringResource {
+        switch part {
+        case .shorts: .quietShorts
+        case .suggestions: .quietSuggestions
+        case .comments: .quietComments
+        case .home: .quietHome
         }
     }
 

@@ -566,6 +566,18 @@ final class ExtensionBrowser {
         return Page(url: webView.url, title: title)
     }
 
+    /// Opens `url` until the extension has taken the tab to `other` and that page is there.
+    func load(_ url: String, leadsTo other: String) async throws {
+        let request = URLRequest(url: try #require(URL(string: url)))
+        try await eventually(other) {
+            // Not with `loader`: WebKit does not always say that a page was replaced by another one.
+            webView.load(request)
+            // On a busy Mac the first page can be there before the extension has answered. Loading it again would stop the other one.
+            for _ in 0..<100 where webView.url?.absoluteString != other || webView.isLoading { try await Task.sleep(for: .milliseconds(100)) }
+            return webView.url?.absoluteString == other && !webView.isLoading ? () : nil
+        }
+    }
+
     func js(_ script: String) async throws -> String {
         let value = try await webView.callAsyncJavaScript("return \(script)", contentWorld: .page)
         return String(describing: value ?? "nil")

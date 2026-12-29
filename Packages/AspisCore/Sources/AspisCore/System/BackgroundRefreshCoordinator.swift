@@ -14,9 +14,11 @@ struct BackgroundPlan: Equatable {
     /// Long: whole lists and new rules.
     let processing: TimeInterval?
 
-    /// - Parameter checksSafari: Someone wants to hear when Safari turns a part of Aspis off, also without automatic updates.
-    init(_ policy: UpdatePolicy, checksSafari: Bool) {
-        let often: TimeInterval = 6 * 3_600
+    /// - Parameters:
+    ///   - checksSafari: Someone wants to hear when Safari turns a part of Aspis off, also without automatic updates.
+    ///   - pauseEnd: In how many seconds the next pause of a website ends.
+    init(_ policy: UpdatePolicy, checksSafari: Bool, pauseEnd: TimeInterval? = nil) {
+        let often: TimeInterval = 6 * 3_600, refresh: TimeInterval?
         if policy.backgroundRefreshEnabled {
             refresh = min(policy.intervalSeconds, often)
             processing = policy.intervalSeconds
@@ -24,6 +26,7 @@ struct BackgroundPlan: Equatable {
             refresh = checksSafari ? often : nil
             processing = nil
         }
+        self.refresh = [refresh, pauseEnd.map { max($0, 0) }].compactMap(\.self).min()
     }
 }
 
@@ -91,13 +94,15 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
     }
 
     /// Schedules or cancels background refreshes according to the user's `UpdatePolicy`.
-    /// - Parameter checksSafari: Only for iOS, see `BackgroundPlan`.
-    public func applyPolicy(_ policy: UpdatePolicy, checksSafari: Bool = false) {
+    /// - Parameters:
+    ///   - checksSafari: Only for iOS, see `BackgroundPlan`.
+    ///   - pauseEnd: The same.
+    public func applyPolicy(_ policy: UpdatePolicy, checksSafari: Bool = false, pauseEnd: Date? = nil) {
         #if os(iOS)
         BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.refreshTaskIdentifier)
         BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.processingTaskIdentifier)
 
-        let plan = BackgroundPlan(policy, checksSafari: checksSafari)
+        let plan = BackgroundPlan(policy, checksSafari: checksSafari, pauseEnd: pauseEnd?.timeIntervalSinceNow)
         if let refresh = plan.refresh {
             let request = BGAppRefreshTaskRequest(identifier: Self.refreshTaskIdentifier)
             request.earliestBeginDate = Date(timeIntervalSinceNow: refresh)
@@ -193,6 +198,8 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
                     AspisLog.background.error("iOS background task failed: \(error, privacy: .public)")
                 }
                 isComplete = update.isComplete
+            } else {
+                await jobs.build() // A pause may be over.
             }
             await checkSafari()
             // Before the task ends, because iOS may stop the app right after.
@@ -210,7 +217,8 @@ public final class BackgroundRefreshCoordinator: @unchecked Sendable {
     }
 
     private func scheduleNext() async {
-        applyPolicy(await store.loadConfiguration().updatePolicy, checksSafari: await checksSafari())
+        let settings = await store.loadConfiguration()
+        applyPolicy(settings.updatePolicy, checksSafari: await checksSafari(), pauseEnd: settings.nextPauseEnd)
     }
     #endif
 }
