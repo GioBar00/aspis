@@ -47,10 +47,51 @@ snapshot does so under version 3.
 |---|---|---|---|
 | [uBlock filters](https://github.com/uBlockOrigin/uAssets) | Yes, except Other Annoyances and Local Network | [GPL-3.0](https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE) | |
 | [EasyList, EasyPrivacy](https://easylist.to/) and EasyList's lists against annoyances | Yes, of the last only Cookie Notices | [GPL-3.0-or-later or CC BY-SA 3.0 or later](https://easylist.to/pages/licence.html) | Name the EasyList authors |
-| [AdGuard filters](https://github.com/AdguardTeam/AdguardFilters): Mobile Ads, and those for eleven languages | Mobile Ads, and those for the languages of the device | [GPL-3.0](https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE) | |
+| [AdGuard filters](https://github.com/AdguardTeam/AdguardFilters): Base, Mobile Ads, Social Media, annoyances, and eleven languages | Mobile Ads, and those for the languages of the device | [GPL-3.0](https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE) | |
 | [Peter Lowe's list](https://pgl.yoyo.org/adservers/) | Yes | [McRae General Public License](https://pgl.yoyo.org/license/) | **No use that makes money**: remove it if Aspis ever costs something |
 | [HaGeZi's DNS Blocklists](https://github.com/hagezi/dns-blocklists), Multi Light | Yes | [GPL-3.0](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE) | |
 | [URLhaus filter](https://gitlab.com/malware-filter/urlhaus-filter) | No | [CC0 and MIT](https://gitlab.com/malware-filter/urlhaus-filter#license), according to that project | Its data is from [URLhaus](https://urlhaus.abuse.ch/). The [terms of abuse.ch](https://abuse.ch/terms-of-use/) may ask commercial users for a paid plan |
+
+### Lists of single authors
+
+All off by default. Those for a language are turned on where the device uses it. Aspis: Extra contains no rules of them. Most are downloaded as
+[AdGuard's copies](https://github.com/AdguardTeam/FiltersRegistry), in uBlock Origin's syntax.
+
+| List | Licence |
+|---|---|
+| [ABPindo](https://github.com/ABPindo/indonesianadblockrules) | [GPL-3.0](https://github.com/ABPindo/indonesianadblockrules/blob/master/LICENSE) |
+| [ABPVN List](https://abpvn.com/) | [GPL-3.0](https://github.com/abpvn/abpvn/blob/master/LICENSE) |
+| [AdBlockID](https://github.com/realodix/AdBlockID) | [Licence](https://github.com/realodix/AdBlockID/blob/main/LICENSE) |
+| [Adblock List for Albania and Kosovo](https://github.com/AnXh3L0/blocklist) | [Unlicense](https://unlicense.org/) |
+| [Bulgarian List](https://stanev.org/abp) | None named |
+| [Dandelion Sprout's Nordic Filters](https://github.com/DandelionSprout/adfilt) | [Dandelicence](https://github.com/DandelionSprout/adfilt/blob/master/LICENSE.md) |
+| [Dandelion Sprout's Serbo-Croatian Filters](https://github.com/DandelionSprout/adfilt) | [Dandelicence](https://github.com/DandelionSprout/adfilt/blob/master/LICENSE.md) |
+| [EasyList Czech and Slovak](https://github.com/tomasko126/easylistczechandslovak) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [EasyList Hebrew](https://github.com/easylist/EasyListHebrew) | [GPL-3.0-or-later or CC BY-SA 3.0 or later](https://easylist.to/pages/licence.html) |
+| [EasyList Lithuania](https://github.com/EasyList-Lithuania/easylist_lithuania) | [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html) |
+| [EasyList Thailand](https://github.com/easylist-thailand/easylist-thailand) | [Licence](https://github.com/easylist-thailand/easylist-thailand/blob/master/LICENSE) |
+| [Estonian List](https://github.com/sander85/uBO-et) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Adblock List for Finland](https://github.com/finnish-easylist-addition/finnish-easylist-addition) | [Unlicense](https://unlicense.org/) |
+| [Frellwit's Swedish Filter](https://github.com/lassekongo83/Frellwits-filter-lists) | [GPL-3.0](https://github.com/lassekongo83/Frellwits-filter-lists/blob/master/LICENSE) |
+| [Greek AdBlock Filter](https://github.com/kargig/greek-adblockplus-filter) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Hufilter](https://hufilter.hu) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Icelandic ABP List](https://adblock.gardar.net) | None named |
+| [IndianList](https://github.com/mediumkreation/IndianList) | [GPL-3.0-or-later or CC BY-SA 3.0 or later](https://easylist.to/pages/licence.html) |
+| [List-KR and Others](https://github.com/FilteringDev/filterslists-KO) | [GPL-3.0](https://github.com/FilteringDev/filterslists-KO/blob/master/LICENSE) |
+| [Latvian List](https://github.com/Latvian-List/adblock-latvian) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Liste AR](https://github.com/easylist/listear) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [Macedonian adBlock Filters](https://github.com/DeepSpaceHarbor/Macedonian-adBlock-Filters) | [MIT](https://github.com/DeepSpaceHarbor/Macedonian-adBlock-Filters/blob/master/LICENSE) |
+| [Persian Blocker](https://github.com/MasterKia/PersianBlocker) | [AGPL-3.0](https://github.com/MasterKia/PersianBlocker/blob/main/LICENSE) |
+| [Raajje AdList](https://github.com/lonum1rus/Raajje-AdList) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
+| [ROad-Block Light](https://github.com/tcptomato/ROad-Block) | [MIT](https://github.com/tcptomato/ROad-Block/blob/master/LICENSE) |
+| [Slovenian List](https://github.com/betterwebleon/slovenian-list) | [Unlicense](https://unlicense.org/) |
+| [Legitimate URL Shortener](https://github.com/DandelionSprout/adfilt) | [Dandelicence](https://github.com/DandelionSprout/adfilt/blob/master/LICENSE.md) |
+| [Dandelion Sprout's Anti-Malware List](https://github.com/DandelionSprout/adfilt) | [Dandelicence](https://github.com/DandelionSprout/adfilt/blob/master/LICENSE.md) |
+| [Phishing URL Blocklist](https://gitlab.com/malware-filter/phishing-filter) | [CC0 and MIT](https://gitlab.com/malware-filter/phishing-filter#license) |
+| [KAD — Anti-Scam](https://kadantiscam.netlify.app) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Stevo's AI Blocklist](https://github.com/Stevoisiak/Stevos-AI-Blocklist) | [MIT](https://github.com/Stevoisiak/Stevos-AI-Blocklist/blob/main/LICENSE.txt) |
+
+Raajje AdList allows **no use that makes money**: remove it if Aspis ever costs something.
 
 ## Asked by the app while an add-on is on, not shipped
 

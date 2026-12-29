@@ -542,6 +542,8 @@ struct StoredStateTests {
         // The same for the other categories, each by itself.
         #expect(try lists(#"{"schemaVersion": 6, "enabledListIDs": ["ublock-annoyances-cookies"]}"#) == ["ublock-annoyances-cookies", "easylist-cookies"])
         #expect(try lists(#"{"schemaVersion": 6, "enabledListIDs": ["ublock-annoyances-others"]}"#) == ProtectionCategory.popups.recommendedListIDs)
+        let popups7 = #""ublock-annoyances-others", "easylist-newsletters", "easylist-notifications", "easylist-chat", "easylist-annoyances""#
+        #expect(try lists(#"{"schemaVersion": 7, "enabledListIDs": [\#(popups7)]}"#) == ProtectionCategory.popups.recommendedListIDs)
         #expect(try lists(#"{"schemaVersion": 7, "enabledListIDs": ["ublock-annoyances-cookies"]}"#) == ["ublock-annoyances-cookies"])
 
         // Switched off afterwards, it stays off.

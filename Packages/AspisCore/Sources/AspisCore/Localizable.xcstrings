@@ -3128,6 +3128,218 @@
         }
       }
     },
+    "list.adguard_annoyances" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Ablenkungen, etwa Umfragen und schwebende Videos."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other distractions, such as surveys and floating videos."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other distractions, such as surveys and floating videos."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otras distracciones, como encuestas y vídeos flotantes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’autres distractions, comme les sondages et les vidéos flottantes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altre distrazioni, come sondaggi e video fluttuanti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アンケートや浮いた動画など、その他の気が散るもの。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outras distrações, como pesquisas e vídeos flutuantes."
+          }
+        }
+      }
+    },
+    "list.adguard_app_banners" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banner, die zum Öffnen oder Laden einer App auffordern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banners that ask you to open or get an app."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banners that ask you to open or get an app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisos que piden abrir o descargar una app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bannières qui invitent à ouvrir ou à télécharger une app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banner che invitano ad aprire o scaricare un’app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリを開いたり入手したりするよう促すバナー。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisos que pedem para abrir ou baixar um app."
+          }
+        }
+      }
+    },
+    "list.adguard_base" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AdGuards Hauptliste. Sie ergänzt EasyList."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AdGuard's main list. It adds to EasyList."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AdGuard's main list. It adds to EasyList."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lista principal de AdGuard. Complementa a EasyList."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La liste principale d’AdGuard. Elle complète EasyList."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lista principale di AdGuard. Completa EasyList."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AdGuardの主なリスト。EasyListを補います。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lista principal do AdGuard. Complementa a EasyList."
+          }
+        }
+      }
+    },
+    "list.adguard_cookies" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AdGuards Liste gegen Cookie-Banner. Sie ergänzt die von EasyList."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AdGuard's list against cookie banners. It adds to EasyList's."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AdGuard's list against cookie banners. It adds to EasyList's."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lista de AdGuard contra los avisos de cookies. Complementa la de EasyList."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La liste d’AdGuard contre les bannières de cookies. Elle complète celle d’EasyList."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lista di AdGuard contro i banner dei cookie. Completa quella di EasyList."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookieバナーに対するAdGuardのリスト。EasyListのものを補います。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lista do AdGuard contra avisos de cookies. Complementa a da EasyList."
+          }
+        }
+      }
+    },
     "list.adguard_mobile" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3177,6 +3389,165 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anúncios em apps e em sites para celular."
+          }
+        }
+      }
+    },
+    "list.adguard_popups" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster in einer Seite, die den Text verdecken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows inside a page that cover what you read."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows inside a page that cover what you read."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventanas dentro de una página que tapan lo que lees."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenêtres dans une page qui cachent ce que vous lisez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finestre dentro una pagina che coprono ciò che leggi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読んでいる内容を覆う、ページ内のウインドウ。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Janelas dentro da página que cobrem o que você lê."
+          }
+        }
+      }
+    },
+    "list.adguard_widgets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat-Fenster, Assistenten und andere Werkzeuge von Dritten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat windows, assistants and other tools of third parties."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat windows, assistants and other tools of third parties."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventanas de chat, asistentes y otras herramientas de terceros."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenêtres de discussion, assistants et autres outils de tiers."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finestre di chat, assistenti e altri strumenti di terzi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャットの画面、アシスタント、その他の第三者のツール。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Janelas de chat, assistentes e outras ferramentas de terceiros."
+          }
+        }
+      }
+    },
+    "list.dandelion_malware" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Websites mit Schadsoftware und Betrug."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More websites with malware and scams."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More websites with malware and scams."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más sitios web con programas maliciosos y estafas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’autres sites web avec des logiciels malveillants et des arnaques."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altri siti con malware e truffe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マルウェアや詐欺のWebサイトをさらに追加。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais sites com softwares maliciosos e golpes."
           }
         }
       }
@@ -3711,6 +4082,59 @@
         }
       }
     },
+    "list.kad" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betrug, der sich an Menschen in Polen richtet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scams aimed at people in Poland."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scams aimed at people in Poland."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estafas dirigidas a personas en Polonia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arnaques visant les personnes en Pologne."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Truffe rivolte a chi vive in Polonia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポーランドの人々を狙った詐欺。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Golpes voltados a pessoas na Polônia."
+          }
+        }
+      }
+    },
     "list.language" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3866,6 +4290,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uma lista curta de servidores de anúncios e de rastreamento."
+          }
+        }
+      }
+    },
+    "list.phishing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Websites, die Passwörter stehlen. Vor vielen warnt Safari selbst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Websites that steal passwords. Safari warns about many of them itself."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Websites that steal passwords. Safari warns about many of them itself."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitios web que roban contraseñas. Safari ya avisa de muchos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sites web qui volent des mots de passe. Safari avertit déjà pour beaucoup d’entre eux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siti che rubano password. Per molti avvisa già Safari."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを盗むWebサイト。その多くはSafari自体が警告します。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sites que roubam senhas. O próprio Safari avisa sobre muitos deles."
+          }
+        }
+      }
+    },
+    "list.stevo_ai" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-Funktionen, die Websites für alle einbauen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI features that websites add for everyone."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI features that websites add for everyone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciones de IA que los sitios web añaden para todos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctions d’IA que les sites web ajoutent pour tout le monde."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funzioni IA che i siti aggiungono per tutti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webサイトが全員向けに追加するAI機能。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recursos de IA que os sites adicionam para todos."
           }
         }
       }
@@ -4237,6 +4767,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exceções para que os sites continuem funcionando."
+          }
+        }
+      }
+    },
+    "list.url_shortener" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernt Tracking-Codes und anderes Unnötiges aus viel mehr Links. Manche Links gehen dadurch vielleicht nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removes tracking codes and other needless parts from many more links. Can break some links."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removes tracking codes and other needless parts from many more links. Can break some links."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quita códigos de rastreo y otras partes innecesarias de muchos más enlaces. Algunos pueden dejar de funcionar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retire les codes de suivi et d’autres parties inutiles de bien plus de liens. Certains peuvent ne plus marcher."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toglie codici di tracciamento e altre parti inutili da molti più link. Alcuni potrebbero non funzionare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "さらに多くのリンクから、追跡用の文字や不要な部分を取り除きます。一部のリンクが動かなくなることがあります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove códigos de rastreio e outras partes desnecessárias de muito mais links. Alguns podem parar de funcionar."
           }
         }
       }

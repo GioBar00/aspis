@@ -19,7 +19,7 @@ public extension AspisConfiguration {
     var hiddenParts: [HiddenPart] {
         guard !customRulesText.isEmpty else { return [] }
         var seen: Set<String> = []
-        return FilterParser().parse(customRulesText, listID: "user-custom-rules", slot: .custom).cosmeticRules
+        return FilterParser().parse(customRulesText, listID: ParsedFilterList.ownRulesID, slot: .custom).cosmeticRules
             .filter { rule in
                 !rule.isException && rule.includeDomains.count == 1 && rule.excludeDomains.isEmpty
                     && rule.entities == .none && seen.insert(rule.raw).inserted

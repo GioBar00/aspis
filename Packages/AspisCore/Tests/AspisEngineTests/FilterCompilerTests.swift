@@ -49,6 +49,16 @@ struct FilterCompilerTests {
         #expect(compiled.rules.map(\.action.selector) == [".cookie-banner"])
     }
 
+    @Test("A list may not hide a part only by its place in the page, but someone's own rule may", arguments: [
+        ("body > div:nth-of-type(2)", false), ("html>body>div:first-child", false), ("body > center:last-of-type", false),
+        ("body > div.ad:nth-of-type(2)", true), ("body > div:nth-of-type(2) > .ad", true), (".wrapper > div:nth-of-type(7)", true)
+    ])
+    func positionInBody(selector: String, isKept: Bool) {
+        func isHiding(_ id: String) -> Bool { !FilterParser().parse("a.example##\(selector)", listID: id, slot: .ads).cosmeticRules.isEmpty }
+        #expect(isHiding("some-list") == isKept)
+        #expect(isHiding(ParsedFilterList.ownRulesID))
+    }
+
     // MARK: $to=, $denyallow=
 
     @Test("$denyallow and $to=~host give a block and its own exceptions, before every other block")

@@ -75,6 +75,11 @@ public enum CSSSelectorValidator {
         return (context.names ?? []).allSatisfy(chunkSafePseudoClasses.contains)
     }
 
+    /// Such as `body > div:nth-of-type(2)`. It held an advert once. After the next change of the website it is all of the content.
+    static func isPositionInBody(_ selector: String) -> Bool {
+        selector.containsText("body") && selector.contains(/^(html\s*>?\s*)?body\s*>\s*[a-z*]+:((nth|nth-last)-(of-type|child)\([^()]*\)|(first|last|only)-(child|of-type))$/)
+    }
+
     /// The selectors of a list, without empty ones. Commas in quotes, brackets and parentheses do not separate selectors.
     static func splitList(_ list: String) -> [String] {
         var nesting = SelectorNesting()

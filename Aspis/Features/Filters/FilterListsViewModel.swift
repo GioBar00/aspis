@@ -31,7 +31,9 @@ final class FilterListsViewModel {
             lists: FilterListCatalog.all.filter { $0.slot == slot && $0.languages.isEmpty }
         )
     }.filter { !$0.lists.isEmpty } + [
-        Group(id: .languages, title: String(localized: .listsLanguages), systemImage: "character.bubble", lists: LanguageLists.all),
+        Group(id: .languages, title: String(localized: .listsLanguages), systemImage: "character.bubble", lists: LanguageLists.all.sorted {
+            $0.description.localizedStandardCompare($1.description) == .orderedAscending // By language: the authors' names say little.
+        }),
     ]
 
     var ownLists: [CustomSubscription] { configuration.customSubscriptions }

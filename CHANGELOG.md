@@ -23,8 +23,11 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **Videos play on more websites whose player waits for an ad**: about 400 websites need Google's ad program, which the lists block. Aspis: Extra
   now gives the player a stand-in that says the ad is over. There are others for Google's and Amazon's ad scripts, Google Analytics, and blocked
   videos and sounds.
-- **Fewer ads on websites in eleven languages**, among them Italian, German, French, Spanish, Portuguese and Japanese. Aspis turns on AdGuard's list for
+- **Fewer ads on websites in over 50 languages**, from Italian, German and Japanese to Swedish, Korean, Hindi and Arabic. Aspis turns on the list for
   each language of the device. All of them are in Filters, under Languages.
+- **"Pop-ups" also hides Google's sign-in window** and invitations to open an app, with two of AdGuard's lists. New in Filters, all off at first: AdGuard's
+  main list, its lists for cookie banners, share buttons and widgets, and lists against malware, phishing, AI features and tracking codes in links.
+- **A rule that hides a part only by its place in the page is left out.** Some of the lists emptied whole pages that way.
 - **Fewer ads in new windows and hidden workers** on about 40 websites, where a filter list gives a page a content policy.
   "Page Policies" in Advanced Mode switches it off.
 - **Websites can be kept out of your home network**: a new list under Filters, Security, stops them from reaching the router, a printer or an app on

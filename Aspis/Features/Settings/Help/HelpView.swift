@@ -126,7 +126,7 @@ private struct AcknowledgementsView: View {
             Section {
                 Text(verbatim: "Aspis © 2026 Giovanni Barbiero")
                 Text(.creditsFreeSoftware)
-                SubpageLink(value: Licence.aspis, page: text) { Text(.creditsLicenceText) }
+                SubpageLink(value: Page.licenceOfAspis, page: page) { Text(.creditsLicenceText) }
                 WebLink(title: .creditsSourceCode, address: PublicLinks.current.sourceCode)
             }
             Section {
@@ -136,13 +136,14 @@ private struct AcknowledgementsView: View {
                 project("Peter Lowe's list", about: .creditsPeterLowe, homepage: "https://pgl.yoyo.org/adservers/", licence: "https://pgl.yoyo.org/license/")
                 project("HaGeZi's DNS Blocklists", about: .creditsHagezi, homepage: "https://github.com/hagezi/dns-blocklists", licence: "https://github.com/hagezi/dns-blocklists/blob/main/LICENSE")
                 project("URLhaus filter", about: .creditsUrlhaus, homepage: "https://gitlab.com/malware-filter/urlhaus-filter", licence: "https://gitlab.com/malware-filter/urlhaus-filter#license")
+                SubpageLink(value: Page.otherLists, page: page) { Text(.creditsOtherLists) }
             } footer: {
                 Text(.creditsThanks)
             }
             #if os(macOS) && ASPIS_PERSONAL
             Section(.versionInstallTitle) {
                 project("Sparkle", about: .creditsSparkle, homepage: "https://sparkle-project.org/")
-                SubpageLink(value: Licence.sparkle, page: text) { Text(.creditsLicence) }
+                SubpageLink(value: Page.licenceOfSparkle, page: page) { Text(.creditsLicence) }
             }
             #endif
             Section(.addOnsTitle) {
@@ -154,23 +155,33 @@ private struct AcknowledgementsView: View {
             }
         }
         .pageTitle(.creditsTitle, isInline: true)
-        .subpages(page: text)
+        .subpages(page: page)
     }
 
-    private enum Licence {
-        case aspis
+    private enum Page {
+        case otherLists, licenceOfAspis
         #if os(macOS) && ASPIS_PERSONAL
-        case sparkle
+        case licenceOfSparkle
         #endif
     }
 
-    @ViewBuilder private func text(of licence: Licence) -> some View {
-        switch licence {
-        case .aspis: LicenceTextView(paragraphs: LicenceText.ofAspis)
+    @ViewBuilder private func page(_ page: Page) -> some View {
+        switch page {
+        case .otherLists: otherLists
+        case .licenceOfAspis: LicenceTextView(paragraphs: LicenceText.ofAspis)
         #if os(macOS) && ASPIS_PERSONAL
-        case .sparkle: LicenceTextView(paragraphs: LicenceText.ofSparkle)
+        case .licenceOfSparkle: LicenceTextView(paragraphs: LicenceText.ofSparkle)
         #endif
         }
+    }
+
+    private var otherLists: some View {
+        Form {
+            ForEach(FilterListCatalog.all) { list in
+                if let credit = list.credit { project(list.name, about: "\(list.description)", homepage: credit.homepage, licence: credit.licence) }
+            }
+        }
+        .pageTitle(.creditsOtherLists, isInline: true)
     }
 
     private func project(_ name: String, about: LocalizedStringResource, homepage: String, licence: String? = nil) -> some View {

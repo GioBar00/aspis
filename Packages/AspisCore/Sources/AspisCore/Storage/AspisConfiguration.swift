@@ -220,7 +220,7 @@ public struct InterfaceSettings: Codable, Equatable, Sendable {
 /// `config.json` holds only the user's own settings. The rebuildable part is stored separately
 /// as `DerivedState`; `AspisStore` joins the two on load and splits them on save.
 public struct AspisConfiguration: Codable, Equatable, Sendable {
-    public static let currentSchemaVersion = 7
+    public static let currentSchemaVersion = 8
 
     public var schemaVersion: Int = Self.currentSchemaVersion
     /// The switch for all blocking. The add-ons work without it. Not part of a backup, as it is about now and not a preference.
@@ -355,6 +355,7 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
         (6, .ads, ["hagezi-light"]),
         (7, .cookieBanners, ["easylist-cookies"]),
         (7, .popups, ["easylist-newsletters", "easylist-notifications", "easylist-chat", "easylist-annoyances"]),
+        (8, .popups, ["adguard-popups", "adguard-app-banners"]),
     ]
 
     /// Switches on the lists that joined a category after these choices were saved, for someone who has the whole
