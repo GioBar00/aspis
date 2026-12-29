@@ -3,7 +3,10 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 /* Google's IMA SDK, which video players use for ads: https://developers.google.com/interactive-media-ads/docs/sdks/html5/client-side/reference
- * Every ad is over as soon as it begins, so the player goes on with the video. A player that finds no SDK, or hears of an error, often stops. */
+ * Every ad is over as soon as it begins, so the player goes on with the video. A player that finds no SDK, or hears of an error, often stops.
+ *
+ * Parts follow the stand-in of Mozilla Firefox, as changed for uBlock Origin. That one is under the Mozilla Public License 2.0
+ * (https://mozilla.org/MPL/2.0/): https://github.com/gorhill/uBlock/blob/master/src/web_accessible_resources/google-ima.js */
 
 const ima = {};
 const nothing = () => {};

@@ -6125,49 +6125,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Werbung auf Websites für Smartphones und in elf Sprachen"
+            "value" : "Filterlisten gegen Werbung, auch auf Smartphones und in elf Sprachen, und gegen Störendes"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ads on websites for phones and in eleven languages"
+            "value" : "Filter lists for ads, also on phones and in eleven languages, and for annoyances"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ads on websites for phones and in eleven languages"
+            "value" : "Filter lists for ads, also on phones and in eleven languages, and for annoyances"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anuncios en sitios web para móviles y en once idiomas"
+            "value" : "Listas de filtros contra anuncios, también en móviles y en once idiomas, y otras molestias"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Publicités sur les sites web pour téléphones et en onze langues"
+            "value" : "Listes de filtres contre les publicités, aussi sur téléphone et en onze langues, et contre les nuisances"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pubblicità sui siti per telefoni e in undici lingue"
+            "value" : "Liste di filtri per la pubblicità, anche sul telefono e in undici lingue, e per i fastidi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スマートフォン向けと11言語のWebサイトの広告"
+            "value" : "スマートフォンや11言語も含む広告と、迷惑な表示に対するフィルタリスト"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anúncios em sites para celular e em onze idiomas"
+            "value" : "Listas de filtros contra anúncios, também em celulares e em onze idiomas, e outros incômodos"
           }
         }
       }
@@ -6284,49 +6284,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filterlisten gegen Werbung und Tracker"
+            "value" : "Filterlisten gegen Werbung, Tracker, Cookie-Banner und anderes Störendes"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filter lists for ads and trackers"
+            "value" : "Filter lists for ads, trackers, cookie banners and other annoyances"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filter lists for ads and trackers"
+            "value" : "Filter lists for ads, trackers, cookie banners and other annoyances"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listas de filtros contra anuncios y rastreadores"
+            "value" : "Listas de filtros contra anuncios, rastreadores, avisos de cookies y otras molestias"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listes de filtres contre les publicités et les traqueurs"
+            "value" : "Listes de filtres contre les publicités, les traqueurs, les bannières de cookies et autres nuisances"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liste di filtri per pubblicità e tracciamento"
+            "value" : "Liste di filtri per pubblicità, tracker, banner dei cookie e altri fastidi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "広告とトラッカーのフィルタリスト"
+            "value" : "広告、トラッカー、Cookieバナーなどの迷惑な表示に対するフィルタリスト"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listas de filtros contra anúncios e rastreadores"
+            "value" : "Listas de filtros contra anúncios, rastreadores, avisos de cookies e outros incômodos"
           }
         }
       }
@@ -6539,6 +6539,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texto da licença"
+          }
+        }
+      }
+    },
+    "credits.mozilla" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Teil dessen, was Googles Programm für Videowerbung ersetzt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part of what replaces Google’s program for video ads"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part of what replaces Google’s program for video ads"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte de lo que sustituye al programa de Google para anuncios en vídeos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une partie de ce qui remplace le programme de Google pour les publicités vidéo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte di ciò che sostituisce il programma di Google per la pubblicità nei video"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Googleの動画広告プログラムの代わりをする部分の一部"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte do que substitui o programa do Google para anúncios em vídeos"
           }
         }
       }
