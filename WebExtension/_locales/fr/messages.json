@@ -11,6 +11,12 @@
   "hide_part": {
     "message": "Masquer une partie de la page…"
   },
+  "copy_link": {
+    "message": "Copier le lien épuré"
+  },
+  "link_copied": {
+    "message": "Copié, sans codes de pistage."
+  },
   "scan": {
     "message": "Chercher les éléments gênants"
   },

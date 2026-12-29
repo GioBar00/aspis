@@ -20,6 +20,7 @@
   const fixBtn = byId("fix-btn");
   const pictureBtn = byId("picture-btn");
   const pauseBtns = [...document.querySelectorAll("[data-length]")];
+  const linkBtn = byId("link-btn");
   const statusEl = byId("status-banner");
 
   let tab = null;
@@ -190,7 +191,7 @@
   function renderFix(step, canStart) {
     fixBtn.hidden = Boolean(step) || !canStart;
     byId("fix-section").hidden = !step;
-    if (step) toggleBtn.hidden = byId("pause-section").hidden = pickerBtn.hidden = pictureBtn.hidden = true; // The question first.
+    if (step) toggleBtn.hidden = byId("pause-section").hidden = pickerBtn.hidden = pictureBtn.hidden = linkBtn.hidden = true; // The question first.
     byId("fix-step").textContent = step ? t("fix_step", partTitles[step] || step) : "";
   }
 
@@ -253,6 +254,8 @@
       renderAddons(status.isAllowlisted || !Array.isArray(status.addons) ? [] : status.addons);
 
       renderPicture(status.picture);
+
+      linkBtn.hidden = !status.isWebPage;
 
       const isOff = settings.isBlockingOn === false;
       turnOnBtn.hidden = !isOff;
@@ -326,6 +329,21 @@
       if (res.hasMoved) return window.close();
       setStatus(t("picture_refused")); // Safari lets a video move only after someone has started it.
     });
+  });
+
+  /// Safari lets a page copy only at once after a press, so it gets the promise of a text.
+  linkBtn.addEventListener("click", async () => {
+    const cleaned = api.runtime.sendMessage({ type: "CLEAN_LINK", link: tab.url }).then((res) => {
+      if (!res?.ok) throw new Error(res?.error);
+      return new Blob([res.link], { type: "text/plain" });
+    });
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "text/plain": cleaned })]);
+      setStatus(t("link_copied"));
+    } catch (err) {
+      console.error("Aspis:", err);
+      setStatus(t("failed"));
+    }
   });
 
   pickerBtn.addEventListener("click", () => {

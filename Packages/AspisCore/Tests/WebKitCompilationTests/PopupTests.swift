@@ -97,6 +97,21 @@ struct PopupTests {
         #expect(try await isAlwaysShown() == true)
     }
 
+    @Test("The page's link is copied without its codes, or the popup says that it failed")
+    func cleanLink() async throws {
+        for (answer, expected) in [("{ ok: true, link: 'https://www.shop.test/item' }", "link_copied https://www.shop.test/item"), ("{ ok: false }", "failed ")] {
+            let popup = try await Popup(answers: "{ GET_POPUP_STATUS: \(Self.shop), CLEAN_LINK: \(answer) }")
+            // Never the Mac's own clipboard.
+            _ = try await popup.webView.evaluateJavaScript("""
+            copied = "";
+            globalThis.ClipboardItem = class { constructor(items) { this.items = items; } };
+            Object.defineProperty(navigator, "clipboard", { value: { write: async ([item]) => { copied = await (await item.items["text/plain"]).text(); } } });
+            document.getElementById("link-btn").click();
+            """)
+            try await popup.wait(for: "document.getElementById('status-banner').textContent + ' ' + copied === '\(expected)'")
+        }
+    }
+
     @Test("Switches for parts are for Advanced Mode, except those that are off and those of add-ons")
     func parts() async throws {
         func titles(isAdvanced: Bool) async throws -> String? {
