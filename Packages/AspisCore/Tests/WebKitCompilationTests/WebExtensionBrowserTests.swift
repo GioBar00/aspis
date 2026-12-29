@@ -509,12 +509,12 @@ final class ExtensionBrowser {
     }
 
     /// `snapshotRules` become the extension's bundled snapshot (as if the lists said that at release
-    /// time); `liveRules` are what the app compiles now. `blockerRules` load beside the extension as one
+    /// time); `liveRules` are what the app compiles now, and `choices` what someone chose besides. `blockerRules` load beside the extension as one
     /// content rule list each, as Safari loads the five content blockers.
     init(
         snapshotRules: String, liveRules: String, blockerRules: [String] = [],
         stripsTrackingParameters: Bool = true, pages: [String: String],
-        allowedWebsites: [String]? = nil
+        allowedWebsites: [String]? = nil, choices: @escaping @Sendable (inout AspisConfiguration) -> Void = { _ in }
     ) async throws {
         root = FileManager.default.temporaryDirectory.appendingPathComponent("aspis-browser-\(UUID().uuidString)", isDirectory: true)
         let resources = root.appendingPathComponent("Resources", isDirectory: true)
@@ -544,6 +544,7 @@ final class ExtensionBrowser {
                 .write(to: snapshotDir.appendingPathComponent(ScriptletSnapshot.shardFileName(shard)))
         }
         _ = try await compile(liveRules)
+        try await store.mutateConfiguration(choices)
 
         proxy = try LocalProxy(pages: pages)
         let port = await proxy.start()
@@ -574,6 +575,7 @@ final class ExtensionBrowser {
         let webConfiguration = WKWebViewConfiguration()
         webConfiguration.webExtensionController = controller
         webConfiguration.websiteDataStore = dataStore
+        webConfiguration.mediaTypesRequiringUserActionForPlayback = []
         if !blockerRules.isEmpty {
             let ruleStore = try #require(WKContentRuleListStore(url: root.appendingPathComponent("lists", isDirectory: true)))
             for (index, rules) in blockerRules.enumerated() {

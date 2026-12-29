@@ -35,6 +35,7 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
     case skipSponsors
     case showDislikes
     case betterTitles
+    case stopAutoplay
 
     public var id: Self { self }
 
@@ -43,15 +44,17 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
         case .skipSponsors: .skipSponsors
         case .showDislikes: .showDislikes
         case .betterTitles: .betterTitles
+        case .stopAutoplay: .stopAutoplay
         }
     }
 
-    /// Its name in Aspis: Extra (`ADDONS` in `WebExtension/background/registration.js`).
+    /// Its name in Aspis: Extra (`DEFAULT_SETTINGS` in `WebExtension/background/state.js`).
     var extensionSetting: String {
         switch self {
         case .skipSponsors: "skipsSponsors"
         case .showDislikes: "showsDislikes"
         case .betterTitles: "showsBetterTitles"
+        case .stopAutoplay: "stopsAutoplay"
         }
     }
 
@@ -61,7 +64,7 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// Extra features for single websites. All of them are off until someone turns them on.
+/// Extra features beyond blocking. All of them are off until someone turns them on.
 public struct AddOnSettings: Codable, Equatable, Sendable {
     /// Skips sponsored parts of YouTube videos. Asks SponsorBlock's server for each video.
     public var skipsSponsors: Bool
@@ -71,17 +74,21 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
     public var showsDislikes: Bool
     /// Shows titles people voted for instead of YouTube's own. Asks DeArrow's server for the videos on the screen.
     public var showsBetterTitles: Bool
+    /// Lets videos start only when someone presses something, on every website without an exception (`WebsitePart.autoplay`).
+    public var stopsAutoplay: Bool
 
     public init(
         skipsSponsors: Bool = false,
         alsoSkips: Set<SponsorCategory> = [],
         showsDislikes: Bool = false,
-        showsBetterTitles: Bool = false
+        showsBetterTitles: Bool = false,
+        stopsAutoplay: Bool = false
     ) {
         self.skipsSponsors = skipsSponsors
         self.alsoSkips = alsoSkips
         self.showsDislikes = showsDislikes
         self.showsBetterTitles = showsBetterTitles
+        self.stopsAutoplay = stopsAutoplay
     }
 
     /// Whether an add-on is on.
@@ -91,6 +98,7 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
             case .skipSponsors: skipsSponsors
             case .showDislikes: showsDislikes
             case .betterTitles: showsBetterTitles
+            case .stopAutoplay: stopsAutoplay
             }
         }
         set {
@@ -98,6 +106,7 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
             case .skipSponsors: skipsSponsors = newValue
             case .showDislikes: showsDislikes = newValue
             case .betterTitles: showsBetterTitles = newValue
+            case .stopAutoplay: stopsAutoplay = newValue
             }
         }
     }
@@ -109,7 +118,7 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
         return limited
     }
 
-    private enum CodingKeys: String, CodingKey { case skipsSponsors, alsoSkips, showsDislikes, showsBetterTitles }
+    private enum CodingKeys: String, CodingKey { case skipsSponsors, alsoSkips, showsDislikes, showsBetterTitles, stopsAutoplay }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -118,6 +127,7 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
         alsoSkips = Set(try c.decodeIfPresent([String].self, forKey: .alsoSkips)?.compactMap(SponsorCategory.init) ?? [])
         showsDislikes = try c.decodeIfPresent(Bool.self, forKey: .showsDislikes) ?? false
         showsBetterTitles = try c.decodeIfPresent(Bool.self, forKey: .showsBetterTitles) ?? false
+        stopsAutoplay = try c.decodeIfPresent(Bool.self, forKey: .stopsAutoplay) ?? false
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -126,6 +136,7 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
         try c.encode(alsoSkips.map(\.rawValue).sorted(), forKey: .alsoSkips)
         try c.encode(showsDislikes, forKey: .showsDislikes)
         try c.encode(showsBetterTitles, forKey: .showsBetterTitles)
+        try c.encode(stopsAutoplay, forKey: .stopsAutoplay)
     }
 
     /// In the order of the enum, so that the same choice always gives the same request.

@@ -15,6 +15,8 @@ public enum WebsitePart: String, CaseIterable, Identifiable, Sendable {
     case trackers
     case ads
     case links
+    /// The add-on Stop Autoplay.
+    case autoplay
     case ownRules
 
     public var id: Self { self }
@@ -22,7 +24,7 @@ public enum WebsitePart: String, CaseIterable, Identifiable, Sendable {
     /// The blocker that does this part, or a share of it.
     var slot: ContentBlockerSlot? {
         switch self {
-        case .page, .links: nil
+        case .page, .links, .autoplay: nil
         case .nuisances: .annoyances
         case .trackers: .privacy
         case .ads: .ads
@@ -130,6 +132,7 @@ public extension AspisConfiguration {
             case .page:
                 extra.enableScriptlets || extra.enableStandIns || extra.enableHTMLFilters || extra.enablePagePolicies || extra.enableProceduralCosmetics
             case .links: extra.enableTrackingParamStripping || extra.skipsTrackingPages
+            case .autoplay: addOns.limited(to: BuildFeature.included).stopsAutoplay
             case .nuisances: extra.enableBannerClicks || slots.contains(.annoyances)
             case .trackers, .ads, .ownRules: part.slot.map(slots.contains) ?? false
             }

@@ -193,5 +193,8 @@
   },
   "part_own_rules": {
     "message": "自分のルール"
+  },
+  "part_autoplay": {
+    "message": "自動再生を停止"
   }
 }

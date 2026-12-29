@@ -193,5 +193,8 @@
   },
   "part_own_rules": {
     "message": "Reglas propias"
+  },
+  "part_autoplay": {
+    "message": "Detener la reproducción automática"
   }
 }
