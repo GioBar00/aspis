@@ -7,6 +7,7 @@
   --surface: color-mix(in srgb, CanvasText 6%, Canvas);
   --border: color-mix(in srgb, CanvasText 14%, transparent);
   --muted: color-mix(in srgb, CanvasText 65%, transparent);
+  --on-accent: light-dark(#FFFFFF, #1C1C1C); /* `OnTheme` in the app. */
   /* The same as `Radius` and `Space` in the app (`Design.swift`). */
   --radius-card: 12px;
   --radius-capsule: 999px;
@@ -59,14 +60,43 @@ main {
   padding: var(--space-l);
 }
 
-header {
+/* Hides what groups buttons while it has none to show. */
+:is(.tools, .groups):not(:has(> :not([hidden]))) { display: none; }
+
+.site {
   display: flex;
   align-items: center;
   gap: var(--space-m);
-  margin-bottom: var(--space-xs);
 }
 
-.site { min-width: 0; }
+.site-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* In the theme's colour where Aspis works. */
+#site-card { transition: background 0.2s; }
+#site-card.is-on { background: color-mix(in srgb, var(--accent) 14%, Canvas); }
+
+/* The room around it can be pressed too. */
+#site-toggle {
+  margin: calc(-1 * var(--space-s));
+  padding: var(--space-s);
+  border: 0;
+  border-radius: var(--radius-capsule);
+  background: none;
+}
+
+#pause-section { margin-top: var(--space-m); }
+
+/* Only VoiceOver says it. */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 
 h1 {
   margin: 0;
@@ -99,7 +129,7 @@ button:disabled {
 button { transition: opacity 0.2s; }
 button[aria-busy="true"] { transition-delay: 0.4s; }
 
-button:focus-visible {
+:is(button, summary):focus-visible {
   outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent);
   outline-offset: 2px;
 }
@@ -125,7 +155,57 @@ button:focus-visible {
   font-weight: 600;
 }
 
+.primary {
+  min-height: 44px;
+  padding: var(--space-s) var(--space-l);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+/* Up to three beside each other, four in two rows. In very large text they go below each other. */
+.tool {
+  display: flex;
+  flex: 1 1 6em;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: var(--space-m) var(--space-xs);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 0.86em;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.tools:has(> :nth-child(4 of :not([hidden]))) .tool { flex-basis: 40%; }
+
+.tool svg {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .switch {
+  display: flow-root;
   flex-shrink: 0;
   width: 46px;
   height: 28px;
@@ -157,24 +237,65 @@ button:focus-visible {
 
 @keyframes wait { to { opacity: 0.4; } }
 
+body:not(.is-ready) :is(button, #site-card, .switch), body:not(.is-ready) .switch::after { transition: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  button, .switch, .switch::after { transition: none; animation: none !important; }
+  button, summary::after, #site-card, .switch, .switch::after { transition: none; animation: none !important; }
 }
 
-/* One card with a line between its switches. */
-.switches {
+/* One card with a line between its groups, and between what is in them. */
+.groups {
   overflow: hidden;
   border-radius: var(--radius-card);
   background: var(--surface);
 }
 
-.switches .row {
+.groups > :not([hidden]) ~ :not([hidden]), .groups :is(.row, li) { border-top: 1px solid var(--border); }
+
+.groups :is(.row, li) {
   border-radius: 0;
   background: none;
 }
 
-.switches .row + .row { border-top: 1px solid var(--border); }
-.switches .row:focus-visible { outline-offset: -3px; }
+.groups ul { gap: 0; }
+
+/* What is in an open group lies a little deeper. */
+.groups details > :not(summary) { background: color-mix(in srgb, Canvas 65%, transparent); }
+.groups :is(.row, summary):focus-visible { outline-offset: -3px; }
+
+summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-height: 44px;
+  padding: var(--space-s) var(--space-l);
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker { display: none; }
+summary h2 { flex: 1; margin: 0; font-weight: 500; }
+
+.value {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Points down once its group is open. */
+summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin: 0 var(--space-xs);
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  rotate: -45deg;
+  transition: rotate 0.2s;
+}
+
+[open] > summary h2 { font-weight: 600; }
+[open] > summary::after { rotate: 45deg; }
 
 .card {
   padding: var(--space-m) var(--space-l);
@@ -190,8 +311,15 @@ button:focus-visible {
   gap: var(--space-s);
 }
 
+.buttons .small { flex: 1 1 auto; }
+
+/* Stays in sight while an open group is longer than the window. */
 #status-banner {
+  position: sticky;
+  bottom: 0;
   margin: 0;
+  padding: var(--space-xs) 0;
+  background: Canvas;
   color: var(--muted);
 }
 
@@ -208,20 +336,19 @@ button:focus-visible {
   font-weight: 600;
 }
 
-.count {
-  color: var(--muted);
-  font-weight: 400;
-}
-
 ul {
   display: flex;
   flex-direction: column;
   gap: var(--space-s);
-  max-height: 190px;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
+}
+
+/* Can have very many entries. */
+#activity-list {
+  max-height: 240px;
+  overflow-y: auto;
 }
 
 li {
@@ -259,9 +386,11 @@ code {
 
 footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-s);
-  margin-top: var(--space-m);
+  padding: var(--space-m) var(--space-l);
+  border-top: 1px solid var(--border);
   color: var(--muted);
 }

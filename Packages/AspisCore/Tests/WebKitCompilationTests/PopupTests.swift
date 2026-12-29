@@ -15,8 +15,10 @@ struct PopupTests {
     private struct Popup {
         let webView: WKWebView
 
-        /// - Parameter answers: JavaScript with an answer for each type of message.
-        init(answers: String) async throws {
+        /// - Parameters:
+        ///   - answers: JavaScript with an answer for each type of message.
+        ///   - host: What the popup shows as the website's name once it is ready.
+        init(answers: String, host: String = "shop.test") async throws {
             let configuration = WKWebViewConfiguration()
             configuration.websiteDataStore = .nonPersistent()
             configuration.userContentController.addUserScript(WKUserScript(source: """
@@ -30,7 +32,7 @@ struct PopupTests {
             webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 320, height: 600), configuration: configuration)
             let folder = WebExtensionServiceWorkerTests.resourcesURL
             webView.loadFileURL(folder.appending(path: "popup.html"), allowingReadAccessTo: folder)
-            try await wait(for: "document.getElementById('site-host')?.textContent === 'www.shop.test'")
+            try await wait(for: "document.getElementById('site-host')?.textContent === '\(host)'")
         }
 
         func wait(for condition: String) async throws {
@@ -58,7 +60,7 @@ struct PopupTests {
         _ = try await popup.webView.evaluateJavaScript("document.getElementById('fix-btn').focus(); document.getElementById('fix-btn').click()")
         try await popup.wait(for: "document.activeElement.id === 'fix-section'")
         #expect(try await popup.isShown("fix-section"))
-        for id in ["fix-btn", "site-toggle", "picker-btn"] { #expect(try await !popup.isShown(id)) }
+        for id in ["fix-btn", "site-toggle", "picker-btn", "link-btn", "groups"] { #expect(try await !popup.isShown(id)) }
         // It has to stay there once the button that was pressed is done.
         try await popup.wait(for: "!document.querySelector('[aria-busy]')")
         #expect(try await popup.webView.evaluateJavaScript("document.activeElement.id") as? String == "fix-section")
@@ -72,7 +74,7 @@ struct PopupTests {
         """)
         #expect(try await !popup.isShown("report-section"))
         _ = try await popup.webView.evaluateJavaScript("document.getElementById('fix-yes').click()")
-        try await popup.wait(for: "document.getElementById('status-banner').textContent === 'fix_found'")
+        try await popup.wait(for: "document.getElementById('status-banner').textContent === 'fix_found part_ads'")
         #expect(try await popup.isShown("report-section") == isOffered)
     }
 
@@ -145,6 +147,51 @@ struct PopupTests {
         try await popup.webView.evaluateJavaScript("""
         Array.from(document.querySelectorAll("#\(list) [role=switch]"), (row) => row.textContent + " " + row.getAttribute("aria-checked")).join()
         """) as? String
+    }
+
+    /// What the lines of the groups say: how much is in them, or how much of it is off.
+    private func values(of popup: Popup) async throws -> String? {
+        try await popup.webView.evaluateJavaScript("""
+        Array.from(document.querySelectorAll("#groups details:not([hidden])"), (group) => group.id + " " + group.querySelector(".value").textContent).join()
+        """) as? String
+    }
+
+    @Test("Groups are closed at first, say how much is in them or off, and only one is open at a time")
+    func groups() async throws {
+        let popup = try await Popup(answers: """
+        { GET_POPUP_STATUS: { \(Self.withAddons), settings: { isBlockingOn: true, isAdvanced: true }, logs: [],
+            hiddenParts: [{ rule: "shop.test##.x1", selector: ".x1", title: "Banner", detail: "Image" }] }, SET_PARTS_OFF: { ok: true } }
+        """)
+        try await popup.wait(for: "document.getElementById('hidden-section').checkVisibility()")
+        #expect(try await values(of: popup) == "parts-section count_off 1,addons-section count_off 1,hidden-section 1,advanced-section 0")
+        func open() async throws -> String? {
+            try await popup.webView.evaluateJavaScript("Array.from(document.querySelectorAll('details[open]'), ({ id }) => id).join()") as? String
+        }
+        #expect(try await open() == "")
+        for id in ["parts-section", "hidden-section"] {
+            _ = try await popup.webView.evaluateJavaScript("document.querySelector('#\(id) summary').click()")
+            #expect(try await open() == id)
+        }
+        // The line follows its switches.
+        _ = try await popup.webView.evaluateJavaScript("document.querySelectorAll('#parts-list [role=switch]')[1].click()")
+        try await popup.wait(for: "document.querySelector('#parts-section .value').textContent === '2'")
+    }
+
+    @Test("Without a website there is only its card, and no empty frame for tools or groups")
+    func withoutWebsite() async throws {
+        let popup = try await Popup(answers: "{ GET_POPUP_STATUS: { ...\(Self.shop), isWebPage: false, settings: { isBlockingOn: true } } }", host: "Aspis")
+        try await popup.wait(for: "document.getElementById('site-state').textContent === 'no_website'")
+        #expect(try await popup.webView.evaluateJavaScript("['.tools', '.groups'].some((name) => document.querySelector(name).checkVisibility())") as? Bool == false)
+    }
+
+    @Test("The tools stand beside each other, also in the narrowest window")
+    func tools() async throws {
+        let popup = try await Popup(answers: "{ GET_POPUP_STATUS: { ...\(Self.shop), picture: { isOut: false } } }")
+        try await popup.wait(for: "document.getElementById('picture-btn').checkVisibility()")
+        let rows = try await popup.webView.evaluateJavaScript("""
+        new Set(Array.from(document.querySelectorAll(".tool:not([hidden])"), (tool) => tool.getBoundingClientRect().top)).size
+        """) as? Int
+        #expect(rows == 1)
     }
 
     /// The website has an add-on of its own, and two for all websites are on. One of them is off here, as are the trackers and an add-on that is off everywhere.

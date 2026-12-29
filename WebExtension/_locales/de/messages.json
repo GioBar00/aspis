@@ -9,7 +9,7 @@
     "message": "Werbung hier blockieren"
   },
   "hide_part": {
-    "message": "Teil der Seite ausblenden …"
+    "message": "Teil ausblenden"
   },
   "copy_link": {
     "message": "Sauberen Link kopieren"
@@ -33,10 +33,10 @@
     "message": "Aspis hat nicht geantwortet. Öffne die App Aspis und versuche es erneut."
   },
   "state_on": {
-    "message": "Aspis ist auf dieser Website aktiv."
+    "message": "Aspis ist aktiv"
   },
   "state_paused": {
-    "message": "Aspis pausiert auf dieser Website."
+    "message": "Aspis pausiert"
   },
   "pause_length": {
     "message": "Wie lange?"
@@ -51,7 +51,7 @@
     "message": "Bis ich fortsetze"
   },
   "state_paused_until": {
-    "message": "Aspis pausiert auf dieser Website bis $1."
+    "message": "Pausiert bis $1"
   },
   "state_off": {
     "message": "Das Blockieren ist auf allen Websites aus."
@@ -165,7 +165,7 @@
     "message": "Geschätzte „Mag ich nicht“-Bewertungen: $1"
   },
   "addons": {
-    "message": "Add-ons auf dieser Website"
+    "message": "Add-ons"
   },
   "addon_sponsors": {
     "message": "Sponsoren überspringen"
@@ -207,7 +207,7 @@
     "message": "Abbrechen"
   },
   "fix_found": {
-    "message": "Das bleibt auf dieser Website aus. Der Rest von Aspis läuft weiter."
+    "message": "Bleibt auf dieser Website aus: $1. Der Rest von Aspis läuft weiter."
   },
   "report": {
     "message": "Auf GitHub melden …"
@@ -219,7 +219,7 @@
     "message": "Aspis ist nicht der Grund. Alles ist wieder an."
   },
   "parts": {
-    "message": "Auf dieser Website"
+    "message": "Blockieren"
   },
   "part_everything": {
     "message": "Aspis komplett"
@@ -255,12 +255,15 @@
     "message": "Meine Daten nicht verkaufen"
   },
   "picture": {
-    "message": "Bild in Bild öffnen"
+    "message": "Bild in Bild"
   },
   "picture_back": {
-    "message": "Video zurück in die Seite"
+    "message": "Video zurückholen"
   },
   "picture_refused": {
     "message": "Starte das Video zuerst in der Seite und versuche es dann noch einmal."
+  },
+  "count_off": {
+    "message": "Aus: $1"
   }
 }

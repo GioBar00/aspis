@@ -9,7 +9,7 @@
     "message": "Bloquear anúncios aqui"
   },
   "hide_part": {
-    "message": "Ocultar parte da página…"
+    "message": "Ocultar uma parte"
   },
   "copy_link": {
     "message": "Copiar link limpo"
@@ -33,10 +33,10 @@
     "message": "O Aspis não respondeu. Abra o app Aspis e tente de novo."
   },
   "state_on": {
-    "message": "O Aspis está ativo neste site."
+    "message": "O Aspis está ativo"
   },
   "state_paused": {
-    "message": "O Aspis está pausado neste site."
+    "message": "O Aspis está pausado"
   },
   "pause_length": {
     "message": "Por quanto tempo?"
@@ -51,7 +51,7 @@
     "message": "Até eu retomar"
   },
   "state_paused_until": {
-    "message": "O Aspis está pausado neste site. Termina: $1"
+    "message": "Pausado. Termina: $1"
   },
   "state_off": {
     "message": "O bloqueio está desativado em todos os sites."
@@ -165,7 +165,7 @@
     "message": "Não gostei (estimativa): $1"
   },
   "addons": {
-    "message": "Complementos neste site"
+    "message": "Complementos"
   },
   "addon_sponsors": {
     "message": "Pular patrocínios"
@@ -207,7 +207,7 @@
     "message": "Parar"
   },
   "fix_found": {
-    "message": "Isto fica desativado neste site. O resto do Aspis continua."
+    "message": "Continua desativado neste site: $1. O resto do Aspis continua."
   },
   "report": {
     "message": "Relatar no GitHub…"
@@ -219,7 +219,7 @@
     "message": "A causa não é o Aspis. Está tudo ativado de novo."
   },
   "parts": {
-    "message": "Neste site"
+    "message": "Bloqueio"
   },
   "part_everything": {
     "message": "Todo o Aspis"
@@ -255,12 +255,15 @@
     "message": "Não vender meus dados"
   },
   "picture": {
-    "message": "Abrir Picture in Picture"
+    "message": "Picture in Picture"
   },
   "picture_back": {
-    "message": "Devolver o vídeo à página"
+    "message": "Devolver o vídeo"
   },
   "picture_refused": {
     "message": "Reproduza primeiro o vídeo na página e tente de novo."
+  },
+  "count_off": {
+    "message": "Desativado: $1"
   }
 }

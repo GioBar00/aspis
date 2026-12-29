@@ -9,7 +9,7 @@
     "message": "Block ads here"
   },
   "hide_part": {
-    "message": "Hide Part of This Page…"
+    "message": "Hide a Part"
   },
   "copy_link": {
     "message": "Copy Clean Link"
@@ -33,10 +33,10 @@
     "message": "Aspis did not answer. Open the Aspis app, then try again."
   },
   "state_on": {
-    "message": "Aspis is on for this website."
+    "message": "Aspis is on"
   },
   "state_paused": {
-    "message": "Aspis is paused on this website."
+    "message": "Aspis is paused"
   },
   "pause_length": {
     "message": "How Long?"
@@ -51,7 +51,7 @@
     "message": "Until I Resume"
   },
   "state_paused_until": {
-    "message": "Aspis is paused on this website until $1."
+    "message": "Paused until $1"
   },
   "state_off": {
     "message": "Blocking is off on every website."
@@ -165,7 +165,7 @@
     "message": "Estimated dislikes: $1"
   },
   "addons": {
-    "message": "Add-ons on This Website"
+    "message": "Add-ons"
   },
   "addon_sponsors": {
     "message": "Skip Sponsors"
@@ -207,7 +207,7 @@
     "message": "Stop"
   },
   "fix_found": {
-    "message": "This stays off on this website. The rest of Aspis goes on."
+    "message": "Stays off on this website: $1. The rest of Aspis goes on."
   },
   "report": {
     "message": "Report on GitHub…"
@@ -219,7 +219,7 @@
     "message": "Aspis is not the reason. Everything is on again."
   },
   "parts": {
-    "message": "On This Website"
+    "message": "Blocking"
   },
   "part_everything": {
     "message": "All of Aspis"
@@ -255,12 +255,15 @@
     "message": "Do Not Sell My Data"
   },
   "picture": {
-    "message": "Open Picture in Picture"
+    "message": "Picture in Picture"
   },
   "picture_back": {
-    "message": "Put Video Back into the Page"
+    "message": "Put Video Back"
   },
   "picture_refused": {
     "message": "Play the video in the page first, then try again."
+  },
+  "count_off": {
+    "message": "Off: $1"
   }
 }
