@@ -9,7 +9,7 @@
     "message": "Blocca la pubblicità qui"
   },
   "hide_part": {
-    "message": "Nascondi una parte della pagina…"
+    "message": "Nascondi una parte"
   },
   "copy_link": {
     "message": "Copia link pulito"
@@ -33,10 +33,10 @@
     "message": "Aspis non ha risposto. Apri l'app Aspis e riprova."
   },
   "state_on": {
-    "message": "Aspis è attiva su questo sito."
+    "message": "Aspis è attiva"
   },
   "state_paused": {
-    "message": "Aspis è in pausa su questo sito."
+    "message": "Aspis è in pausa"
   },
   "pause_length": {
     "message": "Per quanto tempo?"
@@ -51,7 +51,7 @@
     "message": "Finché non riprendo"
   },
   "state_paused_until": {
-    "message": "Aspis è in pausa su questo sito. Termina: $1"
+    "message": "In pausa. Termina: $1"
   },
   "state_off": {
     "message": "Il blocco è disattivato su tutti i siti web."
@@ -165,7 +165,7 @@
     "message": "Non mi piace (stima): $1"
   },
   "addons": {
-    "message": "Componenti aggiuntivi su questo sito"
+    "message": "Componenti aggiuntivi"
   },
   "addon_sponsors": {
     "message": "Salta gli sponsor"
@@ -207,7 +207,7 @@
     "message": "Interrompi"
   },
   "fix_found": {
-    "message": "Questo resta disattivato su questo sito. Il resto di Aspis continua."
+    "message": "Resta disattivato su questo sito: $1. Il resto di Aspis continua."
   },
   "report": {
     "message": "Segnala su GitHub…"
@@ -219,7 +219,7 @@
     "message": "La causa non è Aspis. Tutto è di nuovo attivo."
   },
   "parts": {
-    "message": "Su questo sito"
+    "message": "Blocco"
   },
   "part_everything": {
     "message": "Tutto Aspis"
@@ -255,12 +255,15 @@
     "message": "Non vendere i miei dati"
   },
   "picture": {
-    "message": "Apri Picture in Picture"
+    "message": "Picture in Picture"
   },
   "picture_back": {
-    "message": "Rimetti il video nella pagina"
+    "message": "Rimetti il video"
   },
   "picture_refused": {
     "message": "Avvia prima il video nella pagina, poi riprova."
+  },
+  "count_off": {
+    "message": "Disattivati: $1"
   }
 }

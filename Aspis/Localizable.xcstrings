@@ -8510,49 +8510,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um den Rest zu entfernen, öffne die Aspis-Taste in Safari und wähle „Teil der Seite ausblenden“."
+            "value" : "Um den Rest zu entfernen, öffne die Aspis-Taste in Safari und wähle „Teil ausblenden“."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To remove what is left, open the Aspis button in Safari and choose Hide Part of This Page."
+            "value" : "To remove what is left, open the Aspis button in Safari and choose Hide a Part."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To remove what is left, open the Aspis button in Safari and choose Hide Part of This Page."
+            "value" : "To remove what is left, open the Aspis button in Safari and choose Hide a Part."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para quitar lo que quede, abre el botón de Aspis en Safari y elige «Ocultar parte de la página»."
+            "value" : "Para quitar lo que quede, abre el botón de Aspis en Safari y elige «Ocultar una parte»."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour retirer ce qui reste, ouvrez le bouton Aspis dans Safari et choisissez « Masquer une partie de la page »."
+            "value" : "Pour retirer ce qui reste, ouvrez le bouton Aspis dans Safari et choisissez « Masquer une partie »."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per togliere ciò che resta, apri il pulsante di Aspis in Safari e scegli Nascondi una parte della pagina."
+            "value" : "Per togliere ciò che resta, apri il pulsante di Aspis in Safari e scegli Nascondi una parte."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "残ったものを消すには、SafariのAspisボタンを開き、「ページの一部を隠す」を選びます。"
+            "value" : "残ったものを消すには、SafariのAspisボタンを開き、「一部を隠す」を選びます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para remover o que sobrou, abra o botão do Aspis no Safari e escolha “Ocultar parte da página”."
+            "value" : "Para remover o que sobrou, abra o botão do Aspis no Safari e escolha “Ocultar uma parte”."
           }
         }
       }
@@ -9676,49 +9676,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oder schalte „Werbung hier blockieren“ aus. Die Seite lädt dann ohne Aspis neu."
+            "value" : "Oder schalte dort den Schalter neben dem Namen der Website aus. Die Seite lädt dann ohne Aspis neu."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Or turn off Block ads here. The page then reloads without Aspis."
+            "value" : "Or turn off the switch next to the website’s name there. The page then reloads without Aspis."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Or turn off Block ads here. The page then reloads without Aspis."
+            "value" : "Or turn off the switch next to the website’s name there. The page then reloads without Aspis."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O desactiva «Bloquear anuncios aquí». La página se vuelve a cargar sin Aspis."
+            "value" : "O desactiva allí el interruptor junto al nombre del sitio web. La página se vuelve a cargar sin Aspis."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ou désactivez « Bloquer les pubs ici ». La page se recharge alors sans Aspis."
+            "value" : "Ou désactivez-y l’interrupteur à côté du nom du site web. La page se recharge alors sans Aspis."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oppure disattiva Blocca la pubblicità qui. La pagina si ricarica senza Aspis."
+            "value" : "Oppure disattiva lì l’interruttore accanto al nome del sito. La pagina si ricarica senza Aspis."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "または「ここで広告をブロック」をオフにします。ページはAspisなしで再読み込みされます。"
+            "value" : "または、そこでWebサイトの名前の横にあるスイッチをオフにします。ページはAspisなしで再読み込みされます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ou desative “Bloquear anúncios aqui”. A página recarrega sem o Aspis."
+            "value" : "Ou desative ali o botão ao lado do nome do site. A página recarrega sem o Aspis."
           }
         }
       }

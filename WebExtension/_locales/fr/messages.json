@@ -9,7 +9,7 @@
     "message": "Bloquer les pubs ici"
   },
   "hide_part": {
-    "message": "Masquer une partie de la page…"
+    "message": "Masquer une partie"
   },
   "copy_link": {
     "message": "Copier le lien épuré"
@@ -33,10 +33,10 @@
     "message": "Aspis n’a pas répondu. Ouvrez l’app Aspis, puis réessayez."
   },
   "state_on": {
-    "message": "Aspis est actif sur ce site web."
+    "message": "Aspis est actif"
   },
   "state_paused": {
-    "message": "Aspis est suspendu sur ce site web."
+    "message": "Aspis est suspendu"
   },
   "pause_length": {
     "message": "Combien de temps ?"
@@ -51,7 +51,7 @@
     "message": "Jusqu’à ce que je réactive"
   },
   "state_paused_until": {
-    "message": "Aspis est suspendu sur ce site web. Fin : $1"
+    "message": "Suspendu. Fin : $1"
   },
   "state_off": {
     "message": "Le blocage est désactivé sur tous les sites web."
@@ -165,7 +165,7 @@
     "message": "Je n’aime pas (estimation) : $1"
   },
   "addons": {
-    "message": "Modules sur ce site web"
+    "message": "Modules"
   },
   "addon_sponsors": {
     "message": "Passer les parties sponsorisées"
@@ -207,7 +207,7 @@
     "message": "Arrêter"
   },
   "fix_found": {
-    "message": "Cela reste désactivé sur ce site web. Le reste d’Aspis continue."
+    "message": "Reste désactivé sur ce site web : $1. Le reste d’Aspis continue."
   },
   "report": {
     "message": "Signaler sur GitHub…"
@@ -219,7 +219,7 @@
     "message": "Aspis n’est pas la cause. Tout est réactivé."
   },
   "parts": {
-    "message": "Sur ce site web"
+    "message": "Blocage"
   },
   "part_everything": {
     "message": "Aspis en entier"
@@ -255,12 +255,15 @@
     "message": "Ne pas vendre mes données"
   },
   "picture": {
-    "message": "Ouvrir l’image dans l’image"
+    "message": "Image dans l’image"
   },
   "picture_back": {
-    "message": "Remettre la vidéo dans la page"
+    "message": "Remettre la vidéo"
   },
   "picture_refused": {
     "message": "Lancez d’abord la vidéo dans la page, puis réessayez."
+  },
+  "count_off": {
+    "message": "Désactivé : $1"
   }
 }

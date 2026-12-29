@@ -26,6 +26,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 
 - **"Website Not Working?"** in the Aspis button in Safari leaves out one part of Aspis after another and asks whether it works now. Only the part that
   breaks the website stays off there. You can then report it on GitHub, with a form that is filled in already. Aspis sends nothing by itself.
+- **A tidier window behind the Aspis button in Safari**: the switch is next to the website's name, tools stand side by side, and Blocking, Add-ons and Hidden by
+  You are one line each, which opens with a tap.
 - **Pause a website for an hour or until tomorrow**, in the Aspis button, under Websites or with Shortcuts. The pause then ends by itself.
 - **Switches for single websites**: ads, trackers, cookie banners and more can be off on one website and stay on everywhere else.
   The page of an add-on has a list of the websites it is off on.
