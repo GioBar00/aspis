@@ -18,6 +18,10 @@ public enum BuildFeature: String, CaseIterable, Sendable {
     case showDislikes
     case stopAutoplay
     case pictureInPicture
+    case doNotSell
+    case shortsAsVideos
+    case searchWithoutAI
+    case oldReddit
     /// In no build yet: DeArrow allows its data in a browser extension only with its author's permission.
     case betterTitles
 

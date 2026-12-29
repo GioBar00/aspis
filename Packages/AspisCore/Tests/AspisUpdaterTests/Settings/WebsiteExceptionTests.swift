@@ -86,7 +86,7 @@ struct WebsiteExceptionTests {
         config.webExtensionSettings.enableBannerClicks = false
         for category in [ProtectionCategory.cookieBanners, .popups] { config.set(category, isOn: false) }
         #expect(config.partsInUse == [.page, .trackers, .ads, .links, .ownRules])
-        config.addOns.stopsAutoplay = true
+        config.addOns[.stopAutoplay] = true
         #expect(config.partsInUse.contains(.autoplay))
     }
 }

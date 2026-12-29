@@ -49,7 +49,7 @@ struct AutoplayScriptTests {
         let browser = try await ExtensionBrowser(
             snapshotRules: "", liveRules: "", pages: ["film.test": Self.page, "other.test": Self.page, "paused.test": Self.page]
         ) {
-            $0.addOns.stopsAutoplay = true
+            $0.addOns[.stopAutoplay] = true
             $0.setPartsOff([.autoplay], on: "other.test")
             $0.setPaused(true, on: "paused.test")
         }

@@ -30,6 +30,7 @@ struct AddOnsTests {
     ]
     private static let settingNames: [AddOn: String] = [
         .skipSponsors: "skipsSponsors", .showDislikes: "showsDislikes", .betterTitles: "showsBetterTitles", .stopAutoplay: "stopsAutoplay", .pictureInPicture: "popsOutVideos",
+        .doNotSell: "asksNotToSell", .shortsAsVideos: "opensShortsAsVideos", .searchWithoutAI: "searchesWithoutAI", .oldReddit: "opensOldReddit",
     ]
 
     @Test("Each one is off at first, asks its server only while it is on, and never in a build without it", arguments: AddOn.allCases)
@@ -78,7 +79,7 @@ struct AddOnsTests {
     @Test("The numbers and titles the server knows reach the page")
     func answers() async throws {
         let store = makeTempStore()
-        try await store.mutateConfiguration { $0.addOns.showsDislikes = true }
+        try await store.mutateConfiguration { $0.addOns[.showDislikes] = true }
         let handler = WebExtensionNativeMessageHandler(
             store: store, httpClient: Server(#"{"id":"\#(Self.videoID)","dislikes":7,"deleted":false}"#), updatesLists: false
         )

@@ -13,10 +13,6 @@ import WebKit
 @Suite("Skipping tracking pages")
 @MainActor
 struct SkipScriptTests {
-    private static func source(_ name: String) throws -> String {
-        try String(contentsOf: WebExtensionServiceWorkerTests.resourcesURL.appending(path: name), encoding: .utf8)
-    }
-
     @Test("The address inside is found step by step, or not at all", arguments: [
         ("https://t.test/go?url=https%3A%2F%2Fgoal.test%2F%3Fa%3D1", ["?url"], "https://goal.test/?a=1"),
         ("https://t.test/go?url=https%3A%2F%2Fu.test%2F%3Fto%3Dhttps%253A%252F%252Fgoal.test%252F", ["?url", "?to"], "https://goal.test/"),
@@ -101,22 +97,15 @@ struct SkipScriptTests {
           await press("https://t.test/go?url=https://other.test"), await press("https://t.test/go?url=https://goal.test", false),
           await press("https://t.test/a/goal"), await press("mailto:https://goal.test"), asked.length
         ].join(" ");
-        """, arguments: ["source": try Self.source("link-skips.js")], contentWorld: .page) as? String
+        """, arguments: ["source": try WorkerFiles.source("link-skips.js")], contentWorld: .page) as? String
         #expect(result == """
         https://goal.test/ https://goal.test/ https://t.test/go?url=https://other.test https://t.test/go?url=https://goal.test \
         https://t.test/a/goal mailto:https://goal.test 3
         """)
     }
 
-    /// Runs the body of a function beside the worker's own scripts.
     private func inWorker(_ script: String, _ arguments: [String: Any], check: (String?) -> Void) async throws {
-        let webView = WKWebView()
-        let sources = try ["background/state.js", "background/skips.js"].map(Self.source).joined(separator: "\n")
-        check(try await webView.callAsyncJavaScript("""
-        globalThis.chrome = globalThis.browser = { storage: { onChanged: { addListener() {} } } };
-        \(sources)
-        \(script)
-        """, arguments: arguments, contentWorld: .page) as? String)
+        check(try await WorkerFiles.run(["background/detours.js", "background/skips.js"], script, arguments))
     }
 }
 #endif

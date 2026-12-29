@@ -126,7 +126,7 @@ struct SponsorPartsTests {
         #expect(await handler.handleMessageResponse(question).dictionary["ok"] as? Bool == false)
         #expect(await server.asked.isEmpty)
 
-        try await store.mutateConfiguration { $0.addOns.skipsSponsors = true }
+        try await store.mutateConfiguration { $0.addOns[.skipSponsors] = true }
         #expect(await (handler.handleMessageResponse(question).dictionary["parts"] as? [[String: Any]])?.count == 1)
         let answer = await handler.handleMessageResponse(question).dictionary
         #expect((answer["parts"] as? [[String: Any]])?.first?["category"] as? String == "sponsor")
@@ -134,7 +134,7 @@ struct SponsorPartsTests {
         try await store.mutateConfiguration { $0.addOns.alsoSkips = [.outro] }
         #expect(await (handler.handleMessageResponse(question).dictionary["parts"] as? [[String: Any]])?.count == 2)
 
-        try await store.mutateConfiguration { $0.addOns.skipsSponsors = false }
+        try await store.mutateConfiguration { $0.addOns[.skipSponsors] = false }
         #expect(await handler.handleMessageResponse(question).dictionary["ok"] as? Bool == false)
         #expect(await server.asked.count == 3)
     }
@@ -143,7 +143,7 @@ struct SponsorPartsTests {
     func buildWithoutTheAddOn() async throws {
         let server = Server(Self.answer(Self.mark(10, 20)))
         let store = makeTempStore()
-        try await store.mutateConfiguration { $0.addOns = AddOnSettings(skipsSponsors: true) }
+        try await store.mutateConfiguration { $0.addOns = AddOnSettings([.skipSponsors]) }
         let handler = WebExtensionNativeMessageHandler(store: store, features: [], httpClient: server, updatesLists: false)
         let answer = await handler.handleMessageResponse(["action": "sponsorParts", "videoID": Self.videoID, "length": "212"]).dictionary
         #expect(answer["ok"] as? Bool == false)
@@ -154,10 +154,10 @@ struct SponsorPartsTests {
 
     @Test("The add-on is off for new and older settings, survives a backup, and unknown categories are dropped")
     func settings() async throws {
-        #expect(!AspisConfiguration().addOns.skipsSponsors)
+        #expect(!AspisConfiguration().addOns[.skipSponsors])
         #expect(try JSONDecoder().decode(AspisConfiguration.self, from: Data(#"{"schemaVersion":4}"#.utf8)).addOns == AddOnSettings())
         let newer = #"{"skipsSponsors":true,"alsoSkips":["intro","not-yet-invented"]}"#
-        let chosen = AddOnSettings(skipsSponsors: true, alsoSkips: [.intro])
+        let chosen = AddOnSettings([.skipSponsors], alsoSkips: [.intro])
         #expect(try JSONDecoder().decode(AddOnSettings.self, from: Data(newer.utf8)) == chosen)
 
         let store = makeTempStore()
@@ -177,7 +177,7 @@ struct SponsorPartsTests {
     func compilesNothing() {
         var config = AspisConfiguration()
         let before = config.ruleChoicesFingerprint
-        config.addOns = AddOnSettings(skipsSponsors: true, alsoSkips: [.intro])
+        config.addOns = AddOnSettings([.skipSponsors], alsoSkips: [.intro])
         #expect(config.ruleChoicesFingerprint == before)
     }
 }

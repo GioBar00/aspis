@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
-/* Stop Autoplay: a video starts only when someone presses something. `background/autoplay.js` puts this into the page itself, because
+/* Stop Autoplay: a video starts only when someone presses something. `background/page-addons.js` puts this into the page itself, because
  * `play()` belongs to the page. The page gets the answer a browser gives that forbids playing, so it shows its own play button.
  * Only videos: Safari decides about sounds. */
 (() => {

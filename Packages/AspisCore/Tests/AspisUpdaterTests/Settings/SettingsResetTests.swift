@@ -22,7 +22,7 @@ struct SettingsResetTests {
         { $0.updatePolicy.lastSyncAttemptAt = .now },
         { $0.dnsShieldSettings.isEnabled = true },
         { $0.interfaceSettings = InterfaceSettings(isAdvanced: true, theme: .bronze) },
-        { $0.addOns.skipsSponsors = true },
+        { $0.addOns[.skipSponsors] = true },
         { $0.listStates["easylist"] = ListSyncState(listID: "easylist") },
         { $0.compiledChoices = "abc" },
         { $0.safariSwitchesSeenOn = [.extra] },
