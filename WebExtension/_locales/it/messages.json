@@ -32,6 +32,21 @@
   "state_paused": {
     "message": "Aspis è in pausa su questo sito."
   },
+  "pause_length": {
+    "message": "Per quanto tempo?"
+  },
+  "pause_hour": {
+    "message": "Per un’ora"
+  },
+  "pause_tomorrow": {
+    "message": "Fino a domani"
+  },
+  "pause_always": {
+    "message": "Finché non riprendo"
+  },
+  "state_paused_until": {
+    "message": "Aspis è in pausa su questo sito. Termina: $1"
+  },
   "state_off": {
     "message": "Il blocco è disattivato su tutti i siti web."
   },

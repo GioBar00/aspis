@@ -49,16 +49,28 @@ struct WebsitesView: View {
             }
 
             Section {
-                ForEach(model.paused, id: \.self) { domain in
-                    LabeledContent {
-                        Button(.websitesResume) { model.resume(domain) }
-                        .buttonStyle(.row)
-                        .accessibilityLabel(.websitesResumeLabel(domain))
-                    } label: {
-                        Label(domain, systemImage: "pause.circle").labelStyle(.themed)
+                ForEach(model.pauses) { pause in
+                    DetailRow(title: Text(pause.website), detail: Text(model.duration(of: pause)), systemImage: "pause.circle") {
+                        HStack(spacing: Space.l) {
+                            Menu {
+                                ForEach(PauseLength.allCases, id: \.self) { length in
+                                    Button(length.title) { model.setLength(length, of: pause) }
+                                }
+                            } label: {
+                                Image(systemName: "clock")
+                            }
+                            .menuStyle(.button)
+                            .menuIndicator(.hidden)
+                            .buttonStyle(.row)
+                            .fixedSize()
+                            .accessibilityLabel(.websitesPausedLength(pause.website))
+                            Button(.websitesResume) { model.resume(pause.website) }
+                                .buttonStyle(.row)
+                                .accessibilityLabel(.websitesResumeLabel(pause.website))
+                        }
                     }
                 }
-                if model.paused.isEmpty {
+                if model.pauses.isEmpty {
                     Text(.websitesNone)
                         .foregroundStyle(.secondary)
                 }
@@ -117,6 +129,16 @@ struct WebsitesView: View {
         let pause = (title: LocalizedStringResource.websitesPause, perform: { (text: String) async -> String? in await model.pause(text) })
         guard model.isAdvanced else { return [pause] }
         return [pause, (.websitesChooseParts, { model.chooseParts($0) })]
+    }
+}
+
+private extension PauseLength {
+    var title: LocalizedStringResource {
+        switch self {
+        case .hour: .pauseLengthHour
+        case .untilTomorrow: .pauseLengthTomorrow
+        case .always: .pauseLengthAlways
+        }
     }
 }
 

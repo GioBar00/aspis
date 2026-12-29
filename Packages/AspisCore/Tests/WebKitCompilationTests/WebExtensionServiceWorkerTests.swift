@@ -622,6 +622,20 @@ struct WebExtensionServiceWorkerTests {
         #expect(h.js("__native.calls.length").toInt32() == afterInstall + 1)
     }
 
+    @Test("The first page after the end of a pause asks the app at once, which ends it")
+    func pauseEndTriggersSync() async throws {
+        let h = try await Harness(customRules: "")
+        try h.loadWorker()
+        h.js("__native.response.nextPauseEnd = __now + 30000; chrome.runtime.onInstalled._fire({ reason: 'install' });")
+        let afterInstall = h.js("__native.calls.length").toInt32()
+        h.js("__now += 29000; commit(1, 0, 'http://shop.test/');")
+        #expect(h.js("__native.calls.length").toInt32() == afterInstall)
+        h.js("__native.response.nextPauseEnd = null; __now += 1000; commit(1, 0, 'http://shop.test/');")
+        #expect(h.js("__native.calls.length").toInt32() == afterInstall + 1)
+        h.js("__now += 1000; commit(1, 0, 'http://shop.test/');")
+        #expect(h.js("__native.calls.length").toInt32() == afterInstall + 1)
+    }
+
     @Test("The popup hears when Safari kept the old rules after a pause or a saved rule")
     func failedReloadReachesThePopup() async throws {
         let h = try await Harness(customRules: "")

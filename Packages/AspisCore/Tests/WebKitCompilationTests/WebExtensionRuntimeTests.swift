@@ -36,7 +36,7 @@ struct WebExtensionRuntimeTests {
             .appendingPathComponent("WebExtension", isDirectory: true)
     }
 
-    @Test("Manifest V3 JSON uses zero-CustomEvent MV3 injection, drops alarms, and has valid icons")
+    @Test("Manifest V3 JSON uses zero-CustomEvent MV3 injection, needs no alarms, and has valid icons")
     func manifestAndIconsIntegrity() throws {
         let root = webExtensionResourcesURL
         let manifestData = try Data(contentsOf: root.appendingPathComponent("manifest.json"))

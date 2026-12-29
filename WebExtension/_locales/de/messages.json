@@ -32,6 +32,21 @@
   "state_paused": {
     "message": "Aspis pausiert auf dieser Website."
   },
+  "pause_length": {
+    "message": "Wie lange?"
+  },
+  "pause_hour": {
+    "message": "Eine Stunde lang"
+  },
+  "pause_tomorrow": {
+    "message": "Bis morgen"
+  },
+  "pause_always": {
+    "message": "Bis ich fortsetze"
+  },
+  "state_paused_until": {
+    "message": "Aspis pausiert auf dieser Website bis $1."
+  },
   "state_off": {
     "message": "Das Blockieren ist auf allen Websites aus."
   },

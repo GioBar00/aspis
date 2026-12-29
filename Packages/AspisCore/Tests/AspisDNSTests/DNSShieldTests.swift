@@ -1014,6 +1014,18 @@ struct OtherVPNTests {
     }
 }
 
+@Suite("DNS Shield: paused websites")
+struct DNSPausedWebsitesTests {
+    @Test("A pause with an end counts like one without")
+    func pauses() throws {
+        var rules = DNSRules()
+        rules.config = try DNSRules.decodeConfig(Data(#"{"allowlistedDomains": ["bank.test"], "pauseEnds": {"shop.test": "2027-01-01T12:00:00Z"}}"#.utf8))
+        rules.blocklist = .domains(["bank.test", "shop.test", "ad.test"])
+        let matcher = rules.makeMatcher()
+        #expect(["bank.test", "shop.test", "ad.test"].map { matcher.evaluate($0) == .allowed } == [true, true, false])
+    }
+}
+
 @Suite("Names with a wildcard")
 struct DNSNamesTests {
     @Test("A star stands for any characters, and names below count too")

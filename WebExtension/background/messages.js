@@ -20,6 +20,7 @@ async function handlePopupStatus(tabId, tabURL) {
     hostname,
     isWebPage: Boolean(hostname),
     isAllowlisted: isDomainInList(hostname, state.allowlist),
+    pauseEnd: website?.pauseEnd ?? null,
     logs: list(logs),
     meta: state.meta,
     settings: state.settings,
@@ -62,6 +63,9 @@ const popupMessages = {
   GET_POPUP_STATUS: (message) => handlePopupStatus(message.tabId, message.tabURL),
 
   TOGGLE_ALLOWLIST: ({ domain }) => changeInApp({ action: "toggleAllowlist", domain: normalizeHost(domain) }),
+
+  /// For a website where Aspis is paused already. `length` is a name of `PauseLength` in the app.
+  SET_PAUSE_LENGTH: ({ domain, length }) => changeInApp({ action: "setPauseLength", domain: normalizeHost(domain), length: String(length || "") }),
 
   /// The parts of Aspis to leave out on a website, and the steps that find the one to leave out.
   SET_PARTS_OFF: ({ domain, parts }) => setPartsOff(normalizeHost(domain), Array.isArray(parts) ? parts.map(String) : []),

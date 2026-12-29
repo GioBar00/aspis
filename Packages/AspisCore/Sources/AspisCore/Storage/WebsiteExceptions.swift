@@ -88,16 +88,7 @@ public struct WebsiteExemptions: Equatable, Sendable {
 }
 
 public extension AspisConfiguration {
-    var exemptions: WebsiteExemptions { WebsiteExemptions(paused: allowlistedDomains, exceptions: websiteExceptions) }
-
-    /// Pausing or resuming `news.example.com`. A pause of `example.com` ends with it, or nothing would change there.
-    mutating func setPaused(_ isPaused: Bool, on website: String) {
-        if isPaused {
-            allowlistedDomains = Set(allowlistedDomains + [website]).sorted()
-        } else {
-            allowlistedDomains.removeAll { DomainNormalizer.domain(website, matchesScope: $0) }
-        }
-    }
+    var exemptions: WebsiteExemptions { WebsiteExemptions(paused: pausedWebsites, exceptions: websiteExceptions) }
 
     /// What is left out on this website, also because of an exception for the domain it belongs to.
     func partsOff(on website: String) -> Set<WebsitePart> {

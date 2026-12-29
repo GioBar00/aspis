@@ -108,7 +108,7 @@ private extension AspisConfiguration.CodingKeys {
         case .enabledListIDs: .filterLists
         case .customSubscriptions: .subscriptions
         case .customRulesText: .customRules
-        case .allowlistedDomains, .websiteExceptions: .allowlist
+        case .allowlistedDomains, .pauseEnds, .websiteExceptions: .allowlist
         case .updatePolicy, .webExtensionSettings, .dnsShieldSettings, .aiSettings, .interfaceSettings, .addOns, .redirects: .settings
         case .schemaVersion, .isBlockingOn, .usesOwnRules, .pendingRecovery, .knownLanguages: nil
         }

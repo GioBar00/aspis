@@ -19,6 +19,7 @@
   const syncBtn = byId("sync-btn");
   const fixBtn = byId("fix-btn");
   const pictureBtn = byId("picture-btn");
+  const pauseBtns = [...document.querySelectorAll("[data-length]")];
   const statusEl = byId("status-banner");
 
   let tab = null;
@@ -75,10 +76,20 @@
     }
   }
 
-  function renderState(isPaused) {
+  /// `end` is when a pause ends by itself, in milliseconds since 1970.
+  function renderState(isPaused, end) {
     toggleBtn.setAttribute("aria-checked", String(!isPaused));
-    stateEl.textContent = t(isPaused ? "state_paused" : "state_on");
+    stateEl.textContent = end ? t("state_paused_until", clockTime(end)) : t(isPaused ? "state_paused" : "state_on");
     showLogo(!isPaused);
+    byId("pause-section").hidden = !isPaused;
+    pauseBtns.find(({ dataset }) => dataset.length === "always").hidden = !end;
+  }
+
+  /// With the day if it is another one.
+  function clockTime(when) {
+    const date = new Date(when);
+    const day = date.toDateString() === new Date().toDateString() ? {} : { weekday: "long" };
+    return date.toLocaleString(api.i18n.getUILanguage(), { ...day, hour: "numeric", minute: "2-digit" });
   }
 
   function renderFindings(findings) {
@@ -179,7 +190,7 @@
   function renderFix(step, canStart) {
     fixBtn.hidden = Boolean(step) || !canStart;
     byId("fix-section").hidden = !step;
-    if (step) toggleBtn.hidden = pickerBtn.hidden = pictureBtn.hidden = true; // The question first.
+    if (step) toggleBtn.hidden = byId("pause-section").hidden = pickerBtn.hidden = pictureBtn.hidden = true; // The question first.
     byId("fix-step").textContent = step ? t("fix_step", partTitles[step] || step) : "";
   }
 
@@ -188,8 +199,8 @@
     setStatus(t("switching"));
     run(button, { ...message, domain: hostname }, async (res) => {
       if (res.step) {
-        renderFix(res.step);
         renderState(res.step === "everything");
+        renderFix(res.step);
         renderParts([], []);
         byId("fix-section").focus(); // VoiceOver reads the question. The button that was pressed may be gone.
         return showChange(res);
@@ -260,7 +271,7 @@
       }
       hostname = status.hostname;
       hostEl.textContent = hostname;
-      renderState(status.isAllowlisted);
+      renderState(status.isAllowlisted, status.pauseEnd);
       toggleBtn.disabled = pickerBtn.disabled = false;
       scanBtn.hidden = settings.allowWebExtensionPageScan !== true;
       renderHiddenParts(status.hiddenParts);
@@ -289,6 +300,12 @@
       await showChange(res);
     });
   });
+
+  for (const button of pauseBtns) {
+    button.addEventListener("click", () => run(button, { type: "SET_PAUSE_LENGTH", domain: hostname, length: button.dataset.length }, (res) => {
+      renderState(true, res.pauseEnd);
+    }));
+  }
 
   turnOnBtn.addEventListener("click", () => {
     setStatus(t("switching"));

@@ -18,7 +18,7 @@ final class WebsitesViewModel {
 
     var isAdvanced: Bool { configuration.interfaceSettings.isAdvanced }
     var hasRedirects: Bool { services.features.contains(.ownRedirects) }
-    var paused: [String] { configuration.allowlistedDomains }
+    var pauses: [PausedWebsite] { configuration.pauses }
     var hiddenParts: [HiddenPart] { configuration.hiddenParts }
 
     /// Counts the parts of one website, the first that was hidden as 1. Its rule says something only to people who write rules.
@@ -41,9 +41,18 @@ final class WebsitesViewModel {
     /// Returns what is wrong with the text, or nothing.
     func pause(_ text: String) async -> String? {
         guard let domain = DomainNormalizer.website(from: text) else { return String(localized: .domainInvalid) }
-        guard !paused.contains(domain) else { return String(localized: .websitesAlreadyPaused) }
+        guard !configuration.pausedWebsites.contains(domain) else { return String(localized: .websitesAlreadyPaused) }
         await websites.pause(domain)
         return nil
+    }
+
+    func setLength(_ length: PauseLength, of pause: PausedWebsite) { Task { await websites.pause(pause.website, for: length) } }
+
+    /// "Until 15:30", with the day if it is another one.
+    func duration(of pause: PausedWebsite) -> String {
+        guard let end = pause.end else { return String(localized: .websitesPausedAlways) }
+        let time = Date.FormatStyle.dateTime.hour().minute()
+        return String(localized: .websitesPausedUntil(end.formatted(Calendar.current.isDateInToday(end) ? time : time.weekday(.wide))))
     }
 
     // MARK: - Parts of Aspis

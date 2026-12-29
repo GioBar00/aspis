@@ -51,7 +51,7 @@ final class AdvancedSettingsViewModel {
             "Lists: \(configuration.enabledListIDs.sorted().joined(separator: ", "))",
             "Last update: \(configuration.updatePolicy.lastSuccessfulSyncAt?.formatted(.iso8601) ?? "never"), failed: \(failed.isEmpty ? "none" : failed.joined(separator: ", "))",
             "Own: \(configuration.usesOwnRules ? "on" : "off"), lists=\(configuration.customSubscriptions.count), "
-                + "rule lines=\(configuration.customRulesText.split(whereSeparator: \.isNewline).count), paused websites=\(configuration.allowlistedDomains.count)",
+                + "rule lines=\(configuration.customRulesText.split(whereSeparator: \.isNewline).count), paused websites=\(configuration.pausedWebsites.count)",
             "iCloud: \(services.sync.status.isOn ? "on" : "off")",
         ]
         if services.features.contains(.dnsShield) {

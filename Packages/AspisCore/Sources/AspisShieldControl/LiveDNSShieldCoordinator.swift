@@ -328,7 +328,7 @@ public final class LiveDNSShieldCoordinator: DNSShieldCoordinating, Sendable {
         proto.providerBundleIdentifier = ContentBlockerSlot.dnsProxyBundleIdentifier
         proto.providerConfiguration = [
             AspisDNSProxyConfigKey.settingsJSON: settingsData,
-            AspisDNSProxyConfigKey.allowlistDomains: config.allowlistedDomains
+            AspisDNSProxyConfigKey.allowlistDomains: config.pausedWebsites
         ]
 
         manager.localizedDescription = "Aspis Local DNS Shield"
