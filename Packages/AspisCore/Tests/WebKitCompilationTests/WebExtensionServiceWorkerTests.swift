@@ -97,8 +97,8 @@ struct WebExtensionServiceWorkerTests {
         async getRegisteredContentScripts() { return [...__registered.values()]; },
         async executeScript(details) { __executeCalls.push(details); return [{ result: [] }]; }
       },
-      webNavigation: { onCommitted: makeEvent() },
-      tabs: { async get(id) { return { id, url: __tabURL }; }, async query() { return __openTabs; }, onRemoved: makeEvent(), onUpdated: makeEvent(), async sendMessage() { return {}; } },
+      webNavigation: { async getFrame() { return { url: __tabURL }; }, onCommitted: makeEvent() },
+      tabs: { async query() { return __openTabs; }, onRemoved: makeEvent(), onUpdated: makeEvent(), async sendMessage() { return {}; } },
       action: { async setBadgeText() {}, async setBadgeBackgroundColor() {}, async setIcon({ path, tabId }) { if (tabId === undefined) globalThis.__buttonIcon = path[48]; else __tabIcons[tabId] = path[48]; } },
       declarativeNetRequest: {
         async getDynamicRules() { return __dnr; },
@@ -917,7 +917,7 @@ struct WebExtensionServiceWorkerTests {
             h.js("__native.response.settings.theme = '\(theme)'; __native.response.allowlistedDomains = \(paused); __now += 61000; syncFromNativeApp(false);")
         }
         // Safari would ask the person about every website that is open.
-        h.js("chrome.tabs.query = async () => { throw new Error('asked for all tabs'); }; chrome.tabs.get = chrome.tabs.query;")
+        h.js("chrome.tabs.query = async () => { throw new Error('asked for all tabs'); };")
         try h.loadWorker()
         h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
 

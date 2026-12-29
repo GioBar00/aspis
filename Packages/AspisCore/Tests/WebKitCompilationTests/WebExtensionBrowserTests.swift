@@ -79,7 +79,7 @@ struct WebExtensionBrowserTests {
         let page = "<html><body>p</body></html>"
         let browser = try await ExtensionBrowser(
             snapshotRules: "unrelated.test##+js(set-constant, a, 1)", liveRules: "static.test##+js(set-constant, gate, 1)",
-            pages: ["static.test": page, "private.test": page], allowedWebsites: ["*://static.test/*", "*://*.youtube.com/*"]
+            pages: ["static.test": page, "private.test": "<html><body><iframe src='http://static.test/'></iframe></body></html>"], allowedWebsites: ["*://static.test/*", "*://*.youtube.com/*"]
         )
         for host in ["static.test", "private.test"] { _ = try await browser.load("http://\(host)/") }
         // While a website is open that it may not see: an add-on starts, a website is paused, and the popup opens.
@@ -91,8 +91,38 @@ struct WebExtensionBrowserTests {
         }
         let configuration = await browser.store.loadConfiguration()
         #expect(configuration.addOns.skipsSponsors && configuration.allowlistedDomains == ["static.test"])
+        // A frame of a website it may see, in one that it may not.
         _ = try await browser.load("http://private.test/")
+        try await Task.sleep(for: .milliseconds(500))
         #expect(browser.websitesAskedFor.isEmpty)
+        browser.close()
+    }
+
+    @Test("Scriptlets run in a frame, unless Aspis is paused on the page around it")
+    func scriptletsInFrames() async throws {
+        guard #available(macOS 15.4, *) else { return }
+        // The frame tells the page around it what it sees.
+        let around = "<html><body><script>onmessage = (event) => { window.seen = event.data }</script><iframe src='http://widget.test/'></iframe></body></html>"
+        let browser = try await ExtensionBrowser(
+            snapshotRules: "unrelated.test##+js(set-constant, a, 1)", liveRules: "widget.test##+js(set-constant, gate, 1)",
+            pages: [
+                "news.test": around, "paused.test": around,
+                "widget.test": "<html><body><script>setInterval(() => parent.postMessage(String(window.gate), '*'), 50)</script></body></html>"
+            ],
+            choices: { $0.allowlistedDomains = ["paused.test"] }
+        )
+        _ = try await browser.eventually("the script in the frame") {
+            _ = try await browser.load("http://news.test/")
+            try await Task.sleep(for: .milliseconds(400))
+            return try await browser.js("window.seen") == "1" ? true : nil
+        }
+        _ = try await browser.load("http://paused.test/")
+        let seen = try await browser.eventually("the frame's message") {
+            try await Task.sleep(for: .milliseconds(400))
+            let seen = try await browser.js("window.seen ?? ''")
+            return seen.isEmpty ? nil : seen
+        }
+        #expect(seen == "undefined")
         browser.close()
     }
 

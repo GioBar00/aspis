@@ -72,10 +72,21 @@ async function skippedAddress(address, from) {
   return current === address ? null : current;
 }
 
+/// When each tab left tracking pages in the last seconds. Safari ends the worker soon after the last page, and this with it.
+const timesLeft = new Map();
+
+/// Some websites send people back to the tracking page until they have been there. After a few times, the tab may stay on it.
+function goesInCircles(tabId) {
+  const now = Date.now();
+  const times = [...(timesLeft.get(tabId) || []).filter((time) => now - time < 10_000), now];
+  timesLeft.set(tabId, times);
+  return times.length > 5;
+}
+
 /// If a tab goes to a tracking page, `open` gets the tab and the page behind it.
 async function leaveTrackingPage({ tabId, frameId, url }, open) {
   const address = frameId === 0 && await skippedAddress(url, "");
-  if (address) await open(tabId, address);
+  if (address && !goesInCircles(tabId)) await open(tabId, address);
 }
 
 const openInTab = (tabId, url) => api.tabs.update(tabId, { url });

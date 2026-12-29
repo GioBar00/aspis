@@ -32,10 +32,11 @@ async function handlePopupStatus(tabId, tabURL) {
   };
 }
 
+/// Empty for a page the extension may not see. Not `tabs.get`: Safari would ask the person for that page.
 async function hostOfTab(tabId) {
   if (typeof tabId !== "number") return "";
   try {
-    return extractHostnameFromURL((await api.tabs.get(tabId))?.url || "");
+    return extractHostnameFromURL((await api.webNavigation.getFrame({ tabId, frameId: 0 }))?.url || "");
   } catch {
     return "";
   }
