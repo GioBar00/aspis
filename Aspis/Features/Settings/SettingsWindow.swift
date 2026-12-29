@@ -15,13 +15,18 @@ struct SettingsWindow: View {
     static let width = sidebarWidth + 600
     let services: AppServices
     @State private var model: SettingsViewModel
-    @AppStorage(SettingsPane.key) private var pane = SettingsPane.general
+    private let navigation = AppNavigation.shared
     @State private var path = NavigationPath()
     @FocusState private var isSidebarFocused: Bool
 
     init(services: AppServices) {
         self.services = services
         _model = State(initialValue: SettingsViewModel(services))
+    }
+
+    private var pane: SettingsPane {
+        get { navigation.settingsPane }
+        nonmutating set { navigation.settingsPane = newValue }
     }
 
     private var mainPanes: [SettingsPane] { SettingsPane.main(hasAddOns: model.hasAddOns) }
@@ -57,6 +62,10 @@ struct SettingsWindow: View {
                 .overlay(alignment: .bottom) { FeedbackBannerOverlay(services: services) }
         }
         .onChange(of: pane) { path = NavigationPath() }
+        .onDisappear {
+            pane = .general
+            path = NavigationPath()
+        }
         .frame(width: Self.width)
         .frame(minHeight: 520, idealHeight: 560, maxHeight: .infinity)
     }
@@ -112,9 +121,9 @@ private struct SidebarRow: View {
 }
 
 extension OpenWindowAction {
-    /// Without a page, the window shows the one it showed last.
+    /// Without a page, a closed window opens with the first one, and an open window stays where it is.
     @MainActor func settings(at pane: SettingsPane? = nil) {
-        if let pane { SettingsPane.current = pane }
+        if let pane { AppNavigation.shared.settingsPane = pane }
         MacAppDelegate.comeForward()
         self(id: SettingsWindow.id)
     }

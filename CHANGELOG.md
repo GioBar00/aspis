@@ -50,6 +50,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 
 - **Copy Clean Link** in the Aspis button in Safari copies the page's address without tracking codes. Shortcuts can do the same with any link.
 - **Help, What Is New, Privacy and Acknowledgements are in the settings on the Mac too**, as on iPhone and iPad.
+- **The settings on the Mac open on their first page**, no longer on the one you saw last.
 - **The list of pages stays visible on an iPad held upright**, in Settings, Filters and DNS Shield.
 - **Very large text and VoiceOver**: names and buttons have enough room, and VoiceOver goes to the question of "Website Not Working?".
 - Fixed: some hiding rules emptied whole pages, hid too much, or hid nothing.
