@@ -175,6 +175,24 @@ struct OwnRulesTests {
         #expect(model.ownLists.isEmpty)
     }
 
+    @Test("Lists are found by name, purpose and language, also as its speakers call it", arguments: [
+        ("easyprivacy", "easyprivacy"), ("Svenska", "Swedish"), ("  ", nil), ("no-such-list", nil),
+    ])
+    func search(_ text: String, expected: String?) async {
+        let services = makeServices()
+        let model = FilterListsViewModel(services)
+        model.search = text
+        #expect(model.isSearching == (text != "  "))
+        guard model.isSearching else { return }
+        guard let expected else { return #expect(model.found.isEmpty && model.foundOwnLists.isEmpty) }
+        #expect(model.found.contains { ($0.id + $0.name + $0.description).localizedCaseInsensitiveContains(expected) || $0.languages.contains("sv") })
+        #expect(model.found.count < 10)
+
+        await services.settings.save { $0.customSubscriptions = [CustomSubscription(name: "Mine", urlString: "https://lists.example/a.txt", slot: .ads, isEnabled: true)] }
+        model.search = "lists.example mine"
+        #expect(model.found.isEmpty && model.foundOwnLists.map(\.name) == ["Mine"])
+    }
+
     @Test("A new list is called after its server, works at once and exists once")
     func newList() async throws {
         let services = makeServices()
