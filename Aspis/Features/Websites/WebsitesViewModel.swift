@@ -50,7 +50,7 @@ final class WebsitesViewModel {
     var exceptions: [WebsiteException] { configuration.websiteExceptions }
 
     func titles(of exception: WebsiteException) -> String {
-        WebsitePart.allCases.filter(exception.parts.contains).map(\.title).formatted(.list(type: .and, width: .narrow))
+        WebsitePart.allCases.filter(exception.parts.contains).map(\.title).joined(separator: ", ")
     }
 
     /// The parts to choose from on this website: those in use, and those that are off here already.
