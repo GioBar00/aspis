@@ -20,6 +20,7 @@ public enum BuildFeature: String, CaseIterable, Sendable {
     case pictureInPicture
     case doNotSell
     case shortsAsVideos
+    case fixedVideoQuality
     case searchWithoutAI
     /// In no build yet: DeArrow allows its data in a browser extension only with its author's permission.
     case betterTitles

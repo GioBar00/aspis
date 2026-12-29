@@ -155,6 +155,9 @@
   "addon_shorts": {
     "message": "Shorts come video"
   },
+  "addon_quality": {
+    "message": "Qualità video fissa"
+  },
   "addon_search": {
     "message": "Google senza IA"
   },

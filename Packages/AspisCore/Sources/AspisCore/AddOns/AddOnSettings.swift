@@ -40,6 +40,8 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
     case betterTitles
     /// Opens YouTube's Shorts in the normal player.
     case shortsAsVideos
+    /// Starts YouTube's videos in the quality someone chose (`AddOnSettings.videoQuality`).
+    case fixedVideoQuality
     /// Opens Google's searches in its tab with nothing but links.
     case searchWithoutAI
     /// Lets videos start only when someone presses something, on every website without an exception (`WebsitePart.autoplay`).
@@ -57,6 +59,7 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
         case .showDislikes: .showDislikes
         case .betterTitles: .betterTitles
         case .shortsAsVideos: .shortsAsVideos
+        case .fixedVideoQuality: .fixedVideoQuality
         case .searchWithoutAI: .searchWithoutAI
         case .stopAutoplay: .stopAutoplay
         case .pictureInPicture: .pictureInPicture
@@ -71,6 +74,7 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
         case .showDislikes: "showsDislikes"
         case .betterTitles: "showsBetterTitles"
         case .shortsAsVideos: "opensShortsAsVideos"
+        case .fixedVideoQuality: "fixesVideoQuality"
         case .searchWithoutAI: "searchesWithoutAI"
         case .stopAutoplay: "stopsAutoplay"
         case .pictureInPicture: "popsOutVideos"
@@ -84,15 +88,24 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// The qualities YouTube has, by their number of lines.
+public enum VideoQuality: Int, Codable, CaseIterable, Identifiable, Sendable {
+    case p2160 = 2160, p1440 = 1440, p1080 = 1080, p720 = 720, p480 = 480, p360 = 360, p240 = 240, p144 = 144
+
+    public var id: Self { self }
+}
+
 /// Extra features beyond blocking. All of them are off until someone turns them on.
 public struct AddOnSettings: Codable, Equatable, Sendable {
     private var on: Set<AddOn>
     /// Skipped as well as sponsors.
     public var alsoSkips: Set<SponsorCategory>
+    public var videoQuality: VideoQuality
 
-    public init(_ on: Set<AddOn> = [], alsoSkips: Set<SponsorCategory> = []) {
+    public init(_ on: Set<AddOn> = [], alsoSkips: Set<SponsorCategory> = [], videoQuality: VideoQuality = .p1080) {
         self.on = on
         self.alsoSkips = alsoSkips
+        self.videoQuality = videoQuality
     }
 
     /// Whether an add-on is on.
@@ -103,12 +116,15 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
 
     /// With the add-ons off that a build does not include. They may be on in a backup from another build.
     func limited(to features: Set<BuildFeature>) -> AddOnSettings {
-        AddOnSettings(on.filter { features.contains($0.feature) }, alsoSkips: alsoSkips)
+        var limited = self
+        limited.on.formIntersection(AddOn.included(in: features))
+        return limited
     }
 
     /// Each add-on has a key of its own, also while it is off, so that sync can merge them one by one.
     private struct Key: CodingKey {
         static let alsoSkips = Key(stringValue: "alsoSkips")
+        static let videoQuality = Key(stringValue: "videoQuality")
         let stringValue: String
         var intValue: Int? { nil }
 
@@ -122,12 +138,14 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
         on = Set(try AddOn.allCases.filter { try c.decodeIfPresent(Bool.self, forKey: Key($0)) ?? false })
         // A backup from a newer version may name categories this one does not have.
         alsoSkips = Set(try c.decodeIfPresent([String].self, forKey: .alsoSkips)?.compactMap(SponsorCategory.init) ?? [])
+        videoQuality = try c.decodeIfPresent(Int.self, forKey: .videoQuality).flatMap(VideoQuality.init) ?? .p1080
     }
 
     public func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: Key.self)
         for addOn in AddOn.allCases { try c.encode(self[addOn], forKey: Key(addOn)) }
         try c.encode(alsoSkips.map(\.rawValue).sorted(), forKey: .alsoSkips)
+        try c.encode(videoQuality, forKey: .videoQuality)
     }
 
     /// In the order of the enum, so that the same choice always gives the same request.

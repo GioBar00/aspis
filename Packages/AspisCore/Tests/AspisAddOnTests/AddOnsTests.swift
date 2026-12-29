@@ -30,7 +30,7 @@ struct AddOnsTests {
     ]
     private static let settingNames: [AddOn: String] = [
         .skipSponsors: "skipsSponsors", .showDislikes: "showsDislikes", .betterTitles: "showsBetterTitles", .stopAutoplay: "stopsAutoplay", .pictureInPicture: "popsOutVideos",
-        .doNotSell: "asksNotToSell", .shortsAsVideos: "opensShortsAsVideos", .searchWithoutAI: "searchesWithoutAI",
+        .doNotSell: "asksNotToSell", .shortsAsVideos: "opensShortsAsVideos", .fixedVideoQuality: "fixesVideoQuality", .searchWithoutAI: "searchesWithoutAI",
     ]
 
     @Test("Each one is off at first, asks its server only while it is on, and never in a build without it", arguments: AddOn.allCases)
@@ -68,12 +68,22 @@ struct AddOnsTests {
 
     @Test("The settings of every add-on survive a save and a backup")
     func settings() async throws {
-        var chosen = AddOnSettings(alsoSkips: [.intro])
+        var chosen = AddOnSettings(alsoSkips: [.intro], videoQuality: .p480)
         for addOn in AddOn.allCases { chosen[addOn] = true }
         #expect(try JSONDecoder().decode(AddOnSettings.self, from: JSONEncoder().encode(chosen)) == chosen)
         let store = makeTempStore()
         try await store.mutateConfiguration { [chosen] in $0.addOns = chosen }
         #expect(try await makeTempStore().importBackup(store.exportBackup()).addOns == chosen)
+    }
+
+    @Test("The chosen quality reaches Aspis: Extra, and one this version does not know becomes the usual one")
+    func videoQuality() async throws {
+        let store = makeTempStore()
+        try await store.mutateConfiguration { $0.addOns.videoQuality = .p1440 }
+        let handler = WebExtensionNativeMessageHandler(store: store, httpClient: Server("[]"), updatesLists: false)
+        let settings = await handler.handleMessageResponse(["action": "getBundle"]).dictionary["settings"] as? [String: Any]
+        #expect(settings?["videoQuality"] as? Int == 1440)
+        #expect(try JSONDecoder().decode(AddOnSettings.self, from: Data(#"{"videoQuality":4320}"#.utf8)) == AddOnSettings())
     }
 
     @Test("The numbers and titles the server knows reach the page")
