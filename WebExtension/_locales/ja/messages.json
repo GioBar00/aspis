@@ -11,6 +11,12 @@
   "hide_part": {
     "message": "ページの一部を隠す…"
   },
+  "copy_link": {
+    "message": "クリーンなリンクをコピー"
+  },
+  "link_copied": {
+    "message": "トラッキングコードなしでコピーしました。"
+  },
   "scan": {
     "message": "邪魔なものを探す"
   },

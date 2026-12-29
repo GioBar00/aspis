@@ -11,6 +11,12 @@
   "hide_part": {
     "message": "Hide Part of This Page…"
   },
+  "copy_link": {
+    "message": "Copy Clean Link"
+  },
+  "link_copied": {
+    "message": "Copied, without tracking codes."
+  },
   "scan": {
     "message": "Look for Distractions"
   },

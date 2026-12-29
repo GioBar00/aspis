@@ -88,6 +88,25 @@ struct ResumeWebsiteIntent: AppIntent {
     }
 }
 
+struct CleanLinkIntent: AppIntent {
+    static let title = LocalizedStringResource("intent.clean.title", defaultValue: "Remove Tracking from Link")
+    static let description = IntentDescription(
+        LocalizedStringResource("intent.clean.description", defaultValue: "Takes the codes out of a link that only serve to follow people.")
+    )
+
+    @Parameter(title: LocalizedStringResource("intent.clean.link", defaultValue: "Link"))
+    var link: URL
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Remove tracking from \(\.$link)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<URL> {
+        .result(value: await AppServices.shared.cleaned(link))
+    }
+}
+
 struct TurnOnIntent: AppIntent {
     static let title = LocalizedStringResource("intent.on.title", defaultValue: "Turn On Blocking")
     static let description = IntentDescription(

@@ -102,6 +102,10 @@ public actor WebExtensionNativeMessageHandler {
         case "website":
             return await handleWebsite(DomainNormalizer.website(from: field("hostname")) ?? "")
 
+        case "cleanLink":
+            guard let link = URL(string: field("link")) else { return ["ok": false, "error": "Invalid link."] }
+            return ["ok": true, "link": await LinkCleaner(store: store).clean(link).absoluteString]
+
         case "setPartsOff":
             return try await handleSetPartsOff(
                 Set(field("parts").split(separator: ",").compactMap { WebsitePart(rawValue: String($0)) }),

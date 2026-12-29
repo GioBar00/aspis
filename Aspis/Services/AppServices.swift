@@ -272,6 +272,9 @@ final class AppServices {
         Task { await rules.getMissingLists() } // Not waited for: a download can take long.
     }
 
+    /// The link without tracking codes.
+    func cleaned(_ link: URL) async -> URL { await LinkCleaner(store: store).clean(link) }
+
     /// Runs a change for Siri or Shortcuts, where nobody sees the app's messages: returns when Safari has the new
     /// rules, and throws what went wrong.
     /// - Parameter change: Returns what went wrong, or nothing.

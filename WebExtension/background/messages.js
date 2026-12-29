@@ -80,6 +80,8 @@ const popupMessages = {
   SHOW_HIDDEN_PART: ({ rule, domain }) =>
     sendNative({ action: "showHiddenPart", rule: String(rule || ""), hostname: normalizeHost(domain) }),
 
+  CLEAN_LINK: ({ link }) => sendNative({ action: "cleanLink", link: String(link || "") }),
+
   MOVE_PICTURE: ({ tabId }) => movePicture(tabId),
 
   OPEN_ADVANCED_SETTINGS: () => sendNative({ action: "openAdvancedSettings" }),
