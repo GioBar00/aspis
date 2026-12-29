@@ -291,7 +291,7 @@ public actor WebExtensionNativeMessageHandler {
             "allowlistedDomains": config.pausedWebsites,
             "nextPauseEnd": Self.milliseconds(config.nextPauseEnd),
             "partsOff": Dictionary(uniqueKeysWithValues: WebsitePart.allCases.map { part in
-                (part.rawValue, WebsiteExemptions(exceptions: config.websiteExceptions).websites(without: part))
+                (part.rawValue, config.exceptions(for: part))
             }),
             "settings": settingsDict,
             "totalNativeRules": report?.totalNativeRules ?? 0,

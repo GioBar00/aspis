@@ -5,7 +5,7 @@
 import AspisCore
 import SwiftUI
 
-/// The list of add-ons. Each has a page of its own with its switch and everything else about it.
+/// The add-ons, by what they are about. Each has a page of its own with its switch and everything else about it.
 struct AddOnsView: View {
     @State private var model: AddOnsViewModel
 
@@ -13,25 +13,45 @@ struct AddOnsView: View {
 
     var body: some View {
         Form {
-            Section {
-                ForEach(model.addOns) { addOn in
-                    SubpageLink(value: addOn, page: page) {
-                        DetailRow(
-                            title: Text(addOn.title), detail: addOn.origin, systemImage: addOn.systemImage
-                        ) { Text(model[isOn: addOn] ? .commonOn : .commonOff) }
+            ForEach(model.groups, id: \.group) { group, addOns in
+                Section {
+                    ForEach(addOns) { addOn in
+                        SubpageLink(value: addOn, page: page) {
+                            DetailRow(title: Text(addOn.title), detail: detail(of: addOn), systemImage: addOn.systemImage) {
+                                Text(model[isOn: addOn] ? .commonOn : .commonOff)
+                            }
+                        }
                     }
+                } header: {
+                    group.title
+                } footer: {
+                    if group == model.groups.last?.group { Text(.addOnsHelp) }
                 }
-            } footer: {
-                Text(.addOnsHelp)
             }
         }
         .pageTitle(.addOnsTitle, isInline: true)
         .subpages(page: page)
     }
 
+    /// Where it works, or whose data it shows. The group says already that something is for YouTube.
+    private func detail(of addOn: AddOn) -> Text? {
+        let exceptions = model.exceptions(for: addOn)?.count ?? 0
+        return exceptions > 0 ? Text(.addOnsNotOnCount(exceptions)) : addOn.origin
+    }
+
     private func page(of addOn: AddOn) -> some View {
         Form { AddOnSections(model: model, addOn: addOn) }
             .pageTitle(addOn.title, isInline: true)
+    }
+}
+
+private extension AddOn.Group {
+    var title: Text {
+        switch self {
+        case .youTube: Text(verbatim: "YouTube")
+        case .videos: Text(.addOnsVideos)
+        case .browsing: Text(.addOnsBrowsing)
+        }
     }
 }
 
@@ -53,13 +73,13 @@ private extension AddOn {
         }
     }
 
-    /// The website it is for, and where its data is from.
-    var origin: Text {
+    /// Where its data is from, or the websites it is for.
+    var origin: Text? {
         switch self {
-        case .skipSponsors: Text(verbatim: "YouTube · SponsorBlock")
-        case .showDislikes: Text(verbatim: "YouTube · Return YouTube Dislike")
-        case .betterTitles: Text(verbatim: "YouTube · DeArrow")
-        case .shortsAsVideos, .fixedVideoQuality, .quietYouTube: Text(verbatim: "YouTube")
+        case .skipSponsors: Text(verbatim: "SponsorBlock")
+        case .showDislikes: Text(verbatim: "Return YouTube Dislike")
+        case .betterTitles: Text(verbatim: "DeArrow")
+        case .shortsAsVideos, .fixedVideoQuality, .quietYouTube: nil
         case .searchWithoutAI: Text(verbatim: "Google")
         case .stopAutoplay, .appleVideoControls, .copyAndPaste, .pictureInPicture, .doNotSell: Text(.addOnsAllWebsites)
         }
@@ -161,6 +181,25 @@ private struct AddOnSections: View {
                 }
             }
             .disabled(!model[isOn: .quietYouTube])
+        }
+        if let exceptions = model.exceptions(for: addOn) {
+            Section {
+                DomainField(prompt: "example.com", actions: [(.commonAdd, { model.turnOff(addOn, on: $0) })])
+                ForEach(exceptions, id: \.self) { website in
+                    LabeledContent {
+                        Button(.addOnsTurnOn) { model.turnOn(addOn, on: website) }
+                            .buttonStyle(.row)
+                            .accessibilityLabel(.addOnsTurnOnLabel(website))
+                    } label: {
+                        Text(verbatim: website)
+                    }
+                }
+            } header: {
+                Text(.addOnsNotOn)
+            } footer: {
+                Text(.addOnsNotOnHelp)
+            }
+            .disabled(!model[isOn: addOn])
         }
     }
 

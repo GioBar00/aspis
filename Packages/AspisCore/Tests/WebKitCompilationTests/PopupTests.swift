@@ -124,18 +124,48 @@ struct PopupTests {
         }
     }
 
-    @Test("Switches for parts are for Advanced Mode, except those that are off and those of add-ons")
+    /// The switches in a list, each with its name and state.
+    private func switches(in list: String, of popup: Popup) async throws -> String? {
+        try await popup.webView.evaluateJavaScript("""
+        Array.from(document.querySelectorAll("#\(list) [role=switch]"), (row) => row.textContent + " " + row.getAttribute("aria-checked")).join()
+        """) as? String
+    }
+
+    /// The website has an add-on of its own, and two for all websites are on. One of them is off here, as are the trackers and an add-on that is off everywhere.
+    private static let withAddons = """
+    ...\(shop), addons: ["skipsSponsors"], addonParts: ["autoplay", "videoControls", "copyAndPaste", "doNotSell"],
+    partsInUse: ["ads", "trackers", "autoplay", "doNotSell"], partsOff: ["trackers", "doNotSell", "copyAndPaste"]
+    """
+
+    @Test("Switches for parts are for Advanced Mode, except those that are off. The add-ons that are on have a list of their own in both modes")
     func parts() async throws {
-        func titles(isAdvanced: Bool) async throws -> String? {
-            let popup = try await Popup(answers: """
-            { GET_POPUP_STATUS: { ...\(Self.shop), settings: { isBlockingOn: true, isAdvanced: \(isAdvanced) }, partsInUse: ["ads", "trackers", "autoplay", "videoControls"], partsOff: ["trackers"] } }
-            """)
-            return try await popup.webView.evaluateJavaScript("""
-            Array.from(document.querySelectorAll("#parts-list [role=switch]"), (row) => row.textContent + row.getAttribute("aria-checked")).join()
-            """) as? String
+        for (isAdvanced, expected) in [(true, "part_ads true,part_trackers false"), (false, "part_trackers false")] {
+            let popup = try await Popup(answers: "{ GET_POPUP_STATUS: { \(Self.withAddons), settings: { isBlockingOn: true, isAdvanced: \(isAdvanced) } } }")
+            try await popup.wait(for: "document.getElementById('parts-section').checkVisibility()")
+            #expect(try await switches(in: "parts-list", of: popup) == expected)
+            #expect(try await switches(in: "addons-list", of: popup) == "addon_sponsors true,part_autoplay true,part_do_not_sell false")
         }
-        #expect(try await titles(isAdvanced: true) == "part_adstrue,part_trackersfalse,part_autoplaytrue,part_video_controlstrue")
-        #expect(try await titles(isAdvanced: false) == "part_autoplaytrue,part_video_controlstrue,part_trackersfalse")
+    }
+
+    @Test("A switch for one website sends everything that is off there, from both lists")
+    func partsTogether() async throws {
+        let popup = try await Popup(answers: "{ GET_POPUP_STATUS: { \(Self.withAddons) }, SET_PARTS_OFF: { ok: true } }")
+        try await popup.wait(for: "document.getElementById('parts-section').checkVisibility()")
+        _ = try await popup.webView.evaluateJavaScript("""
+        sent = []; send = chrome.runtime.sendMessage; chrome.runtime.sendMessage = (message) => { sent.push(message); return send(message); };
+        document.querySelectorAll("#addons-list [role=switch]")[1].click(); document.querySelector("#parts-list [role=switch]").click();
+        """)
+        try await popup.wait(for: "sent.length === 2")
+        let sent = try await popup.webView.evaluateJavaScript("sent.map(({ type, domain, parts }) => [type, domain, ...parts.toSorted()].join(' ')).join()") as? String
+        #expect(sent == "SET_PARTS_OFF www.shop.test autoplay copyAndPaste doNotSell trackers,SET_PARTS_OFF www.shop.test autoplay copyAndPaste doNotSell")
+    }
+
+    @Test("Add-ons go on while blocking is off, but not where Aspis is paused, and make room for the question of what breaks a website", arguments: [
+        ("settings: { isBlockingOn: false }", true), ("isAllowlisted: true", false), ("fixStep: 'page'", false),
+    ])
+    func whenAddonsAreShown(state: String, isShown: Bool) async throws {
+        let popup = try await Popup(answers: "{ GET_POPUP_STATUS: { \(Self.withAddons), \(state) } }")
+        #expect(try await popup.isShown("addons-section") == isShown)
     }
 }
 #endif

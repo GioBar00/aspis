@@ -18,6 +18,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   *Google Without AI* shows only links when you search. *Shorts as Videos* opens YouTube Shorts in the normal player. *Fixed Video Quality* starts
   YouTube's videos in the quality you choose. *Quiet YouTube* hides Shorts, suggested videos, comments or the videos on the home page. *Apple's Video
   Controls* gives videos Safari's own buttons instead of the website's. *Allow Copy and Paste* works where a website forbids it.
+- **The add-ons are in groups**: YouTube, Videos and Browsing.
 - **Hide several parts of a page in one go**: the panel stays open until you press Done, and Undo brings the last part back.
 
 ### When a Website Does Not Work
@@ -26,6 +27,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   breaks the website stays off there. You can then report it on GitHub, with a form that is filled in already. Aspis sends nothing by itself.
 - **Pause a website for an hour or until tomorrow**, in the Aspis button, under Websites or with Shortcuts. The pause then ends by itself.
 - **Switches for single websites**: ads, trackers, cookie banners and more can be off on one website and stay on everywhere else.
+  The page of an add-on has a list of the websites it is off on.
 - **The Aspis button in Safari is grey** where Aspis is paused, and while blocking is off. Before, Safari showed it in its colour, or in blue.
 - **Videos play on about 400 more websites** whose player waits for an ad, and fewer websites notice that an ad was blocked.
 

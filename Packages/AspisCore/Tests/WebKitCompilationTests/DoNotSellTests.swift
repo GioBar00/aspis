@@ -11,6 +11,14 @@ import WebKit
 @Suite("Add-ons: Do Not Sell My Data")
 @MainActor
 struct DoNotSellTests {
+    @Test("The add-ons for all websites have the names in Aspis: Extra that the app saves for single websites")
+    func names() async throws {
+        let h = try await WebExtensionServiceWorkerTests.Harness(customRules: "")
+        try h.loadWorker()
+        let expected = AddOn.allCases.compactMap { addOn in addOn.websitePart.map { "\(addOn.extensionSetting) \($0.rawValue)" } }
+        #expect(h.js("PAGE_ADDONS.map(({ setting, part }) => `${setting} ${part}`).join()").toString() == expected.joined(separator: ","))
+    }
+
     @Test("Its rule comes and goes with its switch, and leaves the rules for links alone")
     func rule() async throws {
         let h = try await WebExtensionServiceWorkerTests.Harness(customRules: "")
@@ -24,6 +32,9 @@ struct DoNotSellTests {
         }
         #expect(rules(after: "__native.response.settings.asksNotToSell = true") == "[\(forLinks + 1),null]")
         #expect(rules(after: "__native.response.allowlistedDomains = ['paused.test']") == "[\(forLinks + 1),[\"paused.test\"]]")
+        // An exception for this website alone, beside a pause. One for another part changes nothing.
+        #expect(rules(after: "__native.response.partsOff = { doNotSell: ['shop.test'], ads: ['news.test'] }") == "[\(forLinks + 1),[\"paused.test\",\"shop.test\"]]")
+        #expect(rules(after: "__native.response.partsOff = {}") == "[\(forLinks + 1),[\"paused.test\"]]")
         #expect(rules(after: "__native.response.settings.enableTrackingParamStripping = false") == "[1,[\"paused.test\"]]")
         #expect(rules(after: "__native.response.settings.asksNotToSell = false") == "[0,null]")
     }
@@ -33,15 +44,16 @@ extension InTheBrowser {
     @Suite("Do Not Sell My Data")
     @MainActor
     struct DoNotSell {
-        @Test("Every request has the signal, also to others and beside the rules for links, but none on or to a paused website")
+        @Test("Every request has the signal, also to others and beside the rules for links, but none on or to a website without it")
         func signal() async throws {
             guard #available(macOS 15.4, *) else { return }
             let page = "<html><body><script>answered = fetch('http://other.test/data').catch(() => {})</script></body></html>"
             let browser = try await ExtensionBrowser(
-                snapshotRules: "", liveRules: "", pages: ["news.test": page, "paused.test": page]
+                snapshotRules: "", liveRules: "", pages: ["news.test": page, "paused.test": page, "shop.test": page]
             ) {
                 $0.addOns[.doNotSell] = true
                 $0.setPaused(true, on: "paused.test")
+                $0.set(.doNotSell, isOn: false, on: "shop.test")
             }
             // `?` is what is left of the address without its tracking parameter: the rules for links go on.
             try await browser.eventually("the signal in the page and to both websites") {
@@ -51,11 +63,13 @@ extension InTheBrowser {
                 return isInPage && Set(["GET news.test/?", "GET other.test/data"]).isSubset(of: browser.proxy.requests(with: "sec-gpc: 1")) ? () : nil
             }
             let before = browser.proxy.requests(with: "sec-gpc: 1").count
-            _ = try await browser.load("http://paused.test/")
-            _ = try await browser.js("await answered")
-            #expect(browser.proxy.requests().suffix(2) == ["GET paused.test/", "GET other.test/data"])
-            #expect(browser.proxy.requests(with: "sec-gpc: 1").count == before)
-            #expect(try await browser.js("String(navigator.globalPrivacyControl)") != "true")
+            for website in ["paused.test", "shop.test"] {
+                _ = try await browser.load("http://\(website)/")
+                _ = try await browser.js("await answered")
+                #expect(browser.proxy.requests().suffix(2) == ["GET \(website)/", "GET other.test/data"])
+                #expect(browser.proxy.requests(with: "sec-gpc: 1").count == before)
+                #expect(try await browser.js("String(navigator.globalPrivacyControl)") != "true")
+            }
             browser.close()
         }
     }

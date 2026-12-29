@@ -162,7 +162,7 @@
     "message": "低評価数（推定）: $1"
   },
   "addons": {
-    "message": "アドオン"
+    "message": "このWebサイトのアドオン"
   },
   "addon_sponsors": {
     "message": "スポンサー部分をスキップ"
@@ -247,6 +247,9 @@
   },
   "part_copy_and_paste": {
     "message": "コピーとペーストを許可"
+  },
+  "part_do_not_sell": {
+    "message": "データの販売を拒否"
   },
   "picture": {
     "message": "ピクチャインピクチャを開く"

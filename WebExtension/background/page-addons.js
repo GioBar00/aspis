@@ -11,7 +11,7 @@ const PAGE_ADDONS = [
   { setting: "stopsAutoplay", script: "addon-autoplay.js", part: "autoplay" },
   { setting: "usesAppleVideoControls", script: "addon-controls.js", part: "videoControls" },
   { setting: "allowsCopyAndPaste", script: "addon-copy.js", part: "copyAndPaste" },
-  { setting: "asksNotToSell", script: "addon-do-not-sell.js" }
+  { setting: "asksNotToSell", script: "addon-do-not-sell.js", part: "doNotSell" }
 ];
 
 async function startPageAddons(details) {

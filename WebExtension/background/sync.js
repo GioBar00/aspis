@@ -162,9 +162,10 @@ async function runSync(force, refreshScripts) {
       await applyDNRRules(dnrRules, Boolean(settings.enableTrackingParamStripping));
     }
 
+    const withoutSignal = websitesWithout("doNotSell", { allowlist, partsOff });
     const signalChanged = Boolean(prevSettings.asksNotToSell) !== Boolean(settings.asksNotToSell)
-      || (settings.asksNotToSell && JSON.stringify(allowlist) !== JSON.stringify(cached.allowlist));
-    if (signalChanged || refreshScripts) await signalNotToSell(settings, allowlist);
+      || (settings.asksNotToSell && JSON.stringify(withoutSignal) !== JSON.stringify(websitesWithout("doNotSell", cached)));
+    if (signalChanged || refreshScripts) await signalNotToSell(settings, withoutSignal);
 
     memCache = { bundle, dnrRules, bundleHash, allowlist, partsOff, settings, meta };
 
