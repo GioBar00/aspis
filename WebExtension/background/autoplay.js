@@ -6,12 +6,13 @@
  * website, because Safari before version 26 cannot leave out single websites from a script for all. */
 "use strict";
 
-async function stopAutoplay({ tabId, frameId, url }) {
+async function stopAutoplay(details) {
+  const { tabId, frameId, url } = details;
   const state = await loadCachedState();
   if (!state.settings.stopsAutoplay) return;
   const exempt = websitesWithout("autoplay", state);
   const page = frameId === 0 ? extractHostnameFromURL(url) : await hostOfTab(tabId);
-  if (!page || isDomainInList(page, exempt) || isDomainInList(extractHostnameFromURL(url), exempt)) return;
+  if (!page || isDomainInList(page, exempt) || isDomainInList(extractHostnameFromURL(url), exempt) || !await stillShows(details)) return;
   await api.scripting.executeScript({
     target: { tabId, frameIds: [frameId] }, world: "MAIN", injectImmediately: true, files: ["addon-autoplay.js"]
   });

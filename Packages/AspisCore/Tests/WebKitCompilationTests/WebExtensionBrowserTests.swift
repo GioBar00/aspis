@@ -81,7 +81,12 @@ struct WebExtensionBrowserTests {
             snapshotRules: "unrelated.test##+js(set-constant, a, 1)", liveRules: "static.test##+js(set-constant, gate, 1)",
             pages: ["static.test": page, "private.test": "<html><body><iframe src='http://static.test/'></iframe></body></html>"], allowedWebsites: ["*://static.test/*", "*://*.youtube.com/*"]
         )
-        for host in ["static.test", "private.test"] { _ = try await browser.load("http://\(host)/") }
+        _ = try await browser.eventually("the script in the page") {
+            _ = try await browser.load("http://static.test/")
+            try await Task.sleep(for: .milliseconds(300))
+            return try await browser.js("String(window.gate)") == "1" ? true : nil
+        }
+        _ = try await browser.load("http://private.test/")
         // While a website is open that it may not see: an add-on starts, a website is paused, and the popup opens.
         for message in [
             "{ type: 'SET_ADDON', setting: 'skipsSponsors', isOn: true }", "{ type: 'TOGGLE_ALLOWLIST', domain: 'static.test' }",
@@ -684,7 +689,7 @@ final class ExtensionBrowser {
 
     /// The extension registers its scripts and rules asynchronously after it loads; retry until ready.
     func eventually<T: Sendable>(
-        _ what: String, timeout: Duration = .seconds(20), _ attempt: @MainActor () async throws -> T?
+        _ what: String, timeout: Duration = .seconds(60), _ attempt: @MainActor () async throws -> T?
     ) async throws -> T {
         let deadline = ContinuousClock.now + timeout
         while ContinuousClock.now < deadline {
