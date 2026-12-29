@@ -24,7 +24,7 @@ struct OtherPagesTests {
     func otherAddress(address: String, expected: String?) async throws {
         let host = try #require(URL(string: address)?.host())
         for (isOn, allowlist) in [(true, []), (false, []), (true, [host])] as [(Bool, [String])] {
-            let found = try await WorkerFiles.run(["background/detours.js", "background/other-pages.js"], """
+            let found = try await WorkerFiles.run(["background/detours.js", "background/redirects.js", "background/other-pages.js"], """
             memCache = { allowlist, settings: { searchesWithoutAI: isOn } };
             return otherAddress(address);
             """, ["address": address, "isOn": isOn, "allowlist": allowlist])

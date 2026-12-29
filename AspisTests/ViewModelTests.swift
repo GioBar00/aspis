@@ -248,6 +248,23 @@ struct OwnRulesTests {
         model.set(.ads, isOn: true, on: website)
         #expect(!model.exceptions.contains { $0.website == website })
     }
+
+    @Test("A redirect is added, goes off and is deleted, and what was typed stays while it is wrong")
+    func redirects() throws {
+        let model = RedirectsViewModel(makeServices())
+        #expect(!model.canAdd)
+        (model.from, model.to) = ("a.example", "https://a.example/")
+        model.add()
+        #expect(model.isInvalid && model.redirects.isEmpty && model.from == "a.example")
+        model.to = "b.example"
+        model.add()
+        #expect(!model.isInvalid && model.from.isEmpty)
+        let redirect = try #require(model.redirects.first)
+        model[isOn: redirect] = false
+        #expect(model.redirects.map(\.isOn) == [false])
+        model.delete(redirect)
+        #expect(model.redirects.isEmpty)
+    }
 }
 
 @Suite("Rule Helper")

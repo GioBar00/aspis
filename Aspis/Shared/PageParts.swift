@@ -225,6 +225,23 @@ extension View {
             #endif
     }
 
+    /// A row with a button that deletes it, in the way of each platform.
+    func deletable(_ title: LocalizedStringResource, perform: @escaping () -> Void) -> some View {
+        let button = Button(title, systemImage: "trash", role: .destructive, action: perform)
+        return HStack {
+            self
+            #if os(macOS)
+            // There is no swipe on the Mac, and nobody looks for a menu behind the right button.
+            button
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .help(Text(title))
+            #endif
+        }
+        .swipeActions(edge: .trailing) { button }
+        .contextMenu { button }
+    }
+
     /// For a field that takes a website or an address, which no keyboard should correct.
     func forWebAddress() -> some View {
         autocorrectionDisabled()

@@ -14,6 +14,8 @@ public enum BuildFeature: String, CaseIterable, Sendable {
     case dnsShield
     /// Also needs the entitlement for iCloud: without it, the app crashes when someone turns sync on.
     case iCloudSync
+    /// Another address instead of one someone goes to (`OwnRedirect`).
+    case ownRedirects
     case skipSponsors
     case showDislikes
     case stopAutoplay

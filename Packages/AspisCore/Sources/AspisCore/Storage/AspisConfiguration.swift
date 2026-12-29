@@ -236,6 +236,8 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
     public var allowlistedDomains: [String] = []
     /// Where a part of Aspis is left out. Changed with `setPartsOff(_:on:)`.
     public internal(set) var websiteExceptions: [WebsiteException] = []
+    /// Added with `add(_:)`.
+    public var redirects: [OwnRedirect] = []
     public var updatePolicy: UpdatePolicy = UpdatePolicy()
     public var webExtensionSettings: WebExtensionSettings = WebExtensionSettings()
     public var dnsShieldSettings: DNSShieldSettings = DNSShieldSettings()
@@ -269,7 +271,7 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey, CaseIterable {
         case schemaVersion, isBlockingOn, usesOwnRules, enabledListIDs, customSubscriptions, customRulesText
-        case allowlistedDomains, websiteExceptions, updatePolicy, webExtensionSettings, dnsShieldSettings, aiSettings
+        case allowlistedDomains, websiteExceptions, redirects, updatePolicy, webExtensionSettings, dnsShieldSettings, aiSettings
         case interfaceSettings, addOns, pendingRecovery, knownLanguages
     }
 
@@ -288,6 +290,7 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
         customRulesText = try c.decodeIfPresent(String.self, forKey: .customRulesText) ?? ""
         allowlistedDomains = try c.decodeIfPresent([String].self, forKey: .allowlistedDomains) ?? []
         websiteExceptions = try c.decodeIfPresent([WebsiteException].self, forKey: .websiteExceptions) ?? []
+        redirects = try c.decodeIfPresent([OwnRedirect].self, forKey: .redirects) ?? []
         updatePolicy = try c.decodeIfPresent(UpdatePolicy.self, forKey: .updatePolicy) ?? UpdatePolicy()
         webExtensionSettings = try c.decodeIfPresent(WebExtensionSettings.self, forKey: .webExtensionSettings) ?? WebExtensionSettings()
         dnsShieldSettings = try c.decodeIfPresent(DNSShieldSettings.self, forKey: .dnsShieldSettings) ?? DNSShieldSettings()
@@ -403,6 +406,7 @@ public struct AspisBackup: Codable, Equatable, Sendable {
     public let customRulesText: String
     public let allowlistedDomains: [String]
     public let websiteExceptions: [WebsiteException]?
+    public let redirects: [OwnRedirect]?
     public let updatePolicy: UpdatePolicy
     public let webExtensionSettings: WebExtensionSettings?
     public let dnsShieldSettings: DNSShieldSettings?
@@ -418,6 +422,7 @@ public struct AspisBackup: Codable, Equatable, Sendable {
         self.customRulesText = configuration.customRulesText
         self.allowlistedDomains = configuration.allowlistedDomains.sorted()
         self.websiteExceptions = configuration.websiteExceptions
+        self.redirects = configuration.redirects
         self.updatePolicy = configuration.updatePolicy
         self.webExtensionSettings = configuration.webExtensionSettings
         self.dnsShieldSettings = configuration.dnsShieldSettings
