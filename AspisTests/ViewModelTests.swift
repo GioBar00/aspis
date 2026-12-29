@@ -82,8 +82,11 @@ struct HomeTests {
         let navigation = AppNavigation()
         navigation.open(URL(string: "aspis://settings/other")!)
         #expect(!navigation.pointsAtAdvancedMode && navigation.settingsRequests == 0)
+        #expect(navigation.settingsPane == .general)
         navigation.open(AspisLink.advancedMode)
         #expect(navigation.pointsAtAdvancedMode && navigation.settingsRequests == 1)
+        #expect(navigation.settingsPane == .advanced)
+        #expect(AppNavigation().settingsPane == .general, "Aspis does not remember the page")
     }
 
     @Test("A link with a filter list leads to Filters, or in standard mode to Advanced Mode, and changes nothing")

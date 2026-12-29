@@ -11,14 +11,6 @@ enum SettingsPane: String, Identifiable {
     // On the Mac, the Help menu opens the first of these.
     case help, news, privacy, credits
 
-    static let key = "aspis.settingsPane"
-
-    /// The one the Mac's window shows, and opens with the next time.
-    static var current: SettingsPane {
-        get { UserDefaults.standard.string(forKey: key).flatMap(SettingsPane.init) ?? .general }
-        set { UserDefaults.standard.set(newValue.rawValue, forKey: key) }
-    }
-
     static func main(hasAddOns: Bool) -> [SettingsPane] {
         hasAddOns ? [.general, .addOns, .backup, .advanced] : [.general, .backup, .advanced]
     }
