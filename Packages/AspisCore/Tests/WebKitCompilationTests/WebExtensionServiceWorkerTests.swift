@@ -642,7 +642,7 @@ struct WebExtensionServiceWorkerTests {
         try h.loadWorker()
         h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
         h.js("""
-            __native.response.parts = [{ rule: 'a.test##.ad', selector: '.ad' }];
+            __native.response.hiddenParts = [{ rule: 'a.test##.ad', selector: '.ad' }];
             globalThis.__ask = (message, url) => {
               globalThis.__answer = null;
               chrome.runtime.onMessage._fire(message, { url }, (r) => { __answer = r; });
@@ -650,7 +650,7 @@ struct WebExtensionServiceWorkerTests {
             __ask({ type: 'GET_POPUP_STATUS', tabId: 1, tabURL: 'https://www.a.test/x' }, 'safari-web-extension://test/popup.html');
             """)
         #expect(h.js("__answer.hiddenParts[0].rule").toString() == "a.test##.ad")
-        #expect(h.js("__native.calls.at(-1).action").toString() == "hiddenParts")
+        #expect(h.js("__native.calls.at(-1).action").toString() == "website")
         h.js("__ask({ type: 'SHOW_HIDDEN_PART', rule: 'a.test##.ad', domain: 'a.test' }, 'safari-web-extension://test/popup.html');")
         #expect(h.js("__answer.ok").toBool())
         #expect(h.js("JSON.stringify(__native.calls.at(-1))").toString()

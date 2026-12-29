@@ -20,6 +20,20 @@ extension ContentBlockerSlot {
     }
 }
 
+/// The popup of Aspis: Extra has the same titles in its own texts.
+extension WebsitePart {
+    public var title: String {
+        switch self {
+        case .page: String(localized: "part.page", defaultValue: "Changes to the Page", bundle: .module)
+        case .nuisances: String(localized: "part.nuisances", defaultValue: "Cookie Banners and Pop-ups", bundle: .module)
+        case .trackers: String(localized: "part.trackers", defaultValue: "Trackers", bundle: .module)
+        case .ads: String(localized: "part.ads", defaultValue: "Ads", bundle: .module)
+        case .links: String(localized: "part.links", defaultValue: "Tracking in Links", bundle: .module)
+        case .ownRules: String(localized: "part.own_rules", defaultValue: "Own Rules", bundle: .module)
+        }
+    }
+}
+
 extension AIInferenceEngineKind {
     public var title: String {
         switch self {

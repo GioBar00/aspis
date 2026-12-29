@@ -13,7 +13,7 @@ public enum SyncedPart: String, CaseIterable, Codable, Sendable {
     /// Many like to tell their devices apart by the colour, so it has a switch of its own too.
     case theme
 
-    private static let websitesKey = "allowlistedDomains"
+    private static let websitesKeys = ["allowlistedDomains", "websiteExceptions"]
     private static let rulesKey = "customRulesText"
 
     /// A backup, without what belongs to one device: whether the DNS Shield is on (the system asks on each device), the domains
@@ -27,11 +27,11 @@ public enum SyncedPart: String, CaseIterable, Codable, Sendable {
         var value = whole
         switch self {
         case .websites:
-            return .object([Self.websitesKey: value[Self.websitesKey] ?? .array([])])
+            return .object(Dictionary(uniqueKeysWithValues: Self.websitesKeys.map { ($0, value[$0] ?? .array([])) }))
         case .theme:
             return .object(["interfaceSettings": .object((value["interfaceSettings"]?["theme"]).map { ["theme": $0] } ?? [:])])
         case .choices:
-            for key in ["schemaVersion", "exportedAt", Self.websitesKey] { value[key] = nil }
+            for key in ["schemaVersion", "exportedAt"] + Self.websitesKeys { value[key] = nil }
             for (group, keys) in [
                 "updatePolicy": ["lastSyncAttemptAt", "lastSuccessfulSyncAt"],
                 "dnsShieldSettings": ["isEnabled", "networkDNSDomains"],

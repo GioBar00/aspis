@@ -321,7 +321,7 @@ struct AspisEngineTests {
 
         let output = SafariRuleCompiler().compile(
             parsedLists: [adsList, unbreakList],
-            allowlistedDomains: ["trusted.example.org", "**poison.invalid", "bad.example:8080"]
+            exemptions: WebsiteExemptions(paused: ["trusted.example.org", "**poison.invalid", "bad.example:8080"])
         )
 
         // `$removeparam=...,badfilter` did NOT cancel `||normal-ad.example.com^`; only `$script,badfilter` cancelled `cancelled.example.com`
@@ -423,7 +423,7 @@ struct AspisEngineTests {
         let parsed = FilterParser().parse(manyBlocks, listID: "overflow", slot: .ads)
         let output = SafariRuleCompiler(maxRulesPerSlot: 5).compile(
             parsedLists: [parsed],
-            allowlistedDomains: ["safe.example.org"]
+            exemptions: WebsiteExemptions(paused: ["safe.example.org"])
         )
         let payload = try #require(output.payloads[.ads])
         #expect(payload.ruleCount == 5)
@@ -454,7 +454,7 @@ struct AspisEngineTests {
 
     @Test("Compiler emits inert sentinel for empty slots when no allowlist is set")
     func emptySlotSentinel() throws {
-        let output = SafariRuleCompiler().compile(parsedLists: [], allowlistedDomains: [])
+        let output = SafariRuleCompiler().compile(parsedLists: [], exemptions: WebsiteExemptions())
         for slot in ContentBlockerSlot.allCases {
             let payload = try #require(output.payloads[slot])
             #expect(payload.isSentinelOnly)
@@ -503,7 +503,7 @@ struct AspisEngineTests {
         )
         let hosts = FilterParser().parse("0.0.0.0 listed.example", listID: "hosts", slot: .privacy)
         let mine = FilterParser().parse("||mine.example^", listID: "mine", slot: .custom)
-        let output = SafariRuleCompiler().compile(parsedLists: [list, hosts, mine], allowlistedDomains: [])
+        let output = SafariRuleCompiler().compile(parsedLists: [list, hosts, mine], exemptions: WebsiteExemptions())
 
         #expect(output.dnsDomains == [
             "parent.example", "listed.example", "mine.example", "must.example", "plain.example"

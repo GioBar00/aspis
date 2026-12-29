@@ -38,7 +38,7 @@ struct WebKitCompilationTests {
 
         let output = SafariRuleCompiler().compile(
             parsedLists: parsed,
-            allowlistedDomains: ["example.org"]
+            exemptions: WebsiteExemptions(paused: ["example.org"])
         )
 
         for slot in ContentBlockerSlot.allCases {
@@ -104,7 +104,7 @@ struct WebKitCompilationTests {
             .parse(tortureList, listID: "torture", slot: .ads)
         let output = SafariRuleCompiler().compile(
             parsedLists: [parsed],
-            allowlistedDomains: ["allowlisted.example.com", "**bad.domain", "port.example:8080"]
+            exemptions: WebsiteExemptions(paused: ["allowlisted.example.com", "**bad.domain", "port.example:8080"])
         )
 
         let payload = try #require(output.payloads[.ads])
@@ -215,7 +215,7 @@ struct WebKitCompilationTests {
         // Also compile ALL real lists simultaneously across all 5 slots with cross-slot `@@` propagation
         let combined = compiler.compile(
             parsedLists: combinedParsed,
-            allowlistedDomains: ["trusted.example.com"]
+            exemptions: WebsiteExemptions(paused: ["trusted.example.com"])
         )
         for slot in ContentBlockerSlot.allCases {
             let payload = try #require(combined.payloads[slot])

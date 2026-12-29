@@ -234,6 +234,8 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
     public var customSubscriptions: [CustomSubscription] = []
     public var customRulesText: String = ""
     public var allowlistedDomains: [String] = []
+    /// Where a part of Aspis is left out. Changed with `setPartsOff(_:on:)`.
+    public internal(set) var websiteExceptions: [WebsiteException] = []
     public var updatePolicy: UpdatePolicy = UpdatePolicy()
     public var webExtensionSettings: WebExtensionSettings = WebExtensionSettings()
     public var dnsShieldSettings: DNSShieldSettings = DNSShieldSettings()
@@ -267,7 +269,7 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey, CaseIterable {
         case schemaVersion, isBlockingOn, usesOwnRules, enabledListIDs, customSubscriptions, customRulesText
-        case allowlistedDomains, updatePolicy, webExtensionSettings, dnsShieldSettings, aiSettings
+        case allowlistedDomains, websiteExceptions, updatePolicy, webExtensionSettings, dnsShieldSettings, aiSettings
         case interfaceSettings, addOns, pendingRecovery, knownLanguages
     }
 
@@ -285,6 +287,7 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
         customSubscriptions = try c.decodeIfPresent([CustomSubscription].self, forKey: .customSubscriptions) ?? []
         customRulesText = try c.decodeIfPresent(String.self, forKey: .customRulesText) ?? ""
         allowlistedDomains = try c.decodeIfPresent([String].self, forKey: .allowlistedDomains) ?? []
+        websiteExceptions = try c.decodeIfPresent([WebsiteException].self, forKey: .websiteExceptions) ?? []
         updatePolicy = try c.decodeIfPresent(UpdatePolicy.self, forKey: .updatePolicy) ?? UpdatePolicy()
         webExtensionSettings = try c.decodeIfPresent(WebExtensionSettings.self, forKey: .webExtensionSettings) ?? WebExtensionSettings()
         dnsShieldSettings = try c.decodeIfPresent(DNSShieldSettings.self, forKey: .dnsShieldSettings) ?? DNSShieldSettings()
@@ -307,8 +310,9 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
             let stripsTrackingParameters: Bool
             let dnsBlocked: [String]
             let dnsAllowed: [String]
-            /// Absent while it is on, so that nothing is compiled again just because the switch exists.
+            // Absent while nothing is changed, so that nothing is compiled again just because these choices exist.
             let ownRulesAreOff: Bool?
+            let exceptions: [WebsiteException]?
         }
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
@@ -320,7 +324,8 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
             stripsTrackingParameters: webExtensionSettings.enableTrackingParamStripping,
             dnsBlocked: dnsShieldSettings.customBlockedDomains,
             dnsAllowed: dnsShieldSettings.customAllowedDomains,
-            ownRulesAreOff: usesOwnRules ? nil : true
+            ownRulesAreOff: usesOwnRules ? nil : true,
+            exceptions: websiteExceptions.isEmpty ? nil : websiteExceptions
         ))
         return (data ?? Data()).sha256Hex
     }
@@ -397,6 +402,7 @@ public struct AspisBackup: Codable, Equatable, Sendable {
     public let customSubscriptions: [CustomSubscription]
     public let customRulesText: String
     public let allowlistedDomains: [String]
+    public let websiteExceptions: [WebsiteException]?
     public let updatePolicy: UpdatePolicy
     public let webExtensionSettings: WebExtensionSettings?
     public let dnsShieldSettings: DNSShieldSettings?
@@ -411,6 +417,7 @@ public struct AspisBackup: Codable, Equatable, Sendable {
         self.customSubscriptions = configuration.customSubscriptions
         self.customRulesText = configuration.customRulesText
         self.allowlistedDomains = configuration.allowlistedDomains.sorted()
+        self.websiteExceptions = configuration.websiteExceptions
         self.updatePolicy = configuration.updatePolicy
         self.webExtensionSettings = configuration.webExtensionSettings
         self.dnsShieldSettings = configuration.dnsShieldSettings

@@ -18,7 +18,7 @@ struct WebsitesView: View {
     var body: some View {
         Form {
             Section {
-                DomainField(prompt: "example.com", actions: [(.websitesPause, { await model.pause($0) })])
+                DomainField(prompt: "example.com", actions: actions)
             } header: {
                 Text(.websitesPauseTitle)
             } footer: {
@@ -59,6 +59,27 @@ struct WebsitesView: View {
                 }
             }
 
+            if !model.exceptions.isEmpty {
+                Section {
+                    ForEach(model.exceptions) { exception in
+                        Button { model.chosen = exception.website } label: {
+                            DetailRow(
+                                title: Text(exception.website), detail: Text(.websitesPartlyOffDetail(model.titles(of: exception))),
+                                systemImage: "slider.horizontal.3"
+                            ) {
+                                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary).accessibilityHidden(true)
+                            }
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                } header: {
+                    Text(.websitesPartlyOff)
+                } footer: {
+                    Text(.websitesPartlyOffHelp)
+                }
+            }
+
             if !model.hiddenParts.isEmpty {
                 Section {
                     ForEach(model.hiddenParts) { part in
@@ -76,8 +97,33 @@ struct WebsitesView: View {
             }
         }
         .pageTitle(.tabWebsites)
+        .navigationDestination(item: $model.chosen) { WebsitePartsView(website: $0, model: model) }
         #if os(macOS)
         .toolbar { SettingsToolbarButton() }
         #endif
+    }
+    private var actions: [(title: LocalizedStringResource, perform: (String) async -> String?)] {
+        let pause = (title: LocalizedStringResource.websitesPause, perform: { (text: String) async -> String? in await model.pause(text) })
+        guard model.isAdvanced else { return [pause] }
+        return [pause, (.websitesChooseParts, { model.chooseParts($0) })]
+    }
+}
+
+/// What Aspis does on one website, with a switch for each part.
+private struct WebsitePartsView: View {
+    let website: String
+    let model: WebsitesViewModel
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(model.parts(for: website)) { part in
+                    Toggle(part.title, isOn: Binding { model.isOn(part, on: website) } set: { model.set(part, isOn: $0, on: website) })
+                }
+            } footer: {
+                Text(.websitesPartsHelp)
+            }
+        }
+        .pageTitle(Text(verbatim: website), isInline: true)
     }
 }

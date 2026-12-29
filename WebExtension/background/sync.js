@@ -107,6 +107,7 @@ async function runSync(force, refreshScripts) {
     const settings = response.settings || { ...DEFAULT_SETTINGS };
     showThemeInButton(settings);
     const allowlist = Array.isArray(response.allowlistedDomains) ? response.allowlistedDomains : [];
+    const partsOff = response.partsOff || {};
     const meta = {
       totalNativeRules: response.totalNativeRules || 0,
       activeScriptletRules: response.activeScriptletRules || 0,
@@ -116,6 +117,7 @@ async function runSync(force, refreshScripts) {
 
     const toStore = {
       [STORAGE_KEYS.ALLOWLIST]: allowlist,
+      [STORAGE_KEYS.PARTS_OFF]: partsOff,
       [STORAGE_KEYS.SETTINGS]: settings,
       [STORAGE_KEYS.META]: meta
     };
@@ -141,12 +143,12 @@ async function runSync(force, refreshScripts) {
 
     const scriptsChanged = refreshScripts
       || bundleChanged
-      || JSON.stringify(allowlist) !== JSON.stringify(cached.allowlist)
+      || JSON.stringify([allowlist, partsOff.page || []]) !== JSON.stringify([cached.allowlist, cached.partsOff.page || []])
       || [...SCRIPTLET_SETTINGS, ...ADDONS.map((addon) => addon.setting)].some((setting) => Boolean(settings[setting]) !== Boolean(prevSettings[setting]));
     if (scriptsChanged) {
       // A shard about to change stops counting as covered first (`onInterim`), then the result marks
       // what the registered shards run now.
-      bundle = await refreshStaticScripts(bundle, settings, allowlist, async (interim) => {
+      bundle = await refreshStaticScripts({ bundle, settings, allowlist, partsOff }, async (interim) => {
         if (!interim) return;
         await api.storage.local.set({ [STORAGE_KEYS.BUNDLE]: interim });
         memCache = null;
@@ -161,7 +163,7 @@ async function runSync(force, refreshScripts) {
       await applyDNRRules(dnrRules, Boolean(settings.enableTrackingParamStripping));
     }
 
-    memCache = { bundle, dnrRules, bundleHash, allowlist, settings, meta };
+    memCache = { bundle, dnrRules, bundleHash, allowlist, partsOff, settings, meta };
 
     for (const addon of ADDONS) {
       if (settings[addon.setting] && !prevSettings[addon.setting]) startInOpenTabs(addon, allowlist);

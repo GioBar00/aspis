@@ -23,6 +23,9 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **Videos play on more websites whose player waits for an ad**: about 400 websites need Google's ad program, which the lists block. Aspis: Extra
   now gives the player a stand-in that says the ad is over. There are others for Google's and Amazon's ad scripts, Google Analytics, and blocked
   videos and sounds.
+- **"Website Not Working?"** in the Aspis button in Safari. It leaves out one part of Aspis after another on that website and asks whether it works
+  now. Only the part that breaks it stays off there. If Aspis is not the reason, everything goes on again.
+- **Switches for single websites**: ads, trackers, cookie banners and more can be off on one website and on everywhere else.
 - **Fewer ads on websites in over 50 languages**, from Italian, German and Japanese to Swedish, Korean, Hindi and Arabic. Aspis turns on the list for
   each language of the device. All of them are in Filters, under Languages.
 - **"Pop-ups" also hides Google's sign-in window** and invitations to open an app, with two of AdGuard's lists. New in Filters, all off at first: AdGuard's

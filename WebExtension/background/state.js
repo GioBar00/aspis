@@ -13,6 +13,7 @@ const STORAGE_KEYS = {
   DNR_RULES: "aspisDNRRules",
   BUNDLE_HASH: "aspisBundleHash",
   ALLOWLIST: "aspisAllowlist",
+  PARTS_OFF: "aspisPartsOff",
   SETTINGS: "aspisSettings",
   META: "aspisMeta",
   STATIC_SIGNATURES: "aspisStaticSignatures"
@@ -105,6 +106,9 @@ function isExcluded(host, excluded) {
   return isDomainInList(host, excluded) || entityKeys(host).some((key) => excluded.includes(key));
 }
 
+/// The websites on which this part of Aspis does nothing (`WebsitePart` in the app), with the paused ones.
+const websitesWithout = (part, { allowlist, partsOff }) => [...allowlist, ...(partsOff?.[part] || [])];
+
 function isPopupSender(sender) {
   if (!sender || sender.tab) return false;
   const extOrigin = api.runtime?.getURL ? api.runtime.getURL("") : "";
@@ -123,6 +127,7 @@ async function loadCachedState() {
     STORAGE_KEYS.DNR_RULES,
     STORAGE_KEYS.BUNDLE_HASH,
     STORAGE_KEYS.ALLOWLIST,
+    STORAGE_KEYS.PARTS_OFF,
     STORAGE_KEYS.SETTINGS,
     STORAGE_KEYS.META
   ]);
@@ -131,6 +136,7 @@ async function loadCachedState() {
     dnrRules: Array.isArray(stored[STORAGE_KEYS.DNR_RULES]) ? stored[STORAGE_KEYS.DNR_RULES] : [],
     bundleHash: stored[STORAGE_KEYS.BUNDLE_HASH] || "",
     allowlist: Array.isArray(stored[STORAGE_KEYS.ALLOWLIST]) ? stored[STORAGE_KEYS.ALLOWLIST] : [],
+    partsOff: stored[STORAGE_KEYS.PARTS_OFF] || {},
     settings: stored[STORAGE_KEYS.SETTINGS] || { ...DEFAULT_SETTINGS },
     meta: stored[STORAGE_KEYS.META] || null
   };

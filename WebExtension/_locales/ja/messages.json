@@ -145,5 +145,53 @@
   },
   "addon_titles": {
     "message": "わかりやすいタイトル"
+  },
+  "fix": {
+    "message": "Webサイトが動きませんか？"
+  },
+  "fix_question": {
+    "message": "Webサイトは動くようになりましたか？"
+  },
+  "fix_step": {
+    "message": "このWebサイトで試しにオフ: $1"
+  },
+  "fix_yes": {
+    "message": "はい"
+  },
+  "fix_no": {
+    "message": "いいえ、次へ"
+  },
+  "fix_stop": {
+    "message": "中止"
+  },
+  "fix_found": {
+    "message": "このWebサイトではこれをオフのままにします。Aspisのほかの機能は続きます。"
+  },
+  "fix_not_aspis": {
+    "message": "原因はAspisではありません。すべてオンに戻しました。"
+  },
+  "parts": {
+    "message": "このWebサイト"
+  },
+  "part_everything": {
+    "message": "Aspisのすべて"
+  },
+  "part_page": {
+    "message": "ページの変更"
+  },
+  "part_nuisances": {
+    "message": "Cookieバナーとポップアップ"
+  },
+  "part_trackers": {
+    "message": "トラッカー"
+  },
+  "part_ads": {
+    "message": "広告"
+  },
+  "part_links": {
+    "message": "リンク内のトラッキング"
+  },
+  "part_own_rules": {
+    "message": "自分のルール"
   }
 }

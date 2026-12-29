@@ -145,5 +145,53 @@
   },
   "addon_titles": {
     "message": "Better Titles"
+  },
+  "fix": {
+    "message": "Website Not Working?"
+  },
+  "fix_question": {
+    "message": "Does the website work now?"
+  },
+  "fix_step": {
+    "message": "Off on this website as a test: $1"
+  },
+  "fix_yes": {
+    "message": "Yes"
+  },
+  "fix_no": {
+    "message": "No, Keep Trying"
+  },
+  "fix_stop": {
+    "message": "Stop"
+  },
+  "fix_found": {
+    "message": "This stays off on this website. The rest of Aspis goes on."
+  },
+  "fix_not_aspis": {
+    "message": "Aspis is not the reason. Everything is on again."
+  },
+  "parts": {
+    "message": "On This Website"
+  },
+  "part_everything": {
+    "message": "All of Aspis"
+  },
+  "part_page": {
+    "message": "Changes to the Page"
+  },
+  "part_nuisances": {
+    "message": "Cookie Banners and Pop-ups"
+  },
+  "part_trackers": {
+    "message": "Trackers"
+  },
+  "part_ads": {
+    "message": "Ads"
+  },
+  "part_links": {
+    "message": "Tracking in Links"
+  },
+  "part_own_rules": {
+    "message": "Own Rules"
   }
 }

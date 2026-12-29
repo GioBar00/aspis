@@ -145,5 +145,53 @@
   },
   "addon_titles": {
     "message": "Titoli migliori"
+  },
+  "fix": {
+    "message": "Il sito non funziona?"
+  },
+  "fix_question": {
+    "message": "Ora il sito funziona?"
+  },
+  "fix_step": {
+    "message": "Disattivato qui per prova: $1"
+  },
+  "fix_yes": {
+    "message": "Sì"
+  },
+  "fix_no": {
+    "message": "No, continua"
+  },
+  "fix_stop": {
+    "message": "Interrompi"
+  },
+  "fix_found": {
+    "message": "Questo resta disattivato su questo sito. Il resto di Aspis continua."
+  },
+  "fix_not_aspis": {
+    "message": "La causa non è Aspis. Tutto è di nuovo attivo."
+  },
+  "parts": {
+    "message": "Su questo sito"
+  },
+  "part_everything": {
+    "message": "Tutto Aspis"
+  },
+  "part_page": {
+    "message": "Modifiche alla pagina"
+  },
+  "part_nuisances": {
+    "message": "Banner dei cookie e popup"
+  },
+  "part_trackers": {
+    "message": "Tracker"
+  },
+  "part_ads": {
+    "message": "Pubblicità"
+  },
+  "part_links": {
+    "message": "Tracciamento nei link"
+  },
+  "part_own_rules": {
+    "message": "Regole personali"
   }
 }

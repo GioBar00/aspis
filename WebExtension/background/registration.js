@@ -61,11 +61,11 @@ async function loadSnapshotIndex() {
 /// Which snapshot hosts may run at document_start. A host stays only while every rule the snapshot
 /// holds for it is on and in the bundle the app compiled from the user's lists now; otherwise its whole group
 /// falls back to executeScript, so a rule a list dropped stops at once.
-function planSnapshotRegistration(index, bundle, settings, allowlist) {
+function planSnapshotRegistration(index, bundle, settings, exempt) {
   const plan = { shards: Array.from({ length: index?.shardCount || 0 }, () => ({ matches: [], keys: [] })), covered: new Map() };
   if (!index || !bundle || !SCRIPTLET_SETTINGS.some((setting) => settings[setting])) return plan;
 
-  const paused = allowlist.map(normalizeHost).filter(Boolean);
+  const paused = exempt.map(normalizeHost).filter(Boolean);
   const invocationKeys = index.invocations.map(([name, args, excluded]) => invocationKey(name, args, excluded));
   const hosts = Object.entries(index.keys).map(([key, [shard, group, ...ids]]) => ({ key, shard, group, rules: ids.map((id) => invocationKeys[id]) }));
   const dropped = new Set();
@@ -121,14 +121,14 @@ function sameList(a, b) {
 ///
 /// Shards run in top-level frames only: a frame inside a paused site must not get them, and only the
 /// late path in rules.js knows the top-level site. The YouTube and add-on scripts also run in embedded players.
-function wantedStaticScripts(plan, settings, allowlist) {
+function wantedStaticScripts(plan, settings, websites) {
   const wanted = new Map();
-  const youTube = settings.enableScriptlets ? matchesUnlessPaused(YOUTUBE_DOMAINS, allowlist) : [];
+  const youTube = settings.enableScriptlets ? matchesUnlessPaused(YOUTUBE_DOMAINS, websitesWithout("page", websites)) : [];
   if (youTube.length > 0) {
     wanted.set(YOUTUBE_STATIC_SCRIPT_ID, { matches: youTube, js: ["scriptlets-youtube.js"], world: "MAIN", allFrames: true, keys: [] });
   }
   for (const { id, setting, script, domains, allFrames } of ADDONS) {
-    const matches = settings[setting] ? matchesUnlessPaused(domains, allowlist) : [];
+    const matches = settings[setting] ? matchesUnlessPaused(domains, websites.allowlist) : [];
     if (matches.length > 0) wanted.set(id, { matches, js: [script], world: "ISOLATED", allFrames, keys: [] });
   }
   plan.shards.forEach(({ matches, keys }, i) => {
@@ -140,16 +140,16 @@ function wantedStaticScripts(plan, settings, allowlist) {
   return wanted;
 }
 
-/// Brings the registered document_start scripts in line with the bundle, settings and pause list,
+/// Brings the registered document_start scripts in line with the bundle, the settings and where Aspis or a part of it is off,
 /// comparing with what Safari reports as registered. Resolves to a copy of the bundle marked with what
 /// the scripts registered now cover. Before a script is changed or removed, `onInterim` gets a copy
 /// marked without it, so a page loading meanwhile may run a rule twice but never loses one.
 /// Runs one at a time.
-function refreshStaticScripts(bundle, settings, allowlist, onInterim) {
+function refreshStaticScripts({ bundle, settings, ...websites }, onInterim) {
   const run = async () => {
     const index = bundle ? await loadSnapshotIndex() : null;
-    const plan = planSnapshotRegistration(index, bundle, settings, allowlist);
-    const desired = wantedStaticScripts(plan, settings, allowlist);
+    const plan = planSnapshotRegistration(index, bundle, settings, websitesWithout("page", websites));
+    const desired = wantedStaticScripts(plan, settings, websites);
     const markedFor = (ids) => markDocumentStartInvocations(
       bundle, new Map(ids.flatMap((id) => desired.get(id).keys).map((key) => [key, plan.covered.get(key)]))
     );

@@ -162,7 +162,7 @@ public struct SafariRuleCompiler: Sendable {
 
     public func compile(
         parsedLists: [ParsedFilterList],
-        allowlistedDomains: [String] = [],
+        exemptions: WebsiteExemptions = WebsiteExemptions(),
         now: Date = .now
     ) -> CompilationOutput {
         var skipCounts: [SkipReason: Int] = [:]
@@ -275,14 +275,16 @@ public struct SafariRuleCompiler: Sendable {
             }
         }
 
-        // 3. The paused websites, in every blocker
-        let allowlistRules = [SafariContentBlockerRule.pausing(on: allowlistedDomains)].compactMap(\.self)
+        // 3. The websites each blocker does nothing on
+        let pauses = Dictionary(uniqueKeysWithValues: ContentBlockerSlot.allCases.map { slot in
+            (slot, [SafariContentBlockerRule.pausing(on: exemptions.websites(without: slot))].compactMap(\.self))
+        })
 
         // 4. The order of the rules decides, so what every blocker has is counted before the rest is spread
         let genericHideRules = genericHideRules(for: hideExceptions.genericHosts)
         let groups = ContentBlockerSlot.allCases.map { ($0, buckets[$0]?.cosmeticGroups ?? [:]) }
         let cosmeticsBySlot = Dictionary(uniqueKeysWithValues: groups.concurrentMap { ($0.0, buildChunkedCosmeticRules(from: $0.1)) })
-        let effectiveLimit = max(1, maxRulesPerSlot - allowlistRules.count)
+        let effectiveLimit = max(1, maxRulesPerSlot - (pauses.values.map(\.count).max() ?? 0))
         let mirroredCount = genericHideRules.count + globalNetworkExceptions.rules.count + globalDocumentExceptions.rules.count
         spreadBlocks(in: &buckets, cosmetics: cosmeticsBySlot, limit: effectiveLimit - mirroredCount)
 
@@ -297,7 +299,7 @@ public struct SafariRuleCompiler: Sendable {
                 globalDocumentExceptions: globalDocumentExceptions,
                 limit: effectiveLimit
             )
-            return CompiledSlotPayload(slot: slot, rules: rules + allowlistRules, overflowCount: overflow)
+            return CompiledSlotPayload(slot: slot, rules: rules + (pauses[slot] ?? []), overflowCount: overflow)
         }
         var payloads: [ContentBlockerSlot: CompiledSlotPayload] = [:]
         var summaries: [SlotCompilationSummary] = []

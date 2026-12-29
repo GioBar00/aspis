@@ -191,6 +191,21 @@ struct OwnRulesTests {
         model.resume("news.example")
         try await wait { !model.paused.contains("news.example") }
     }
+
+    @Test("Single parts of Aspis go off on one website, and it leaves the list when all are on again")
+    func partsOfAWebsite() async throws {
+        let model = WebsitesViewModel(makeServices())
+        #expect(model.chooseParts("not a website") == String(localized: .domainInvalid))
+        #expect(model.chooseParts("https://www.news.example/today") == nil)
+        let website = try #require(model.chosen)
+        #expect(website == "news.example" && model.parts(for: website).contains(.ads) && model.isOn(.ads, on: website))
+        model.set(.ads, isOn: false, on: website)
+        #expect(!model.isOn(.ads, on: website) && model.isOn(.trackers, on: website))
+        let exception = try #require(model.exceptions.first { $0.website == website })
+        #expect(model.titles(of: exception) == WebsitePart.ads.title)
+        model.set(.ads, isOn: true, on: website)
+        #expect(!model.exceptions.contains { $0.website == website })
+    }
 }
 
 @Suite("Rule Helper")

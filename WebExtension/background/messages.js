@@ -13,16 +13,20 @@ async function handlePopupStatus(tabId, tabURL) {
   const logKey = tabLogKey(tabId);
   const logs = typeof tabId === "number" ? (await api.storage.session.get(logKey))[logKey] : null;
   const hostname = extractHostnameFromURL(tabURL);
-  const hidden = hostname ? await sendNative({ action: "hiddenParts", hostname }).catch(() => null) : null;
+  const website = hostname ? await sendNative({ action: "website", hostname }).catch(() => null) : null;
+  const list = (value) => (Array.isArray(value) ? value : []);
 
   return {
     hostname,
     isWebPage: Boolean(hostname),
     isAllowlisted: isDomainInList(hostname, state.allowlist),
-    logs: Array.isArray(logs) ? logs : [],
+    logs: list(logs),
     meta: state.meta,
     settings: state.settings,
-    hiddenParts: Array.isArray(hidden?.parts) ? hidden.parts : [],
+    hiddenParts: list(website?.hiddenParts),
+    partsInUse: list(website?.inUse),
+    partsOff: list(website?.off),
+    fixStep: (await storedFixes())[hostname]?.left[0],
     addons: ADDONS.filter(({ setting, domains }) => state.settings[setting] && isDomainInList(hostname, domains)).map(({ setting }) => setting)
   };
 }
@@ -48,6 +52,10 @@ const popupMessages = {
   GET_POPUP_STATUS: (message) => handlePopupStatus(message.tabId, message.tabURL),
 
   TOGGLE_ALLOWLIST: ({ domain }) => changeInApp({ action: "toggleAllowlist", domain: normalizeHost(domain) }),
+
+  /// The parts of Aspis to leave out on a website, and the steps that find the one to leave out.
+  SET_PARTS_OFF: ({ domain, parts }) => setPartsOff(normalizeHost(domain), Array.isArray(parts) ? parts.map(String) : []),
+  ...Object.fromEntries(Object.entries(fixMessages).map(([type, run]) => [type, (message) => run(normalizeHost(message.domain), message)])),
 
   /// Everywhere, after someone switched it off in the app.
   TURN_BLOCKING_ON: () => changeInApp({ action: "turnBlockingOn" }),

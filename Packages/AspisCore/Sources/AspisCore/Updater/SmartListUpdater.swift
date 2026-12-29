@@ -552,8 +552,8 @@ public actor SmartListUpdater {
     }
 
     /// Beside this actor, which compiles the web extension's rules meanwhile.
-    private nonisolated static func compileForSafari(_ lists: [ParsedFilterList], allowlistedDomains: [String], now: Date) async -> CompilationOutput {
-        SafariRuleCompiler().compile(parsedLists: lists, allowlistedDomains: allowlistedDomains, now: now)
+    private nonisolated static func compileForSafari(_ lists: [ParsedFilterList], exemptions: WebsiteExemptions, now: Date) async -> CompilationOutput {
+        SafariRuleCompiler().compile(parsedLists: lists, exemptions: exemptions, now: now)
     }
 
     private func compileAndPersist(
@@ -590,13 +590,13 @@ public actor SmartListUpdater {
 
         let parsedLists = texts.concurrentMap { [parser] in parser.parse($0.text, listID: $0.id, slot: $0.slot) }
 
-        async let safariOutput = Self.compileForSafari(parsedLists, allowlistedDomains: config.allowlistedDomains, now: now)
+        async let safariOutput = Self.compileForSafari(parsedLists, exemptions: config.exemptions, now: now)
 
         let starterExtra = BundledStarterLists.webExtensionStarterBaseline()
             .map { parser.parse($0, listID: "starter-extra", slot: .custom) }
         let webExtBundle = WebExtensionCompiler().compile(
             parsedLists: [starterExtra].compactMap(\.self) + parsedLists,
-            allowlistedDomains: config.allowlistedDomains,
+            allowlistedDomains: config.exemptions.websites(without: .links),
             enableBaselineTrackingCleanup: config.webExtensionSettings.enableTrackingParamStripping,
             now: now
         )

@@ -54,13 +54,15 @@ function isAbout(rule, address, host) {
 
 /// Where a tracking page leads, or null for any other address. `from` is the page with the link, if there is one.
 async function skippedAddress(address, from) {
-  const { bundle, allowlist, settings } = await loadCachedState();
-  if (!settings.skipsTrackingPages || !bundle?.skipRules?.length || isDomainInList(from, allowlist)) return null;
+  const state = await loadCachedState();
+  const { bundle, settings } = state;
+  const exempt = websitesWithout("links", state);
+  if (!settings.skipsTrackingPages || !bundle?.skipRules?.length || isDomainInList(from, exempt)) return null;
   let current = address;
   // A tracking page can lead to another one.
   for (let count = 0; count < 5; count++) {
     const host = extractHostnameFromURL(current);
-    if (!host || isDomainInList(host, allowlist)) break;
+    if (!host || isDomainInList(host, exempt)) break;
     const rules = bundle.skipRules.filter((rule) => isAbout(rule, current, host));
     if (rules.some(({ steps }) => steps.length === 0)) break;
     const next = rules.map(({ steps }) => addressInside(current, steps)).find(Boolean);
