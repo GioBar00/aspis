@@ -112,7 +112,7 @@ async function injectScriptletsForNavigation(details) {
 
   const resolved = await resolveRulesForFrame(frameHost, topHost, frameId === 0);
   if (frameId === 0) refreshIfStale(memCache, frameHost);
-  if (resolved.allowlisted) return;
+  if (resolved.allowlisted || !await stillShows(details)) return;
 
   // Invocations a registered snapshot shard already ran at document_start are not injected again.
   // Shards run in top-level frames only, and Safari's `*.host` patterns may not match a host

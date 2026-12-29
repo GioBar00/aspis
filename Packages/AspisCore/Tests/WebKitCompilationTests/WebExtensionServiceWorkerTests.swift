@@ -65,6 +65,7 @@ struct WebExtensionServiceWorkerTests {
     globalThis.__dnrRejectListRules = false;
     globalThis.__snapshotIndex = null;
     globalThis.__tabURL = "";
+    globalThis.__frames = {};
     globalThis.__openTabs = [];
     globalThis.__tabIcons = {};
     globalThis.chrome = {
@@ -97,7 +98,7 @@ struct WebExtensionServiceWorkerTests {
         async getRegisteredContentScripts() { return [...__registered.values()]; },
         async executeScript(details) { __executeCalls.push(details); return [{ result: [] }]; }
       },
-      webNavigation: { async getFrame() { return { url: __tabURL }; }, onCommitted: makeEvent() },
+      webNavigation: { async getFrame({ tabId, frameId }) { return { url: (frameId === 0 && __tabURL) || __frames[`${tabId} ${frameId}`] || "" }; }, onCommitted: makeEvent() },
       tabs: { async query() { return __openTabs; }, onRemoved: makeEvent(), onUpdated: makeEvent(), async sendMessage() { return {}; } },
       action: { async setBadgeText() {}, async setBadgeBackgroundColor() {}, async setIcon({ path, tabId }) { if (tabId === undefined) globalThis.__buttonIcon = path[48]; else __tabIcons[tabId] = path[48]; } },
       declarativeNetRequest: {
@@ -113,7 +114,7 @@ struct WebExtensionServiceWorkerTests {
       async json() { return JSON.parse(JSON.stringify(__snapshotIndex)); }
     });
     function registeredMatches(id) { return __registered.get(id)?.matches || []; }
-    function commit(tabId, frameId, url) { return chrome.webNavigation.onCommitted._fire({ tabId, frameId, url }); }
+    function commit(tabId, frameId, url) { __frames[`${tabId} ${frameId}`] = url; return chrome.webNavigation.onCommitted._fire({ tabId, frameId, url }); }
     function executedFrames() { return __executeCalls.map((c) => c.target.frameIds[0]); }
     function executedNames() { return __executeCalls.flatMap((c) => c.args[0].map((i) => i.name + "(" + i.args.join(",") + ")")); }
     """#
@@ -943,6 +944,19 @@ struct WebExtensionServiceWorkerTests {
         let parts = [colour.redComponent, colour.greenComponent, colour.blueComponent]
         // Tried in Safari on iPadOS 27: 0.08 is painted blue, 0.11 is not.
         #expect(try #require(parts.max()) - #require(parts.min()) > 0.12)
+    }
+
+    @Test("A script does not go into a tab that shows another website by now")
+    func tabThatMovedOn() async throws {
+        let h = try await Harness(customRules: "a.test##+js(set-constant, gate, 1)")
+        try h.loadWorker()
+        h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
+        func scripts(shown: String) -> Int32 {
+            h.js("__executeCalls.length = 0; __tabURL = '\(shown)'; commit(1, 0, 'https://a.test/');")
+            return h.js("__executeCalls.length").toInt32()
+        }
+        #expect(scripts(shown: "https://a.test/other") == 1)
+        #expect(scripts(shown: "https://b.test/") == 0)
     }
 
     @Test("If Safari rejects the list DNR rules, the built-in tracking rules are still installed")

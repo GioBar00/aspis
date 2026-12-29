@@ -42,6 +42,14 @@ async function hostOfTab(tabId) {
   }
 }
 
+/// Whether a frame still shows the website whose page began to load there. Someone may leave a page before its script arrives, and Safari
+/// would then ask for the next website. It cannot ask where every website is allowed, so nothing waits for this there.
+async function stillShows({ tabId, frameId, url }) {
+  if ((await loadCachedState()).meta?.everyWebsite) return true;
+  const frame = await api.webNavigation.getFrame({ tabId, frameId }).catch(() => null);
+  return extractHostnameFromURL(frame?.url || "") === extractHostnameFromURL(url);
+}
+
 /// Changes something in the app, and fetches the rules and settings that follow from it.
 async function changeInApp(payload) {
   const res = await sendNative(payload);
