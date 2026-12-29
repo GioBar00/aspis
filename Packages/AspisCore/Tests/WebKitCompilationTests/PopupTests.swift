@@ -64,6 +64,18 @@ struct PopupTests {
         #expect(try await popup.webView.evaluateJavaScript("document.activeElement.id") as? String == "fix-section")
     }
 
+    @Test("A report is offered once the part is found, and only in builds that have reports", arguments: [true, false])
+    func report(isOffered: Bool) async throws {
+        let popup = try await Popup(answers: """
+        { GET_POPUP_STATUS: { ...\(Self.shop), settings: { isBlockingOn: true, offersReports: \(isOffered) }, fixStep: "ads" },
+          ANSWER_FIX: { ok: true, isFixed: true, found: "ads" } }
+        """)
+        #expect(try await !popup.isShown("report-section"))
+        _ = try await popup.webView.evaluateJavaScript("document.getElementById('fix-yes').click()")
+        try await popup.wait(for: "document.getElementById('status-banner').textContent === 'fix_found'")
+        #expect(try await popup.isShown("report-section") == isOffered)
+    }
+
     @Test("The shield is grey where nothing is blocked")
     func logo() async throws {
         func logo(isPaused: Bool, isBlockingOn: Bool = true) async throws -> String? {

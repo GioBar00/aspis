@@ -16,6 +16,8 @@ public enum BuildFeature: String, CaseIterable, Sendable {
     case iCloudSync
     /// Another address instead of one someone goes to (`OwnRedirect`).
     case ownRedirects
+    /// A report about a website, which someone sends on GitHub (`WebsiteReport`).
+    case websiteReports
     case skipSponsors
     case showDislikes
     case stopAutoplay

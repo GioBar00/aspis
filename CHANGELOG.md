@@ -39,6 +39,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   computers instead of the one for phones.
 - **A pause can end by itself**: after an hour or until tomorrow. In the Aspis button in Safari, under Websites and in Shortcuts.
 - **Copy Clean Link** in the Aspis button in Safari copies the page's link without tracking codes. In Shortcuts: Remove Tracking from Link.
+- **Report a website**: when "Website Not Working?" has found the part, you can open a report on GitHub that is filled in already. You read it and send it.
 - **A filter list from a file**: "Add a List" in Advanced Mode also takes a file. Aspis keeps a copy on the device.
 - **New add-on: Stop Autoplay.** Videos on websites start only when you press play. It is off at first, and can be off on single websites.
 - **New add-on: Picture in Picture.** The Aspis button in Safari puts the video of a page into a small window. It is off at first.

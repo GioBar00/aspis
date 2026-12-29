@@ -206,6 +206,12 @@
   "fix_found": {
     "message": "Esto queda desactivado en este sitio web. El resto de Aspis sigue activo."
   },
+  "report": {
+    "message": "Informar en GitHub…"
+  },
+  "report_hint": {
+    "message": "Ayuda a corregirlo para todos. Se abre GitHub con un informe que nombra este sitio y la versión de tu sistema. Solo será público cuando lo envíes."
+  },
   "fix_not_aspis": {
     "message": "La causa no es Aspis. Todo está activado de nuevo."
   },

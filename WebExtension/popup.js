@@ -25,6 +25,9 @@
 
   let tab = null;
   let hostname = "";
+  /// Whether this build has reports, and what "Website Not Working?" just found.
+  let offersReports = false;
+  let partToReport = "";
 
   function element(tag, { text, className } = {}, ...children) {
     const el = document.createElement(tag);
@@ -197,6 +200,7 @@
 
   /// Sends an answer about the fix, then shows the next step or how it ended.
   function runFix(button, message) {
+    byId("report-section").hidden = true;
     setStatus(t("switching"));
     run(button, { ...message, domain: hostname }, async (res) => {
       if (res.step) {
@@ -207,7 +211,11 @@
         return showChange(res);
       }
       await refresh();
-      if (res.isFixed) return setStatus(t("fix_found"));
+      if (res.isFixed) {
+        partToReport = res.found;
+        byId("report-section").hidden = !offersReports;
+        return setStatus(t("fix_found"));
+      }
       await showChange(res);
       if (res.isFixed === false && !res.reloadFailed) setStatus(t("fix_not_aspis"));
     });
@@ -245,6 +253,7 @@
 
       const settings = status.settings || {};
       showTheme(settings.theme);
+      offersReports = settings.offersReports === true;
       byId("advanced-section").hidden = !settings.isAdvanced;
       byId("advanced-hint").hidden = Boolean(settings.isAdvanced);
       renderActivity(Array.isArray(status.logs) ? status.logs : []);
@@ -323,6 +332,9 @@
   byId("fix-yes").addEventListener("click", ({ currentTarget }) => runFix(currentTarget, { type: "ANSWER_FIX", works: true }));
   byId("fix-no").addEventListener("click", ({ currentTarget }) => runFix(currentTarget, { type: "ANSWER_FIX", works: false }));
   byId("fix-stop").addEventListener("click", ({ currentTarget }) => runFix(currentTarget, { type: "STOP_FIX" }));
+
+  byId("report-btn").addEventListener("click", ({ currentTarget }) =>
+    run(currentTarget, { type: "OPEN_REPORT", domain: hostname, part: partToReport }, () => window.close()));
 
   pictureBtn.addEventListener("click", () => {
     run(pictureBtn, { type: "MOVE_PICTURE", tabId: tab?.id }, (res) => {
