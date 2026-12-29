@@ -206,6 +206,12 @@
   "fix_found": {
     "message": "Isto fica desativado neste site. O resto do Aspis continua."
   },
+  "report": {
+    "message": "Relatar no GitHub…"
+  },
+  "report_hint": {
+    "message": "Ajude a corrigir isto para todos. O GitHub abre com um relatório que cita este site e a versão do seu sistema. Ele só fica público quando você o envia. Você precisa de uma conta no GitHub."
+  },
   "fix_not_aspis": {
     "message": "A causa não é o Aspis. Está tudo ativado de novo."
   },

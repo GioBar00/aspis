@@ -106,6 +106,12 @@ public actor WebExtensionNativeMessageHandler {
             guard let link = URL(string: field("link")) else { return ["ok": false, "error": "Invalid link."] }
             return ["ok": true, "link": await LinkCleaner(store: store).clean(link).absoluteString]
 
+        case "reportAddress":
+            guard features.contains(.websiteReports), let website = DomainNormalizer.website(from: field("domain")), !website.isEmpty,
+                  let address = WebsiteReport(website: website, part: field("part"), system: await WebsiteReport.thisDevice).address
+            else { return ["ok": false, "error": "No report."] }
+            return ["ok": true, "address": address.absoluteString]
+
         case "setPartsOff":
             return try await handleSetPartsOff(
                 Set(field("parts").split(separator: ",").compactMap { WebsitePart(rawValue: String($0)) }),
@@ -268,6 +274,7 @@ public actor WebExtensionNativeMessageHandler {
             "videoQuality": addOns.videoQuality.rawValue,
             "hiddenOnYouTube": addOns.hiddenOnYouTube.map(\.rawValue).sorted(),
             "redirects": features.contains(.ownRedirects) ? config.redirects.filter(\.isOn).map { ["from": $0.from, "to": $0.to] } : [],
+            "offersReports": features.contains(.websiteReports),
             "theme": config.interfaceSettings.theme.rawValue,
             "isAdvanced": config.interfaceSettings.isAdvanced,
             "aiEnabled": config.aiSettings.isEnabled,

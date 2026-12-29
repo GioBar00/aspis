@@ -41,9 +41,7 @@ struct RedirectScriptTests {
             $0.add(OwnRedirect(from: "old.test", to: "new.test")!)
             $0.add(OwnRedirect(from: "off.test", to: "new.test", isOn: false)!)
         }
-        try await browser.eventually("the other website") {
-            try? await browser.load("http://old.test/page?a=1").url?.absoluteString == "http://new.test/page?a=1" ? () : nil
-        }
+        try await browser.load("http://old.test/page?a=1", leadsTo: "http://new.test/page?a=1")
         #expect(try await browser.load("http://off.test/page").url?.host() == "off.test")
         browser.close()
     }

@@ -206,6 +206,12 @@
   "fix_found": {
     "message": "このWebサイトではこれをオフのままにします。Aspisのほかの機能は続きます。"
   },
+  "report": {
+    "message": "GitHubで報告…"
+  },
+  "report_hint": {
+    "message": "みんなのために修正にご協力ください。このWebサイトとシステムのバージョンを記した報告がGitHubで開きます。送信するまで公開されません。GitHubのアカウントが必要です。"
+  },
   "fix_not_aspis": {
     "message": "原因はAspisではありません。すべてオンに戻しました。"
   },

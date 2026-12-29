@@ -82,6 +82,13 @@ const popupMessages = {
 
   CLEAN_LINK: ({ link }) => sendNative({ action: "cleanLink", link: String(link || "") }),
 
+  /// Opens a report on GitHub with what is known already. The person sends it there, or not.
+  async OPEN_REPORT({ domain, part }) {
+    const res = await sendNative({ action: "reportAddress", domain: normalizeHost(domain), part: String(part || "") });
+    if (res?.ok) await api.tabs.create({ url: res.address });
+    return res;
+  },
+
   MOVE_PICTURE: ({ tabId }) => movePicture(tabId),
 
   OPEN_ADVANCED_SETTINGS: () => sendNative({ action: "openAdvancedSettings" }),

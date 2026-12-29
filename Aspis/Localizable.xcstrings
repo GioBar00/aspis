@@ -16136,6 +16136,59 @@
         }
       }
     },
+    "privacy.internet.report" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippst du nach „Website funktioniert nicht?“ auf „Auf GitHub melden“, öffnet sich GitHub. Es sieht deine IP-Adresse, den Namen der Website und deine Systemversion, schon bevor du den Bericht abschickst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you choose Report on GitHub after Website Not Working?, GitHub opens. It sees your IP address, the website's name and your system version, even before you send the report."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you choose Report on GitHub after Website Not Working?, GitHub opens. It sees your IP address, the website's name and your system version, even before you send the report."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si eliges Informar en GitHub después de «¿No funciona el sitio web?», se abre GitHub. Ve tu dirección IP, el nombre del sitio y la versión de tu sistema, incluso antes de que envíes el informe."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous choisissez Signaler sur GitHub après « Site web en panne ? », GitHub s’ouvre. Il voit votre adresse IP, le nom du site et la version de votre système, avant même l’envoi du rapport."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se scegli Segnala su GitHub dopo “Il sito non funziona?”, si apre GitHub. Vede il tuo indirizzo IP, il nome del sito e la versione del tuo sistema, anche prima che invii la segnalazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「Webサイトが動きませんか？」のあとに「GitHubで報告」を選ぶと、GitHubが開きます。報告を送信する前でも、IPアドレス、Webサイトの名前、システムのバージョンがGitHubに伝わります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você escolher Relatar no GitHub depois de “O site não funciona?”, o GitHub abre. Ele vê seu endereço IP, o nome do site e a versão do seu sistema, mesmo antes de você enviar o relatório."
+          }
+        }
+      }
+    },
     "privacy.internet.sponsors" : {
       "extractionState" : "manual",
       "localizations" : {

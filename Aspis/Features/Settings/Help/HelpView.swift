@@ -104,6 +104,7 @@ private struct PrivacyView: View {
                 if features.contains(.skipSponsors) { Text(.privacyInternetSponsors) }
                 if features.contains(.showDislikes) { Text(.privacyInternetDislikes) }
                 if features.contains(.betterTitles) { Text(.privacyInternetTitles) }
+                if features.contains(.websiteReports) { Text(.privacyInternetReport) }
                 if features.contains(.dnsShield) {
                     Text(.privacyInternetDns)
                     Text(.privacyInternetNetworkDns)

@@ -206,6 +206,12 @@
   "fix_found": {
     "message": "Das bleibt auf dieser Website aus. Der Rest von Aspis läuft weiter."
   },
+  "report": {
+    "message": "Auf GitHub melden …"
+  },
+  "report_hint": {
+    "message": "Hilf mit, das für alle zu beheben. GitHub öffnet sich mit einem Bericht, der diese Website und deine Systemversion nennt. Öffentlich wird er erst, wenn du ihn abschickst. Dafür brauchst du ein GitHub-Konto."
+  },
   "fix_not_aspis": {
     "message": "Aspis ist nicht der Grund. Alles ist wieder an."
   },
