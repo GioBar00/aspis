@@ -454,7 +454,8 @@ for palette in palettes {
 }
 
 // Safari's settings show one picture for all themes, so it has none of their colours.
-let grey = "#525A66", darkGrey = "#2F353E", white = "#FFFFFF"
+/// With a little blue: Safari takes a picture without colour as a template and paints it in its own bright blue (`#525A66` was too pale for it).
+let grey = "#4B5A70", darkGrey = "#2F353E", white = "#FFFFFF"
 let largeLogo = svg([Shape(d: circle(1), fill: darkGrey), Shape(d: circle(0.97), fill: white),
                      Shape(d: circle(faceRadius), fill: grey), Shape(d: laurelLeft + laurelRight, fill: white),
                      Shape(d: path(Tie.shapes), fill: grey, outline: 12.5), Shape(d: path(Tie.shapes), fill: white),
