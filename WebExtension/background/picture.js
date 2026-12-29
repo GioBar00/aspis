@@ -34,10 +34,8 @@ async function pictureInFrame(moves) {
 
 const runPictureInFrame = (target, moves) => api.scripting.executeScript({ target, func: pictureInFrame, args: [moves] });
 
-/// The frame with the video that matters most in a tab. `null` without a video that can move, or while the add-on is off.
+/// The frame with the video that matters most in a tab. `null` without a video that can move. The popup asks this itself.
 async function pictureOf(tabId) {
-  const { settings } = await loadCachedState();
-  if (!settings.popsOutVideos || typeof tabId !== "number") return null;
   try {
     const frames = (await runPictureInFrame({ tabId, allFrames: true }, false)).filter(({ result }) => result?.weight > 0);
     const [best] = frames.sort((a, b) => b.result.weight - a.result.weight);
@@ -48,7 +46,8 @@ async function pictureOf(tabId) {
 }
 
 async function movePicture(tabId) {
-  const picture = await pictureOf(tabId);
+  const { settings } = await loadCachedState();
+  const picture = settings.popsOutVideos && typeof tabId === "number" ? await pictureOf(tabId) : null;
   if (!picture) return { ok: true, hasMoved: false };
   const [answer] = await runPictureInFrame({ tabId, frameIds: [picture.frameId] }, true);
   return { ok: true, hasMoved: Boolean(answer?.result?.hasMoved), isOut: Boolean(answer?.result?.isOut) };

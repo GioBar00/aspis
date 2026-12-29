@@ -237,9 +237,8 @@ button[aria-busy="true"] { transition-delay: 0.4s; }
 
 @keyframes wait { to { opacity: 0.4; } }
 
-/* A dimmed switch would look off while the window only waits for its answer. */
-body:not(.is-ready) button:disabled { opacity: 1; }
-
+/* For the moment in which it reads what is stored, and nothing moves to its first place. */
+body:not(.is-ready) main { visibility: hidden; }
 body:not(.is-ready) :is(button, #site-card, .switch), body:not(.is-ready) .switch::after { transition: none; }
 
 @media (prefers-reduced-motion: reduce) {

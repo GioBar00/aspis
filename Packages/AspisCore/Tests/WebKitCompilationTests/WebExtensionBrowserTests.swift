@@ -109,6 +109,31 @@ extension InTheBrowser {
             browser.close()
         }
 
+        @Test("The popup shows the website in front, with what is stored about it")
+        func popup() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let browser = try await ExtensionBrowser(
+                snapshotRules: "unrelated.test##+js(set-constant, a, 1)",
+                liveRules: "static.test##+js(set-constant, gate, 1)\nstatic.test##.banner\nother.test##.x",
+                pages: ["static.test": "<html><body>p</body></html>"]
+            )
+            _ = try await browser.eventually("the extension's rules") {
+                _ = try await browser.load("http://static.test/")
+                try await Task.sleep(for: .milliseconds(300))
+                return try await browser.js("String(window.gate)") == "1" ? true : nil
+            }
+            let popup = try await browser.openPopup()
+            let shown = try await browser.eventually("the popup") {
+                try await popup.callAsyncJavaScript("""
+                const byId = (id) => document.getElementById(id);
+                if (!document.body.classList.contains("is-ready") || byId("site-toggle").hidden) return null;
+                return [byId("site-host").textContent, byId("site-toggle").ariaChecked, byId("hidden-list").children.length].join();
+                """, contentWorld: .page) as? String
+            }
+            #expect(shown == "static.test,true,1")
+            browser.close()
+        }
+
         @Test("Scriptlets run in a frame, unless Aspis is paused on the page around it")
         func scriptletsInFrames() async throws {
             guard #available(macOS 15.4, *) else { return }
@@ -553,6 +578,13 @@ final class ExtensionBrowser {
         _ = try await PageLoader(popup).load { $0.loadSimulatedRequest(page, responseHTML: "<body></body>") }
         let answer = try await popup.callAsyncJavaScript("return Boolean(await chrome.runtime.sendMessage(\(message)))", contentWorld: .page)
         return answer as? Bool == true
+    }
+
+    /// The real popup, with the page in `webView` in front.
+    func openPopup() async throws -> WKWebView {
+        let popup = WKWebView(frame: CGRect(x: 0, y: 0, width: 320, height: 600), configuration: try #require(extensionContext.webViewConfiguration))
+        _ = try await PageLoader(popup).load { $0.load(URLRequest(url: extensionContext.baseURL.appending(path: "popup.html"))) }
+        return popup
     }
 
     /// Unloads the extension, so its worker does not keep running beside the next test's.

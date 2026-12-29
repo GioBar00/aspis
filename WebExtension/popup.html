@@ -18,7 +18,7 @@
           <h1 id="site-host">Aspis</h1>
           <p id="site-state"></p>
         </div>
-        <button id="site-toggle" type="button" role="switch" aria-checked="false" disabled hidden>
+        <button id="site-toggle" type="button" role="switch" aria-checked="false" hidden>
           <span class="spoken" data-i18n="block_here"></span>
           <span class="switch" aria-hidden="true"></span>
         </button>
@@ -47,7 +47,7 @@
 
     <!-- What can be done with this page. -->
     <div class="tools">
-      <button id="picker-btn" type="button" class="tool" disabled>
+      <button id="picker-btn" type="button" class="tool" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4.5 4.5l15 15"/></svg>
         <span data-i18n="hide_part"></span>
       </button>
@@ -108,7 +108,15 @@
       <a id="advanced-link" href="aspis://settings/advanced" data-i18n="advanced_link"></a>
     </p>
   </main>
+  <!-- What is stored, and the look for a video. None of them does anything by itself. -->
   <script src="background/state.js"></script>
+  <script src="background/registration.js"></script>
+  <script src="background/activity.js"></script>
+  <script src="background/other-pages.js"></script>
+  <script src="background/page-addons.js"></script>
+  <script src="background/fix.js"></script>
+  <script src="background/website.js"></script>
+  <script src="background/picture.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
