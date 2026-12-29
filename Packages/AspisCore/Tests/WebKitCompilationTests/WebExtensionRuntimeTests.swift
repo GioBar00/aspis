@@ -772,6 +772,16 @@ struct WebExtensionRuntimeTests {
             #expect(try await rules(on: "hidden.test") == left)
             #expect(try await hiddenBySafari() == Set(left.map { String($0.dropFirst("hidden.test##".count)) }))
         }
+
+        // The picker says what it was, and that comes back in words until the part is shown again.
+        for (kind, isKnown) in [("image", true), ("nonsense", false)] {
+            let message = ["action": "addCustomRule", "rule": "hidden.test##.a", "hostname": "hidden.test", "kind": kind, "text": "Get\n our app"]
+            #expect(try await invoke(message)["ok"] as? Bool == true)
+            let part = try #require((try await invoke(["action": "website", "hostname": "hidden.test"])["hiddenParts"] as? [[String: String]])?.first)
+            #expect(try #require(part["title"]).contains("Get our app") == isKnown && part["detail"]?.isEmpty == false)
+            _ = try await invoke(["action": "showHiddenPart", "rule": "hidden.test##.a", "hostname": "hidden.test"])
+            #expect(await store.loadConfiguration().hiddenPartNotes.isEmpty)
+        }
         let text = await store.loadConfiguration().customRulesText
         #expect(text == "other.test##.x\n! note\nhidden.test#@#.y\n||hidden.test/ad^")
     }

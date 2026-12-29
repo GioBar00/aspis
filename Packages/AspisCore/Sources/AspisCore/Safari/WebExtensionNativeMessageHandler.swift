@@ -97,7 +97,7 @@ public actor WebExtensionNativeMessageHandler {
             return try await handleSetAddOn(setting: field("setting"), isOn: message["isOn"] == "true")
 
         case "addCustomRule":
-            return try await handleAddCustomRule(rawRule: field("rule"), hostname: field("hostname"))
+            return try await handleAddCustomRule(rawRule: field("rule"), hostname: field("hostname"), kind: field("kind"), text: field("text"))
 
         case "website":
             return await handleWebsite(DomainNormalizer.website(from: field("hostname")) ?? "")
@@ -377,7 +377,7 @@ public actor WebExtensionNativeMessageHandler {
         return [
             "ok": true,
             "pauseEnd": Self.milliseconds(config.pauseEnd(on: website)),
-            "hiddenParts": config.hiddenParts(on: website).map { ["rule": $0.rule, "selector": $0.selector] },
+            "hiddenParts": config.hiddenParts(on: website).map { ["rule": $0.rule, "selector": $0.selector, "title": $0.title, "detail": $0.detail] },
             "inUse": config.partsInUse.map(\.rawValue),
             "off": WebsitePart.allCases.filter(off.contains).map(\.rawValue)
         ]
@@ -399,7 +399,9 @@ public actor WebExtensionNativeMessageHandler {
 
     private func handleAddCustomRule(
         rawRule: String,
-        hostname: String
+        hostname: String,
+        kind: String,
+        text: String
     ) async throws -> [String: Any] {
         let trimmed = rawRule.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty,
@@ -432,7 +434,14 @@ public actor WebExtensionNativeMessageHandler {
         // If the own rules were off, this adds only the new one: compiling all lists needs more memory than iOS gives an
         // extension. The app adds the others, at once if it runs, or when it next does.
         let ownRulesWereOff = try await store.mutateConfiguration { settings in
-            defer { settings.addOwnRules([trimmed]) }
+            defer {
+                // Only the picker says what it was, and it always says the kind.
+                if !host.isEmpty, let kind = HiddenPartNote.Kind(rawValue: kind) {
+                    settings.hide(trimmed, as: HiddenPartNote(kind: kind, text: text))
+                } else {
+                    settings.addOwnRules([trimmed])
+                }
+            }
             return !settings.usesOwnRules
         }
         let changedSlots = try await patchCustomRuleIncrementallyOrCompile(ruleText: trimmed)
@@ -444,7 +453,7 @@ public actor WebExtensionNativeMessageHandler {
         let host = DomainNormalizer.website(from: hostname) ?? ""
         let part = try await store.mutateConfiguration { config -> HiddenPart? in
             let part = config.hiddenParts(on: host).first { $0.rule == rule }
-            if let part { config.showAgain(part) }
+            if let part { config.showAgain([part]) }
             return part
         }
         guard let part else { return ["ok": false, "error": "This part is not hidden."] }

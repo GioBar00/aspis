@@ -19,6 +19,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   YouTube's videos in the quality you choose. *Quiet YouTube* hides Shorts, suggested videos, comments or the videos on the home page. *Apple's Video
   Controls* gives videos Safari's own buttons instead of the website's. *Allow Copy and Paste* works where a website forbids it.
 - **Hide several parts of a page in one go**: the panel stays open until you press Done, and Undo brings the last part back.
+- **See what you hid**: Websites lists the parts you hid on each website in words, with the beginning of their text and the day.
 
 ### When a Website Does Not Work
 

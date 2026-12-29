@@ -76,6 +76,22 @@ struct PopupTests {
         #expect(try await popup.isShown("report-section") == isOffered)
     }
 
+    @Test("What was hidden is there in the app's words, and its selector only in Advanced Mode", arguments: [false, true])
+    func hiddenParts(isAdvanced: Bool) async throws {
+        let popup = try await Popup(answers: """
+        { GET_POPUP_STATUS: { ...\(Self.shop), settings: { isBlockingOn: true, isAdvanced: \(isAdvanced) },
+            hiddenParts: [{ rule: "shop.test##.x1", selector: ".x1", title: "“Get our app”", detail: "Image · Hidden today" }] },
+          SHOW_HIDDEN_PART: { ok: true } }
+        """)
+        let list = "document.getElementById('hidden-list')"
+        try await popup.wait(for: "\(list).children.length === 1")
+        #expect(try await popup.webView.evaluateJavaScript("[...\(list).querySelectorAll('span, .muted, code')].map((e) => e.textContent).join('|')") as? String
+            == "“Get our app”|Image · Hidden today" + (isAdvanced ? "|.x1" : ""))
+        #expect(try await popup.webView.evaluateJavaScript("\(list).querySelector('button').ariaLabel") as? String == "show_again_label “Get our app”")
+        _ = try await popup.webView.evaluateJavaScript("\(list).querySelector('button').click()")
+        try await popup.wait(for: "!document.getElementById('hidden-section').checkVisibility()")
+    }
+
     @Test("The shield is grey where nothing is blocked")
     func logo() async throws {
         func logo(isPaused: Bool, isBlockingOn: Bool = true) async throws -> String? {

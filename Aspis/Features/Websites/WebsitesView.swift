@@ -103,14 +103,14 @@ struct WebsitesView: View {
                 }
             }
 
-            if !model.hiddenParts.isEmpty {
+            if !model.hiddenWebsites.isEmpty {
                 Section {
-                    ForEach(model.hiddenParts) { part in
-                        DetailRow(title: Text(part.website), detail: model.isAdvanced ? Text(part.selector).monospaced() : Text(.websitesHiddenPart(model.number(of: part))), systemImage: "eye.slash") {
-                            Button(.websitesShowAgain) { model.showAgain(part) }
-                                .buttonStyle(.row)
+                    ForEach(model.hiddenWebsites) { hidden in
+                        NavigationLink {
+                            HiddenPartsView(website: hidden.website, model: model)
+                        } label: {
+                            DetailRow(title: Text(hidden.website), detail: Text(.websitesHiddenCount(hidden.parts.count)), systemImage: "eye.slash") {}
                         }
-                        .lineLimit(2)
                     }
                 } header: {
                     Text(.websitesHidden)

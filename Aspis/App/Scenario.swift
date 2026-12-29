@@ -100,7 +100,14 @@ enum Scenario: String, CaseIterable {
         configuration.allowlistedDomains = ["example.com"]
         configuration.setPauseEnd(PauseLength.hour.end(), on: "example.org")
         configuration.setPartsOff([.nuisances, .page], on: "shop.example")
-        configuration.customRulesText = "example.com##.promo"
+        // Hidden before Aspis remembered what it was, and since.
+        configuration.customRulesText = "example.com##.promo\nnews.example##div.newsletter-popup\nnews.example##.css-1x2y3z"
+        for (selector, kind, text, days) in [
+            ("#app-banner", HiddenPartNote.Kind.image, "Get our app", 12.0), ("section.related", .area, "More from this author: ten stories you may have missed this week", 3),
+            ("video", .video, "", 0),
+        ] {
+            configuration.hide("news.example##\(selector)", as: HiddenPartNote(kind: kind, text: text, date: .now.addingTimeInterval(-days * 86_400)))
+        }
         if self == .changed {
             configuration.customRulesText += "\n||ads.example^"
             configuration.webExtensionSettings.showBadgeCounts = false

@@ -36,6 +36,7 @@ public extension AspisConfiguration {
         result.pauseEnds = pauseEnds
         result.websiteExceptions = websiteExceptions
         result.customRulesText = rulesOfHiddenParts
+        result.hiddenPartNotes = hiddenPartNotes
         result.updatePolicy.backgroundRefreshEnabled = updatePolicy.backgroundRefreshEnabled
         result.updatePolicy.preferUnmeteredNetwork = updatePolicy.preferUnmeteredNetwork
         result.updatePolicy.checksForNewVersions = updatePolicy.checksForNewVersions

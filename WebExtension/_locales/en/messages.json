@@ -131,6 +131,9 @@
   "show_again": {
     "message": "Show Again"
   },
+  "show_again_label": {
+    "message": "Show $1 again"
+  },
   "advanced_hint": {
     "message": "There is more for experts:"
   },
