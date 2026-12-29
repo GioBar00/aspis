@@ -31,6 +31,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   Advanced Mode.
 - **Three more add-ons**, all off at first. *Do Not Sell My Data* tells every website not to sell or share your data (Global Privacy Control).
   *Google Without AI* shows only links when you search. *Shorts as Videos* opens YouTube Shorts in the normal player.
+- **New add-on: Allow Copy and Paste.** You can select, copy and paste text on websites that try to stop you. It is off at first.
 - **New add-on: Quiet YouTube.** Hides Shorts, suggested videos, comments or the videos on the home page, as you choose. It is off at first.
 - **New add-on: Fixed Video Quality.** YouTube starts each video in the quality you choose. It is off at first.
 - **New add-on: Apple's Video Controls.** Videos on websites get Safari's own buttons instead of the website's. It is off at first.

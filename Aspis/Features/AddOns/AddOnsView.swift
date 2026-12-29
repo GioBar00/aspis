@@ -43,6 +43,7 @@ private extension AddOn {
         case .betterTitles: .titlesToggle
         case .stopAutoplay: .autoplayToggle
         case .appleVideoControls: .controlsToggle
+        case .copyAndPaste: .copyToggle
         case .pictureInPicture: .pictureToggle
         case .doNotSell: .doNotSellToggle
         case .shortsAsVideos: .shortsToggle
@@ -60,7 +61,7 @@ private extension AddOn {
         case .betterTitles: Text(verbatim: "YouTube · DeArrow")
         case .shortsAsVideos, .fixedVideoQuality, .quietYouTube: Text(verbatim: "YouTube")
         case .searchWithoutAI: Text(verbatim: "Google")
-        case .stopAutoplay, .appleVideoControls, .pictureInPicture, .doNotSell: Text(.addOnsAllWebsites)
+        case .stopAutoplay, .appleVideoControls, .copyAndPaste, .pictureInPicture, .doNotSell: Text(.addOnsAllWebsites)
         }
     }
 
@@ -71,6 +72,7 @@ private extension AddOn {
         case .betterTitles: .titlesHelp
         case .stopAutoplay: .autoplayHelp
         case .appleVideoControls: .controlsHelp
+        case .copyAndPaste: .copyHelp
         case .pictureInPicture: .pictureHelp
         case .doNotSell: .doNotSellHelp
         case .shortsAsVideos: .shortsHelp
@@ -85,7 +87,7 @@ private extension AddOn {
         case .skipSponsors: .sponsorsPrivacy
         case .showDislikes: .dislikesPrivacy
         case .betterTitles: .titlesPrivacy
-        case .shortsAsVideos, .fixedVideoQuality, .quietYouTube, .searchWithoutAI, .stopAutoplay, .appleVideoControls, .pictureInPicture, .doNotSell: .addOnsNoServer
+        case .shortsAsVideos, .fixedVideoQuality, .quietYouTube, .searchWithoutAI, .stopAutoplay, .appleVideoControls, .copyAndPaste, .pictureInPicture, .doNotSell: .addOnsNoServer
         }
     }
 
@@ -95,7 +97,7 @@ private extension AddOn {
         case .skipSponsors: (.sponsorsSource, "https://sponsor.ajay.app/")
         case .showDislikes: (.dislikesSource, "https://returnyoutubedislike.com/")
         case .betterTitles: (.titlesSource, "https://dearrow.ajay.app/")
-        case .shortsAsVideos, .fixedVideoQuality, .quietYouTube, .searchWithoutAI, .stopAutoplay, .appleVideoControls, .pictureInPicture, .doNotSell: nil
+        case .shortsAsVideos, .fixedVideoQuality, .quietYouTube, .searchWithoutAI, .stopAutoplay, .appleVideoControls, .copyAndPaste, .pictureInPicture, .doNotSell: nil
         }
     }
 
@@ -106,6 +108,7 @@ private extension AddOn {
         case .betterTitles: "text.quote"
         case .stopAutoplay: "pause.rectangle.fill"
         case .appleVideoControls: "slider.horizontal.below.rectangle"
+        case .copyAndPaste: "doc.on.clipboard.fill"
         case .pictureInPicture: "pip.enter"
         case .doNotSell: "hand.raised.fill"
         case .shortsAsVideos: "play.rectangle.fill"

@@ -19,6 +19,8 @@ public enum WebsitePart: String, CaseIterable, Identifiable, Sendable {
     case autoplay
     /// The add-on Apple's Video Controls.
     case videoControls
+    /// The add-on Allow Copy and Paste.
+    case copyAndPaste
     case ownRules
 
     public var id: Self { self }
@@ -26,7 +28,7 @@ public enum WebsitePart: String, CaseIterable, Identifiable, Sendable {
     /// The blocker that does this part, or a share of it.
     var slot: ContentBlockerSlot? {
         switch self {
-        case .page, .links, .autoplay, .videoControls: nil
+        case .page, .links, .autoplay, .videoControls, .copyAndPaste: nil
         case .nuisances: .annoyances
         case .trackers: .privacy
         case .ads: .ads
@@ -136,6 +138,7 @@ public extension AspisConfiguration {
             case .links: extra.enableTrackingParamStripping || extra.skipsTrackingPages
             case .autoplay: addOns.limited(to: BuildFeature.included)[.stopAutoplay]
             case .videoControls: addOns.limited(to: BuildFeature.included)[.appleVideoControls]
+            case .copyAndPaste: addOns.limited(to: BuildFeature.included)[.copyAndPaste]
             case .nuisances: extra.enableBannerClicks || slots.contains(.annoyances)
             case .trackers, .ads, .ownRules: part.slot.map(slots.contains) ?? false
             }

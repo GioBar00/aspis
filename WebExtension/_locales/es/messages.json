@@ -218,6 +218,9 @@
   "part_video_controls": {
     "message": "Controles de vídeo de Apple"
   },
+  "part_copy_and_paste": {
+    "message": "Permitir copiar y pegar"
+  },
   "picture": {
     "message": "Abrir imagen dentro de imagen"
   },

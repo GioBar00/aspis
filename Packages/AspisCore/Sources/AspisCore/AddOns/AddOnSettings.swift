@@ -50,6 +50,8 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
     case stopAutoplay
     /// Gives videos the browser's own buttons instead of the website's, on every website without an exception (`WebsitePart.videoControls`).
     case appleVideoControls
+    /// Lets people select, copy and paste where a website forbids it, except on websites with an exception (`WebsitePart.copyAndPaste`).
+    case copyAndPaste
     /// Adds a button for Picture in Picture to the popup.
     case pictureInPicture
     /// Sends the signal Global Privacy Control with every request.
@@ -68,6 +70,7 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
         case .searchWithoutAI: .searchWithoutAI
         case .stopAutoplay: .stopAutoplay
         case .appleVideoControls: .appleVideoControls
+        case .copyAndPaste: .copyAndPaste
         case .pictureInPicture: .pictureInPicture
         case .doNotSell: .doNotSell
         }
@@ -85,6 +88,7 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
         case .searchWithoutAI: "searchesWithoutAI"
         case .stopAutoplay: "stopsAutoplay"
         case .appleVideoControls: "usesAppleVideoControls"
+        case .copyAndPaste: "allowsCopyAndPaste"
         case .pictureInPicture: "popsOutVideos"
         case .doNotSell: "asksNotToSell"
         }
