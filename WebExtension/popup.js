@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
-/* Aspis: Extra's button in Safari: pauses Aspis on a website and hides parts of a page. */
+/* Aspis: Extra's button in Safari: pauses Aspis on a website and hides parts of a page. `background/state.js` is loaded before it, for
+ * what is stored. */
 (() => {
   "use strict";
 
-  const api = typeof browser !== "undefined" ? browser : chrome;
   const t = (key, ...values) => api.i18n.getMessage(key, values.map(String)) || key;
   const byId = (id) => document.getElementById(id);
 
@@ -276,23 +276,75 @@
     byId("rules-stat").textContent = t("rules", count(meta?.totalNativeRules), count(meta?.activeScriptletRules));
   }
 
+  /// How long the background script may take before the window says that it does not answer. Starting it takes about a second.
+  const ANSWER_LIMIT = 4000;
+
+  const showReady = () => document.body.classList.add("is-ready");
+
+  function showNoAnswer() {
+    setStatus(t("no_answer"));
+    showReady();
+  }
+
+  /// Shows what is stored until the background script answers. Safari may need a moment to start it, or fail to.
+  async function showStoredState(isAnswered) {
+    const { ALLOWLIST, SETTINGS } = STORAGE_KEYS;
+    const { [ALLOWLIST]: allowlist, [SETTINGS]: settings } = await api.storage.local.get([ALLOWLIST, SETTINGS]);
+    if (!settings || isAnswered()) return;
+    const host = extractHostnameFromURL(tab?.url);
+    showState({ hostname: host, isWebPage: Boolean(host), isAllowlisted: isDomainInList(host, allowlist), settings });
+  }
+
+  async function askForStatus() {
+    let isAnswered = false;
+    if (!document.body.classList.contains("is-ready")) showStoredState(() => isAnswered).catch((err) => console.error("Aspis:", err));
+    const limit = setTimeout(showNoAnswer, ANSWER_LIMIT);
+    try {
+      return await api.runtime.sendMessage({ type: "GET_POPUP_STATUS", tabId: tab?.id, tabURL: tab?.url || "" });
+    } finally {
+      isAnswered = true;
+      clearTimeout(limit);
+    }
+  }
+
+  /// Whether Aspis blocks on this website. Returns `false` where there is nothing to pause or to hide.
+  function showState({ settings, isWebPage, isAllowlisted, pauseEnd, ...status }) {
+    showTheme(settings.theme);
+    hostname = status.hostname;
+    const isOff = settings.isBlockingOn === false;
+    turnOnBtn.hidden = !isOff;
+    toggleBtn.hidden = pickerBtn.hidden = isOff || !isWebPage;
+    if (isOff) {
+      showLogo(false);
+      showHost(hostname || "Aspis");
+      stateEl.textContent = t("state_off");
+      return false;
+    }
+    if (!isWebPage) {
+      stateEl.textContent = t("no_website");
+      return false;
+    }
+    showHost(hostname);
+    renderState(isAllowlisted, pauseEnd);
+    return true;
+  }
+
   async function refresh() {
     document.documentElement.lang = api.i18n.getUILanguage();
     for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
     try {
       [tab = null] = await api.tabs.query({ active: true, currentWindow: true });
-      const status = await api.runtime.sendMessage({ type: "GET_POPUP_STATUS", tabId: tab?.id, tabURL: tab?.url || "" });
-      if (!status) return setStatus(t("failed"));
+      const status = await askForStatus();
+      if (!status?.settings) return showNoAnswer();
+      if (statusEl.textContent === t("no_answer")) setStatus("");
 
-      const settings = status.settings || {};
-      showTheme(settings.theme);
+      const { settings } = status;
       offersReports = settings.offersReports === true;
       byId("advanced-section").hidden = !settings.isAdvanced;
       byId("advanced-hint").hidden = Boolean(settings.isAdvanced);
       renderActivity(Array.isArray(status.logs) ? status.logs : []);
       renderMeta(status.meta);
 
-      hostname = status.hostname;
       const { fixStep, addons = [], addonParts = [], partsInUse = [], partsOff = [] } = status;
       partsOffNow = new Set(partsOff);
       const isAddon = (part) => addonParts.includes(part);
@@ -304,25 +356,10 @@
 
       linkBtn.hidden = !status.isWebPage;
 
-      const isOff = settings.isBlockingOn === false;
-      turnOnBtn.hidden = !isOff;
-      if (isOff) {
-        showLogo(false);
-        // Nothing is blocked anywhere, so there is nothing to pause or to hide here.
-        toggleBtn.hidden = pickerBtn.hidden = scanBtn.hidden = true;
-        showHost(status.hostname || "Aspis");
-        stateEl.textContent = t("state_off");
-        return;
-      }
-      toggleBtn.hidden = pickerBtn.hidden = !status.isWebPage;
-      if (!status.isWebPage) {
-        stateEl.textContent = t("no_website");
-        return;
-      }
-      showHost(hostname);
-      renderState(status.isAllowlisted, status.pauseEnd);
+      const isInUse = showState(status);
+      scanBtn.hidden = !isInUse || settings.allowWebExtensionPageScan !== true;
+      if (!isInUse) return;
       toggleBtn.disabled = pickerBtn.disabled = false;
-      scanBtn.hidden = settings.allowWebExtensionPageScan !== true;
       renderHiddenParts(status.hiddenParts, settings.isAdvanced === true);
 
       renderFix(fixStep, !status.isAllowlisted);
@@ -331,7 +368,7 @@
       renderParts(hasSwitches ? [...shown].filter((part) => !isAddon(part)) : []);
     } catch (err) {
       console.error("Aspis:", err);
-      setStatus(t("failed"));
+      showNoAnswer();
     }
   }
 
@@ -426,6 +463,6 @@
   /// Only what someone changes moves, not what the window shows first.
   document.addEventListener("DOMContentLoaded", async () => {
     await refresh();
-    requestAnimationFrame(() => document.body.classList.add("is-ready"));
+    requestAnimationFrame(showReady);
   });
 })();

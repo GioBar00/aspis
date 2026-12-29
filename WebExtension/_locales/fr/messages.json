@@ -32,6 +32,9 @@
   "failed": {
     "message": "Aspis n’a pas répondu. Ouvrez l’app Aspis, puis réessayez."
   },
+  "no_answer": {
+    "message": "Aspis: Extra ne répond pas. Quittez Safari, puis rouvrez-le."
+  },
   "state_on": {
     "message": "Aspis est actif"
   },
