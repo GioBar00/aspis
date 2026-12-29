@@ -14181,49 +14181,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sechs neue Add-ons"
+            "value" : "Fünf neue Add-ons"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Six New Add-ons"
+            "value" : "Five New Add-ons"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Six New Add-ons"
+            "value" : "Five New Add-ons"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seis complementos nuevos"
+            "value" : "Cinco complementos nuevos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Six nouveaux modules"
+            "value" : "Cinq nouveaux modules"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sei nuovi componenti aggiuntivi"
+            "value" : "Cinque nuovi componenti aggiuntivi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "6つの新しいアドオン"
+            "value" : "5つの新しいアドオン"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seis novos complementos"
+            "value" : "Cinco novos complementos"
           }
         }
       }
@@ -15920,112 +15920,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacidade"
-          }
-        }
-      }
-    },
-    "reddit.help" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffnet Reddit im alten Design, das für große Bildschirme gemacht ist."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opens Reddit in its old design, which is made for large screens."
-          }
-        },
-        "en-US" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opens Reddit in its old design, which is made for large screens."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre Reddit con su diseño antiguo, pensado para pantallas grandes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvre Reddit dans son ancien design, conçu pour les grands écrans."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apre Reddit con il vecchio design, pensato per schermi grandi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Redditを以前のデザインで開きます。大きな画面向けのデザインです。"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre o Reddit com o design antigo, feito para telas grandes."
-          }
-        }
-      }
-    },
-    "reddit.toggle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Altes Reddit"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Old Reddit"
-          }
-        },
-        "en-US" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Old Reddit"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reddit antiguo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ancien Reddit"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vecchio Reddit"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "旧デザインのReddit"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reddit antigo"
           }
         }
       }

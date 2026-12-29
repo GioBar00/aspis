@@ -2,11 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
-/* The add-ons that open another page of the same website: Google's tab with nothing but links, and Reddit's old design. */
+/* The add-ons that open another page of the same website: Google's tab with nothing but links. */
 "use strict";
-
-/// Pages Reddit has no old design for. It sends those back to the new one.
-const ONLY_NEW_REDDIT = /^\/(account|answers|appeals?|login|mail|media|mod|notifications|password|poll|register|settings|topics|r\/[^/]+\/s|u(ser)?\/[^/]+\/s)(\/|$)|^\/message\/compose/;
 
 /// `addressFor` gets the address of a page on these websites, and answers with the other one or null.
 const OTHER_PAGES = [
@@ -18,16 +15,6 @@ const OTHER_PAGES = [
       const asked = page.searchParams;
       if (page.pathname !== "/search" || !asked.get("q") || asked.has("udm") || asked.has("tbm") || asked.get("source") === "lnms") return null;
       page.search += "&udm=14";
-      return page.href;
-    }
-  },
-  {
-    setting: "opensOldReddit",
-    domains: ["reddit.com"],
-    addressFor(page) {
-      if (!/^((www|new|np|sh)\.)?reddit\.com$/.test(page.hostname) || ONLY_NEW_REDDIT.test(page.pathname)) return null;
-      page.hostname = "old.reddit.com";
-      page.pathname = page.pathname.replace(/^\/gallery\//, "/comments/");
       return page.href;
     }
   }

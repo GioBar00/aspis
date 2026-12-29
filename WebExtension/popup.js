@@ -147,7 +147,7 @@
   function renderAddons(settings) {
     const titles = {
       skipsSponsors: t("addon_sponsors"), showsDislikes: t("addon_dislikes"), showsBetterTitles: t("addon_titles"),
-      opensShortsAsVideos: t("addon_shorts"), searchesWithoutAI: t("addon_search"), opensOldReddit: t("addon_reddit")
+      opensShortsAsVideos: t("addon_shorts"), searchesWithoutAI: t("addon_search")
     };
     byId("addons-section").hidden = settings.length === 0;
     byId("addons-list").replaceChildren(...settings.map((setting) =>
