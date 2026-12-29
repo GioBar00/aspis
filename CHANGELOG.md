@@ -29,6 +29,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **New add-on: Stop Autoplay.** Videos on websites start only when you press play. It is off at first, and can be off on single websites.
 - **New add-on: Picture in Picture.** The Aspis button in Safari puts the video of a page into a small window. It is off at first.
 - **Your rules say what is wrong**: each line without effect has its reason, and a tap selects it. Scriptlets Aspis does not have are found too.
+- **Better with very large text and VoiceOver**: names in Filters and buttons under Websites have enough room, and VoiceOver goes to the question of
+  "Website Not Working?".
 - **Search in Filters**: finds a filter list by its name, its purpose or its language.
 - **Fewer ads on websites in over 50 languages**, from Italian, German and Japanese to Swedish, Korean, Hindi and Arabic. Aspis turns on the list for
   each language of the device. All of them are in Filters, under Languages.

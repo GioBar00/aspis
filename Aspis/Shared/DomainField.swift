@@ -24,18 +24,23 @@ struct DomainField: View {
                 .labelsHidden()
                 .forWebAddress()
                 .onSubmit { if actions.count == 1 { run(actions[0].perform) } }
-            HStack {
-                ForEach(actions.indices, id: \.self) { index in
-                    Button(actions[index].title) { run(actions[index].perform) }
-                        .buttonStyle(.bordered)
-                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                }
+            ViewThatFits(in: .horizontal) {
+                HStack { buttons }
+                VStack(alignment: .leading) { buttons }
             }
         }
         if let problem {
             Text(problem)
                 .font(.footnote)
                 .foregroundStyle(.bad)
+        }
+    }
+
+    private var buttons: some View {
+        ForEach(actions.indices, id: \.self) { index in
+            Button(actions[index].title) { run(actions[index].perform) }
+                .buttonStyle(.bordered)
+                .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
     }
 

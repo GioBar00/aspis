@@ -60,10 +60,14 @@ struct FilterListsView: View {
         }
         Section {
             ForEach(model.groups) { group in
-                NavigationLink(value: FilterPage.lists(group.id)) { groupLabel(group).badge(count(in: group)) }
+                NavigationLink(value: FilterPage.lists(group.id)) {
+                    CountedLabel(title: Text(verbatim: group.title), systemImage: group.systemImage, count: count(in: group))
+                }
                     .tag(FilterPage.lists(group.id)) // Without it, the open page is not marked.
             }
-            NavigationLink(value: FilterPage.ownLists) { Label(.listsOwn, systemImage: "person").badge(model.ownLists.count) }
+            NavigationLink(value: FilterPage.ownLists) {
+                CountedLabel(title: Text(.listsOwn), systemImage: "person", count: model.ownLists.isEmpty ? nil : Text(model.ownLists.count, format: .number))
+            }
         }
     }
     #else
@@ -157,6 +161,29 @@ struct FilterListsView: View {
         Text(.commonSomeOf(model.enabledCount(in: group), group.lists.count))
     }
 }
+
+#if os(iOS)
+/// A label with a count at the end of its row. Very large text would leave the title only a few letters in a line, so there the count is below it.
+private struct CountedLabel: View {
+    let title: Text
+    let systemImage: String
+    let count: Text?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            Label {
+                VStack(alignment: .leading) {
+                    title
+                    count?.foregroundStyle(.secondary)
+                }
+            } icon: { Image(systemName: systemImage) }
+        } else {
+            Label { title } icon: { Image(systemName: systemImage) }.badge(count)
+        }
+    }
+}
+#endif
 
 private struct BuiltInListRow: View {
     let list: BuiltInFilterList

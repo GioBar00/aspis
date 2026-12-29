@@ -104,6 +104,9 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+/* Has the focus only to be read. */
+[tabindex="-1"]:focus { outline: none; }
+
 .row {
   display: flex;
   align-items: center;
