@@ -3,12 +3,13 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 /* Answers cookie banners by clicking their buttons, for the rules of `trusted-click-element`. They arrive as steps from
- * `ClickRule` in Swift. Written from uBlock Origin's documentation.
+ * `ClickRule` in Swift. Written from uBlock Origin's documentation. Where the banner has a button that says no, that one is clicked instead.
  */
 (() => {
   "use strict";
 
   const { toRegex, testAnew, elementsByXPath } = globalThis.AspisMatching;
+  const refusals = globalThis.AspisBannerRefusals;
   const INTERVAL = 100;
   /// How often to look for one element: for 10 seconds, not counting the time the page itself loads.
   const TRIES = 100;
@@ -77,8 +78,10 @@
       }
       const element = await elementFor(step);
       if (!element) return;
-      click(element);
+      const refusal = refusals.besides(element);
+      click(refusal ?? element);
       onClick(step.xpath ?? step.path.join(" >>> "));
+      if (refusal) return; // That answers the banner. The steps after it belong to the other way.
       await pause(INTERVAL);
     }
   }

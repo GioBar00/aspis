@@ -6936,49 +6936,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klickt auf ihre Knöpfe, auf manchen Websites auch auf „Akzeptieren“."
+            "value" : "Klickt auf „Alle ablehnen“, wenn es den Knopf gibt. Auf manchen Websites akzeptiert es."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clicks their buttons, which accepts cookies on some websites."
+            "value" : "Presses “Reject all” if the banner has it. On some websites it accepts."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clicks their buttons, which accepts cookies on some websites."
+            "value" : "Presses “Reject all” if the banner has it. On some websites it accepts."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulsa sus botones, lo que en algunos sitios web acepta las cookies."
+            "value" : "Pulsa «Rechazar todo» si el aviso lo ofrece. En algunos sitios web acepta las cookies."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clique sur leurs boutons, ce qui accepte les cookies sur certains sites."
+            "value" : "Clique sur « Tout refuser » si la bannière le propose. Sur certains sites, accepte les cookies."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fa clic sui loro pulsanti, e su alcuni siti così accetta i cookie."
+            "value" : "Fa clic su “Rifiuta tutto” se il banner lo offre. Su alcuni siti accetta i cookie."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "バナーのボタンを押します。一部のサイトではCookieに同意することになります。"
+            "value" : "「すべて拒否」があれば押します。一部のサイトではCookieに同意します。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clica nos botões deles, o que em alguns sites aceita os cookies."
+            "value" : "Clica em “Rejeitar tudo” se o aviso oferecer. Em alguns sites aceita os cookies."
           }
         }
       }

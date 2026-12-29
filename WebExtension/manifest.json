@@ -45,6 +45,7 @@
       "js": [
         "matching.js",
         "procedural.js",
+        "banner-refusals.js",
         "banner-clicks.js",
         "link-skips.js",
         "content.js"

@@ -9,10 +9,12 @@ import JavaScriptCore
 import Testing
 import WebKit
 
-/// `banner-clicks.js` in a real page, where selectors, XPath, shadow roots and visibility are WebKit's own.
+/// `banner-clicks.js` and `banner-refusals.js` in a real page, where selectors, XPath, shadow roots and visibility are WebKit's own.
 @Suite("Clicking the buttons of a cookie banner")
 @MainActor
 struct BannerClickTests {
+    private nonisolated static let files = ["matching.js", "banner-refusals.js", "banner-clicks.js"]
+
     /// Every element with an ID reports its clicks.
     private nonisolated static let page = """
     <html><head><script>
@@ -31,9 +33,9 @@ struct BannerClickTests {
     </script></body></html>
     """
 
-    /// Runs the two files the click rules need, and nothing else of the extension, apart from the page's scripts as in Safari.
+    /// Runs the files the click rules need, and nothing else of the extension, apart from the page's scripts as in Safari.
     private func open(_ rules: [ClickRule], html: String = page) throws -> WKWebView {
-        let files = try ["matching.js", "banner-clicks.js"].map {
+        let files = try Self.files.map {
             try String(contentsOf: WebExtensionServiceWorkerTests.resourcesURL.appendingPathComponent($0), encoding: .utf8)
         }
         let json = String(decoding: try JSONEncoder().encode(rules), as: UTF8.self)
@@ -54,9 +56,9 @@ struct BannerClickTests {
     private static let world = WKContentWorld.world(name: "extension")
 
     /// The IDs clicked by the time an extra last rule, a click on `#accept`, has run.
-    private func clicks(_ steps: String, conditions: String = "", delay: String = "") async throws -> [String] {
+    private func clicks(_ steps: String, conditions: String = "", delay: String = "", html: String = page) async throws -> [String] {
         let rule = try #require(ClickRule(arguments: [steps, conditions, delay]))
-        let webView = try open([rule, try #require(ClickRule(arguments: ["500, #accept"]))])
+        let webView = try open([rule, try #require(ClickRule(arguments: ["500, #accept"]))], html: html)
         let deadline = ContinuousClock.now + .seconds(30)
         while ContinuousClock.now < deadline {
             let clicked = try await webView.callAsyncJavaScript("return window.clicks ?? []", contentWorld: .page) as? [String] ?? []
@@ -91,6 +93,42 @@ struct BannerClickTests {
         #expect(try await clicks(steps) == expected)
     }
 
+    /// A banner whose first button, `#yes`, is what the rule names.
+    private func click(inBanner banner: String, steps: String = "#yes") async throws -> [String] {
+        let end = #"<main><button id="accept">x</button></main></body>"#
+        return try await clicks(steps, html: Self.page.replacing(#/<body>[\s\S]*<\/body>/#, with: "<body><div>\(banner)</div>\(end)"))
+    }
+
+    @Test("Says no instead of yes where the banner has a button for it", arguments: [
+        (#"<button id="yes">Accept all</button><button id="no">Reject all</button>"#, "no"),
+        (#"<p><span><button id="yes">Alle akzeptieren</button></span></p><footer><a id="no" href="\#">  Alle   ablehnen. </a></footer>"#, "no"),
+        (#"<button id="yes">OK</button><input type="button" id="no" value="Tout refuser">"#, "no"),
+        (#"<button id="yes">同意する</button><div role="button" id="no">すべて拒否</div>"#, "no"),
+        (#"<button id="yes">Yes</button><button id="onetrust-reject-all-handler">Nej</button>"#, "onetrust-reject-all-handler"),
+        ("""
+        <ytd-button-renderer class="ytd-consent-bump-v2-lightbox"><button id="no">Hafna öllu</button></ytd-button-renderer>\
+        <ytd-button-renderer class="ytd-consent-bump-v2-lightbox"><button id="yes">Samþykkja allt</button></ytd-button-renderer>
+        """, "no"),
+        // One word is enough only where the text is about cookies.
+        (#"We use cookies. <button id="yes">Accept</button><button id="no">Reject</button>"#, "no"),
+        (#"Our terms of use. <button id="yes">Accept</button><button id="no">Reject</button>"#, "yes"),
+        // It costs money, cannot be seen, or there is none.
+        (#"<button id="yes">Accept</button><button id="didomi-notice-disagree-button">Reject and subscribe</button>"#, "yes"),
+        (#"<button id="yes">Accept</button><button id="no" style="display: none">Reject all</button>"#, "yes"),
+        (#"<button id="yes">Accept</button><button id="other">Settings</button>"#, "yes"),
+        // The rule names a button that says no by itself.
+        (#"<a id="no">Continue without accepting</a><button id="yes"><b>Reject all</b></button>"#, "yes")
+    ])
+    func refusals(banner: String, expected: String) async throws {
+        #expect(try await click(inBanner: banner) == [expected])
+    }
+
+    @Test("A hidden banner is answered with no as well, and the rest of the rule is left out")
+    func hiddenBanner() async throws {
+        let banner = #"<section style="display: none"><button id="yes">Settings</button><button id="no">Reject all</button><button id="save">Save</button></section>"#
+        #expect(try await click(inBanner: banner, steps: "#yes, #save") == ["no"])
+    }
+
     @Test("Clicks only if the cookies and stored items are as the rule says when the page starts", arguments: [
         ("cookie:consent", true), ("cookie:consent=no", true), ("cookie:consent=yes", false), ("!cookie:consent", false),
         ("!cookie:seen", true), ("cookie:/^con[a-z]+=no$/", true), ("!cookie:/^con[a-z]+=no$/", false),
@@ -115,7 +153,7 @@ struct BannerClickTests {
         globalThis.setTimeout = (callback, ms) => { waited += ms; later.push(callback); };
         globalThis.document = { readyState: "loading", cookie: "", querySelectorAll: () => { searches += 1; return []; } };
         """)
-        for file in ["matching.js", "banner-clicks.js"] {
+        for file in Self.files {
             context.evaluateScript(try String(
                 contentsOf: WebExtensionServiceWorkerTests.resourcesURL.appendingPathComponent(file), encoding: .utf8
             ))
