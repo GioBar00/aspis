@@ -24,6 +24,7 @@ struct RootNavigationView: View {
             }
         }
         .onChange(of: model.sections) { model.leaveHiddenSection() }
+        .onChange(of: navigation.offeredList, initial: true) { navigation.showOfferedList(in: model.sections) }
     }
 
     private func screen(for section: AspisSection) -> some View {
@@ -32,7 +33,7 @@ struct RootNavigationView: View {
             switch section {
             case .home: NavigationStack { HomeView(services: services, protection: model.protection) }
             case .websites: NavigationStack { WebsitesView(services: services) }
-            case .filters: FilterListsView(services: services) // With columns of their own, like the next two.
+            case .filters: FilterListsView(services: services, navigation: navigation) // With columns of their own, like the next two.
             case .dnsShield:
                 #if ASPIS_DNS_SHIELD
                 DNSShieldView(services: services)

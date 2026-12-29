@@ -23,6 +23,8 @@ final class AppNavigation {
     private(set) var mainWindowRequests = 0
     /// The settings should show where Advanced Mode is. Its row takes this back once it has lit up.
     var pointsAtAdvancedMode = false
+    /// A list from a link. The page Filters asks about it and takes it back.
+    var offeredList: OfferedList?
 
     /// Someone clicked a notification.
     func showHome() {
@@ -30,10 +32,23 @@ final class AppNavigation {
         mainWindowRequests += 1
     }
 
-    /// Opens a link of Aspis: `aspis://settings/advanced`, from the button in Safari. Any website can hold such a link too,
+    /// Opens a link: `aspis://settings/advanced`, from the button in Safari, or one with a filter list. Any website can hold such a link,
     /// so it may only ever show a page and never change anything.
     func open(_ url: URL) {
-        guard url == AspisLink.advancedMode else { return }
+        if let list = AspisLink.offeredList(in: url) {
+            offeredList = list
+            mainWindowRequests += 1
+        }
+        if url == AspisLink.advancedMode { showAdvancedMode() }
+    }
+
+    /// Leads to the page Filters, or to the switch that brings it. The list waits meanwhile.
+    func showOfferedList(in sections: [AspisSection]) {
+        guard offeredList != nil else { return }
+        if sections.contains(.filters) { section = .filters } else { showAdvancedMode() }
+    }
+
+    private func showAdvancedMode() {
         pointsAtAdvancedMode = true
         #if os(macOS)
         SettingsPane.current = .advanced
