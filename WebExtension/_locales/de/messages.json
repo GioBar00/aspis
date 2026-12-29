@@ -92,6 +92,12 @@
   "picker_cancel": {
     "message": "Abbrechen"
   },
+  "picker_next": {
+    "message": "Wähle noch etwas aus oder nimm „Fertig“."
+  },
+  "done": {
+    "message": "Fertig"
+  },
   "picker_rule": {
     "message": "Regel"
   },

@@ -92,6 +92,12 @@
   "picker_cancel": {
     "message": "Annulla"
   },
+  "picker_next": {
+    "message": "Scegli un’altra parte o premi «Fine»."
+  },
+  "done": {
+    "message": "Fine"
+  },
   "picker_rule": {
     "message": "Regola"
   },

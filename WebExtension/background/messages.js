@@ -114,6 +114,10 @@ async function askForAddon(setting, sender, question) {
   return sendNative(question);
 }
 
+/// The picker runs in the page's top frame.
+const isPicker = (sender) => Boolean(sender?.tab) && sender.frameId === 0;
+const hostOfPicker = (sender) => extractHostnameFromURL(sender.tab.url || sender.url || "");
+
 /// Pages' content scripts send these. The host comes from the sender, which a page cannot fake.
 const pageMessages = {
   async GET_SITE_RULES(message, sender) {
@@ -157,9 +161,9 @@ const pageMessages = {
   /// From the popup, or from the picker in the page's top frame.
   async ADD_CUSTOM_RULE(message, sender) {
     const fromPopup = isPopupSender(sender);
-    if (!fromPopup && !(sender?.tab && sender.frameId === 0)) return { ok: false, error: "Unauthorized sender." };
+    if (!fromPopup && !isPicker(sender)) return { ok: false, error: "Unauthorized sender." };
 
-    const hostname = fromPopup ? await hostOfTab(message.tabId) : extractHostnameFromURL(sender.tab.url || sender.url || "");
+    const hostname = fromPopup ? await hostOfTab(message.tabId) : hostOfPicker(sender);
     const rule = String(message.rule || "").trim();
     const res = await changeInApp({ action: "addCustomRule", rule, ...(hostname && { hostname }) });
 
@@ -169,7 +173,12 @@ const pageMessages = {
       } catch {}
     }
     return res;
-  }
+  },
+
+  /// From the picker, for a part it has hidden. The app shows only parts of that website again.
+  UNDO_HIDDEN_PART: async ({ rule }, sender) => (isPicker(sender)
+    ? changeInApp({ action: "showHiddenPart", rule: String(rule || ""), hostname: hostOfPicker(sender) })
+    : { ok: false, error: "Unauthorized sender." })
 };
 
 async function answer(message, sender) {

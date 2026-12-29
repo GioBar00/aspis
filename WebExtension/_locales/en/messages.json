@@ -92,6 +92,12 @@
   "picker_cancel": {
     "message": "Cancel"
   },
+  "picker_next": {
+    "message": "Choose another part, or press Done."
+  },
+  "done": {
+    "message": "Done"
+  },
   "picker_rule": {
     "message": "Rule"
   },
