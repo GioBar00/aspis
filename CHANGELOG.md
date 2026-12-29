@@ -39,7 +39,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **The list of pages stays visible on an iPad held upright**, in Settings, Filters and DNS Shield.
 - **Very large text and VoiceOver**: names and buttons have enough room, and VoiceOver goes to the question of "Website Not Working?".
 - Fixed: some hiding rules emptied whole pages, hid too much, or hid nothing.
-- Fixed: if Aspis: Extra was allowed only on some websites, Safari also asked about pages that merely contain a part of one, such as a video.
+- Fixed: if Aspis: Extra was allowed only on some websites, Safari could also ask about others: pages that merely contain a part of one, such as a
+  video, and pages opened right after it.
 - Fixed: a blocker that was off in Safari while the rules changed kept its old rules after it was turned on again.
 - Fixed, on Apple Vision Pro: the popup of Aspis: Extra in Safari was too narrow to read.
 
