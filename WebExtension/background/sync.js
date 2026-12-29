@@ -113,12 +113,14 @@ async function runSync(force, refreshScripts) {
       nextPauseEnd: response.nextPauseEnd ?? null,
       lastSyncedAt: Date.now()
     };
+    const { partsInUse = [], hiddenParts = [], pauseEnds = {} } = response;
 
     const toStore = {
       [STORAGE_KEYS.ALLOWLIST]: allowlist,
       [STORAGE_KEYS.PARTS_OFF]: partsOff,
       [STORAGE_KEYS.SETTINGS]: settings,
-      [STORAGE_KEYS.META]: meta
+      [STORAGE_KEYS.META]: meta,
+      [STORAGE_KEYS.WEBSITES]: { partsInUse, hiddenParts, pauseEnds }
     };
 
     let { bundle, dnrRules, bundleHash } = cached;

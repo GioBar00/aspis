@@ -662,19 +662,20 @@ struct WebExtensionServiceWorkerTests {
         try h.loadWorker()
         h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
         h.js("""
-            __native.response.hiddenParts = [{ rule: 'a.test##.ad', selector: '.ad' }];
+            __native.response.hiddenParts = [{ website: 'a.test', rule: 'a.test##.ad', selector: '.ad' }, { website: 'b.test', rule: 'b.test##.ad', selector: '.ad' }];
             globalThis.__ask = (message, url) => {
               globalThis.__answer = null;
               chrome.runtime.onMessage._fire(message, { url }, (r) => { __answer = r; });
             };
             __ask({ type: 'GET_POPUP_STATUS', tabId: 1, tabURL: 'https://www.a.test/x' }, 'safari-web-extension://test/popup.html');
             """)
-        #expect(h.js("__answer.hiddenParts[0].rule").toString() == "a.test##.ad")
-        #expect(h.js("__native.calls.at(-1).action").toString() == "website")
+        #expect(h.js("__answer.hiddenParts.map(({ rule }) => rule).join()").toString() == "a.test##.ad")
         h.js("__ask({ type: 'SHOW_HIDDEN_PART', rule: 'a.test##.ad', domain: 'a.test' }, 'safari-web-extension://test/popup.html');")
         #expect(h.js("__answer.ok").toBool())
-        #expect(h.js("JSON.stringify(__native.calls.at(-1))").toString()
+        // Then it fetches what is hidden now, so that the popup is right the next time.
+        #expect(h.js("JSON.stringify(__native.calls.at(-2))").toString()
             == #"{"action":"showHiddenPart","rule":"a.test##.ad","hostname":"a.test"}"#)
+        #expect(h.js("__native.calls.at(-1).action").toString() == "getBundle")
         h.js("__ask({ type: 'SHOW_HIDDEN_PART', rule: 'a.test##.ad', domain: 'a.test' }, 'https://a.test/');")
         #expect(!h.js("__answer.ok").toBool())
     }

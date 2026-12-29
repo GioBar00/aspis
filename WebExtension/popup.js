@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
-/* Aspis: Extra's button in Safari: pauses Aspis on a website and hides parts of a page. `background/state.js` is loaded before it, for
- * what is stored. */
+/* Aspis: Extra's button in Safari: pauses Aspis on a website and hides parts of a page. It shows what is stored (`background/website.js`),
+ * and then what someone may just have changed in the app. */
 (() => {
   "use strict";
 
@@ -30,6 +30,8 @@
   let partToReport = "";
   /// The parts of Aspis that are off on this website now.
   let partsOffNow = new Set();
+  /// How often something was pressed. An answer to an earlier question must not undo what that shows.
+  let presses = 0;
 
   function element(tag, { text, className } = {}, ...children) {
     const el = document.createElement(tag);
@@ -66,6 +68,7 @@
   /// Runs a step that asks the background script, and shows what went wrong if it fails.
   async function run(button, message, onSuccess) {
     const hadFocus = document.activeElement === button;
+    presses += 1;
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
     try {
@@ -276,100 +279,93 @@
     byId("rules-stat").textContent = t("rules", count(meta?.totalNativeRules), count(meta?.activeScriptletRules));
   }
 
-  /// How long the background script may take before the window says that it does not answer. Starting it takes about a second.
+  /// How long the background script may take before the window says that it does not answer. Starting it takes about half a second.
   const ANSWER_LIMIT = 4000;
 
-  const showReady = () => document.body.classList.add("is-ready");
+  function showReady() {
+    document.body.offsetWidth; // What is there now has its place. Only what changes later moves.
+    document.body.classList.add("is-ready");
+  }
 
   function showNoAnswer() {
     setStatus(t("no_answer"));
+    toggleBtn.disabled = pickerBtn.disabled = true;
     showReady();
-  }
-
-  /// Shows what is stored until the background script answers. Safari may need a moment to start it, or fail to.
-  async function showStoredState(isAnswered) {
-    const { ALLOWLIST, SETTINGS } = STORAGE_KEYS;
-    const { [ALLOWLIST]: allowlist, [SETTINGS]: settings } = await api.storage.local.get([ALLOWLIST, SETTINGS]);
-    if (!settings || isAnswered()) return;
-    const host = extractHostnameFromURL(tab?.url);
-    showState({ hostname: host, isWebPage: Boolean(host), isAllowlisted: isDomainInList(host, allowlist), settings });
-  }
-
-  async function askForStatus() {
-    let isAnswered = false;
-    if (!document.body.classList.contains("is-ready")) showStoredState(() => isAnswered).catch((err) => console.error("Aspis:", err));
-    const limit = setTimeout(showNoAnswer, ANSWER_LIMIT);
-    try {
-      return await api.runtime.sendMessage({ type: "GET_POPUP_STATUS", tabId: tab?.id, tabURL: tab?.url || "" });
-    } finally {
-      isAnswered = true;
-      clearTimeout(limit);
-    }
-  }
-
-  /// Whether Aspis blocks on this website. Returns `false` where there is nothing to pause or to hide.
-  function showState({ settings, isWebPage, isAllowlisted, pauseEnd, ...status }) {
-    showTheme(settings.theme);
-    hostname = status.hostname;
-    const isOff = settings.isBlockingOn === false;
-    turnOnBtn.hidden = !isOff;
-    toggleBtn.hidden = pickerBtn.hidden = isOff || !isWebPage;
-    if (isOff) {
-      showLogo(false);
-      showHost(hostname || "Aspis");
-      stateEl.textContent = t("state_off");
-      return false;
-    }
-    if (!isWebPage) {
-      stateEl.textContent = t("no_website");
-      return false;
-    }
-    showHost(hostname);
-    renderState(isAllowlisted, pauseEnd);
-    return true;
   }
 
   async function refresh() {
     document.documentElement.lang = api.i18n.getUILanguage();
     for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+    let hasNoAnswer = false;
+    const limit = setTimeout(() => {
+      hasNoAnswer = true;
+      showNoAnswer();
+    }, ANSWER_LIMIT);
     try {
       [tab = null] = await api.tabs.query({ active: true, currentWindow: true });
-      const status = await askForStatus();
+      const stored = await popupStatus(tab?.id, tab?.url);
+      if (stored.meta) show(stored);
+      showReady();
+
+      const pressesBefore = presses;
+      const status = await api.runtime.sendMessage({ type: "GET_POPUP_STATUS", tabId: tab?.id, tabURL: tab?.url || "" });
       if (!status?.settings) return showNoAnswer();
-      if (statusEl.textContent === t("no_answer")) setStatus("");
-
-      const { settings } = status;
-      offersReports = settings.offersReports === true;
-      byId("advanced-section").hidden = !settings.isAdvanced;
-      byId("advanced-hint").hidden = Boolean(settings.isAdvanced);
-      renderActivity(Array.isArray(status.logs) ? status.logs : []);
-      renderMeta(status.meta);
-
-      const { fixStep, addons = [], addonParts = [], partsInUse = [], partsOff = [] } = status;
-      partsOffNow = new Set(partsOff);
-      const isAddon = (part) => addonParts.includes(part);
-      // They go on while blocking is off, but not on a website where Aspis is paused.
-      const hasSwitches = !status.isAllowlisted;
-      renderAddons(hasSwitches ? addons : [], hasSwitches ? partsInUse.filter(isAddon) : []);
-
-      renderPicture(status.picture);
-
-      linkBtn.hidden = !status.isWebPage;
-
-      const isInUse = showState(status);
-      scanBtn.hidden = !isInUse || settings.allowWebExtensionPageScan !== true;
-      if (!isInUse) return;
-      toggleBtn.disabled = pickerBtn.disabled = false;
-      renderHiddenParts(status.hiddenParts, settings.isAdvanced === true);
-
-      renderFix(fixStep, !status.isAllowlisted);
-      // The parts of blocking are for Advanced Mode, except those that are off here.
-      const shown = new Set([...(settings.isAdvanced ? partsInUse : []), ...partsOff]);
-      renderParts(hasSwitches ? [...shown].filter((part) => !isAddon(part)) : []);
+      if (hasNoAnswer) setStatus("");
+      const isNew = JSON.stringify({ ...status, meta: null }) !== JSON.stringify({ ...stored, meta: null });
+      if (presses === pressesBefore && (isNew || hasNoAnswer || !stored.meta)) show(status);
     } catch (err) {
       console.error("Aspis:", err);
       showNoAnswer();
+    } finally {
+      clearTimeout(limit);
     }
+  }
+
+  function show(status) {
+    const { settings, isWebPage, isAllowlisted, fixStep, addons, addonParts, partsInUse, partsOff } = status;
+    hostname = status.hostname;
+    showTheme(settings.theme);
+    offersReports = settings.offersReports === true;
+    byId("advanced-section").hidden = !settings.isAdvanced;
+    byId("advanced-hint").hidden = Boolean(settings.isAdvanced);
+    renderActivity(status.logs);
+    renderMeta(status.meta);
+
+    partsOffNow = new Set(partsOff);
+    const isAddon = (part) => addonParts.includes(part);
+    // They go on while blocking is off, but not on a website where Aspis is paused.
+    renderAddons(isAllowlisted ? [] : addons, isAllowlisted ? [] : partsInUse.filter(isAddon));
+    showPicture(isWebPage && settings.popsOutVideos);
+    linkBtn.hidden = !isWebPage;
+
+    const isOff = settings.isBlockingOn === false;
+    turnOnBtn.hidden = !isOff;
+    toggleBtn.hidden = pickerBtn.hidden = isOff || !isWebPage;
+    toggleBtn.disabled = pickerBtn.disabled = false;
+    scanBtn.hidden = isOff || !isWebPage || settings.allowWebExtensionPageScan !== true;
+    if (isOff) {
+      showLogo(false);
+      showHost(hostname || "Aspis");
+      stateEl.textContent = t("state_off");
+      return;
+    }
+    if (!isWebPage) {
+      stateEl.textContent = t("no_website");
+      return;
+    }
+    showHost(hostname);
+    renderState(isAllowlisted, status.pauseEnd);
+    renderHiddenParts(status.hiddenParts, settings.isAdvanced === true);
+    renderFix(fixStep, !isAllowlisted);
+    // The parts of blocking are for Advanced Mode, except those that are off here.
+    const shown = new Set([...(settings.isAdvanced ? partsInUse : []), ...partsOff]);
+    renderParts(isAllowlisted ? [] : [...shown].filter((part) => !isAddon(part)));
+  }
+
+  /// The page has to be asked for its video, which nothing else waits for.
+  async function showPicture(isOn) {
+    const picture = isOn ? await pictureOf(tab.id) : null;
+    if (byId("fix-section").hidden) renderPicture(picture);
   }
 
   toggleBtn.addEventListener("click", () => {
@@ -460,9 +456,5 @@
     else setStatus(t("failed"));
   });
 
-  /// Only what someone changes moves, not what the window shows first.
-  document.addEventListener("DOMContentLoaded", async () => {
-    await refresh();
-    requestAnimationFrame(showReady);
-  });
+  document.addEventListener("DOMContentLoaded", refresh);
 })();

@@ -738,10 +738,10 @@ struct WebExtensionRuntimeTests {
         func invoke(_ msg: [String: String]) async throws -> [String: Any] {
             await handler.handleMessageResponse(msg).dictionary
         }
-        func rules(on host: String) async throws -> [String] {
-            let parts = try await invoke(["action": "website", "hostname": host])["hiddenParts"] as? [[String: String]]
-            return try #require(parts).compactMap { $0["rule"] }
+        func parts(on website: String) async throws -> [[String: String]] {
+            try #require(try await invoke(["action": "getBundle"])["hiddenParts"] as? [[String: String]]).filter { $0["website"] == website }
         }
+        func rules(on website: String) async throws -> [String] { try await parts(on: website).compactMap { $0["rule"] } }
         func hiddenBySafari() async throws -> Set<String> {
             let data = try Data(contentsOf: await store.compiledSlotURL(for: .custom))
             return Set(try JSONDecoder().decode([SafariContentBlockerRule].self, from: data)
@@ -761,8 +761,7 @@ struct WebExtensionRuntimeTests {
             _ = try await SmartListUpdater(store: store).compileLocal(forceReloadAll: false)
         }
 
-        #expect(try await rules(on: "www.hidden.test") == picked.reversed())
-        #expect(try await rules(on: "test").isEmpty)
+        #expect(try await rules(on: "hidden.test") == picked.reversed())
         let elsewhere = try await invoke(["action": "showHiddenPart", "rule": "other.test##.x", "hostname": "hidden.test"])
         #expect(elsewhere["ok"] as? Bool == false)
 
@@ -777,7 +776,7 @@ struct WebExtensionRuntimeTests {
         for (kind, isKnown) in [("image", true), ("nonsense", false)] {
             let message = ["action": "addCustomRule", "rule": "hidden.test##.a", "hostname": "hidden.test", "kind": kind, "text": "Get\n our app"]
             #expect(try await invoke(message)["ok"] as? Bool == true)
-            let part = try #require((try await invoke(["action": "website", "hostname": "hidden.test"])["hiddenParts"] as? [[String: String]])?.first)
+            let part = try #require(try await parts(on: "hidden.test").first)
             #expect(try #require(part["title"]).contains("Get our app") == isKnown && part["detail"]?.isEmpty == false)
             _ = try await invoke(["action": "showHiddenPart", "rule": "hidden.test##.a", "hostname": "hidden.test"])
             #expect(await store.loadConfiguration().hiddenPartNotes.isEmpty)

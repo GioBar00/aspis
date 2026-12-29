@@ -5,34 +5,10 @@
 /* Messages from the popup, the picker and the content script. */
 "use strict";
 
+/// The popup shows what is stored by itself. This tells it what someone may just have changed in the app.
 async function handlePopupStatus(tabId, tabURL) {
-  // Always asks, because someone may come straight from changing something in the app. It answers cheaply.
   await syncFromNativeApp(false);
-  const state = await loadCachedState();
-
-  const logKey = tabLogKey(tabId);
-  const logs = typeof tabId === "number" ? (await api.storage.session.get(logKey))[logKey] : null;
-  const hostname = extractHostnameFromURL(tabURL);
-  const website = hostname ? await sendNative({ action: "website", hostname }).catch(() => null) : null;
-  const list = (value) => (Array.isArray(value) ? value : []);
-
-  return {
-    hostname,
-    isWebPage: Boolean(hostname),
-    isAllowlisted: isDomainInList(hostname, state.allowlist),
-    pauseEnd: website?.pauseEnd ?? null,
-    logs: list(logs),
-    meta: state.meta,
-    settings: state.settings,
-    hiddenParts: list(website?.hiddenParts),
-    partsInUse: list(website?.inUse),
-    partsOff: list(website?.off),
-    picture: hostname ? await pictureOf(tabId) : null,
-    fixStep: (await storedFixes())[hostname]?.left[0],
-    addons: addonsFor(hostname).map(({ setting }) => setting).filter((setting) => state.settings[setting]),
-    /// Which of the parts are add-ons.
-    addonParts: PAGE_ADDONS.map(({ part }) => part)
-  };
+  return popupStatus(tabId, tabURL);
 }
 
 /// Empty for a page the extension may not see. Not `tabs.get`: Safari would ask the person for that page.
@@ -80,7 +56,7 @@ const popupMessages = {
   SET_ADDON: ({ setting, isOn }) => changeInApp({ action: "setAddOn", setting: String(setting || ""), isOn: String(isOn === true) }),
 
   SHOW_HIDDEN_PART: ({ rule, domain }) =>
-    sendNative({ action: "showHiddenPart", rule: String(rule || ""), hostname: normalizeHost(domain) }),
+    changeInApp({ action: "showHiddenPart", rule: String(rule || ""), hostname: normalizeHost(domain) }),
 
   CLEAN_LINK: ({ link }) => sendNative({ action: "cleanLink", link: String(link || "") }),
 

@@ -99,9 +99,6 @@ public actor WebExtensionNativeMessageHandler {
         case "addCustomRule":
             return try await handleAddCustomRule(rawRule: field("rule"), hostname: field("hostname"), kind: field("kind"), text: field("text"))
 
-        case "website":
-            return await handleWebsite(DomainNormalizer.website(from: field("hostname")) ?? "")
-
         case "cleanLink":
             guard let link = URL(string: field("link")) else { return ["ok": false, "error": "Invalid link."] }
             return ["ok": true, "link": await LinkCleaner(store: store).clean(link).absoluteString]
@@ -294,6 +291,12 @@ public actor WebExtensionNativeMessageHandler {
                 (part.rawValue, config.exceptions(for: part))
             }),
             "settings": settingsDict,
+            // For the popup, which is ready at once with them.
+            "partsInUse": config.partsInUse.map(\.rawValue),
+            "pauseEnds": config.pauseEnds.mapValues { Self.milliseconds($0) },
+            "hiddenParts": config.hiddenParts.map {
+                ["website": $0.website, "rule": $0.rule, "selector": $0.selector, "title": $0.title, "detail": $0.detail]
+            },
             "totalNativeRules": report?.totalNativeRules ?? 0,
             "activeScriptletRules": reportCounts?.scriptlets ?? report?.activeScriptletRules ?? 0,
             "activeProceduralRules": reportCounts?.procedural ?? report?.activeProceduralRules ?? 0,
@@ -368,19 +371,6 @@ public actor WebExtensionNativeMessageHandler {
         }
         guard let end else { return ["ok": false, "error": "Not paused."] }
         return ["ok": true, "pauseEnd": Self.milliseconds(end)]
-    }
-
-    /// What the popup shows about a website.
-    private func handleWebsite(_ website: String) async -> [String: Any] {
-        let config = await store.loadConfiguration()
-        let off = config.partsOff(on: website)
-        return [
-            "ok": true,
-            "pauseEnd": Self.milliseconds(config.pauseEnd(on: website)),
-            "hiddenParts": config.hiddenParts(on: website).map { ["rule": $0.rule, "selector": $0.selector, "title": $0.title, "detail": $0.detail] },
-            "inUse": config.partsInUse.map(\.rawValue),
-            "off": WebsitePart.allCases.filter(off.contains).map(\.rawValue)
-        ]
     }
 
     /// Leaves out exactly these parts on the website, and pauses or resumes it if asked to.

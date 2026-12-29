@@ -32,6 +32,7 @@ importScripts(
   "background/do-not-sell.js",
   "background/page-addons.js",
   "background/fix.js",
+  "background/website.js",
   "background/picture.js",
   "background/messages.js"
 );

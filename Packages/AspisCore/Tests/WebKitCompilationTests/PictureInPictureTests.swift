@@ -58,12 +58,11 @@ struct PictureInPictureTests {
         #expect(ask("movePicture(1)") == #"{"ok":true,"hasMoved":true,"isOut":false}"#)
     }
 
-    @Test("The popup hears when Safari refuses, and shows no button without a video or while the add-on is off")
+    @Test("The popup hears when Safari refuses, and shows no button without a video. Nothing moves while the add-on is off")
     func refusals() {
         harness.js("__frames = { 0: page(makeVideo(300, { refuses: true })) };")
         #expect(ask("movePicture(1)") == #"{"ok":true,"hasMoved":false,"isOut":false}"#)
         harness.js("__isOn = false;")
-        #expect(ask("pictureOf(1)") == "null")
         #expect(ask("movePicture(1)") == #"{"ok":true,"hasMoved":false}"#)
         harness.js("__isOn = true; __frames = { 0: page() };")
         #expect(ask("pictureOf(1)") == "null")

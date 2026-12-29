@@ -111,11 +111,11 @@ struct TimedPauseTests {
         _ = await ask(["action": "toggleAllowlist", "domain": "www.shop.test"])
         let end = try #require(await ask(length)["pauseEnd"] as? Double)
         #expect(abs(end / 1_000 - Date.now.timeIntervalSince1970 - 3_600) < 60)
-        #expect(await ask(["action": "website", "hostname": "shop.test"])["pauseEnd"] as? Double != nil)
         #expect(await ask(length.merging(["length": "forever"]) { $1 })["ok"] as? Bool == false)
 
         let during = await ask(["action": "getBundle", "currentHash": ""])
         #expect(during["allowlistedDomains"] as? [String] == ["shop.test"] && during["nextPauseEnd"] as? Double != nil)
+        #expect(during["pauseEnds"] as? [String: Double] == ["shop.test": try #require(during["nextPauseEnd"] as? Double)])
         #expect(try await leftAlone(store) == ["*shop.test"])
 
         try await store.mutateConfiguration { $0.setPauseEnd(.now.addingTimeInterval(-1), on: "shop.test") }

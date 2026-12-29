@@ -16,6 +16,8 @@ const STORAGE_KEYS = {
   PARTS_OFF: "aspisPartsOff",
   SETTINGS: "aspisSettings",
   META: "aspisMeta",
+  /// What the popup shows about websites, beside the settings: see `website.js`.
+  WEBSITES: "aspisWebsites",
   STATIC_SIGNATURES: "aspisStaticSignatures"
 };
 
