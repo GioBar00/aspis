@@ -258,6 +258,7 @@ public actor WebExtensionNativeMessageHandler {
             "enableTrackingParamStripping": extra.enableTrackingParamStripping,
             "skipsTrackingPages": extra.skipsTrackingPages,
             "showBadgeCounts": extra.showBadgeCounts,
+            "videoQuality": addOns.videoQuality.rawValue,
             "theme": config.interfaceSettings.theme.rawValue,
             "isAdvanced": config.interfaceSettings.isAdvanced,
             "aiEnabled": config.aiSettings.isEnabled,

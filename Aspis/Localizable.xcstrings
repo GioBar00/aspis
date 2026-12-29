@@ -14181,49 +14181,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fünf neue Add-ons"
+            "value" : "Neue Add-ons"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Five New Add-ons"
+            "value" : "New Add-ons"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Five New Add-ons"
+            "value" : "New Add-ons"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cinco complementos nuevos"
+            "value" : "Complementos nuevos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cinq nouveaux modules"
+            "value" : "Nouveaux modules"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cinque nuovi componenti aggiuntivi"
+            "value" : "Nuovi componenti aggiuntivi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "5つの新しいアドオン"
+            "value" : "新しいアドオン"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cinco novos complementos"
+            "value" : "Novos complementos"
           }
         }
       }
@@ -15920,6 +15920,165 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacidade"
+          }
+        }
+      }
+    },
+    "quality.choice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quality"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quality"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calidad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画質"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualidade"
+          }
+        }
+      }
+    },
+    "quality.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube startet jedes Video in dieser Qualität oder in der besten darunter. Im Player kannst du sie weiterhin ändern. Eine hohe Qualität verbraucht unterwegs viele Daten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube starts each video in this quality, or in the best one below it. You can still change it in the player. High quality uses a lot of mobile data."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube starts each video in this quality, or in the best one below it. You can still change it in the player. High quality uses a lot of mobile data."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube inicia cada vídeo con esta calidad o con la mejor por debajo. Puedes cambiarla en el reproductor. Una calidad alta gasta muchos datos móviles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube lance chaque vidéo dans cette qualité, ou dans la meilleure en dessous. Vous pouvez toujours la changer dans le lecteur. Une qualité élevée consomme beaucoup de données mobiles."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube avvia ogni video in questa qualità o nella migliore al di sotto. Puoi sempre cambiarla nel player. Una qualità alta consuma molti dati mobili."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTubeの動画をこの画質、なければその下で最も良い画質で再生します。プレーヤーでいつでも変更できます。高画質はモバイルデータを多く使います。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O YouTube inicia cada vídeo nesta qualidade ou na melhor abaixo dela. Você ainda pode mudá-la no player. Qualidade alta gasta muitos dados móveis."
+          }
+        }
+      }
+    },
+    "quality.toggle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feste Videoqualität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed Video Quality"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed Video Quality"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calidad de vídeo fija"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualité vidéo fixe"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualità video fissa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動画の画質を固定"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualidade de vídeo fixa"
           }
         }
       }

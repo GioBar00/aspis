@@ -38,6 +38,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   popsOutVideos: false,
   asksNotToSell: false,
   opensShortsAsVideos: false,
+  fixesVideoQuality: false,
   searchesWithoutAI: false
 });
 

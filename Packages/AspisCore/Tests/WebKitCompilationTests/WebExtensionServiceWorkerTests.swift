@@ -272,20 +272,21 @@ struct WebExtensionServiceWorkerTests {
         #expect(ask(frame: "https://www.youtube.com/", tab: nil) == "false 00 []")
     }
 
-    @Test("Show Dislikes, Better Titles and Shorts as Videos run on YouTube's own pages only, each while its switch is on")
-    func otherAddOnsFollowTheirSettings() async throws {
+    @Test("The other add-ons for YouTube run only there, each while its switch is on", arguments: [
+        ("showsDislikes", "dislikes", false), ("showsBetterTitles", "titles", false), ("opensShortsAsVideos", "shorts", false), ("fixesVideoQuality", "quality", true),
+    ])
+    func otherAddOnsFollowTheirSettings(setting: String, script: String, isInPlayersElsewhere: Bool) async throws {
         let h = try await Harness(customRules: "")
         try h.loadWorker()
         h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
-        for (setting, script) in [("showsDislikes", "dislikes"), ("showsBetterTitles", "titles"), ("opensShortsAsVideos", "shorts")] {
-            #expect(h.js("__registered.has('aspis-static-\(script)')").toBool() == false)
-            h.js("__native.response.settings.\(setting) = true; __now += 16000; commit(1, 0, 'https://m.youtube.com/');")
-            #expect(h.strings("registeredMatches('aspis-static-\(script)')") == ["*://*.youtube.com/*"])
-            #expect(h.js("(({ world, allFrames, js }) => JSON.stringify([world, allFrames, js]))(__registered.get('aspis-static-\(script)'))").toString()
-                == #"["ISOLATED",false,["addon-\#(script).js"]]"#)
-            h.js("__native.response.settings.\(setting) = false; __now += 16000; commit(1, 0, 'https://m.youtube.com/');")
-            #expect(h.js("__registered.has('aspis-static-\(script)')").toBool() == false)
-        }
+        #expect(h.js("__registered.has('aspis-static-\(script)')").toBool() == false)
+        h.js("__native.response.settings.\(setting) = true; __now += 16000; commit(1, 0, 'https://m.youtube.com/');")
+        #expect(h.strings("registeredMatches('aspis-static-\(script)')")
+            == ["*://*.youtube.com/*"] + (isInPlayersElsewhere ? ["*://*.youtube-nocookie.com/*"] : []))
+        #expect(h.js("(({ world, allFrames, js }) => JSON.stringify([world, allFrames, js]))(__registered.get('aspis-static-\(script)'))").toString()
+            == #"["ISOLATED",\#(isInPlayersElsewhere),["addon-\#(script).js"]]"#)
+        h.js("__native.response.settings.\(setting) = false; __now += 16000; commit(1, 0, 'https://m.youtube.com/');")
+        #expect(h.js("__registered.has('aspis-static-\(script)')").toBool() == false)
     }
 
     @Test("Only YouTube pages may ask about dislikes and titles, for 20 videos at most, and odd answers become none")

@@ -31,6 +31,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   Advanced Mode.
 - **Three more add-ons**, all off at first. *Do Not Sell My Data* tells every website not to sell or share your data (Global Privacy Control).
   *Google Without AI* shows only links when you search. *Shorts as Videos* opens YouTube Shorts in the normal player.
+- **New add-on: Fixed Video Quality.** YouTube starts each video in the quality you choose. It is off at first.
 - **New add-on: Stop Autoplay.** Videos on websites start only when you press play. It is off at first, and can be off on single websites.
 - **New add-on: Picture in Picture.** The Aspis button in Safari puts the video of a page into a small window. It is off at first.
 - **Your rules say what is wrong**: each line without effect has its reason, and a tap selects it. Scriptlets Aspis does not have are found too.

@@ -155,6 +155,9 @@
   "addon_shorts": {
     "message": "ショートを通常の動画で開く"
   },
+  "addon_quality": {
+    "message": "動画の画質を固定"
+  },
   "addon_search": {
     "message": "AIなしのGoogle"
   },

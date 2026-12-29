@@ -20,15 +20,20 @@ final class AddOnsViewModel {
 
     subscript(isOn addOn: AddOn) -> Bool {
         get { settings[addOn] }
-        set { services.settings.set { $0.addOns[addOn] = newValue } then: { await self.services.safari.notifyExtra() } }
+        set { change { $0[addOn] = newValue } }
     }
 
     subscript(skips category: SponsorCategory) -> Bool {
         get { settings.alsoSkips.contains(category) }
-        set {
-            services.settings.set {
-                if newValue { $0.addOns.alsoSkips.insert(category) } else { $0.addOns.alsoSkips.remove(category) }
-            } then: { await self.services.safari.notifyExtra() }
-        }
+        set { change { if newValue { $0.alsoSkips.insert(category) } else { $0.alsoSkips.remove(category) } } }
+    }
+
+    var videoQuality: VideoQuality {
+        get { settings.videoQuality }
+        set { change { $0.videoQuality = newValue } }
+    }
+
+    private func change(_ change: @escaping @Sendable (inout AddOnSettings) -> Void) {
+        services.settings.set { change(&$0.addOns) } then: { await self.services.safari.notifyExtra() }
     }
 }
