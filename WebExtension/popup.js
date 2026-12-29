@@ -147,7 +147,7 @@
   function renderAddons(settings) {
     const titles = {
       skipsSponsors: t("addon_sponsors"), showsDislikes: t("addon_dislikes"), showsBetterTitles: t("addon_titles"),
-      opensShortsAsVideos: t("addon_shorts"), fixesVideoQuality: t("addon_quality"),
+      opensShortsAsVideos: t("addon_shorts"), fixesVideoQuality: t("addon_quality"), quietsYouTube: t("addon_quiet"),
       searchesWithoutAI: t("addon_search")
     };
     byId("addons-section").hidden = settings.length === 0;

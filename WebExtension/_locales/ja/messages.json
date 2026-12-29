@@ -158,6 +158,9 @@
   "addon_quality": {
     "message": "動画の画質を固定"
   },
+  "addon_quiet": {
+    "message": "気が散らないYouTube"
+  },
   "addon_search": {
     "message": "AIなしのGoogle"
   },

@@ -33,6 +33,11 @@ final class AddOnsViewModel {
         set { change { $0.videoQuality = newValue } }
     }
 
+    subscript(hides part: YouTubePart) -> Bool {
+        get { settings.hiddenOnYouTube.contains(part) }
+        set { change { if newValue { $0.hiddenOnYouTube.insert(part) } else { $0.hiddenOnYouTube.remove(part) } } }
+    }
+
     private func change(_ change: @escaping @Sendable (inout AddOnSettings) -> Void) {
         services.settings.set { change(&$0.addOns) } then: { await self.services.safari.notifyExtra() }
     }

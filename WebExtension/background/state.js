@@ -40,6 +40,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   asksNotToSell: false,
   opensShortsAsVideos: false,
   fixesVideoQuality: false,
+  quietsYouTube: false,
   searchesWithoutAI: false,
   /// `OwnRedirect` in the app.
   redirects: []

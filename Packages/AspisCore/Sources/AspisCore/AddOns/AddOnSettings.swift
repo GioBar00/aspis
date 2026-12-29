@@ -42,6 +42,8 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
     case shortsAsVideos
     /// Starts YouTube's videos in the quality someone chose (`AddOnSettings.videoQuality`).
     case fixedVideoQuality
+    /// Hides parts of YouTube that lead from one video to the next (`AddOnSettings.hiddenOnYouTube`).
+    case quietYouTube
     /// Opens Google's searches in its tab with nothing but links.
     case searchWithoutAI
     /// Lets videos start only when someone presses something, on every website without an exception (`WebsitePart.autoplay`).
@@ -62,6 +64,7 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
         case .betterTitles: .betterTitles
         case .shortsAsVideos: .shortsAsVideos
         case .fixedVideoQuality: .fixedVideoQuality
+        case .quietYouTube: .quietYouTube
         case .searchWithoutAI: .searchWithoutAI
         case .stopAutoplay: .stopAutoplay
         case .appleVideoControls: .appleVideoControls
@@ -78,6 +81,7 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
         case .betterTitles: "showsBetterTitles"
         case .shortsAsVideos: "opensShortsAsVideos"
         case .fixedVideoQuality: "fixesVideoQuality"
+        case .quietYouTube: "quietsYouTube"
         case .searchWithoutAI: "searchesWithoutAI"
         case .stopAutoplay: "stopsAutoplay"
         case .appleVideoControls: "usesAppleVideoControls"
@@ -99,17 +103,31 @@ public enum VideoQuality: Int, Codable, CaseIterable, Identifiable, Sendable {
     public var id: Self { self }
 }
 
+/// What Quiet YouTube can hide, by the names in `WebExtension/addon-quiet.js`.
+public enum YouTubePart: String, CaseIterable, Identifiable, Sendable {
+    case shorts, suggestions, comments, home
+
+    public var id: Self { self }
+}
+
 /// Extra features beyond blocking. All of them are off until someone turns them on.
 public struct AddOnSettings: Codable, Equatable, Sendable {
     private var on: Set<AddOn>
     /// Skipped as well as sponsors.
     public var alsoSkips: Set<SponsorCategory>
     public var videoQuality: VideoQuality
+    public var hiddenOnYouTube: Set<YouTubePart>
 
-    public init(_ on: Set<AddOn> = [], alsoSkips: Set<SponsorCategory> = [], videoQuality: VideoQuality = .p1080) {
+    /// Hidden until someone chooses for themself. Comments and the home page are what some people go to YouTube for.
+    private static let usuallyHidden: Set<YouTubePart> = [.shorts, .suggestions]
+
+    public init(
+        _ on: Set<AddOn> = [], alsoSkips: Set<SponsorCategory> = [], videoQuality: VideoQuality = .p1080, hiddenOnYouTube: Set<YouTubePart>? = nil
+    ) {
         self.on = on
         self.alsoSkips = alsoSkips
         self.videoQuality = videoQuality
+        self.hiddenOnYouTube = hiddenOnYouTube ?? Self.usuallyHidden
     }
 
     /// Whether an add-on is on.
@@ -129,6 +147,7 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
     private struct Key: CodingKey {
         static let alsoSkips = Key(stringValue: "alsoSkips")
         static let videoQuality = Key(stringValue: "videoQuality")
+        static let hiddenOnYouTube = Key(stringValue: "hiddenOnYouTube")
         let stringValue: String
         var intValue: Int? { nil }
 
@@ -143,6 +162,7 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
         // A backup from a newer version may name categories this one does not have.
         alsoSkips = Set(try c.decodeIfPresent([String].self, forKey: .alsoSkips)?.compactMap(SponsorCategory.init) ?? [])
         videoQuality = try c.decodeIfPresent(Int.self, forKey: .videoQuality).flatMap(VideoQuality.init) ?? .p1080
+        hiddenOnYouTube = try c.decodeIfPresent([String].self, forKey: .hiddenOnYouTube).map { Set($0.compactMap(YouTubePart.init)) } ?? Self.usuallyHidden
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -150,6 +170,7 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
         for addOn in AddOn.allCases { try c.encode(self[addOn], forKey: Key(addOn)) }
         try c.encode(alsoSkips.map(\.rawValue).sorted(), forKey: .alsoSkips)
         try c.encode(videoQuality, forKey: .videoQuality)
+        try c.encode(hiddenOnYouTube.map(\.rawValue).sorted(), forKey: .hiddenOnYouTube)
     }
 
     /// In the order of the enum, so that the same choice always gives the same request.
