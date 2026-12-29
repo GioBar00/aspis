@@ -28,6 +28,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **Switches for single websites**: ads, trackers, cookie banners and more can be off on one website and stay on everywhere else.
 - **New add-on: Stop Autoplay.** Videos on websites start only when you press play. It is off at first, and can be off on single websites.
 - **Your rules say what is wrong**: each line without effect has its reason, and a tap selects it. Scriptlets Aspis does not have are found too.
+- **Search in Filters**: finds a filter list by its name, its purpose or its language.
 - **Fewer ads on websites in over 50 languages**, from Italian, German and Japanese to Swedish, Korean, Hindi and Arabic. Aspis turns on the list for
   each language of the device. All of them are in Filters, under Languages.
 - **"Pop-ups" also hides Google's sign-in window** and invitations to open an app, with two of AdGuard's lists. New in Filters, all off at first: AdGuard's

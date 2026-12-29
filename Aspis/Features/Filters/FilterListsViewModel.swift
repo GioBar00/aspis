@@ -38,6 +38,26 @@ final class FilterListsViewModel {
 
     var ownLists: [CustomSubscription] { configuration.customSubscriptions }
 
+    // MARK: - Search
+
+    var search = ""
+    var isSearching: Bool { !words.isEmpty }
+    private var words: [Substring] { search.split(whereSeparator: \.isWhitespace) }
+
+    /// The lists with every word that was typed, in their name, what they are for, or a language as its speakers call it.
+    var found: [BuiltInFilterList] {
+        groups.flatMap(\.lists).filter { list in
+            let ownNames = list.languages.compactMap { Locale(identifier: $0).localizedString(forLanguageCode: $0) }
+            return contains([list.name, list.description] + ownNames)
+        }
+    }
+
+    var foundOwnLists: [CustomSubscription] { ownLists.filter { contains([$0.name, $0.urlString]) } }
+
+    private func contains(_ texts: [String]) -> Bool {
+        words.allSatisfy { word in texts.contains { $0.localizedStandardContains(word) } }
+    }
+
     func enabledCount(in group: Group) -> Int { group.lists.count { configuration.enabledListIDs.contains($0.id) } }
 
     subscript(isOn list: BuiltInFilterList) -> Bool {

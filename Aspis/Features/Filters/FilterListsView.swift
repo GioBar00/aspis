@@ -32,19 +32,8 @@ struct FilterListsView: View {
     #if os(iOS)
     private var content: some View {
         TwoColumns(title: .tabFilters, page: $page, firstPage: .lists(model.groups[0].id)) {
-            List(selection: $page) {
-                Section {
-                    NavigationLink(value: FilterPage.rules) { Label(.rulesTitle, systemImage: "square.and.pencil") }
-                    NavigationLink(value: FilterPage.helper) { Label(.helperTitle, systemImage: "wand.and.stars") }
-                }
-                Section {
-                    ForEach(model.groups) { group in
-                        NavigationLink(value: FilterPage.lists(group.id)) { groupLabel(group).badge(count(in: group)) }
-                            .tag(FilterPage.lists(group.id)) // Without it, the open page is not marked.
-                    }
-                    NavigationLink(value: FilterPage.ownLists) { Label(.listsOwn, systemImage: "person").badge(model.ownLists.count) }
-                }
-            }
+            List(selection: $page) { if model.isSearching { foundLists } else { pages } }
+                .searchable(text: $model.search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(.listsSearch))
         } detail: { page in
             switch page {
             case .rules: CustomRulesView(services: services)
@@ -63,31 +52,48 @@ struct FilterListsView: View {
             }
         }
     }
+
+    @ViewBuilder private var pages: some View {
+        Section {
+            NavigationLink(value: FilterPage.rules) { Label(.rulesTitle, systemImage: "square.and.pencil") }
+            NavigationLink(value: FilterPage.helper) { Label(.helperTitle, systemImage: "wand.and.stars") }
+        }
+        Section {
+            ForEach(model.groups) { group in
+                NavigationLink(value: FilterPage.lists(group.id)) { groupLabel(group).badge(count(in: group)) }
+                    .tag(FilterPage.lists(group.id)) // Without it, the open page is not marked.
+            }
+            NavigationLink(value: FilterPage.ownLists) { Label(.listsOwn, systemImage: "person").badge(model.ownLists.count) }
+        }
+    }
     #else
     private var content: some View {
         NavigationStack {
-            Form {
-                Section {
-                    NavigationLink { CustomRulesView(services: services) } label: { Label(.rulesTitle, systemImage: "square.and.pencil") }
-                    NavigationLink { RuleHelperView(services: services) } label: { Label(.helperTitle, systemImage: "wand.and.stars") }
+            Form { if model.isSearching { foundLists } else { everything } }
+                .searchable(text: $model.search, prompt: Text(.listsSearch))
+                .pageTitle(.tabFilters)
+                .toolbar {
+                    addButton
+                    SettingsToolbarButton()
                 }
-                .labelStyle(.themed)
-                ownRulesSwitch
-                ForEach(model.groups) { group in
-                    if group.id == .languages {
-                        Section { NavigationLink { languages(group) } label: { header(of: group) } }
-                    } else {
-                        Section { rows(of: group) } header: { header(of: group) }
-                    }
-                }
-                Section(.listsOwn) { ownRows }
-            }
-            .pageTitle(.tabFilters)
-            .toolbar {
-                addButton
-                SettingsToolbarButton()
+        }
+    }
+
+    @ViewBuilder private var everything: some View {
+        Section {
+            NavigationLink { CustomRulesView(services: services) } label: { Label(.rulesTitle, systemImage: "square.and.pencil") }
+            NavigationLink { RuleHelperView(services: services) } label: { Label(.helperTitle, systemImage: "wand.and.stars") }
+        }
+        .labelStyle(.themed)
+        ownRulesSwitch
+        ForEach(model.groups) { group in
+            if group.id == .languages {
+                Section { NavigationLink { languages(group) } label: { header(of: group) } }
+            } else {
+                Section { rows(of: group) } header: { header(of: group) }
             }
         }
+        Section(.listsOwn) { ownRows }
     }
 
     /// So many that they would push one's own lists far down.
@@ -95,6 +101,13 @@ struct FilterListsView: View {
         Form { rows(of: group) }.pageTitle(Text(verbatim: group.title))
     }
     #endif
+
+    @ViewBuilder private var foundLists: some View {
+        let lists = model.found, ownLists = model.foundOwnLists
+        if lists.isEmpty, ownLists.isEmpty { ContentUnavailableView.search(text: model.search).frame(maxWidth: .infinity) }
+        ForEach(lists) { BuiltInListRow(list: $0, model: model) }
+        ForEach(ownLists) { OwnListRow(list: $0, model: model) }
+    }
 
     private var addButton: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
