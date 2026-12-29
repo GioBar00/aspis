@@ -212,6 +212,9 @@
   "part_autoplay": {
     "message": "Stop Autoplay"
   },
+  "part_video_controls": {
+    "message": "Apple’s Video Controls"
+  },
   "picture": {
     "message": "Open Picture in Picture"
   },

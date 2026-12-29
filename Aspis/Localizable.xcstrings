@@ -5393,6 +5393,112 @@
         }
       }
     },
+    "controls.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos auf Websites bekommen Safaris Tasten, auch für AirPlay und Bild-in-Bild. Die Tasten der Website verschwinden, zum Beispiel für die Qualität. Wo du sie brauchst, schalte das mit der Aspis-Taste in Safari für die Website aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos on websites get Safari’s own buttons, also for AirPlay and Picture in Picture. The website’s buttons go away, for example for the quality. Where you need them, switch this off for the website with the Aspis button in Safari."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos on websites get Safari’s own buttons, also for AirPlay and Picture in Picture. The website’s buttons go away, for example for the quality. Where you need them, switch this off for the website with the Aspis button in Safari."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los vídeos de los sitios web muestran los botones de Safari, también para AirPlay e Imagen en imagen. Los del sitio web desaparecen, por ejemplo el de calidad. Donde los necesites, desactívalo para ese sitio web con el botón de Aspis en Safari."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les vidéos des sites web reçoivent les boutons de Safari, aussi pour AirPlay et Image dans l’image. Ceux du site web disparaissent, par exemple pour la qualité. Là où il vous les faut, désactivez ceci pour le site web avec le bouton Aspis dans Safari."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I video dei siti hanno i pulsanti di Safari, anche per AirPlay e Picture in Picture. Quelli del sito spariscono, per esempio per la qualità. Dove ti servono, disattivalo per quel sito con il pulsante di Aspis in Safari."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webサイトの動画に、Safari標準のボタンを表示します。AirPlayやピクチャインピクチャも使えます。画質の変更など、Webサイト独自のボタンは消えます。必要なWebサイトでは、SafariのAspisボタンでオフにできます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os vídeos dos sites recebem os botões do Safari, também para AirPlay e Picture in Picture. Os do site desaparecem, por exemplo o de qualidade. Onde precisar deles, desative isto para o site com o botão do Aspis no Safari."
+          }
+        }
+      }
+    },
+    "controls.toggle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apples Videosteuerung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple’s Video Controls"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple’s Video Controls"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controles de vídeo de Apple"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commandes vidéo d’Apple"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlli video di Apple"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple標準のビデオコントロール"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controles de vídeo da Apple"
+          }
+        }
+      }
+    },
     "credits.adguard" : {
       "extractionState" : "manual",
       "localizations" : {

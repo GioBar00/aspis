@@ -30,7 +30,7 @@ struct AddOnsTests {
     ]
     private static let settingNames: [AddOn: String] = [
         .skipSponsors: "skipsSponsors", .showDislikes: "showsDislikes", .betterTitles: "showsBetterTitles", .stopAutoplay: "stopsAutoplay", .pictureInPicture: "popsOutVideos",
-        .doNotSell: "asksNotToSell", .shortsAsVideos: "opensShortsAsVideos", .fixedVideoQuality: "fixesVideoQuality", .searchWithoutAI: "searchesWithoutAI",
+        .doNotSell: "asksNotToSell", .appleVideoControls: "usesAppleVideoControls", .shortsAsVideos: "opensShortsAsVideos", .fixedVideoQuality: "fixesVideoQuality", .searchWithoutAI: "searchesWithoutAI",
     ]
 
     @Test("Each one is off at first, asks its server only while it is on, and never in a build without it", arguments: AddOn.allCases)

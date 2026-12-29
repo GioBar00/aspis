@@ -87,6 +87,8 @@ struct WebsiteExceptionTests {
         for category in [ProtectionCategory.cookieBanners, .popups] { config.set(category, isOn: false) }
         #expect(config.partsInUse == [.page, .trackers, .ads, .links, .ownRules])
         config.addOns[.stopAutoplay] = true
-        #expect(config.partsInUse.contains(.autoplay))
+        #expect(config.partsInUse == [.page, .trackers, .ads, .links, .autoplay, .ownRules])
+        config.addOns[.appleVideoControls] = true
+        #expect(config.partsInUse.contains(.videoControls))
     }
 }

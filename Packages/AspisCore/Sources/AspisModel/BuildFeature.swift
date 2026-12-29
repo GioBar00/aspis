@@ -17,6 +17,7 @@ public enum BuildFeature: String, CaseIterable, Sendable {
     case skipSponsors
     case showDislikes
     case stopAutoplay
+    case appleVideoControls
     case pictureInPicture
     case doNotSell
     case shortsAsVideos

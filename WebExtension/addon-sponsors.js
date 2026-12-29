@@ -184,13 +184,13 @@
     notice = null;
   }
 
-  /// In the lower left corner of the player: above YouTube's controls while they show, and down at the edge while they are hidden.
+  /// In the lower left corner of the player: above the controls while they show, and down at the edge while they are hidden.
   function placeNotice(video) {
     const player = video.getBoundingClientRect();
     const { playerBar, phoneBar } = barsOf(video);
     // YouTube hides its bar with `visibility`, `display` or `opacity`, on the bar or on something around it.
     const shown = [playerBar, phoneBar].find((bar) => bar?.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }));
-    const above = shown ? Math.max(64, player.bottom - shown.getBoundingClientRect().top + 12) : 12;
+    const above = shown ? Math.max(64, player.bottom - shown.getBoundingClientRect().top + 12) : video.controls ? 64 : 12;
     // Never outside the window.
     notice.style.left = `${Math.max(12, player.left + 12)}px`;
     notice.style.bottom = `${Math.max(12, window.innerHeight - player.bottom + above)}px`;
@@ -202,6 +202,7 @@
     const parent = document.fullscreenElement || document.body;
     if (!parent) return;
     notice = document.createElement("div");
+    notice.setAttribute("data-aspis", "notice"); // For Apple's Video Controls, which hides what lies on a player.
     const root = notice.attachShadow({ mode: "closed" });
     const style = document.createElement("style");
     style.textContent = `
