@@ -159,6 +159,15 @@ struct OwnRulesTests {
         #expect(services.settings.configuration.usesOwnRules && !model.canSave)
     }
 
+    @Test("A scriptlet that Aspis does not have counts as a problem, not as a rule")
+    func unknownScriptlet() async {
+        let model = CustomRulesViewModel(makeServices())
+        model.text = "example.com##+js(nonsense, a)\nexample.com##+js(set-constant, a, 1)"
+        await model.updatePreview()
+        #expect(model.preview.scriptletRules == 1 && model.preview.skippedCount == 1)
+        #expect(model.preview.problems.map(\.reason) == [.scriptlet("nonsense")])
+    }
+
     @Test("Only the public address of a list is accepted", arguments: ["", "lists.example/a.txt", "http://lists.example/a.txt", "https://127.0.0.1/a.txt"])
     func wrongAddress(_ address: String) async {
         let model = FilterListsViewModel(makeServices())
