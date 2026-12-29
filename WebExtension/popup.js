@@ -178,6 +178,7 @@
         renderFix(res.step);
         renderState(res.step === "everything");
         renderParts([], []);
+        byId("fix-section").focus(); // VoiceOver reads the question. The button that was pressed may be gone.
         return showChange(res);
       }
       await refresh();

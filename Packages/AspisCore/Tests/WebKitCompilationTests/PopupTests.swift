@@ -1,0 +1,81 @@
+// SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
+
+import Foundation
+import Testing
+#if canImport(WebKit) && os(macOS)
+import WebKit
+
+/// The page behind the Aspis button in Safari, with a stand-in for the background script.
+@MainActor
+@Suite("Aspis: Extra: the popup")
+struct PopupTests {
+    @MainActor
+    private struct Popup {
+        let webView: WKWebView
+
+        /// - Parameter answers: JavaScript with an answer for each type of message.
+        init(answers: String) async throws {
+            let configuration = WKWebViewConfiguration()
+            configuration.websiteDataStore = .nonPersistent()
+            configuration.userContentController.addUserScript(WKUserScript(source: """
+            const answers = \(answers);
+            globalThis.chrome = {
+              i18n: { getMessage: (key, values = []) => [key, ...values].join(" "), getUILanguage: () => "en" },
+              tabs: { query: async () => [{ id: 1, url: "https://www.shop.test/" }], reload: async () => {} },
+              runtime: { sendMessage: async ({ type }) => answers[type] ?? { ok: false } }
+            };
+            """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 320, height: 600), configuration: configuration)
+            let folder = WebExtensionServiceWorkerTests.resourcesURL
+            webView.loadFileURL(folder.appending(path: "popup.html"), allowingReadAccessTo: folder)
+            try await wait(for: "document.getElementById('site-host')?.textContent === 'www.shop.test'")
+        }
+
+        func wait(for condition: String) async throws {
+            for _ in 0..<200 {
+                if try await webView.evaluateJavaScript("Boolean(\(condition))") as? Bool == true { return }
+                try await Task.sleep(for: .milliseconds(25))
+            }
+            Issue.record("Never came true: \(condition)")
+        }
+
+        func isShown(_ id: String) async throws -> Bool {
+            try await webView.evaluateJavaScript("document.getElementById('\(id)').checkVisibility()") as? Bool == true
+        }
+    }
+
+    private static let shop = """
+    { hostname: "www.shop.test", isWebPage: true, isAllowlisted: false, settings: { isBlockingOn: true }, hiddenParts: [], partsInUse: ["ads"], partsOff: [] }
+    """
+
+    @Test("The question whether the website works comes alone, and screen readers go to it")
+    func question() async throws {
+        let popup = try await Popup(answers: "{ GET_POPUP_STATUS: \(Self.shop), START_FIX: { ok: true, step: 'page' } }")
+        #expect(try await popup.isShown("fix-btn"))
+        #expect(try await !popup.isShown("fix-section"))
+        _ = try await popup.webView.evaluateJavaScript("document.getElementById('fix-btn').focus(); document.getElementById('fix-btn').click()")
+        try await popup.wait(for: "document.activeElement.id === 'fix-section'")
+        #expect(try await popup.isShown("fix-section"))
+        for id in ["fix-btn", "site-toggle", "picker-btn"] { #expect(try await !popup.isShown(id)) }
+        // It has to stay there once the button that was pressed is done.
+        try await popup.wait(for: "!document.querySelector('[aria-busy]')")
+        #expect(try await popup.webView.evaluateJavaScript("document.activeElement.id") as? String == "fix-section")
+    }
+
+    @Test("Switches for parts are for Advanced Mode, except those that are off and Stop Autoplay")
+    func parts() async throws {
+        func titles(isAdvanced: Bool) async throws -> String? {
+            let popup = try await Popup(answers: """
+            { GET_POPUP_STATUS: { ...\(Self.shop), settings: { isBlockingOn: true, isAdvanced: \(isAdvanced) }, partsInUse: ["ads", "trackers", "autoplay"], partsOff: ["trackers"] } }
+            """)
+            return try await popup.webView.evaluateJavaScript("""
+            Array.from(document.querySelectorAll("#parts-list [role=switch]"), (row) => row.textContent + row.getAttribute("aria-checked")).join()
+            """) as? String
+        }
+        #expect(try await titles(isAdvanced: true) == "part_adstrue,part_trackersfalse,part_autoplaytrue")
+        #expect(try await titles(isAdvanced: false) == "part_autoplaytrue,part_trackersfalse")
+    }
+}
+#endif
