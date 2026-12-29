@@ -42,7 +42,9 @@
 - **Blocks ads, trackers and annoyances** in Safari with five content blockers, from public filter lists such as EasyList and uBlock Origin's.
 - **Aspis: Extra**, a Safari extension, handles what plain blocking cannot, for example ads in YouTube videos, and lets you hide parts of a page.
 - **DNS Shield** blocks ad servers in other apps too.
-- **Add-ons for YouTube**, off until you turn them on: skip sponsored parts, show dislikes. They ask a public service about the video.
+- **"Website Not Working?"** finds the part of Aspis that breaks a website and turns off only that part, only there.
+- **Add-ons**, off until you turn them on: stop videos from starting by themselves, search Google without AI, skip sponsored parts on YouTube and more.
+  Two of those for YouTube ask a public service about the video.
 - **Sync through your own iCloud**, off until you turn it on.
 - **Seven languages**: English, French, German, Italian, Japanese, Portuguese (Brazil) and Spanish.
 
@@ -84,7 +86,8 @@ On a real iPhone or in Safari on the Mac, Aspis has to be signed. [CONTRIBUTING.
 
 ## Something is wrong
 
-A website is broken or shows an ad: tap Update Now first, then check whether it also happens with blocking turned off. If not, [open an issue](https://github.com/GioBar00/aspis/issues/new/choose). Security problems: [SECURITY.md](SECURITY.md), not an issue.
+A website is broken: open the Aspis button in Safari there and choose "Website Not Working?". It can also fill in the report for you. A website shows an ad:
+tap Update Now first, then [open an issue](https://github.com/GioBar00/aspis/issues/new/choose). Security problems: [SECURITY.md](SECURITY.md), not an issue.
 
 ## Licence
 

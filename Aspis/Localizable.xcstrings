@@ -9617,55 +9617,108 @@
         }
       }
     },
+    "help.website.pause" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oder schalte „Werbung hier blockieren“ aus. Die Seite lädt dann ohne Aspis neu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or turn off Block ads here. The page then reloads without Aspis."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or turn off Block ads here. The page then reloads without Aspis."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O desactiva «Bloquear anuncios aquí». La página se vuelve a cargar sin Aspis."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ou désactivez « Bloquer les pubs ici ». La page se recharge alors sans Aspis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppure disattiva Blocca la pubblicità qui. La pagina si ricarica senza Aspis."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "または「ここで広告をブロック」をオフにします。ページはAspisなしで再読み込みされます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ou desative “Bloquear anúncios aqui”. A página recarrega sem o Aspis."
+          }
+        }
+      }
+    },
     "help.website.text" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffne auf dieser Website die Aspis-Taste in Safari und schalte „Werbung hier blockieren“ aus. Die Seite lädt dann ohne Aspis neu."
+            "value" : "Öffne auf dieser Website die Aspis-Taste in Safari und wähle „Website funktioniert nicht?“. Sie findet den Teil von Aspis, der stört, und schaltet nur diesen aus."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open the Aspis button in Safari on that website and turn off Block ads here. The page reloads without Aspis."
+            "value" : "Open the Aspis button in Safari on that website and choose “Website Not Working?”. It finds the part of Aspis that breaks it, and turns off only that."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open the Aspis button in Safari on that website and turn off Block ads here. The page reloads without Aspis."
+            "value" : "Open the Aspis button in Safari on that website and choose “Website Not Working?”. It finds the part of Aspis that breaks it, and turns off only that."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En ese sitio web, abre el botón de Aspis en Safari y desactiva «Bloquear anuncios aquí». La página se vuelve a cargar sin Aspis."
+            "value" : "En ese sitio web, abre el botón de Aspis en Safari y elige «¿No funciona el sitio web?». Encuentra la parte de Aspis que lo impide y desactiva solo esa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sur ce site web, ouvrez le bouton Aspis dans Safari et désactivez « Bloquer les pubs ici ». La page se recharge sans Aspis."
+            "value" : "Sur ce site web, ouvrez le bouton Aspis dans Safari et choisissez « Site web en panne ? ». Il trouve la partie d’Aspis qui bloque le site et ne désactive que celle-ci."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Su quel sito, apri il pulsante di Aspis in Safari e disattiva Blocca la pubblicità qui. La pagina si ricarica senza Aspis."
+            "value" : "Su quel sito, apri il pulsante di Aspis in Safari e scegli “Il sito non funziona?”. Trova la parte di Aspis che lo blocca e disattiva solo quella."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "そのWebサイトでSafariのAspisボタンを開き、「ここで広告をブロック」をオフにします。ページはAspisなしで再読み込みされます。"
+            "value" : "そのWebサイトでSafariのAspisボタンを開き、「Webサイトが動きませんか？」を選びます。原因になっているAspisの機能を見つけて、それだけをオフにします。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nesse site, abra o botão do Aspis no Safari e desative “Bloquear anúncios aqui”. A página recarrega sem o Aspis."
+            "value" : "Nesse site, abra o botão do Aspis no Safari e escolha “O site não funciona?”. Ele encontra a parte do Aspis que causa o problema e desativa só ela."
           }
         }
       }
@@ -15537,6 +15590,59 @@
         }
       }
     },
+    "news.privacy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu beim Datenschutz: Aspis lädt Filterlisten für die Sprachen deines Geräts. Der Server, von dem sie kommen, kann diese Sprachen erkennen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New about privacy: Aspis downloads filter lists for the languages of your device. The server they come from can tell these languages."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New about privacy: Aspis downloads filter lists for the languages of your device. The server they come from can tell these languages."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novedad en la privacidad: Aspis descarga listas de filtros para los idiomas de tu dispositivo. El servidor del que vienen puede saber cuáles son."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau pour la confidentialité : Aspis télécharge des listes de filtres pour les langues de votre appareil. Le serveur qui les fournit peut connaître ces langues."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novità sulla privacy: Aspis scarica liste di filtri per le lingue del dispositivo. Il server da cui arrivano può capire quali sono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーについての変更：Aspisは、デバイスの言語に合ったフィルタリストをダウンロードします。提供元のサーバーには、その言語がわかります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novidade na privacidade: o Aspis baixa listas de filtros para os idiomas do seu aparelho. O servidor de onde elas vêm pode saber quais são."
+          }
+        }
+      }
+    },
     "news.quiet.text" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15745,6 +15851,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Novidades do Aspis %@"
+          }
+        }
+      }
+    },
+    "news.websites.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter „Websites“: Aspis eine Stunde pausieren, Teile ausschalten oder Ausgeblendetes sehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under Websites, pause Aspis for an hour, turn off parts of it, or see what you hid."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under Websites, pause Aspis for an hour, turn off parts of it, or see what you hid."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En «Sitios web»: pausa Aspis una hora, desactiva partes o mira lo que ocultaste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans « Sites web » : pause d’une heure, parties à désactiver, éléments que vous avez masqués."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Siti web: metti in pausa Aspis per un’ora, disattivane delle parti o vedi cosa hai nascosto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「Webサイト」で、Aspisを1時間だけ止めたり、一部だけオフにしたり、隠したものを確認したりできます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em “Sites”: pause o Aspis por uma hora, desative partes ou veja o que você ocultou."
+          }
+        }
+      }
+    },
+    "news.websites.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Wahl für jede Website"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Choice for Each Website"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Choice for Each Website"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú decides en cada sitio web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre choix pour chaque site"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decidi tu per ogni sito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webサイトごとに選べます"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você escolhe em cada site"
           }
         }
       }
@@ -16444,49 +16656,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filterlisten kommen von den Websites, die sie veröffentlichen. Diese sehen deine IP-Adresse, aber nicht, was du besuchst."
+            "value" : "Filterlisten kommen von den Websites, die sie veröffentlichen. Diese sehen deine IP-Adresse und welche Listen du verwendest, aber nicht, was du besuchst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filter lists come from the websites that publish them. Those see your IP address, but not what you visit."
+            "value" : "Filter lists come from the websites that publish them. Those see your IP address and which lists you use, but not what you visit."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filter lists come from the websites that publish them. Those see your IP address, but not what you visit."
+            "value" : "Filter lists come from the websites that publish them. Those see your IP address and which lists you use, but not what you visit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las listas de filtros vienen de los sitios web que las publican. Estos ven tu dirección IP, pero no lo que visitas."
+            "value" : "Las listas de filtros vienen de los sitios web que las publican. Estos ven tu dirección IP y qué listas usas, pero no lo que visitas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les listes de filtres viennent des sites qui les publient. Ceux-ci voient votre adresse IP, mais pas ce que vous visitez."
+            "value" : "Les listes de filtres viennent des sites qui les publient. Ceux-ci voient votre adresse IP et les listes que vous utilisez, mais pas ce que vous visitez."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le liste di filtri arrivano dai siti che le pubblicano. Questi vedono il tuo indirizzo IP, ma non ciò che visiti."
+            "value" : "Le liste di filtri arrivano dai siti che le pubblicano. Questi vedono il tuo indirizzo IP e quali liste usi, ma non ciò che visiti."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フィルタリストは、公開元のWebサイトから取得します。公開元にはIPアドレスが見えますが、閲覧先は見えません。"
+            "value" : "フィルタリストは、公開元のWebサイトから取得します。公開元にはIPアドレスと使用中のリストが見えますが、閲覧先は見えません。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As listas de filtros vêm dos sites que as publicam. Eles veem seu endereço IP, mas não o que você visita."
+            "value" : "As listas de filtros vêm dos sites que as publicam. Eles veem seu endereço IP e quais listas você usa, mas não o que você visita."
           }
         }
       }
