@@ -251,6 +251,21 @@ struct OwnRulesTests {
         try await wait { !model.pauses.contains { $0.website == "news.example" } }
     }
 
+    @Test("What someone hid is in words, website by website, and comes back one by one or all at once")
+    func hiddenParts() async throws {
+        let services = makeServices()
+        let model = WebsitesViewModel(services)
+        #expect(model.hiddenWebsites.map(\.website) == ["news.example", "example.com"])
+        let parts = model.hiddenParts(on: "news.example")
+        #expect(parts.map(\.kind) == [.video, .area, .image, .area, .area])
+        #expect(parts[2].title.contains("Get our app") && parts[4].title == "Newsletter popup")
+        model.showAgain([parts[2]])
+        #expect(model.hiddenParts(on: "news.example").map(\.rule) == parts.map(\.rule).filter { $0 != parts[2].rule })
+        model.showAgain(model.hiddenParts(on: "news.example"))
+        #expect(model.hiddenWebsites.map(\.website) == ["example.com"])
+        await services.rules.waitUntilDone()
+    }
+
     @Test("Single parts of Aspis go off on one website, and it leaves the list when all are on again")
     func partsOfAWebsite() async throws {
         let model = WebsitesViewModel(makeServices())
@@ -356,7 +371,8 @@ struct SettingsTests {
         model.resetAdvanced()
         try await wait { services.message(.resetDone) }
         #expect(!model.hasAdvancedChanges && model.isAdvanced)
-        #expect(services.settings.configuration.customRulesText == "example.com##.promo")
+        #expect(services.settings.configuration.customRulesText.hasPrefix("example.com##.promo\n"))
+        #expect(!services.settings.configuration.customRulesText.contains("||ads.example^"))
     }
 
     @Test("The settings from before a reset can be brought back, and a broken backup changes nothing")

@@ -696,6 +696,19 @@ struct WebExtensionServiceWorkerTests {
         }
     }
 
+    @Test("What the picker says about a part reaches the app")
+    func pickerDescribes() async throws {
+        let h = try await Harness(customRules: "")
+        try h.loadWorker()
+        h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
+        h.js("""
+            chrome.runtime.onMessage._fire({ type: 'ADD_CUSTOM_RULE', rule: 'a.test##.ad', kind: 'image', text: 'Get our app' },
+              { url: 'https://a.test/x', frameId: 0, tab: { id: 1, url: 'https://a.test/x' } }, () => {});
+            """)
+        #expect(h.js("JSON.stringify(__native.calls.find((c) => c.action === 'addCustomRule'))").toString()
+            == #"{"action":"addCustomRule","rule":"a.test##.ad","hostname":"a.test","kind":"image","text":"Get our app"}"#)
+    }
+
     @Test("Only the popup opens Aspis at Advanced Mode, with the link the app knows")
     func popupOpensAdvancedMode() async throws {
         let h = try await Harness(customRules: "")

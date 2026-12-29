@@ -20,6 +20,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   Controls* gives videos Safari's own buttons instead of the website's. *Allow Copy and Paste* works where a website forbids it.
 - **The add-ons are in groups**: YouTube, Videos and Browsing.
 - **Hide several parts of a page in one go**: the panel stays open until you press Done, and Undo brings the last part back.
+- **See what you hid**: Websites lists the parts you hid on each website in words, with the beginning of their text and the day.
 
 ### When a Website Does Not Work
 

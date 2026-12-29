@@ -232,7 +232,11 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
     /// The languages whose lists `addLists(forLanguages:)` has dealt with on this device.
     public var knownLanguages: Set<String> = []
     public var customSubscriptions: [CustomSubscription] = []
-    public var customRulesText: String = ""
+    public var customRulesText: String = "" {
+        didSet { forgetNotesWithoutRule() }
+    }
+    /// What each hidden part was, by its rule. Changed with `hide(_:as:)`.
+    public internal(set) var hiddenPartNotes: [String: HiddenPartNote] = [:]
     /// Where someone paused Aspis without an end. See `pausedWebsites` for all.
     public var allowlistedDomains: [String] = []
     /// Until when Aspis is paused on other websites. Changed with `setPauseEnd(_:on:)`.
@@ -273,7 +277,7 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case schemaVersion, isBlockingOn, usesOwnRules, enabledListIDs, customSubscriptions, customRulesText
+        case schemaVersion, isBlockingOn, usesOwnRules, enabledListIDs, customSubscriptions, customRulesText, hiddenPartNotes
         case allowlistedDomains, pauseEnds, websiteExceptions, redirects, updatePolicy, webExtensionSettings, dnsShieldSettings
         case aiSettings, interfaceSettings, addOns, pendingRecovery, knownLanguages
     }
@@ -291,6 +295,7 @@ public struct AspisConfiguration: Codable, Equatable, Sendable {
         usesOwnRules = try c.decodeIfPresent(Bool.self, forKey: .usesOwnRules) ?? true
         customSubscriptions = try c.decodeIfPresent([CustomSubscription].self, forKey: .customSubscriptions) ?? []
         customRulesText = try c.decodeIfPresent(String.self, forKey: .customRulesText) ?? ""
+        hiddenPartNotes = try c.decodeIfPresent([String: HiddenPartNote].self, forKey: .hiddenPartNotes) ?? [:]
         allowlistedDomains = try c.decodeIfPresent([String].self, forKey: .allowlistedDomains) ?? []
         pauseEnds = try c.decodeIfPresent([String: Date].self, forKey: .pauseEnds) ?? [:]
         websiteExceptions = try c.decodeIfPresent([WebsiteException].self, forKey: .websiteExceptions) ?? []

@@ -180,7 +180,8 @@ const pageMessages = {
 
     const hostname = fromPopup ? await hostOfTab(message.tabId) : hostOfPicker(sender);
     const rule = String(message.rule || "").trim();
-    const res = await changeInApp({ action: "addCustomRule", rule, ...(hostname && { hostname }) });
+    const words = fromPopup ? {} : { kind: String(message.kind || ""), text: String(message.text || "") };
+    const res = await changeInApp({ action: "addCustomRule", rule, ...(hostname && { hostname }), ...words });
 
     if (res?.ok && fromPopup && typeof message.tabId === "number" && typeof message.selector === "string" && message.selector) {
       try {

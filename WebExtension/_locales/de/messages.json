@@ -131,6 +131,9 @@
   "show_again": {
     "message": "Wieder anzeigen"
   },
+  "show_again_label": {
+    "message": "$1 wieder anzeigen"
+  },
   "advanced_hint": {
     "message": "Für Erfahrene gibt es mehr:"
   },

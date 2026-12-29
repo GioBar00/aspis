@@ -131,6 +131,9 @@
   "show_again": {
     "message": "再び表示"
   },
+  "show_again_label": {
+    "message": "$1を再び表示"
+  },
   "advanced_hint": {
     "message": "詳しい方向けの機能もあります："
   },

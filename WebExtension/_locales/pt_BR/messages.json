@@ -131,6 +131,9 @@
   "show_again": {
     "message": "Mostrar de novo"
   },
+  "show_again_label": {
+    "message": "Mostrar $1 de novo"
+  },
   "advanced_hint": {
     "message": "Há mais para quem entende:"
   },

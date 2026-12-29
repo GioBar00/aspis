@@ -24,6 +24,8 @@
   let currentElement = null;
   let lockedElement = null;
   let lockedRuleText = "";
+  /// What the locked part is, in words: its kind and the beginning of its text.
+  let lockedWords = null;
   let childHistory = [];
   /// What was hidden since the panel opened, the last one at the end: each rule, and what brings the page back.
   const hidden = [];
@@ -271,6 +273,48 @@
     return selector ? `${hostname}##${selector}` : "";
   }
 
+  const KINDS = {
+    image: "img, picture, svg, canvas", video: "video, audio", frame: FRAMES, button: "a, button, [role=button], [role=link]",
+    text: "p, span, h1, h2, h3, h4, h5, h6, li, blockquote"
+  };
+  /// Where people type. Nothing of them is read, not even from a part around them.
+  const FIELDS = "input, textarea, select, [contenteditable]:not([contenteditable=false]), [role=textbox]";
+  const NOT_READ = `${FIELDS}, script, style, noscript, template`;
+  /// The app cuts it shorter.
+  const LONGEST_TEXT = 200;
+
+  /// So that the app can say later what was hidden (`HiddenPartNote` in the app).
+  function describe(el) {
+    const seen = visibleText(el), text = seen || labelIn(el);
+    const own = Object.keys(KINDS).find((kind) => el.matches(KINDS[kind]));
+    // A box with nothing but an ad in it is that ad.
+    const inside = seen ? null : ["video", "frame", "image"].find((kind) => el.querySelector(KINDS[kind]));
+    const kind = own || inside || (el.childElementCount === 0 && text ? "text" : "area");
+    return { kind, text: Array.from(text).slice(0, LONGEST_TEXT).join("") };
+  }
+
+  function visibleText(el) {
+    if (el.closest(NOT_READ) || el.isContentEditable) return "";
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (node) =>
+      (node.nodeType === Node.ELEMENT_NODE && (node.matches(NOT_READ) || !node.checkVisibility()) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
+    let text = "";
+    while (text.length < LONGEST_TEXT && walker.nextNode()) {
+      if (walker.currentNode.nodeType === Node.TEXT_NODE) text = `${text} ${walker.currentNode.data.slice(0, 2 * LONGEST_TEXT)}`.replace(/\s+/g, " ").trimStart();
+    }
+    return text.trim();
+  }
+
+  /// What the website tells people who cannot see the part, or a picture in it.
+  function labelIn(el) {
+    if (el.closest(NOT_READ) || el.isContentEditable) return "";
+    for (const part of [el, ...el.querySelectorAll("img[alt], [aria-label], iframe[title]")].slice(0, 20)) {
+      if (part.closest(NOT_READ)) continue;
+      const label = (part.getAttribute("aria-label") || part.getAttribute("alt") || part.getAttribute("title") || "").trim();
+      if (label) return label;
+    }
+    return "";
+  }
+
   function positionHighlight(el) {
     if (!el || el === host || el === document.documentElement || el === document.body || el.getClientRects().length === 0) {
       highlight.style.display = "none";
@@ -292,7 +336,10 @@
     positionHighlight(el);
 
     const rule = computeRuleForElement(el);
-    if (snapshotLock) lockedRuleText = rule;
+    if (snapshotLock) {
+      lockedRuleText = rule;
+      lockedWords = describe(el);
+    }
     ruleBox.textContent = rule || `${hostname}##...`;
     createBtn.disabled = !lockedRuleText;
     widerBtn.disabled = !(lockedElement && lockedElement.parentElement && lockedElement.parentElement !== document.body);
@@ -451,6 +498,7 @@
   function startOver() {
     lockedElement = currentElement = null;
     lockedRuleText = "";
+    lockedWords = null;
     childHistory = [];
     ruleBox.textContent = `${hostname}##...`;
     widerBtn.disabled = narrowerBtn.disabled = createBtn.disabled = true;
@@ -463,9 +511,9 @@
 
   createBtn.addEventListener("click", async () => {
     // The rule as it was shown, not a new one: the page may have changed since.
-    const rule = lockedRuleText, root = lockedElement?.getRootNode();
+    const rule = lockedRuleText, words = lockedWords, root = lockedElement?.getRootNode();
     if (!rule) return;
-    if (await change({ type: "ADD_CUSTOM_RULE", rule }, t("hidden"))) {
+    if (await change({ type: "ADD_CUSTOM_RULE", rule, ...words }, t("hidden"))) {
       hidden.push({ rule, showInPage: hideInPage(root, rule.slice(hostname.length + 2)) });
       startOver();
     } else {

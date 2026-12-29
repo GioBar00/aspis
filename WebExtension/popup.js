@@ -122,18 +122,23 @@
     }));
   }
 
-  function renderHiddenParts(parts) {
+  /// In the app's words. The selector says more only to those who write rules.
+  function renderHiddenParts(parts, isAdvanced) {
     byId("hidden-section").hidden = parts.length === 0;
-    byId("hidden-list").replaceChildren(...parts.map(({ rule, selector }) => {
+    byId("hidden-list").replaceChildren(...parts.map(({ rule, selector, title, detail }) => {
       const showBtn = smallButton("show_again");
+      showBtn.setAttribute("aria-label", t("show_again_label", title));
       showBtn.addEventListener("click", () => {
         setStatus(t("switching"));
         run(showBtn, { type: "SHOW_HIDDEN_PART", rule, domain: hostname }, async (res) => {
-          renderHiddenParts(parts.filter((part) => part.rule !== rule));
+          renderHiddenParts(parts.filter((part) => part.rule !== rule), isAdvanced);
           await showChange(res);
         });
       });
-      return element("li", {}, element("div", { className: "item-head" }, element("code", { text: selector }), showBtn));
+      return element("li", {},
+        element("div", { className: "item-head" }, element("span", { text: title }), showBtn),
+        element("div", { text: detail, className: "muted" }),
+        ...(isAdvanced ? [element("code", { text: selector })] : []));
     }));
   }
 
@@ -297,7 +302,7 @@
       renderState(status.isAllowlisted, status.pauseEnd);
       toggleBtn.disabled = pickerBtn.disabled = false;
       scanBtn.hidden = settings.allowWebExtensionPageScan !== true;
-      renderHiddenParts(status.hiddenParts);
+      renderHiddenParts(status.hiddenParts, settings.isAdvanced === true);
 
       renderFix(fixStep, !status.isAllowlisted);
       // The parts of blocking are for Advanced Mode, except those that are off here.

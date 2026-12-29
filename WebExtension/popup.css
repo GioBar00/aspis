@@ -244,6 +244,7 @@ code {
 }
 
 .muted { color: var(--muted); }
+#hidden-list .item-head span { min-width: 0; overflow-wrap: anywhere; }
 
 .small {
   flex-shrink: 0;
