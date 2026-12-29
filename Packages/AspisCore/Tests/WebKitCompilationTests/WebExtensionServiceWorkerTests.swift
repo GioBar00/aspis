@@ -103,9 +103,9 @@ struct WebExtensionServiceWorkerTests {
       action: { async setBadgeText() {}, async setBadgeBackgroundColor() {}, async setIcon({ path, tabId }) { if (tabId === undefined) globalThis.__buttonIcon = path[48]; else __tabIcons[tabId] = path[48]; } },
       declarativeNetRequest: {
         async getDynamicRules() { return __dnr; },
-        async updateDynamicRules({ addRules }) {
+        async updateDynamicRules({ removeRuleIds, addRules }) {
           if (__dnrRejectListRules && addRules.some((r) => r.id >= 10000)) throw new Error("Rule rejected");
-          __dnr = addRules.slice();
+          __dnr = [...__dnr.filter((r) => !removeRuleIds.includes(r.id)), ...addRules];
         }
       }
     };
@@ -272,12 +272,12 @@ struct WebExtensionServiceWorkerTests {
         #expect(ask(frame: "https://www.youtube.com/", tab: nil) == "false 00 []")
     }
 
-    @Test("Show Dislikes and Better Titles run on YouTube's own pages only, each while its switch is on")
+    @Test("Show Dislikes, Better Titles and Shorts as Videos run on YouTube's own pages only, each while its switch is on")
     func otherAddOnsFollowTheirSettings() async throws {
         let h = try await Harness(customRules: "")
         try h.loadWorker()
         h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
-        for (setting, script) in [("showsDislikes", "dislikes"), ("showsBetterTitles", "titles")] {
+        for (setting, script) in [("showsDislikes", "dislikes"), ("showsBetterTitles", "titles"), ("opensShortsAsVideos", "shorts")] {
             #expect(h.js("__registered.has('aspis-static-\(script)')").toBool() == false)
             h.js("__native.response.settings.\(setting) = true; __now += 16000; commit(1, 0, 'https://m.youtube.com/');")
             #expect(h.strings("registeredMatches('aspis-static-\(script)')") == ["*://*.youtube.com/*"])
@@ -828,7 +828,7 @@ struct WebExtensionServiceWorkerTests {
         func ask(_ message: String, from url: String = "safari-web-extension://test/popup.html") {
             h.js("globalThis.__answer = null; chrome.runtime.onMessage._fire(\(message), { url: '\(url)' }, (r) => { __answer = r; });")
         }
-        try await h.store.mutateConfiguration { $0.addOns.skipsSponsors = true }
+        try await h.store.mutateConfiguration { $0.addOns[.skipSponsors] = true }
         try await respond()
         try h.loadWorker()
         h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
@@ -873,8 +873,8 @@ struct WebExtensionServiceWorkerTests {
             return h.strings("__answer.addons")
         }
         try await h.store.mutateConfiguration {
-            $0.addOns.skipsSponsors = true
-            $0.addOns.showsDislikes = true
+            $0.addOns[.skipSponsors] = true
+            $0.addOns[.showDislikes] = true
         }
         try await respond()
         try h.loadWorker()
@@ -893,9 +893,9 @@ struct WebExtensionServiceWorkerTests {
             await h.handler.handleMessageResponse(["action": "setAddOn", "setting": setting, "isOn": isOn]).dictionary["ok"] as? Bool == true
         }
         #expect(await set("skipsSponsors", "false"))
-        #expect(await h.store.loadConfiguration().addOns == AddOnSettings(showsDislikes: true))
+        #expect(await h.store.loadConfiguration().addOns == AddOnSettings([.showDislikes]))
         #expect(await set("skipsSponsors", "true"))
-        #expect(await h.store.loadConfiguration().addOns.skipsSponsors)
+        #expect(await h.store.loadConfiguration().addOns[.skipSponsors])
         #expect(await !set("isBlockingOn", "false"))
         let store = h.store
         let limited = WebExtensionNativeMessageHandler(store: store, features: [.skipSponsors])

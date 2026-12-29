@@ -146,6 +146,15 @@
   "addon_titles": {
     "message": "Better Titles"
   },
+  "addon_shorts": {
+    "message": "Shorts as Videos"
+  },
+  "addon_search": {
+    "message": "Google Without AI"
+  },
+  "addon_reddit": {
+    "message": "Old Reddit"
+  },
   "fix": {
     "message": "Website Not Working?"
   },

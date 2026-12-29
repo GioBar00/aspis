@@ -1,0 +1,55 @@
+// SPDX-FileCopyrightText: 2026 Giovanni Barbiero
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
+
+#if os(macOS)
+@testable import AspisCore
+import Foundation
+import Testing
+import WebKit
+
+@Suite("Add-ons: Do Not Sell My Data", .serialized)
+@MainActor
+struct DoNotSellTests {
+    @Test("Every request has the signal, also to others and beside the rules for links, but none on or to a paused website")
+    func signal() async throws {
+        guard #available(macOS 15.4, *) else { return }
+        let page = "<html><body><script>fetch('http://other.test/data').catch(() => {})</script></body></html>"
+        let browser = try await ExtensionBrowser(
+            snapshotRules: "", liveRules: "", pages: ["news.test": page, "paused.test": page]
+        ) {
+            $0.addOns[.doNotSell] = true
+            $0.setPaused(true, on: "paused.test")
+        }
+        // `?` is what is left of the address without its tracking parameter: the rules for links go on.
+        try await browser.eventually("the signal in the page and to both websites", timeout: .seconds(30)) {
+            _ = try await browser.load("http://news.test/?utm_source=mail")
+            let isInPage = try await browser.js("navigator.globalPrivacyControl === true") == "1"
+            return isInPage && Set(["GET news.test/?", "GET other.test/data"]).isSubset(of: browser.proxy.requests(with: "sec-gpc: 1")) ? () : nil
+        }
+        let before = browser.proxy.requests(with: "sec-gpc: 1").count
+        _ = try await browser.load("http://paused.test/")
+        try await browser.eventually("the paused website") { browser.proxy.requests().last == "GET other.test/data" ? () : nil }
+        #expect(browser.proxy.requests(with: "sec-gpc: 1").count == before)
+        #expect(try await browser.js("String(navigator.globalPrivacyControl)") != "true")
+        browser.close()
+    }
+
+    @Test("Its rule comes and goes with its switch, and leaves the rules for links alone")
+    func rule() async throws {
+        let h = try await WebExtensionServiceWorkerTests.Harness(customRules: "")
+        try h.loadWorker()
+        h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
+        let forLinks = h.js("__dnr.length").toInt32()
+        #expect(forLinks > 0)
+        func rules(after change: String) -> String {
+            h.js("\(change); __now += 61000; commit(1, 0, 'https://example.com/');")
+            return h.js("JSON.stringify([__dnr.length, __dnr.find((r) => r.action.type === 'modifyHeaders')?.condition.excludedRequestDomains])").toString()
+        }
+        #expect(rules(after: "__native.response.settings.asksNotToSell = true") == "[\(forLinks + 1),null]")
+        #expect(rules(after: "__native.response.allowlistedDomains = ['paused.test']") == "[\(forLinks + 1),[\"paused.test\"]]")
+        #expect(rules(after: "__native.response.settings.enableTrackingParamStripping = false") == "[1,[\"paused.test\"]]")
+        #expect(rules(after: "__native.response.settings.asksNotToSell = false") == "[0,null]")
+    }
+}
+#endif

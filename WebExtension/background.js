@@ -25,8 +25,11 @@ importScripts(
   "background/sync.js",
   "background/activity.js",
   "background/rules.js",
+  "background/detours.js",
   "background/skips.js",
-  "background/autoplay.js",
+  "background/other-pages.js",
+  "background/do-not-sell.js",
+  "background/page-addons.js",
   "background/fix.js",
   "background/picture.js",
   "background/messages.js"
@@ -66,12 +69,14 @@ loadCachedState().then(({ settings }) => paintButton(settings)).catch(() => {});
 if (api.webNavigation?.onCommitted) {
   api.webNavigation.onCommitted.addListener(injectScriptletsForNavigation);
   api.webNavigation.onCommitted.addListener((details) => showPageInButton(details).catch(() => {}));
-  api.webNavigation.onCommitted.addListener((details) => stopAutoplay(details).catch(() => {}));
+  api.webNavigation.onCommitted.addListener((details) => startPageAddons(details).catch(() => {}));
   api.webNavigation.onCommitted.addListener((details) => leaveTrackingPage(details, replacePage).catch(() => {}));
+  api.webNavigation.onCommitted.addListener((details) => openOtherPage(details, replacePage).catch(() => {}));
 }
 
 if (api.webNavigation?.onBeforeNavigate) {
   api.webNavigation.onBeforeNavigate.addListener((details) => leaveTrackingPage(details, openInTab).catch(() => {}));
+  api.webNavigation.onBeforeNavigate.addListener((details) => openOtherPage(details, openInTab).catch(() => {}));
 }
 
 api.tabs.onRemoved.addListener((tabId) => clearTabActivity(tabId));

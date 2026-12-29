@@ -146,6 +146,15 @@
   "addon_titles": {
     "message": "Mejores títulos"
   },
+  "addon_shorts": {
+    "message": "Shorts como vídeos"
+  },
+  "addon_search": {
+    "message": "Google sin IA"
+  },
+  "addon_reddit": {
+    "message": "Reddit antiguo"
+  },
   "fix": {
     "message": "¿No funciona el sitio web?"
   },

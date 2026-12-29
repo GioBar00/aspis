@@ -10,16 +10,18 @@ const YOUTUBE_STATIC_SCRIPT_ID = "aspis-static-youtube";
 /// Raise when the registration options change, so existing registrations are replaced.
 const STATIC_REGISTRATION_VERSION = 4;
 const YOUTUBE_DOMAINS = ["youtube.com", "youtube-nocookie.com", "youtubekids.com"];
-/// The add-ons: the setting that turns each on, its script, and where that runs. In the isolated world.
+/// The add-ons with a script for some websites: the setting that turns each on, its script, and where that runs. In the isolated world.
 const ADDONS = [
   // SponsorBlock knows no videos of YouTube Kids.
   { id: "aspis-static-sponsors", setting: "skipsSponsors", script: "addon-sponsors.js", domains: ["youtube.com", "youtube-nocookie.com"], allFrames: true },
   // Embedded players show neither the buttons below a video nor lists of videos.
   { id: "aspis-static-dislikes", setting: "showsDislikes", script: "addon-dislikes.js", domains: ["youtube.com"], allFrames: false },
-  { id: "aspis-static-titles", setting: "showsBetterTitles", script: "addon-titles.js", domains: ["youtube.com"], allFrames: false }
+  { id: "aspis-static-titles", setting: "showsBetterTitles", script: "addon-titles.js", domains: ["youtube.com"], allFrames: false },
+  { id: "aspis-static-shorts", setting: "opensShortsAsVideos", script: "addon-shorts.js", domains: ["youtube.com"], allFrames: false }
 ];
 const shardName = (index) => `shard-${String(index).padStart(2, "0")}`;
-const isAddonDomain = (host) => ADDONS.some((addon) => isDomainInList(host, addon.domains));
+/// The add-ons for this website, whether they are on or not. Without those for all websites.
+const addonsFor = (host) => [...ADDONS, ...OTHER_PAGES].filter(({ domains }) => isExcluded(host, domains));
 
 let staticRegistrationQueue = Promise.resolve();
 

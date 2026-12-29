@@ -56,7 +56,7 @@ struct SettingsSyncTests {
             $0.customRulesText = "||a.example^"
             $0.enabledListIDs.remove("easylist")
         }
-        try await b.change { $0.customRulesText = "||b.example^"; $0.addOns.skipsSponsors = true }
+        try await b.change { $0.customRulesText = "||b.example^"; $0.addOns[.skipSponsors] = true }
         for device in [a, b] { try await device.sync.setOn(true) }
         try await a.sync.sync()
         #expect(try await b.sync.sync())
@@ -66,7 +66,7 @@ struct SettingsSyncTests {
         for device in [a, b] {
             let settings = await device.settings
             #expect(settings.customRulesText == "||a.example^\n||b.example^")
-            #expect(settings.addOns.skipsSponsors)
+            #expect(settings.addOns[.skipSponsors])
             #expect(!settings.enabledListIDs.contains("easylist"))
         }
     }
@@ -243,7 +243,7 @@ struct SettingsSyncTests {
         await cloud.edit(.choices) { $0["newThing"] = .string("kept") }
         await cloud.edit(.theme) { $0["interfaceSettings"]?["theme"] = .string("gold") }
         try await a.sync.sync()
-        try await a.change { $0.addOns.showsDislikes = true }
+        try await a.change { $0.addOns[.showDislikes] = true }
         try await a.sync.sync()
         let saved = try #require(await cloud.value(of: .choices))
         #expect(saved["newThing"] == .string("kept"))

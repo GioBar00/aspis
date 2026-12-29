@@ -169,7 +169,7 @@ struct StoredStateTests {
         chosen.aiSettings.allowHeuristicFallback = false
         chosen.dnsShieldSettings.sinkholeMode = .refused
         chosen.interfaceSettings = InterfaceSettings(isAdvanced: true, theme: .indigo)
-        chosen.addOns.skipsSponsors = true
+        chosen.addOns[.skipSponsors] = true
         try await store.saveConfiguration(chosen)
         let url = store.container.configurationFileURL
         let complete = try Data(contentsOf: url)

@@ -35,7 +35,11 @@ const DEFAULT_SETTINGS = Object.freeze({
   showsDislikes: false,
   showsBetterTitles: false,
   stopsAutoplay: false,
-  popsOutVideos: false
+  popsOutVideos: false,
+  asksNotToSell: false,
+  opensShortsAsVideos: false,
+  searchesWithoutAI: false,
+  opensOldReddit: false
 });
 
 /// The scriptlets behind a feature with a switch of its own. All others belong to `enableScriptlets`.

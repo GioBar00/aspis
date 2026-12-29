@@ -72,27 +72,5 @@ async function skippedAddress(address, from) {
   return current === address ? null : current;
 }
 
-/// When each tab left tracking pages in the last seconds. Safari ends the worker soon after the last page, and this with it.
-const timesLeft = new Map();
-
-/// Some websites send people back to the tracking page until they have been there. After a few times, the tab may stay on it.
-function goesInCircles(tabId) {
-  const now = Date.now();
-  const times = [...(timesLeft.get(tabId) || []).filter((time) => now - time < 10_000), now];
-  timesLeft.set(tabId, times);
-  return times.length > 5;
-}
-
-/// If a tab goes to a tracking page, `open` gets the tab, the page behind it, and what Safari said about the tracking page.
-async function leaveTrackingPage(details, open) {
-  const { tabId, frameId, url } = details;
-  const address = frameId === 0 && await skippedAddress(url, "");
-  if (address && !goesInCircles(tabId)) await open(tabId, address, details);
-}
-
-const openInTab = (tabId, url) => api.tabs.update(tabId, { url });
-
-/// For a tracking page that a server led to: Safari does not say so before the page is there. Replaced, it is not in the way of the back button.
-const replacePage = async (tabId, address, details) => await stillShows(details) && api.scripting.executeScript({
-  target: { tabId }, injectImmediately: true, func: (page) => location.replace(page), args: [address]
-});
+/// `open` is `openInTab` or `replacePage`.
+const leaveTrackingPage = (details, open) => leavePage(details, (address) => skippedAddress(address, ""), open);

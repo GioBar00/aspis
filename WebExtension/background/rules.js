@@ -58,7 +58,7 @@ async function resolveRulesForFrame(frameHostname, topLevelHostname, isTopFrame)
 /// reach the extension without a Safari restart. The native side answers cheaply when nothing changed.
 /// Also when it was just allowed on every website, because the app waits for that to finish its setup.
 async function refreshIfStale(state, host) {
-  const limit = isAddonDomain(host) ? ADDON_SYNC_STALE_MS : NAVIGATION_SYNC_STALE_MS;
+  const limit = addonsFor(host).length > 0 ? ADDON_SYNC_STALE_MS : NAVIGATION_SYNC_STALE_MS;
   const isStale = Date.now() - (state?.meta?.lastSyncedAt || 0) > limit;
   if (!isStale && (state.meta.everyWebsite || !await runsOnEveryWebsite())) return;
   if (runningSync) return;

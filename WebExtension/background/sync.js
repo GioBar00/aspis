@@ -10,14 +10,22 @@ const NAVIGATION_SYNC_STALE_MS = 60_000;
 /// On websites with an add-on: someone may come straight from turning it on in the app, which cannot tell this on iPhone.
 const ADDON_SYNC_STALE_MS = 15_000;
 const FIRST_LIST_DNR_RULE_ID = 10_000;
+/// Above those of all lists, so that each part of Aspis: Extra only touches its own rules.
+const DO_NOT_SELL_RULE_ID = 1_000_000;
 let runningSync = null;
 let queuedSync = null;
 
+/// Replaces the rules whose IDs are `ours`.
+async function replaceRequestRules(ours, addRules) {
+  const removeRuleIds = (await api.declarativeNetRequest.getDynamicRules()).map(({ id }) => id).filter(ours);
+  await api.declarativeNetRequest.updateDynamicRules({ removeRuleIds, addRules });
+}
+
 async function applyDNRRules(dnrRules, enabled) {
   if (!api.declarativeNetRequest?.updateDynamicRules) return;
-  const maxRules = api.declarativeNetRequest.MAX_NUMBER_OF_DYNAMIC_AND_SESSION_RULES || 4_000;
-  const removeRuleIds = (await api.declarativeNetRequest.getDynamicRules()).map((r) => r.id);
-  const replaceWith = (addRules) => api.declarativeNetRequest.updateDynamicRules({ removeRuleIds, addRules });
+  // One place stays free for Do Not Sell My Data.
+  const maxRules = (api.declarativeNetRequest.MAX_NUMBER_OF_DYNAMIC_AND_SESSION_RULES || 4_000) - 1;
+  const replaceWith = (addRules) => replaceRequestRules((id) => id < DO_NOT_SELL_RULE_ID, addRules);
 
   const rules = enabled ? dnrRules.slice(0, maxRules) : [];
   try {
@@ -152,6 +160,10 @@ async function runSync(force, refreshScripts) {
     if (bundleChanged || dnrToggled || !settings.enableTrackingParamStripping) {
       await applyDNRRules(dnrRules, Boolean(settings.enableTrackingParamStripping));
     }
+
+    const signalChanged = Boolean(prevSettings.asksNotToSell) !== Boolean(settings.asksNotToSell)
+      || (settings.asksNotToSell && JSON.stringify(allowlist) !== JSON.stringify(cached.allowlist));
+    if (signalChanged || refreshScripts) await signalNotToSell(settings, allowlist);
 
     memCache = { bundle, dnrRules, bundleHash, allowlist, partsOff, settings, meta };
 
