@@ -83,13 +83,15 @@ private extension CustomRulesViewModel.Preview {
     init(of text: String) {
         self.init()
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        let compiled = SafariRuleCompiler().compile(parsedLists: [FilterParser().parse(text, listID: "preview", slot: .custom)])
+        let parsed = FilterParser().parse(text, listID: "preview", slot: .custom)
+        let compiled = SafariRuleCompiler().compile(parsedLists: [parsed])
         let payload = compiled.payloads[.custom]
         nativeRules = payload?.ruleCount ?? 0
-        scriptletRules = compiled.report.scriptletRulesCaptured
+        let unknownScriptlets = parsed.unsupportedScriptlets.count
+        scriptletRules = compiled.report.scriptletRulesCaptured - unknownScriptlets
         proceduralRules = compiled.report.proceduralCosmeticRulesCaptured
         dnsDomains = compiled.report.dnsDomainsExtracted
-        skippedCount = compiled.report.skippedRuleCounts.values.reduce(0, +)
+        skippedCount = compiled.report.skippedRuleCounts.values.reduce(0, +) + unknownScriptlets
         json = nativeRules > 0 ? payload?.jsonData ?? Data() : Data()
         if skippedCount > 0 { problems = Array(OwnRulesCheck.problems(in: text).prefix(5)) }
     }

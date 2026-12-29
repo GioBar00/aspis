@@ -152,12 +152,7 @@ public struct WebExtensionCompiler: Sendable {
             let isTrustedList = trustedListIDs.contains(list.listID)
             for rule in rules where !rule.isException {
                 // `trusted-…` scriptlets are only for the trusted lists.
-                // Arguments the bundled implementation cannot honour would make an active rule that does nothing.
-                let rawLower = rule.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-                guard let resolved = AuditedScriptlet.resolve(rule.name),
-                      isTrustedList || !(resolved.isTrustedOnly || rawLower.hasPrefix("trusted-")),
-                      resolved.acceptsArguments(rule.arguments)
-                else {
+                guard let resolved = AuditedScriptlet.resolve(rule, inTrustedList: isTrustedList) else {
                     unsupportedScriptletCount += 1
                     continue
                 }
