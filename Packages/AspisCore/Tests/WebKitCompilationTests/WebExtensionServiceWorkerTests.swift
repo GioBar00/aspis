@@ -274,6 +274,7 @@ struct WebExtensionServiceWorkerTests {
 
     @Test("The other add-ons for YouTube run only there, each while its switch is on", arguments: [
         ("showsDislikes", "dislikes", false), ("showsBetterTitles", "titles", false), ("opensShortsAsVideos", "shorts", false), ("fixesVideoQuality", "quality", true),
+        ("quietsYouTube", "quiet", false),
     ])
     func otherAddOnsFollowTheirSettings(setting: String, script: String, isInPlayersElsewhere: Bool) async throws {
         let h = try await Harness(customRules: "")

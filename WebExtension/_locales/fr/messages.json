@@ -158,6 +158,9 @@
   "addon_quality": {
     "message": "Qualité vidéo fixe"
   },
+  "addon_quiet": {
+    "message": "YouTube sans distraction"
+  },
   "addon_search": {
     "message": "Google sans IA"
   },
