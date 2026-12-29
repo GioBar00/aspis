@@ -7,6 +7,7 @@ import AspisModel
 import Foundation
 import Testing
 #if canImport(JavaScriptCore)
+import AppKit
 import JavaScriptCore
 
 /// Runs the real `background.js` service worker in JavaScriptCore with a stand-in for the browser's
@@ -65,6 +66,7 @@ struct WebExtensionServiceWorkerTests {
     globalThis.__snapshotIndex = null;
     globalThis.__tabURL = "";
     globalThis.__openTabs = [];
+    globalThis.__tabIcons = {};
     globalThis.chrome = {
       runtime: {
         getURL: (p) => "safari-web-extension://test/" + p,
@@ -97,7 +99,7 @@ struct WebExtensionServiceWorkerTests {
       },
       webNavigation: { onCommitted: makeEvent() },
       tabs: { async get(id) { return { id, url: __tabURL }; }, async query() { return __openTabs; }, onRemoved: makeEvent(), onUpdated: makeEvent(), async sendMessage() { return {}; } },
-      action: { async setBadgeText() {}, async setBadgeBackgroundColor() {}, async setIcon({ path }) { globalThis.__buttonIcon = path[48]; } },
+      action: { async setBadgeText() {}, async setBadgeBackgroundColor() {}, async setIcon({ path, tabId }) { if (tabId === undefined) globalThis.__buttonIcon = path[48]; else __tabIcons[tabId] = path[48]; } },
       declarativeNetRequest: {
         async getDynamicRules() { return __dnr; },
         async updateDynamicRules({ addRules }) {
@@ -905,6 +907,42 @@ struct WebExtensionServiceWorkerTests {
         h.js("chrome.storage.local._data.aspisSettings = { theme: 'crimson' };")
         try h.loadWorker()
         #expect(h.js("__buttonIcon").toString() == "icons/crimson-48.png")
+    }
+
+    @Test("The button is grey in a tab with a paused website, and only there")
+    func buttonOfPausedWebsite() async throws {
+        let h = try await Harness(customRules: "")
+        func icon(_ tab: Int) -> String { h.js("(__tabIcons[\(tab)] ?? __buttonIcon).replace(/^icons\\/|-48.png$/g, '')").toString() }
+        func sync(theme: String, paused: [String]) {
+            h.js("__native.response.settings.theme = '\(theme)'; __native.response.allowlistedDomains = \(paused); __now += 61000; syncFromNativeApp(false);")
+        }
+        // Safari would ask the person about every website that is open.
+        h.js("chrome.tabs.query = async () => { throw new Error('asked for all tabs'); }; chrome.tabs.get = chrome.tabs.query;")
+        try h.loadWorker()
+        h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
+
+        sync(theme: "bronze", paused: ["shop.test"])
+        h.js("commit(1, 0, 'https://www.shop.test/'); commit(2, 0, 'https://news.test/'); commit(2, 5, 'https://shop.test/frame');")
+        #expect((1...2).map(icon) == ["icon", "bronze"])
+        sync(theme: "indigo", paused: ["shop.test"])
+        #expect((1...2).map(icon) == ["icon", "indigo"])
+
+        // The popup loads the page again after it paused a website or went on there.
+        sync(theme: "indigo", paused: [])
+        h.js("commit(1, 0, 'https://www.shop.test/');")
+        #expect((1...2).map(icon) == ["indigo", "indigo"])
+        #expect(h.js("Object.keys(chrome.storage.session._data).some((key) => key.startsWith('greyTab'))").toBool() == false)
+    }
+
+    @Test("The grey button has enough colour, or Safari paints it blue", arguments: ["icon-48", "icon-96"])
+    func greyButtonKeepsItsColour(name: String) throws {
+        let data = try Data(contentsOf: Self.resourcesURL.appending(path: "icons/\(name).png"))
+        let picture = try #require(NSBitmapImageRep(data: data))
+        let centre = picture.pixelsWide / 2 // The bar on the shield.
+        let colour = try #require(picture.colorAt(x: centre, y: centre)?.usingColorSpace(.sRGB))
+        let parts = [colour.redComponent, colour.greenComponent, colour.blueComponent]
+        // Tried in Safari on iPadOS 27: 0.08 is painted blue, 0.11 is not.
+        #expect(try #require(parts.max()) - #require(parts.min()) > 0.12)
     }
 
     @Test("If Safari rejects the list DNR rules, the built-in tracking rules are still installed")

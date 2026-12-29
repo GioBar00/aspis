@@ -64,6 +64,19 @@ struct PopupTests {
         #expect(try await popup.webView.evaluateJavaScript("document.activeElement.id") as? String == "fix-section")
     }
 
+    @Test("The shield is grey where nothing is blocked")
+    func logo() async throws {
+        func logo(isPaused: Bool, isBlockingOn: Bool = true) async throws -> String? {
+            let popup = try await Popup(answers: """
+            { GET_POPUP_STATUS: { ...\(Self.shop), isAllowlisted: \(isPaused), settings: { isBlockingOn: \(isBlockingOn), theme: "crimson" } } }
+            """)
+            return try await popup.webView.evaluateJavaScript("document.getElementById('logo').getAttribute('src')") as? String
+        }
+        #expect(try await logo(isPaused: false) == "icons/crimson-96.png")
+        #expect(try await logo(isPaused: true) == "icons/icon-96.png")
+        #expect(try await logo(isPaused: false, isBlockingOn: false) == "icons/icon-96.png")
+    }
+
     @Test("Switches for parts are for Advanced Mode, except those that are off and Stop Autoplay")
     func parts() async throws {
         func titles(isAdvanced: Bool) async throws -> String? {

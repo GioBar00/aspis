@@ -38,7 +38,12 @@
   function showTheme(theme) {
     if (!["teal", "bronze", "indigo", "crimson"].includes(theme)) return;
     document.documentElement.dataset.theme = localStorage.theme = theme;
-    byId("logo").src = `icons/${theme}-96.png`;
+    showLogo(true);
+  }
+
+  /// Grey where nothing is blocked, as the button in Safari.
+  function showLogo(isBlocking) {
+    byId("logo").src = `icons/${isBlocking ? localStorage.theme ?? "teal" : "icon"}-96.png`;
   }
   showTheme(localStorage.theme);
 
@@ -73,6 +78,7 @@
   function renderState(isPaused) {
     toggleBtn.setAttribute("aria-checked", String(!isPaused));
     stateEl.textContent = t(isPaused ? "state_paused" : "state_on");
+    showLogo(!isPaused);
   }
 
   function renderFindings(findings) {
@@ -233,6 +239,7 @@
       const isOff = settings.isBlockingOn === false;
       turnOnBtn.hidden = !isOff;
       if (isOff) {
+        showLogo(false);
         // Nothing is blocked anywhere, so there is nothing to pause or to hide here.
         toggleBtn.hidden = pickerBtn.hidden = scanBtn.hidden = true;
         hostEl.textContent = status.hostname || "Aspis";

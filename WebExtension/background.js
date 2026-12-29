@@ -21,6 +21,7 @@ importScripts(
   "page-scriptlets.js",
   "background/state.js",
   "background/registration.js",
+  "background/button.js",
   "background/sync.js",
   "background/activity.js",
   "background/rules.js",
@@ -60,10 +61,11 @@ function listenForAppMessages() {
 listenForAppMessages();
 
 // Safari forgets the button's colour when it quits, and the app may take a while to answer.
-loadCachedState().then(({ settings }) => showThemeInButton(settings)).catch(() => {});
+loadCachedState().then(({ settings }) => paintButton(settings)).catch(() => {});
 
 if (api.webNavigation?.onCommitted) {
   api.webNavigation.onCommitted.addListener(injectScriptletsForNavigation);
+  api.webNavigation.onCommitted.addListener((details) => showPageInButton(details).catch(() => {}));
   api.webNavigation.onCommitted.addListener((details) => stopAutoplay(details).catch(() => {}));
   api.webNavigation.onCommitted.addListener((details) => leaveTrackingPage(details, replacePage).catch(() => {}));
 }
@@ -73,6 +75,7 @@ if (api.webNavigation?.onBeforeNavigate) {
 }
 
 api.tabs.onRemoved.addListener((tabId) => clearTabActivity(tabId));
+api.tabs.onRemoved.addListener((tabId) => forgetGreyTab(tabId));
 
 api.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status === "loading") return clearTabActivity(tabId);
