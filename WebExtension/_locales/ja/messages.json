@@ -196,5 +196,14 @@
   },
   "part_autoplay": {
     "message": "自動再生を停止"
+  },
+  "picture": {
+    "message": "ピクチャインピクチャを開く"
+  },
+  "picture_back": {
+    "message": "ビデオをページに戻す"
+  },
+  "picture_refused": {
+    "message": "先にページでビデオを再生してから、もう一度お試しください。"
   }
 }

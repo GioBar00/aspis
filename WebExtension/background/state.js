@@ -34,7 +34,8 @@ const DEFAULT_SETTINGS = Object.freeze({
   skipsSponsors: false,
   showsDislikes: false,
   showsBetterTitles: false,
-  stopsAutoplay: false
+  stopsAutoplay: false,
+  popsOutVideos: false
 });
 
 /// The scriptlets behind a feature with a switch of its own. All others belong to `enableScriptlets`.

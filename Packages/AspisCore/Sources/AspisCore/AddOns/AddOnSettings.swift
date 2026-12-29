@@ -36,6 +36,7 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
     case showDislikes
     case betterTitles
     case stopAutoplay
+    case pictureInPicture
 
     public var id: Self { self }
 
@@ -45,6 +46,7 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
         case .showDislikes: .showDislikes
         case .betterTitles: .betterTitles
         case .stopAutoplay: .stopAutoplay
+        case .pictureInPicture: .pictureInPicture
         }
     }
 
@@ -55,6 +57,7 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
         case .showDislikes: "showsDislikes"
         case .betterTitles: "showsBetterTitles"
         case .stopAutoplay: "stopsAutoplay"
+        case .pictureInPicture: "popsOutVideos"
         }
     }
 
@@ -76,19 +79,23 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
     public var showsBetterTitles: Bool
     /// Lets videos start only when someone presses something, on every website without an exception (`WebsitePart.autoplay`).
     public var stopsAutoplay: Bool
+    /// Adds a button for Picture in Picture to the popup.
+    public var popsOutVideos: Bool
 
     public init(
         skipsSponsors: Bool = false,
         alsoSkips: Set<SponsorCategory> = [],
         showsDislikes: Bool = false,
         showsBetterTitles: Bool = false,
-        stopsAutoplay: Bool = false
+        stopsAutoplay: Bool = false,
+        popsOutVideos: Bool = false
     ) {
         self.skipsSponsors = skipsSponsors
         self.alsoSkips = alsoSkips
         self.showsDislikes = showsDislikes
         self.showsBetterTitles = showsBetterTitles
         self.stopsAutoplay = stopsAutoplay
+        self.popsOutVideos = popsOutVideos
     }
 
     /// Whether an add-on is on.
@@ -99,6 +106,7 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
             case .showDislikes: showsDislikes
             case .betterTitles: showsBetterTitles
             case .stopAutoplay: stopsAutoplay
+            case .pictureInPicture: popsOutVideos
             }
         }
         set {
@@ -107,6 +115,7 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
             case .showDislikes: showsDislikes = newValue
             case .betterTitles: showsBetterTitles = newValue
             case .stopAutoplay: stopsAutoplay = newValue
+            case .pictureInPicture: popsOutVideos = newValue
             }
         }
     }
@@ -118,7 +127,7 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
         return limited
     }
 
-    private enum CodingKeys: String, CodingKey { case skipsSponsors, alsoSkips, showsDislikes, showsBetterTitles, stopsAutoplay }
+    private enum CodingKeys: String, CodingKey { case skipsSponsors, alsoSkips, showsDislikes, showsBetterTitles, stopsAutoplay, popsOutVideos }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -128,6 +137,7 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
         showsDislikes = try c.decodeIfPresent(Bool.self, forKey: .showsDislikes) ?? false
         showsBetterTitles = try c.decodeIfPresent(Bool.self, forKey: .showsBetterTitles) ?? false
         stopsAutoplay = try c.decodeIfPresent(Bool.self, forKey: .stopsAutoplay) ?? false
+        popsOutVideos = try c.decodeIfPresent(Bool.self, forKey: .popsOutVideos) ?? false
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -137,6 +147,7 @@ public struct AddOnSettings: Codable, Equatable, Sendable {
         try c.encode(showsDislikes, forKey: .showsDislikes)
         try c.encode(showsBetterTitles, forKey: .showsBetterTitles)
         try c.encode(stopsAutoplay, forKey: .stopsAutoplay)
+        try c.encode(popsOutVideos, forKey: .popsOutVideos)
     }
 
     /// In the order of the enum, so that the same choice always gives the same request.

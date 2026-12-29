@@ -18,6 +18,7 @@
   const scanBtn = byId("ai-scan-btn");
   const syncBtn = byId("sync-btn");
   const fixBtn = byId("fix-btn");
+  const pictureBtn = byId("picture-btn");
   const statusEl = byId("status-banner");
 
   let tab = null;
@@ -165,7 +166,7 @@
   function renderFix(step, canStart) {
     fixBtn.hidden = Boolean(step) || !canStart;
     byId("fix-section").hidden = !step;
-    if (step) toggleBtn.hidden = pickerBtn.hidden = true; // The question first.
+    if (step) toggleBtn.hidden = pickerBtn.hidden = pictureBtn.hidden = true; // The question first.
     byId("fix-step").textContent = step ? t("fix_step", partTitles[step] || step) : "";
   }
 
@@ -184,6 +185,12 @@
       await showChange(res);
       if (res.isFixed === false && !res.reloadFailed) setStatus(t("fix_not_aspis"));
     });
+  }
+
+  /// For the page's video, if it has one that can move.
+  function renderPicture(picture) {
+    pictureBtn.hidden = !picture;
+    pictureBtn.textContent = t(picture?.isOut ? "picture_back" : "picture");
   }
 
   function renderActivity(logs) {
@@ -219,6 +226,8 @@
 
       // They go on while blocking is off, but not on a website where Aspis is paused.
       renderAddons(status.isAllowlisted || !Array.isArray(status.addons) ? [] : status.addons);
+
+      renderPicture(status.picture);
 
       const isOff = settings.isBlockingOn === false;
       turnOnBtn.hidden = !isOff;
@@ -279,6 +288,13 @@
   byId("fix-yes").addEventListener("click", ({ currentTarget }) => runFix(currentTarget, { type: "ANSWER_FIX", works: true }));
   byId("fix-no").addEventListener("click", ({ currentTarget }) => runFix(currentTarget, { type: "ANSWER_FIX", works: false }));
   byId("fix-stop").addEventListener("click", ({ currentTarget }) => runFix(currentTarget, { type: "STOP_FIX" }));
+
+  pictureBtn.addEventListener("click", () => {
+    run(pictureBtn, { type: "MOVE_PICTURE", tabId: tab?.id }, (res) => {
+      if (res.hasMoved) return window.close();
+      setStatus(t("picture_refused")); // Safari lets a video move only after someone has started it.
+    });
+  });
 
   pickerBtn.addEventListener("click", () => {
     run(pickerBtn, { type: "START_PICKER", tabId: tab?.id }, () => window.close());
