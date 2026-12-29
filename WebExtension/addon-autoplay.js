@@ -51,15 +51,16 @@
   document.addEventListener("play", ({ target }) => stop(target), true);
   for (const video of document.querySelectorAll("video")) if (!video.paused) stop(video);
 
-  /// A video without buttons, such as a moving picture, could never be started otherwise. The page gets the click first.
-  document.addEventListener("click", ({ isTrusted, target, clientX, clientY }) => {
-    if (!isTrusted || target.closest?.("a, button, input, select, textarea, label, [role=button]")) return;
+  /// A video without buttons, such as a moving picture, could never be started otherwise. The page gets the press first. Not `click`,
+  /// which Safari on iPhone and iPad does not send to a part of the page that listens to none.
+  document.addEventListener("pointerup", ({ isTrusted, button, target, clientX, clientY }) => {
+    if (!isTrusted || button !== 0 || target.closest?.("a, button, input, select, textarea, label, [role=button]")) return;
     const video = document.elementsFromPoint(clientX, clientY).find((element) => stopped.has(element));
     if (!video || video.controls) return;
     setTimeout(() => {
       if (!video.paused || !stopped.has(video)) return;
       remember(video);
       video.play().catch(() => {});
-    }, 300);
+    }, 500);
   }, true);
 })();
