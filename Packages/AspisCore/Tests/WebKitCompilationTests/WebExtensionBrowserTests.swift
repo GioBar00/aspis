@@ -108,20 +108,14 @@ struct WebExtensionBrowserTests {
     @Test("The picker hides an ad inside a frame, the page can still scroll and notices neither the press nor the click")
     func pickerSelectsFrames() async throws {
         let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600))
-        let delegate = NavigationWaiter()
-        webView.navigationDelegate = delegate
-        let loaded = await withCheckedContinuation { continuation in
-            delegate.finished = continuation
-            delegate.current = webView.loadHTMLString("""
-            <body style="margin:0"><iframe id="ad" style="width:300px;height:200px;border:0" srcdoc="ad"></iframe><p id="text">t</p>
-            <script>
-            window.noticed = [];
-            for (const type of ["pointerdown", "mousedown", "click"])
-              document.addEventListener(type, () => noticed.push(type), true);
-            </script></body>
-            """, baseURL: URL(string: "http://picker.example/"))
-        }
-        #expect(loaded)
+        try await webView.show("""
+        <body style="margin:0"><iframe id="ad" style="width:300px;height:200px;border:0" srcdoc="ad"></iframe><p id="text">t</p>
+        <script>
+        window.noticed = [];
+        for (const type of ["pointerdown", "mousedown", "click"])
+          document.addEventListener(type, () => noticed.push(type), true);
+        </script></body>
+        """, at: "http://picker.example/")
         let picker = try String(
             contentsOf: WebExtensionServiceWorkerTests.resourcesURL.appendingPathComponent("picker.js"), encoding: .utf8
         )
@@ -155,16 +149,10 @@ struct WebExtensionBrowserTests {
     @Test("The picker can be used with the keyboard alone")
     func pickerKeyboard() async throws {
         let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600))
-        let delegate = NavigationWaiter()
-        webView.navigationDelegate = delegate
-        let loaded = await withCheckedContinuation { continuation in
-            delegate.finished = continuation
-            delegate.current = webView.loadHTMLString("""
-            <body style="margin:0"><button id="before">b</button>
-            <div id="box" style="height:500px"><p id="one">1</p><p id="hidden" style="display:none">h</p><p id="two">2</p></div></body>
-            """, baseURL: URL(string: "http://picker.example/"))
-        }
-        #expect(loaded)
+        try await webView.show("""
+        <body style="margin:0"><button id="before">b</button>
+        <div id="box" style="height:500px"><p id="one">1</p><p id="hidden" style="display:none">h</p><p id="two">2</p></div></body>
+        """, at: "http://picker.example/")
         let picker = try String(
             contentsOf: WebExtensionServiceWorkerTests.resourcesURL.appendingPathComponent("picker.js"), encoding: .utf8
         )
@@ -191,18 +179,12 @@ struct WebExtensionBrowserTests {
     @Test("The picker finds a rule for every part, and it matches that part alone")
     func pickerRulesMatchOnePart() async throws {
         let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600))
-        let delegate = NavigationWaiter()
-        webView.navigationDelegate = delegate
-        let loaded = await withCheckedContinuation { continuation in
-            delegate.finished = continuation
-            delegate.current = webView.loadHTMLString("""
-            <style>* { margin: 0 } p, a, iframe { display: block; width: 300px; height: 40px; border: 0 }</style>
-            <body><p>first</p><p>second</p><iframe srcdoc="ad"></iframe>
-            <div class="card"><p>one</p><p>two</p></div><div class="card"><p>three</p><p>four</p></div>
-            <div id="named"><section><a>link</a></section></div></body>
-            """, baseURL: URL(string: "http://picker.example/"))
-        }
-        #expect(loaded)
+        try await webView.show("""
+        <style>* { margin: 0 } p, a, iframe { display: block; width: 300px; height: 40px; border: 0 }</style>
+        <body><p>first</p><p>second</p><iframe srcdoc="ad"></iframe>
+        <div class="card"><p>one</p><p>two</p></div><div class="card"><p>three</p><p>four</p></div>
+        <div id="named"><section><a>link</a></section></div></body>
+        """, at: "http://picker.example/")
         let picker = try String(
             contentsOf: WebExtensionServiceWorkerTests.resourcesURL.appendingPathComponent("picker.js"), encoding: .utf8
         )
@@ -501,6 +483,7 @@ final class ExtensionBrowser {
     private let controller: WKWebExtensionController
     private let extensionContext: WKWebExtensionContext
     private let delegate: ControllerDelegate
+    private let loader: PageLoader
     private let root: URL
 
     struct Page {
@@ -547,7 +530,7 @@ final class ExtensionBrowser {
         try await store.mutateConfiguration(choices)
 
         proxy = try LocalProxy(pages: pages)
-        let port = await proxy.start()
+        let port = try await proxy.start()
 
         let handler = WebExtensionNativeMessageHandler(
             store: store, safariCoordinator: WebExtensionServiceWorkerTests.NoSafari(), buildFlavor: .personal
@@ -589,7 +572,7 @@ final class ExtensionBrowser {
             }
         }
         webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600), configuration: webConfiguration)
-        webView.navigationDelegate = delegate
+        loader = PageLoader(webView)
         delegate.window.tabs = [ExtensionTab(webView: webView, window: delegate.window)]
 
         extensionContext = context
@@ -621,11 +604,8 @@ final class ExtensionBrowser {
 
     /// With `html`, the page is not asked for: the local proxy does not speak https, which WebKit insists on for YouTube.
     func load(_ url: String, html: String? = nil) async throws -> Page {
-        await withCheckedContinuation { continuation in
-            delegate.finished = continuation
-            let request = URLRequest(url: URL(string: url)!)
-            delegate.current = html.map { webView.loadSimulatedRequest(request, responseHTML: $0) } ?? webView.load(request)
-        }
+        let request = URLRequest(url: try #require(URL(string: url)))
+        _ = try await loader.load { webView in html.map { webView.loadSimulatedRequest(request, responseHTML: $0) } ?? webView.load(request) }
         // `webView.title` follows the page a moment after `didFinish`; ask the page itself.
         let title = (try? await js("document.title")) ?? ""
         return Page(url: webView.url, title: title)
@@ -678,12 +658,9 @@ final class ExtensionWindow: NSObject, WKWebExtensionWindow {
 
 @available(macOS 15.4, *)
 @MainActor
-final class ControllerDelegate: NSObject, WKWebExtensionControllerDelegate, WKNavigationDelegate {
+final class ControllerDelegate: NSObject, WKWebExtensionControllerDelegate {
     let handler: WebExtensionNativeMessageHandler
     let window = ExtensionWindow()
-    var finished: CheckedContinuation<Void, Never>?
-    /// The navigation `load` waits for; a late callback of an earlier one must not end it.
-    var current: WKNavigation?
 
     init(handler: WebExtensionNativeMessageHandler) {
         self.handler = handler
@@ -714,17 +691,6 @@ final class ControllerDelegate: NSObject, WKWebExtensionControllerDelegate, WKNa
             await MainActor.run { reply(dictionary, nil) }
         }
     }
-
-    private func finish(_ navigation: WKNavigation?) {
-        guard navigation === current else { return }
-        finished?.resume()
-        finished = nil
-        current = nil
-    }
-
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { finish(navigation) }
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) { finish(navigation) }
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) { finish(navigation) }
 }
 
 /// An HTTP proxy that answers `CONNECT` and then serves the tunnelled plain-HTTP requests itself.
@@ -743,13 +709,15 @@ final class LocalProxy: @unchecked Sendable {
         }
     }
 
-    func start() async -> UInt16 {
-        await withCheckedContinuation { continuation in
+    func start() async throws -> UInt16 {
+        try await withCheckedThrowingContinuation { continuation in
             listener.stateUpdateHandler = { [listener] state in
-                if case .ready = state {
-                    listener.stateUpdateHandler = nil
-                    continuation.resume(returning: listener.port!.rawValue)
+                switch state {
+                case .ready: continuation.resume(returning: listener.port!.rawValue)
+                case .failed(let error): continuation.resume(throwing: error)
+                default: return
                 }
+                listener.stateUpdateHandler = nil
             }
             listener.start(queue: .global())
         }

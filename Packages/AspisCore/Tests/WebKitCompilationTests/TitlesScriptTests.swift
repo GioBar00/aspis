@@ -63,8 +63,7 @@ struct TitlesScriptTests {
 
     private func page(_ address: String = "https://www.youtube.com/", body: String = "") async throws -> WKWebView {
         let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600))
-        webView.loadHTMLString("<title>YouTube</title><body>\(body)<script>\(Self.app)</script></body>", baseURL: URL(string: address))
-        while webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
+        try await webView.show("<title>YouTube</title><body>\(body)<script>\(Self.app)</script></body>", at: address)
         return webView
     }
 
