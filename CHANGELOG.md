@@ -36,6 +36,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **Your rules say what is wrong**: each line without effect has its reason, and a tap selects it. Scriptlets Aspis does not have are found too.
 - **Better with very large text and VoiceOver**: names in Filters and buttons under Websites have enough room, and VoiceOver goes to the question of
   "Website Not Working?".
+- **Hide several parts of a page in one go**: the panel stays open until you press Done, and Undo brings the last part back.
 - **Search in Filters**: finds a filter list by its name, its purpose or its language.
 - **Fewer ads on websites in over 50 languages**, from Italian, German and Japanese to Swedish, Korean, Hindi and Arabic. Aspis turns on the list for
   each language of the device. All of them are in Filters, under Languages.

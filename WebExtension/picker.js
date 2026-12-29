@@ -25,6 +25,8 @@
   let lockedElement = null;
   let lockedRuleText = "";
   let childHistory = [];
+  /// What was hidden since the panel opened, the last one at the end: each rule, and what brings the page back.
+  const hidden = [];
 
   // Frames let everything through while choosing: they would keep the mouse to themselves, and most ads are in
   // frames. Nothing may lie over the page instead, because areas that scroll by themselves would stand still.
@@ -113,7 +115,9 @@
       border-color: var(--accent);
     }
     summary { font-size: 0.86em; opacity: 0.8; cursor: pointer; }
+    .result { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .status { font-size: 0.86em; opacity: 0.85; min-height: 1.2em; }
+    [hidden] { display: none; }
   `;
 
   // The same colours as in `popup.css`.
@@ -167,7 +171,11 @@
   const status = element("div", { className: "status" });
   status.setAttribute("aria-live", "polite");
 
-  const hud = element("div", { className: "hud" }, header, hint, keys, actions, ruleDetails, status);
+  const undoBtn = button("undo");
+  undoBtn.hidden = true;
+  const result = element("div", { className: "result" }, status, undoBtn);
+
+  const hud = element("div", { className: "hud" }, header, hint, keys, actions, ruleDetails, result);
   hud.setAttribute("role", "dialog");
   hud.setAttribute("aria-label", t("picker_title"));
   hud.tabIndex = -1;
@@ -412,37 +420,65 @@
     updateOverlay(lockedElement, true);
   });
 
+  /// Hides what the rule hides once Safari has it, and returns what undoes that.
+  function hideInPage(root, selector) {
+    const styles = Array.from(root.querySelectorAll(selector), ({ style }) => [style, style.getPropertyValue("display"), style.getPropertyPriority("display")]);
+    for (const [style] of styles) style.setProperty("display", "none", "important");
+    return () => styles.forEach(([style, value, priority]) => style.setProperty("display", value, priority));
+  }
+
+  /// Sends a change to the app. Returns whether it was made, and says so.
+  async function change(message, done) {
+    createBtn.disabled = undoBtn.disabled = true;
+    status.textContent = t("picker_saving");
+    let response;
+    try {
+      response = await api.runtime.sendMessage(message);
+    } catch (err) {
+      response = { error: err };
+    }
+    undoBtn.disabled = false;
+    if (!response?.ok) {
+      console.error("Aspis:", response?.error);
+      status.textContent = t(response?.refused ? "refused" : "failed");
+      return false;
+    }
+    status.textContent = response.reloadFailed ? t("old_rules") : done;
+    return true;
+  }
+
+  /// Ready for the next part.
+  function startOver() {
+    lockedElement = currentElement = null;
+    lockedRuleText = "";
+    childHistory = [];
+    ruleBox.textContent = `${hostname}##...`;
+    widerBtn.disabled = narrowerBtn.disabled = createBtn.disabled = true;
+    positionHighlight(null);
+    undoBtn.hidden = hidden.length === 0;
+    closeBtn.textContent = t(hidden.length === 0 ? "picker_cancel" : "done");
+    hint.textContent = t(hidden.length === 0 ? "picker_choose" : "picker_next");
+    hud.focus({ preventScroll: true });
+  }
+
   createBtn.addEventListener("click", async () => {
     // The rule as it was shown, not a new one: the page may have changed since.
-    const rule = lockedRuleText;
+    const rule = lockedRuleText, root = lockedElement?.getRootNode();
     if (!rule) return;
-    createBtn.disabled = true;
-    status.textContent = t("picker_saving");
-    try {
-      const response = await api.runtime.sendMessage({
-        type: "ADD_CUSTOM_RULE",
-        rule
-      });
-      if (response?.ok) {
-        if (lockedElement && lockedElement !== document.documentElement && lockedElement !== document.body) {
-          lockedElement.style.setProperty("display", "none", "important");
-          positionHighlight(lockedElement);
-        }
-        hint.textContent = "";
-        status.textContent = response.reloadFailed
-          ? t("old_rules")
-          : t("hidden");
-        setTimeout(cleanup, response.reloadFailed ? 4000 : 450);
-      } else {
-        console.error("Aspis:", response?.error);
-        status.textContent = response?.refused ? t("refused") : t("failed");
-        createBtn.disabled = false;
-      }
-    } catch (err) {
-      console.error("Aspis:", err);
-      status.textContent = t("failed");
-      createBtn.disabled = false;
+    if (await change({ type: "ADD_CUSTOM_RULE", rule }, t("hidden"))) {
+      hidden.push({ rule, showInPage: hideInPage(root, rule.slice(hostname.length + 2)) });
+      startOver();
+    } else {
+      createBtn.disabled = !lockedRuleText;
     }
+  });
+
+  undoBtn.addEventListener("click", async () => {
+    const { rule, showInPage } = hidden.at(-1);
+    if (!await change({ type: "UNDO_HIDDEN_PART", rule }, "")) return;
+    hidden.pop();
+    showInPage();
+    startOver();
   });
 
   const listen = (type, handler, options) =>

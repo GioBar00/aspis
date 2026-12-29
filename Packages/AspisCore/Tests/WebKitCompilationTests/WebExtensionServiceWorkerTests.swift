@@ -662,6 +662,23 @@ struct WebExtensionServiceWorkerTests {
         #expect(!h.js("__answer.ok").toBool())
     }
 
+    @Test("The picker undoes a hidden part only on the website it runs on, and only from the page's top frame")
+    func pickerUndoes() async throws {
+        let h = try await Harness(customRules: "")
+        try h.loadWorker()
+        h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
+        for (frame, isAllowed) in [(0, true), (3, false)] {
+            h.js("""
+                __native.calls.length = 0; globalThis.__answer = null;
+                chrome.runtime.onMessage._fire({ type: 'UNDO_HIDDEN_PART', rule: 'a.test##.ad', domain: 'other.test' },
+                  { url: 'https://a.test/x', frameId: \(frame), tab: { id: 1, url: 'https://a.test/x' } }, (r) => { __answer = r; });
+                """)
+            #expect(h.js("__answer.ok").toBool() == isAllowed)
+            #expect(h.js("JSON.stringify(__native.calls.filter((c) => c.action === 'showHiddenPart'))").toString()
+                == (isAllowed ? #"[{"action":"showHiddenPart","rule":"a.test##.ad","hostname":"a.test"}]"# : "[]"))
+        }
+    }
+
     @Test("Only the popup opens Aspis at Advanced Mode, with the link the app knows")
     func popupOpensAdvancedMode() async throws {
         let h = try await Harness(customRules: "")

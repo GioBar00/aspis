@@ -92,6 +92,12 @@
   "picker_cancel": {
     "message": "キャンセル"
   },
+  "picker_next": {
+    "message": "ほかの部分を選ぶか、「完了」を押してください。"
+  },
+  "done": {
+    "message": "完了"
+  },
   "picker_rule": {
     "message": "ルール"
   },
