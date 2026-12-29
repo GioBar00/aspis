@@ -14870,49 +14870,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fügt der Aspis-Taste in Safari eine Funktion hinzu, die das Video der Seite in ein kleines Fenster über allem anderen legt."
+            "value" : "Mit der Aspis-Taste in Safari legst du das Video einer Seite in ein kleines Fenster über allem anderen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adds a button to the Aspis button in Safari. It puts the video of the page into a small window above everything else."
+            "value" : "Press the Aspis button in Safari to put the video of a page into a small window above everything else."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adds a button to the Aspis button in Safari. It puts the video of the page into a small window above everything else."
+            "value" : "Press the Aspis button in Safari to put the video of a page into a small window above everything else."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añade una opción al botón de Aspis en Safari que pone el vídeo de la página en una ventana pequeña por encima de todo."
+            "value" : "Con el botón de Aspis en Safari pones el vídeo de una página en una ventana pequeña por encima de todo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoute au bouton Aspis dans Safari une commande qui place la vidéo de la page dans une petite fenêtre au-dessus de tout."
+            "value" : "Avec le bouton Aspis dans Safari, vous placez la vidéo d’une page dans une petite fenêtre au-dessus de tout."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiunge al pulsante di Aspis in Safari un comando che mette il video della pagina in una piccola finestra sopra tutto il resto."
+            "value" : "Con il pulsante di Aspis in Safari metti il video di una pagina in una piccola finestra sopra tutto il resto."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SafariのAspisボタンに、ページのビデオをほかの画面の上の小さなウインドウに表示する項目を追加します。"
+            "value" : "SafariのAspisボタンで、ページのビデオをほかの画面の上の小さなウインドウに表示できます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adiciona ao botão do Aspis no Safari um comando que coloca o vídeo da página numa pequena janela por cima de tudo."
+            "value" : "Com o botão do Aspis no Safari, você coloca o vídeo de uma página numa pequena janela por cima de tudo."
           }
         }
       }
