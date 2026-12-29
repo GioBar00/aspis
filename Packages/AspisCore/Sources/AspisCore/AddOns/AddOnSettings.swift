@@ -42,8 +42,6 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
     case shortsAsVideos
     /// Opens Google's searches in its tab with nothing but links.
     case searchWithoutAI
-    /// Opens Reddit in its old design.
-    case oldReddit
     /// Lets videos start only when someone presses something, on every website without an exception (`WebsitePart.autoplay`).
     case stopAutoplay
     /// Adds a button for Picture in Picture to the popup.
@@ -60,7 +58,6 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
         case .betterTitles: .betterTitles
         case .shortsAsVideos: .shortsAsVideos
         case .searchWithoutAI: .searchWithoutAI
-        case .oldReddit: .oldReddit
         case .stopAutoplay: .stopAutoplay
         case .pictureInPicture: .pictureInPicture
         case .doNotSell: .doNotSell
@@ -75,7 +72,6 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
         case .betterTitles: "showsBetterTitles"
         case .shortsAsVideos: "opensShortsAsVideos"
         case .searchWithoutAI: "searchesWithoutAI"
-        case .oldReddit: "opensOldReddit"
         case .stopAutoplay: "stopsAutoplay"
         case .pictureInPicture: "popsOutVideos"
         case .doNotSell: "asksNotToSell"

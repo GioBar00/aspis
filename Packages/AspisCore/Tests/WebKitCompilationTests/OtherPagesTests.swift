@@ -8,34 +8,26 @@ import Foundation
 import Testing
 import WebKit
 
-/// The add-ons that open another page of the same website: Google Without AI, Old Reddit and Shorts as Videos.
+/// The add-ons that open another page of the same website: Google Without AI and Shorts as Videos.
 @Suite("Add-ons: other pages of a website")
 @MainActor
 struct OtherPagesTests {
-    @Test("Each add-on names another address only for the pages it is for, while it is on and the website is not paused", arguments: [
-        ("searchesWithoutAI", "https://www.google.com/search?q=cats%20b&client=safari", "https://www.google.com/search?q=cats%20b&client=safari&udm=14"),
-        ("searchesWithoutAI", "https://www.google.co.uk/search?q=cats#top", "https://www.google.co.uk/search?q=cats&udm=14#top"),
+    @Test("Google Without AI names another address only for searches, while it is on and the website is not paused", arguments: [
+        ("https://www.google.com/search?q=cats%20b&client=safari", "https://www.google.com/search?q=cats%20b&client=safari&udm=14"),
+        ("https://www.google.co.uk/search?q=cats#top", "https://www.google.co.uk/search?q=cats&udm=14#top"),
         // Another tab of Google, "All" pressed by hand, and other pages.
-        ("searchesWithoutAI", "https://www.google.com/search?q=cats&udm=2", nil), ("searchesWithoutAI", "https://www.google.com/search?q=cats&udm=14", nil),
-        ("searchesWithoutAI", "https://www.google.com/search?q=cats&tbm=isch", nil), ("searchesWithoutAI", "https://www.google.com/search?q=cats&source=lnms", nil),
-        ("searchesWithoutAI", "https://www.google.com/maps?q=cats", nil), ("searchesWithoutAI", "https://www.google.com/search", nil),
-        ("searchesWithoutAI", "https://mail.google.com/search?q=cats", nil), ("searchesWithoutAI", "https://www.notgoogle.com/search?q=cats", nil),
-        ("opensOldReddit", "https://www.reddit.com/r/cats/comments/1abc/title/?sort=new", "https://old.reddit.com/r/cats/comments/1abc/title/?sort=new"),
-        ("opensOldReddit", "https://reddit.com/", "https://old.reddit.com/"), ("opensOldReddit", "https://sh.reddit.com/r/cats", "https://old.reddit.com/r/cats"),
-        ("opensOldReddit", "https://www.reddit.com/gallery/1abc", "https://old.reddit.com/comments/1abc"),
-        ("opensOldReddit", "https://old.reddit.com/r/cats", nil), ("opensOldReddit", "https://i.reddit.com/a.png", nil),
-        // Reddit sends these back to the new design.
-        ("opensOldReddit", "https://www.reddit.com/media?url=a", nil), ("opensOldReddit", "https://www.reddit.com/r/cats/s/AbC", nil),
-        ("opensOldReddit", "https://www.reddit.com/login/", nil), ("opensOldReddit", "https://www.reddit.com/message/compose/?to=a", nil),
-        ("opensOldReddit", "https://www.reddit.com/r/settings", "https://old.reddit.com/r/settings"),
-    ] as [(String, String, String?)])
-    func otherAddress(setting: String, address: String, expected: String?) async throws {
+        ("https://www.google.com/search?q=cats&udm=2", nil), ("https://www.google.com/search?q=cats&udm=14", nil),
+        ("https://www.google.com/search?q=cats&tbm=isch", nil), ("https://www.google.com/search?q=cats&source=lnms", nil),
+        ("https://www.google.com/maps?q=cats", nil), ("https://www.google.com/search", nil),
+        ("https://mail.google.com/search?q=cats", nil), ("https://www.notgoogle.com/search?q=cats", nil),
+    ] as [(String, String?)])
+    func otherAddress(address: String, expected: String?) async throws {
         let host = try #require(URL(string: address)?.host())
         for (isOn, allowlist) in [(true, []), (false, []), (true, [host])] as [(Bool, [String])] {
             let found = try await WorkerFiles.run(["background/detours.js", "background/other-pages.js"], """
-            memCache = { allowlist, settings: { [setting]: isOn } };
+            memCache = { allowlist, settings: { searchesWithoutAI: isOn } };
             return otherAddress(address);
-            """, ["setting": setting, "address": address, "isOn": isOn, "allowlist": allowlist])
+            """, ["address": address, "isOn": isOn, "allowlist": allowlist])
             #expect(found == (isOn && allowlist.isEmpty ? expected : nil), "\(isOn) \(allowlist)")
         }
     }

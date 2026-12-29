@@ -152,9 +152,6 @@
   "addon_search": {
     "message": "AIなしのGoogle"
   },
-  "addon_reddit": {
-    "message": "旧デザインのReddit"
-  },
   "fix": {
     "message": "Webサイトが動きませんか？"
   },

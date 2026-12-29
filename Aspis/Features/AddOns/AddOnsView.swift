@@ -46,7 +46,6 @@ private extension AddOn {
         case .doNotSell: .doNotSellToggle
         case .shortsAsVideos: .shortsToggle
         case .searchWithoutAI: .searchToggle
-        case .oldReddit: .redditToggle
         }
     }
 
@@ -58,7 +57,6 @@ private extension AddOn {
         case .betterTitles: Text(verbatim: "YouTube · DeArrow")
         case .shortsAsVideos: Text(verbatim: "YouTube")
         case .searchWithoutAI: Text(verbatim: "Google")
-        case .oldReddit: Text(verbatim: "Reddit")
         case .stopAutoplay, .pictureInPicture, .doNotSell: Text(.addOnsAllWebsites)
         }
     }
@@ -73,7 +71,6 @@ private extension AddOn {
         case .doNotSell: .doNotSellHelp
         case .shortsAsVideos: .shortsHelp
         case .searchWithoutAI: .searchHelp
-        case .oldReddit: .redditHelp
         }
     }
 
@@ -82,7 +79,7 @@ private extension AddOn {
         case .skipSponsors: .sponsorsPrivacy
         case .showDislikes: .dislikesPrivacy
         case .betterTitles: .titlesPrivacy
-        case .shortsAsVideos, .searchWithoutAI, .oldReddit, .stopAutoplay, .pictureInPicture, .doNotSell: .addOnsNoServer
+        case .shortsAsVideos, .searchWithoutAI, .stopAutoplay, .pictureInPicture, .doNotSell: .addOnsNoServer
         }
     }
 
@@ -92,7 +89,7 @@ private extension AddOn {
         case .skipSponsors: (.sponsorsSource, "https://sponsor.ajay.app/")
         case .showDislikes: (.dislikesSource, "https://returnyoutubedislike.com/")
         case .betterTitles: (.titlesSource, "https://dearrow.ajay.app/")
-        case .shortsAsVideos, .searchWithoutAI, .oldReddit, .stopAutoplay, .pictureInPicture, .doNotSell: nil
+        case .shortsAsVideos, .searchWithoutAI, .stopAutoplay, .pictureInPicture, .doNotSell: nil
         }
     }
 
@@ -106,7 +103,6 @@ private extension AddOn {
         case .doNotSell: "hand.raised.fill"
         case .shortsAsVideos: "play.rectangle.fill"
         case .searchWithoutAI: "text.magnifyingglass"
-        case .oldReddit: "clock.arrow.circlepath"
         }
     }
 }
