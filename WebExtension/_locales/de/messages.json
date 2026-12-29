@@ -218,6 +218,9 @@
   "part_video_controls": {
     "message": "Apples Videosteuerung"
   },
+  "part_copy_and_paste": {
+    "message": "Kopieren und Einfügen erlauben"
+  },
   "picture": {
     "message": "Bild in Bild öffnen"
   },

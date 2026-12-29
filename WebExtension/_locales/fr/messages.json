@@ -218,6 +218,9 @@
   "part_video_controls": {
     "message": "Commandes vidéo d’Apple"
   },
+  "part_copy_and_paste": {
+    "message": "Autoriser le copier-coller"
+  },
   "picture": {
     "message": "Ouvrir l’image dans l’image"
   },

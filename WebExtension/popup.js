@@ -158,8 +158,11 @@
   /// By their names in the app (`WebsitePart`).
   const partTitles = {
     page: t("part_page"), nuisances: t("part_nuisances"), trackers: t("part_trackers"), ads: t("part_ads"), links: t("part_links"),
-    autoplay: t("part_autoplay"), videoControls: t("part_video_controls"), ownRules: t("part_own_rules"), everything: t("part_everything")
+    autoplay: t("part_autoplay"), videoControls: t("part_video_controls"), copyAndPaste: t("part_copy_and_paste"),
+    ownRules: t("part_own_rules"), everything: t("part_everything")
   };
+
+  const ADDON_PARTS = ["autoplay", "videoControls", "copyAndPaste"];
 
   /// Switches for parts of Aspis on this website.
   function renderParts(shown, off) {
@@ -265,7 +268,7 @@
       const { fixStep, partsInUse = [], partsOff = [] } = status;
       renderFix(fixStep, !status.isAllowlisted);
       // Not everyone wants these add-ons on every website, so their switches are always there while they are on.
-      const wanted = settings.isAdvanced ? partsInUse : partsInUse.filter((part) => part === "autoplay" || part === "videoControls");
+      const wanted = settings.isAdvanced ? partsInUse : partsInUse.filter((part) => ADDON_PARTS.includes(part));
       const shown = [...new Set([...wanted, ...partsOff])];
       renderParts(status.isAllowlisted || fixStep ? [] : shown, partsOff);
     } catch (err) {

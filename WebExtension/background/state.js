@@ -36,6 +36,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   showsBetterTitles: false,
   stopsAutoplay: false,
   usesAppleVideoControls: false,
+  allowsCopyAndPaste: false,
   popsOutVideos: false,
   asksNotToSell: false,
   opensShortsAsVideos: false,

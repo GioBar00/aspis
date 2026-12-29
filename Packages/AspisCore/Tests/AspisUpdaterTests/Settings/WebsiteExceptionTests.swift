@@ -90,5 +90,8 @@ struct WebsiteExceptionTests {
         #expect(config.partsInUse == [.page, .trackers, .ads, .links, .autoplay, .ownRules])
         config.addOns[.appleVideoControls] = true
         #expect(config.partsInUse.contains(.videoControls))
+        #expect(!config.partsInUse.contains(.copyAndPaste))
+        config.addOns[.copyAndPaste] = true
+        #expect(config.partsInUse.contains(.copyAndPaste))
     }
 }

@@ -20,6 +20,7 @@ public enum BuildFeature: String, CaseIterable, Sendable {
     case showDislikes
     case stopAutoplay
     case appleVideoControls
+    case copyAndPaste
     case pictureInPicture
     case doNotSell
     case shortsAsVideos

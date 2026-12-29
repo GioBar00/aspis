@@ -218,6 +218,9 @@
   "part_video_controls": {
     "message": "Apple標準のビデオコントロール"
   },
+  "part_copy_and_paste": {
+    "message": "コピーとペーストを許可"
+  },
   "picture": {
     "message": "ピクチャインピクチャを開く"
   },
