@@ -32,11 +32,22 @@ public enum SponsorCategory: String, Codable, CaseIterable, Identifiable, Sendab
 
 /// The add-ons, in the order of the list in the settings.
 public enum AddOn: String, CaseIterable, Identifiable, Sendable {
+    /// Skips sponsored parts of YouTube videos. Asks SponsorBlock's server for each video.
     case skipSponsors
+    /// Shows the estimated number of dislikes on YouTube. Asks Return YouTube Dislike's server for each video.
     case showDislikes
+    /// Shows titles people voted for instead of YouTube's own. Asks DeArrow's server for the videos on the screen.
     case betterTitles
+    /// Opens YouTube's Shorts in the normal player.
+    case shortsAsVideos
+    /// Opens Google's searches in its tab with nothing but links.
+    case searchWithoutAI
+    /// Lets videos start only when someone presses something, on every website without an exception (`WebsitePart.autoplay`).
     case stopAutoplay
+    /// Adds a button for Picture in Picture to the popup.
     case pictureInPicture
+    /// Sends the signal Global Privacy Control with every request.
+    case doNotSell
 
     public var id: Self { self }
 
@@ -45,19 +56,25 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
         case .skipSponsors: .skipSponsors
         case .showDislikes: .showDislikes
         case .betterTitles: .betterTitles
+        case .shortsAsVideos: .shortsAsVideos
+        case .searchWithoutAI: .searchWithoutAI
         case .stopAutoplay: .stopAutoplay
         case .pictureInPicture: .pictureInPicture
+        case .doNotSell: .doNotSell
         }
     }
 
-    /// Its name in Aspis: Extra (`DEFAULT_SETTINGS` in `WebExtension/background/state.js`).
+    /// Its name in the saved settings and in Aspis: Extra (`DEFAULT_SETTINGS` in `WebExtension/background/state.js`).
     var extensionSetting: String {
         switch self {
         case .skipSponsors: "skipsSponsors"
         case .showDislikes: "showsDislikes"
         case .betterTitles: "showsBetterTitles"
+        case .shortsAsVideos: "opensShortsAsVideos"
+        case .searchWithoutAI: "searchesWithoutAI"
         case .stopAutoplay: "stopsAutoplay"
         case .pictureInPicture: "popsOutVideos"
+        case .doNotSell: "asksNotToSell"
         }
     }
 
@@ -69,85 +86,48 @@ public enum AddOn: String, CaseIterable, Identifiable, Sendable {
 
 /// Extra features beyond blocking. All of them are off until someone turns them on.
 public struct AddOnSettings: Codable, Equatable, Sendable {
-    /// Skips sponsored parts of YouTube videos. Asks SponsorBlock's server for each video.
-    public var skipsSponsors: Bool
+    private var on: Set<AddOn>
     /// Skipped as well as sponsors.
     public var alsoSkips: Set<SponsorCategory>
-    /// Shows the estimated number of dislikes on YouTube. Asks Return YouTube Dislike's server for each video.
-    public var showsDislikes: Bool
-    /// Shows titles people voted for instead of YouTube's own. Asks DeArrow's server for the videos on the screen.
-    public var showsBetterTitles: Bool
-    /// Lets videos start only when someone presses something, on every website without an exception (`WebsitePart.autoplay`).
-    public var stopsAutoplay: Bool
-    /// Adds a button for Picture in Picture to the popup.
-    public var popsOutVideos: Bool
 
-    public init(
-        skipsSponsors: Bool = false,
-        alsoSkips: Set<SponsorCategory> = [],
-        showsDislikes: Bool = false,
-        showsBetterTitles: Bool = false,
-        stopsAutoplay: Bool = false,
-        popsOutVideos: Bool = false
-    ) {
-        self.skipsSponsors = skipsSponsors
+    public init(_ on: Set<AddOn> = [], alsoSkips: Set<SponsorCategory> = []) {
+        self.on = on
         self.alsoSkips = alsoSkips
-        self.showsDislikes = showsDislikes
-        self.showsBetterTitles = showsBetterTitles
-        self.stopsAutoplay = stopsAutoplay
-        self.popsOutVideos = popsOutVideos
     }
 
     /// Whether an add-on is on.
     public subscript(addOn: AddOn) -> Bool {
-        get {
-            switch addOn {
-            case .skipSponsors: skipsSponsors
-            case .showDislikes: showsDislikes
-            case .betterTitles: showsBetterTitles
-            case .stopAutoplay: stopsAutoplay
-            case .pictureInPicture: popsOutVideos
-            }
-        }
-        set {
-            switch addOn {
-            case .skipSponsors: skipsSponsors = newValue
-            case .showDislikes: showsDislikes = newValue
-            case .betterTitles: showsBetterTitles = newValue
-            case .stopAutoplay: stopsAutoplay = newValue
-            case .pictureInPicture: popsOutVideos = newValue
-            }
-        }
+        get { on.contains(addOn) }
+        set { if newValue { on.insert(addOn) } else { on.remove(addOn) } }
     }
 
     /// With the add-ons off that a build does not include. They may be on in a backup from another build.
     func limited(to features: Set<BuildFeature>) -> AddOnSettings {
-        var limited = self
-        for addOn in AddOn.allCases where !features.contains(addOn.feature) { limited[addOn] = false }
-        return limited
+        AddOnSettings(on.filter { features.contains($0.feature) }, alsoSkips: alsoSkips)
     }
 
-    private enum CodingKeys: String, CodingKey { case skipsSponsors, alsoSkips, showsDislikes, showsBetterTitles, stopsAutoplay, popsOutVideos }
+    /// Each add-on has a key of its own, also while it is off, so that sync can merge them one by one.
+    private struct Key: CodingKey {
+        static let alsoSkips = Key(stringValue: "alsoSkips")
+        let stringValue: String
+        var intValue: Int? { nil }
+
+        init(stringValue: String) { self.stringValue = stringValue }
+        init?(intValue _: Int) { nil }
+        init(_ addOn: AddOn) { self.init(stringValue: addOn.extensionSetting) }
+    }
 
     public init(from decoder: any Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        skipsSponsors = try c.decodeIfPresent(Bool.self, forKey: .skipsSponsors) ?? false
+        let c = try decoder.container(keyedBy: Key.self)
+        on = Set(try AddOn.allCases.filter { try c.decodeIfPresent(Bool.self, forKey: Key($0)) ?? false })
         // A backup from a newer version may name categories this one does not have.
         alsoSkips = Set(try c.decodeIfPresent([String].self, forKey: .alsoSkips)?.compactMap(SponsorCategory.init) ?? [])
-        showsDislikes = try c.decodeIfPresent(Bool.self, forKey: .showsDislikes) ?? false
-        showsBetterTitles = try c.decodeIfPresent(Bool.self, forKey: .showsBetterTitles) ?? false
-        stopsAutoplay = try c.decodeIfPresent(Bool.self, forKey: .stopsAutoplay) ?? false
-        popsOutVideos = try c.decodeIfPresent(Bool.self, forKey: .popsOutVideos) ?? false
     }
 
     public func encode(to encoder: any Encoder) throws {
-        var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encode(skipsSponsors, forKey: .skipsSponsors)
+        var c = encoder.container(keyedBy: Key.self)
+        for addOn in AddOn.allCases { try c.encode(self[addOn], forKey: Key(addOn)) }
         try c.encode(alsoSkips.map(\.rawValue).sorted(), forKey: .alsoSkips)
-        try c.encode(showsDislikes, forKey: .showsDislikes)
-        try c.encode(showsBetterTitles, forKey: .showsBetterTitles)
-        try c.encode(stopsAutoplay, forKey: .stopsAutoplay)
-        try c.encode(popsOutVideos, forKey: .popsOutVideos)
     }
 
     /// In the order of the enum, so that the same choice always gives the same request.

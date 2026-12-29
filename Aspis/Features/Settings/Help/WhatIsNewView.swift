@@ -44,7 +44,7 @@ private struct NewsPoints: View {
             VStack(alignment: .leading, spacing: Space.xxl) {
                 NewsPoint(title: .newsQuietTitle, text: .newsQuietText, systemImage: "speaker.slash.fill")
                 NewsPoint(title: .newsFixTitle, text: .newsFixText, systemImage: "wrench.and.screwdriver.fill")
-                NewsPoint(title: .newsVideosTitle, text: .newsVideosText, systemImage: "play.rectangle.fill")
+                NewsPoint(title: .newsAddOnsTitle, text: .newsAddOnsText, systemImage: "puzzlepiece.extension.fill")
             }
         }
     }

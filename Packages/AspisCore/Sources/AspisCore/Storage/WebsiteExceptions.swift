@@ -132,7 +132,7 @@ public extension AspisConfiguration {
             case .page:
                 extra.enableScriptlets || extra.enableStandIns || extra.enableHTMLFilters || extra.enablePagePolicies || extra.enableProceduralCosmetics
             case .links: extra.enableTrackingParamStripping || extra.skipsTrackingPages
-            case .autoplay: addOns.limited(to: BuildFeature.included).stopsAutoplay
+            case .autoplay: addOns.limited(to: BuildFeature.included)[.stopAutoplay]
             case .nuisances: extra.enableBannerClicks || slots.contains(.annoyances)
             case .trackers, .ads, .ownRules: part.slot.map(slots.contains) ?? false
             }

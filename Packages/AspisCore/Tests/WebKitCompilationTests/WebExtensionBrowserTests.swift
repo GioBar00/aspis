@@ -95,7 +95,7 @@ struct WebExtensionBrowserTests {
             #expect(try await browser.askFromPopup(message))
         }
         let configuration = await browser.store.loadConfiguration()
-        #expect(configuration.addOns.skipsSponsors && configuration.allowlistedDomains == ["static.test"])
+        #expect(configuration.addOns[.skipSponsors] && configuration.allowlistedDomains == ["static.test"])
         // A frame of a website it may see, in one that it may not.
         _ = try await browser.load("http://private.test/")
         try await Task.sleep(for: .milliseconds(500))
@@ -778,7 +778,7 @@ final class LocalProxy: @unchecked Sendable {
     private let listener: NWListener
     private let pages: [String: String]
     private let lock = NSLock()
-    private var log: [String] = []
+    private var log: [(line: String, headers: [String])] = []
 
     init(pages: [String: String]) throws {
         self.pages = pages
@@ -807,8 +807,9 @@ final class LocalProxy: @unchecked Sendable {
         listener.cancel()
     }
 
-    func requests() -> [String] {
-        lock.withLock { log }
+    /// - Parameter header: In small letters, for only those with this header.
+    func requests(with header: String? = nil) -> [String] {
+        lock.withLock { log.filter { request in header.map(request.headers.contains) ?? true }.map(\.line) }
     }
 
     private func serve(_ connection: NWConnection, buffer: Data) {
@@ -834,7 +835,7 @@ final class LocalProxy: @unchecked Sendable {
                 let host = lines.dropFirst()
                     .first { $0.lowercased().hasPrefix("host:") }
                     .map { $0.dropFirst(5).trimmingCharacters(in: .whitespaces).replacing(/:\d+$/, with: "") } ?? ""
-                lock.withLock { log.append("\(method) \(host)\(requestLine[1])") }
+                lock.withLock { log.append(("\(method) \(host)\(requestLine[1])", lines.dropFirst().map { $0.lowercased() })) }
                 let body = method == "HEAD" ? "" : (pages[host] ?? "ok")
                 let response = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\n"
                     + "Content-Length: \(body.utf8.count)\r\n\r\n\(body)"

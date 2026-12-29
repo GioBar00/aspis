@@ -145,7 +145,10 @@
 
   /// The add-ons that run on this website. One that is switched off here stays in the list until the popup closes.
   function renderAddons(settings) {
-    const titles = { skipsSponsors: t("addon_sponsors"), showsDislikes: t("addon_dislikes"), showsBetterTitles: t("addon_titles") };
+    const titles = {
+      skipsSponsors: t("addon_sponsors"), showsDislikes: t("addon_dislikes"), showsBetterTitles: t("addon_titles"),
+      opensShortsAsVideos: t("addon_shorts"), searchesWithoutAI: t("addon_search")
+    };
     byId("addons-section").hidden = settings.length === 0;
     byId("addons-list").replaceChildren(...settings.map((setting) =>
       switchRow(titles[setting] || setting, true, (isOn) => ({ type: "SET_ADDON", setting, isOn }))));

@@ -43,6 +43,9 @@ private extension AddOn {
         case .betterTitles: .titlesToggle
         case .stopAutoplay: .autoplayToggle
         case .pictureInPicture: .pictureToggle
+        case .doNotSell: .doNotSellToggle
+        case .shortsAsVideos: .shortsToggle
+        case .searchWithoutAI: .searchToggle
         }
     }
 
@@ -52,7 +55,9 @@ private extension AddOn {
         case .skipSponsors: Text(verbatim: "YouTube · SponsorBlock")
         case .showDislikes: Text(verbatim: "YouTube · Return YouTube Dislike")
         case .betterTitles: Text(verbatim: "YouTube · DeArrow")
-        case .stopAutoplay, .pictureInPicture: Text(.addOnsAllWebsites)
+        case .shortsAsVideos: Text(verbatim: "YouTube")
+        case .searchWithoutAI: Text(verbatim: "Google")
+        case .stopAutoplay, .pictureInPicture, .doNotSell: Text(.addOnsAllWebsites)
         }
     }
 
@@ -63,6 +68,9 @@ private extension AddOn {
         case .betterTitles: .titlesHelp
         case .stopAutoplay: .autoplayHelp
         case .pictureInPicture: .pictureHelp
+        case .doNotSell: .doNotSellHelp
+        case .shortsAsVideos: .shortsHelp
+        case .searchWithoutAI: .searchHelp
         }
     }
 
@@ -71,7 +79,7 @@ private extension AddOn {
         case .skipSponsors: .sponsorsPrivacy
         case .showDislikes: .dislikesPrivacy
         case .betterTitles: .titlesPrivacy
-        case .stopAutoplay, .pictureInPicture: .addOnsNoServer
+        case .shortsAsVideos, .searchWithoutAI, .stopAutoplay, .pictureInPicture, .doNotSell: .addOnsNoServer
         }
     }
 
@@ -81,7 +89,7 @@ private extension AddOn {
         case .skipSponsors: (.sponsorsSource, "https://sponsor.ajay.app/")
         case .showDislikes: (.dislikesSource, "https://returnyoutubedislike.com/")
         case .betterTitles: (.titlesSource, "https://dearrow.ajay.app/")
-        case .stopAutoplay, .pictureInPicture: nil
+        case .shortsAsVideos, .searchWithoutAI, .stopAutoplay, .pictureInPicture, .doNotSell: nil
         }
     }
 
@@ -92,6 +100,9 @@ private extension AddOn {
         case .betterTitles: "text.quote"
         case .stopAutoplay: "pause.rectangle.fill"
         case .pictureInPicture: "pip.enter"
+        case .doNotSell: "hand.raised.fill"
+        case .shortsAsVideos: "play.rectangle.fill"
+        case .searchWithoutAI: "text.magnifyingglass"
         }
     }
 }

@@ -146,6 +146,12 @@
   "addon_titles": {
     "message": "わかりやすいタイトル"
   },
+  "addon_shorts": {
+    "message": "ショートを通常の動画で開く"
+  },
+  "addon_search": {
+    "message": "AIなしのGoogle"
+  },
   "fix": {
     "message": "Webサイトが動きませんか？"
   },

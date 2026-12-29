@@ -27,6 +27,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>aspis</string>
+				<string>abp</string>
 			</array>
 		</dict>
 	</array>
