@@ -8,7 +8,7 @@ import SwiftUI
 /// What a version brings, in a few points: once after the update, and later in the settings. Write a new `version` and new points
 /// only for something people should know about, not for each release.
 enum News {
-    static let version = "1.2"
+    static let version = "1.3"
 }
 
 /// The points as a page of the settings.
@@ -42,10 +42,9 @@ private struct NewsPoints: View {
                     .accessibilityAddTraits(.isHeader)
             }
             VStack(alignment: .leading, spacing: Space.xxl) {
-                NewsPoint(title: .newsSyncTitle, text: .newsSyncText, systemImage: "icloud.fill")
-                NewsPoint(title: .newsNoticeTitle, text: .newsNoticeText, systemImage: "bell.fill")
-                NewsPoint(title: .newsSiriTitle, text: .newsSiriText, systemImage: "waveform")
-                NewsPoint(title: .newsUpdatesTitle, text: .newsUpdatesText, systemImage: "arrow.triangle.2.circlepath")
+                NewsPoint(title: .newsQuietTitle, text: .newsQuietText, systemImage: "speaker.slash.fill")
+                NewsPoint(title: .newsFixTitle, text: .newsFixText, systemImage: "wrench.and.screwdriver.fill")
+                NewsPoint(title: .newsVideosTitle, text: .newsVideosText, systemImage: "play.rectangle.fill")
             }
         }
     }
