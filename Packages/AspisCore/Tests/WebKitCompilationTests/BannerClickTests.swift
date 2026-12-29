@@ -60,10 +60,11 @@ struct BannerClickTests {
         let deadline = ContinuousClock.now + .seconds(30)
         while ContinuousClock.now < deadline {
             let clicked = try await webView.callAsyncJavaScript("return window.clicks ?? []", contentWorld: .page) as? [String] ?? []
-            if clicked.last == "accept" {
+            // On a busy computer a click with a long delay may already have come after it.
+            if let last = clicked.firstIndex(of: "accept") {
                 let reported = try await webView.callAsyncJavaScript("return reported", contentWorld: Self.world) as? [String]
                 #expect(reported?.count == clicked.count { $0 != "ran" })
-                return clicked.dropLast()
+                return Array(clicked[..<last])
             }
             try await Task.sleep(for: .milliseconds(50))
         }

@@ -31,8 +31,7 @@ struct ProceduralPageTests {
             try String(contentsOf: WebExtensionServiceWorkerTests.resourcesURL.appendingPathComponent($0), encoding: .utf8)
         }
         let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600))
-        webView.loadHTMLString(Self.page, baseURL: URL(string: "https://shop.example\(path)"))
-        while webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
+        try await webView.show(Self.page, at: "https://shop.example\(path)")
         let found = try await webView.callAsyncJavaScript("""
             const all = [...document.querySelectorAll("[id]")];
             \(files.joined(separator: "\n"))

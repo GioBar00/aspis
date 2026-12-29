@@ -351,7 +351,7 @@ struct ContentBlockerPageTests {
 final class ContentBlockerPage {
     let proxy: LocalProxy
     private let webView: WKWebView
-    private let delegate = NavigationWaiter()
+    private let loader: PageLoader
     private let store: WKContentRuleListStore
     private let storeURL: URL
 
@@ -366,7 +366,7 @@ final class ContentBlockerPage {
         store = try #require(WKContentRuleListStore(url: storeURL))
 
         proxy = try LocalProxy(pages: pages)
-        let port = await proxy.start()
+        let port = try await proxy.start()
         let dataStore = WKWebsiteDataStore.nonPersistent()
         dataStore.proxyConfigurations = [
             ProxyConfiguration(httpCONNECTProxy: .hostPort(host: "127.0.0.1", port: NWEndpoint.Port(rawValue: port)!))
@@ -380,7 +380,7 @@ final class ContentBlockerPage {
             configuration.userContentController.add(list)
         }
         webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600), configuration: configuration)
-        webView.navigationDelegate = delegate
+        loader = PageLoader(webView)
     }
 
     func close() {
@@ -391,10 +391,8 @@ final class ContentBlockerPage {
 
     /// Loads `url` in the top frame; false when the navigation failed, as it does when a rule blocks it.
     func load(_ url: String) async throws -> Bool {
-        await withCheckedContinuation { continuation in
-            delegate.finished = continuation
-            delegate.current = webView.load(URLRequest(url: URL(string: url)!))
-        }
+        let request = URLRequest(url: try #require(URL(string: url)))
+        return try await loader.load { $0.load(request) }
     }
 
     /// Waits until the proxy has seen a request starting with `prefix`.
@@ -429,27 +427,6 @@ final class ContentBlockerPage {
                 .sorted()
         }
         return result
-    }
-}
-
-@MainActor
-final class NavigationWaiter: NSObject, WKNavigationDelegate {
-    var finished: CheckedContinuation<Bool, Never>?
-    var current: WKNavigation?
-
-    private func finish(_ navigation: WKNavigation?, succeeded: Bool) {
-        guard navigation === current else { return }
-        finished?.resume(returning: succeeded)
-        finished = nil
-        current = nil
-    }
-
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { finish(navigation, succeeded: true) }
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) {
-        finish(navigation, succeeded: false)
-    }
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
-        finish(navigation, succeeded: false)
     }
 }
 #endif

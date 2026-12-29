@@ -57,8 +57,7 @@ struct DislikesScriptTests {
 
     private func page(_ body: String = desktop, at address: String = "https://www.youtube.com/watch?v=AAAAAAAAAAA", before: String = "") async throws -> WKWebView {
         let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600))
-        webView.loadHTMLString("<html lang=en><body>\(body)</body></html>", baseURL: URL(string: address))
-        while webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
+        try await webView.show("<html lang=en><body>\(body)</body></html>", at: address)
         let file = WebExtensionServiceWorkerTests.resourcesURL.appendingPathComponent("addon-dislikes.js")
         _ = try await run("\(Self.stub)\n\(before)\n\(String(contentsOf: file, encoding: .utf8))\nawait settle();", in: webView)
         return webView

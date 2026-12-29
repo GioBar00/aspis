@@ -232,8 +232,7 @@ struct SponsorsMarksTests {
           Object.defineProperty(video, key, { value });
         </script>
         """
-        webView.loadHTMLString(page, baseURL: URL(string: "https://m.youtube.com/watch?v=AAAAAAAAAAA"))
-        while webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
+        try await webView.show(page, at: "https://m.youtube.com/watch?v=AAAAAAAAAAA")
         let file = WebExtensionServiceWorkerTests.resourcesURL.appendingPathComponent("addon-sponsors.js")
         _ = try await webView.evaluateJavaScript(String(contentsOf: file, encoding: .utf8) + "; true")
         let seen = try await webView.callAsyncJavaScript("""
@@ -267,8 +266,7 @@ struct SponsorsMarksTests {
         Object.defineProperty(video, "currentTime", { value: 6, writable: true });
         </script>
         """
-        webView.loadHTMLString(page, baseURL: URL(string: "https://www.youtube.com/watch?v=AAAAAAAAAAA"))
-        while webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
+        try await webView.show(page, at: "https://www.youtube.com/watch?v=AAAAAAAAAAA")
         let file = WebExtensionServiceWorkerTests.resourcesURL.appendingPathComponent("addon-sponsors.js")
         _ = try await webView.evaluateJavaScript(String(contentsOf: file, encoding: .utf8) + "; true")
         // How far its place is above the lower edge of the player, once it is `expected`.

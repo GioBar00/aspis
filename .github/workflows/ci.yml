@@ -71,9 +71,16 @@ jobs:
           scripts/check-version.sh
       - name: Show Xcode and Swift
         run: xcodebuild -version && swift --version
+      # About four minutes. If WebKit gets stuck, the tests may stand still: then the next step shows where.
       - name: Test the package
         if: ${{ !cancelled() }}
-        run: swift test --package-path Packages/AspisCore
+        timeout-minutes: 25
+        run: |
+          (sleep 1200; sample swiftpm-testing-helper 5 -file "${RUNNER_TEMP}/standstill.txt") >/dev/null 2>&1 &
+          swift test --package-path Packages/AspisCore
+      - name: Show where the tests stood still
+        if: failure()
+        run: head -n 400 "${RUNNER_TEMP}/standstill.txt" 2>/dev/null || echo "They did not."
       - name: Test the app's services and view models
         if: ${{ !cancelled() }}
         run: xcodebuild test -project Aspis.xcodeproj -scheme Aspis-Personal -destination 'platform=macOS' -quiet
