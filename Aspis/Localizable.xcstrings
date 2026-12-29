@@ -14016,108 +14016,214 @@
         }
       }
     },
-    "news.notice.text" : {
+    "news.fix.text" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf Wunsch sagt dir Aspis, wenn Safari einen Teil davon ausgeschaltet hat. Andere Mitteilungen sendet es nicht."
+            "value" : "Die Aspis-Taste in Safari findet den Teil von Aspis, der sie stört, und schaltet nur diesen aus."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If you like, Aspis tells you when Safari has turned part of it off. It sends no other notifications."
+            "value" : "The Aspis button in Safari finds the part of Aspis that breaks it, and turns off only that."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If you like, Aspis tells you when Safari has turned part of it off. It sends no other notifications."
+            "value" : "The Aspis button in Safari finds the part of Aspis that breaks it, and turns off only that."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si quieres, Aspis te avisa cuando Safari ha desactivado una parte. No envía ninguna otra notificación."
+            "value" : "El botón de Aspis en Safari encuentra la parte de Aspis que lo impide y desactiva solo esa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si vous le souhaitez, Aspis vous avertit quand Safari en a désactivé une partie. Il n’envoie aucune autre notification."
+            "value" : "Le bouton Aspis dans Safari trouve la partie d’Aspis qui le bloque et ne désactive que celle-ci."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se vuoi, Aspis ti avvisa quando Safari ne ha disattivata una parte. Non invia altre notifiche."
+            "value" : "Il pulsante di Aspis in Safari trova la parte di Aspis che lo blocca e disattiva solo quella."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "希望すれば、SafariがAspisの一部をオフにしたときにお知らせします。ほかの通知は送りません。"
+            "value" : "SafariのAspisボタンが、原因になっているAspisの機能を見つけて、それだけをオフにします。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se quiser, o Aspis avisa quando o Safari desativar uma parte dele. Ele não envia outras notificações."
+            "value" : "O botão do Aspis no Safari encontra a parte do Aspis que causa o problema e desativa só ela."
           }
         }
       }
     },
-    "news.notice.title" : {
+    "news.fix.title" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wissen, wenn der Schutz ausfällt"
+            "value" : "Website funktioniert nicht?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Know When Protection Stops"
+            "value" : "Website Not Working?"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Know When Protection Stops"
+            "value" : "Website Not Working?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entérate si la protección se detiene"
+            "value" : "¿No funciona un sitio web?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sachez si la protection s’arrête"
+            "value" : "Un site web ne fonctionne pas ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sapere se la protezione si ferma"
+            "value" : "Un sito non funziona?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保護が止まったらわかる"
+            "value" : "Webサイトが動かないとき"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saiba se a proteção parar"
+            "value" : "Um site não funciona?"
+          }
+        }
+      }
+    },
+    "news.quiet.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viel weniger Cookie-Banner, und weniger Werbung in über 50 Sprachen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Far fewer cookie banners, and fewer ads in over 50 languages."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Far fewer cookie banners, and fewer ads in over 50 languages."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muchos menos avisos de cookies y menos anuncios en más de 50 idiomas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien moins de bannières de cookies, et moins de publicités dans plus de 50 langues."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molti meno banner dei cookie e meno pubblicità in oltre 50 lingue."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookieバナーが大幅に減り、50以上の言語で広告も減りました。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muito menos avisos de cookies e menos anúncios em mais de 50 idiomas."
+          }
+        }
+      }
+    },
+    "news.quiet.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhigere Websites"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quieter Websites"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quieter Websites"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitios web más tranquilos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des sites web plus calmes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siti web più tranquilli"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もっと静かなWebサイト"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sites mais tranquilos"
           }
         }
       }
@@ -14175,218 +14281,6 @@
         }
       }
     },
-    "news.siri.text" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sag „Aspis ausschalten“ oder nutze es in der App Kurzbefehle."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Say “Turn off Aspis”, or use it in the Shortcuts app."
-          }
-        },
-        "en-US" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Say “Turn off Aspis”, or use it in the Shortcuts app."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Di “Desactivar Aspis” o úsalo en la app Atajos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dites « Désactiver Aspis » ou utilisez-le dans l’app Raccourcis."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Di’ “Disattiva Aspis” o usalo nell’app Comandi Rapidi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「Aspisをオフにする」と話しかけるか、ショートカットアプリで使えます。"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diga “Desativar Aspis” ou use no app Atalhos."
-          }
-        }
-      }
-    },
-    "news.siri.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aspis mit Siri ein- und ausschalten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn Aspis On and Off with Siri"
-          }
-        },
-        "en-US" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn Aspis On and Off with Siri"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activa y desactiva Aspis con Siri"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activez et désactivez Aspis avec Siri"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attiva e disattiva Aspis con Siri"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SiriでAspisをオン/オフ"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ative e desative o Aspis com a Siri"
-          }
-        }
-      }
-    },
-    "news.sync.text" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronisiere Einstellungen, Listen und Regeln über deine eigene iCloud. Es bleibt aus, bis du es in den Einstellungen einschaltest."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sync your settings, lists and rules through your own iCloud. It is off until you turn it on in the settings."
-          }
-        },
-        "en-US" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sync your settings, lists and rules through your own iCloud. It is off until you turn it on in the settings."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincroniza tus ajustes, listas y reglas con tu propio iCloud. Está desactivado hasta que lo actives en los ajustes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronisez vos réglages, listes et règles via votre propre iCloud. C’est désactivé tant que vous ne l’activez pas dans les réglages."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizza impostazioni, liste e regole tramite il tuo iCloud. Resta disattivato finché non lo attivi nelle impostazioni."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定、リスト、ルールを自分のiCloudで同期できます。設定でオンにするまではオフです。"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronize seus ajustes, listas e regras pelo seu próprio iCloud. Fica desativado até você ativar nos ajustes."
-          }
-        }
-      }
-    },
-    "news.sync.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gleich auf all deinen Geräten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Same on All Your Devices"
-          }
-        },
-        "en-US" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Same on All Your Devices"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Igual en todos tus dispositivos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Identique sur tous vos appareils"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uguale su tutti i tuoi dispositivi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてのデバイスで同じ設定"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Igual em todos os seus dispositivos"
-          }
-        }
-      }
-    },
     "news.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14440,108 +14334,108 @@
         }
       }
     },
-    "news.updates.text" : {
+    "news.videos.text" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du kannst ein Update abbrechen, und langsame Verbindungen bekommen die Zeit, die sie brauchen."
+            "value" : "Zwei neue Add-ons in den Einstellungen: Eines verhindert, dass Videos von selbst starten, eines zeigt sie in einem kleinen Fenster."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can cancel an update, and slow connections get the time they need."
+            "value" : "Two new add-ons in the settings: one stops videos from starting by themselves, and one shows them in a small window."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can cancel an update, and slow connections get the time they need."
+            "value" : "Two new add-ons in the settings: one stops videos from starting by themselves, and one shows them in a small window."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puedes cancelar una actualización, y las conexiones lentas tienen el tiempo que necesitan."
+            "value" : "Dos complementos nuevos en los ajustes: uno evita que los vídeos empiecen solos y otro los muestra en una ventana pequeña."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous pouvez annuler une mise à jour, et les connexions lentes ont le temps qu’il leur faut."
+            "value" : "Deux nouveaux modules dans les réglages : l’un empêche les vidéos de démarrer seules, l’autre les affiche dans une petite fenêtre."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puoi annullare un aggiornamento, e le connessioni lente hanno il tempo che serve."
+            "value" : "Due nuovi componenti aggiuntivi nelle impostazioni: uno impedisce ai video di partire da soli, l’altro li mostra in una piccola finestra."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アップデートをキャンセルできます。遅い接続でも十分な時間をかけます。"
+            "value" : "設定に新しいアドオンが2つあります。ビデオが勝手に始まるのを止めるものと、小さなウインドウで表示するものです。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você pode cancelar uma atualização, e conexões lentas têm o tempo de que precisam."
+            "value" : "Dois novos complementos nos ajustes: um impede que os vídeos comecem sozinhos, e outro os mostra em uma janela pequena."
           }
         }
       }
     },
-    "news.updates.title" : {
+    "news.videos.title" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruhigere Updates"
+            "value" : "Videos, die auf dich warten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calmer Updates"
+            "value" : "Videos That Wait for You"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calmer Updates"
+            "value" : "Videos That Wait for You"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actualizaciones más tranquilas"
+            "value" : "Vídeos que te esperan"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des mises à jour plus sereines"
+            "value" : "Des vidéos qui vous attendent"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiornamenti più tranquilli"
+            "value" : "Video che ti aspettano"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "より落ち着いたアップデート"
+            "value" : "勝手に始まらないビデオ"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atualizações mais tranquilas"
+            "value" : "Vídeos que esperam por você"
           }
         }
       }
