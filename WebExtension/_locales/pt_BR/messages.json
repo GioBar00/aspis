@@ -92,6 +92,12 @@
   "picker_cancel": {
     "message": "Cancelar"
   },
+  "picker_next": {
+    "message": "Escolha outra parte ou pressione “OK”."
+  },
+  "done": {
+    "message": "OK"
+  },
   "picker_rule": {
     "message": "Regra"
   },
@@ -149,6 +155,9 @@
   "addon_shorts": {
     "message": "Shorts como vídeos"
   },
+  "addon_quality": {
+    "message": "Qualidade de vídeo fixa"
+  },
   "addon_search": {
     "message": "Google sem IA"
   },
@@ -202,6 +211,9 @@
   },
   "part_autoplay": {
     "message": "Parar reprodução automática"
+  },
+  "part_video_controls": {
+    "message": "Controles de vídeo da Apple"
   },
   "picture": {
     "message": "Abrir Picture in Picture"

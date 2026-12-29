@@ -92,6 +92,12 @@
   "picker_cancel": {
     "message": "Cancel"
   },
+  "picker_next": {
+    "message": "Choose another part, or press Done."
+  },
+  "done": {
+    "message": "Done"
+  },
   "picker_rule": {
     "message": "Rule"
   },
@@ -149,6 +155,9 @@
   "addon_shorts": {
     "message": "Shorts as Videos"
   },
+  "addon_quality": {
+    "message": "Fixed Video Quality"
+  },
   "addon_search": {
     "message": "Google Without AI"
   },
@@ -202,6 +211,9 @@
   },
   "part_autoplay": {
     "message": "Stop Autoplay"
+  },
+  "part_video_controls": {
+    "message": "Apple’s Video Controls"
   },
   "picture": {
     "message": "Open Picture in Picture"

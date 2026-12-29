@@ -216,45 +216,31 @@ private struct OwnListRow: View {
     @Bindable var model: FilterListsViewModel
 
     var body: some View {
-        HStack {
-            Toggle(isOn: $model[isOn: list]) {
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: Space.s) {
-                        Text(list.name)
-                            .font(.body.weight(.medium))
-                        Text(list.slot.title)
-                            .font(.caption2)
-                            .padding(.horizontal, Space.s)
-                            .padding(.vertical, 2)
-                            .background(.secondary.opacity(0.15), in: .capsule)
-                    }
-                    Text(list.urlString)
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    ListStateText(state: model.state(of: list))
+        Toggle(isOn: $model[isOn: list]) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: Space.s) {
+                    Text(list.name)
+                        .font(.body.weight(.medium))
+                    Text(list.slot.title)
+                        .font(.caption2)
+                        .padding(.horizontal, Space.s)
+                        .padding(.vertical, 2)
+                        .background(.secondary.opacity(0.15), in: .capsule)
                 }
+                (list.isFile ? Text(.listsFromFile) : Text(list.urlString).monospaced())
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                ListStateText(state: model.state(of: list))
             }
-            #if os(macOS)
-            // There is no swipe on the Mac, and nobody looks for a menu behind the right button.
-            deleteButton
-                .labelStyle(.iconOnly)
-                .buttonStyle(.borderless)
-                .help(.listsDelete)
-            #endif
         }
-        .swipeActions(edge: .trailing) { deleteButton }
-        .contextMenu { deleteButton }
+        .deletable(.listsDelete) { model.listToDelete = list }
         // At the row it is about, where an iPad points to it.
         .confirmationDialog(
             .listsDeleteQuestion(list.name), isPresented: $model[isAskingToDelete: list], titleVisibility: .visible
         ) {
             Button(.listsDelete, role: .destructive) { model.delete(list) }
         }
-    }
-
-    private var deleteButton: some View {
-        Button(.listsDelete, systemImage: "trash", role: .destructive) { model.listToDelete = list }
     }
 }
 
@@ -283,6 +269,8 @@ private struct AddListSheet: View {
     @State private var name: String
     @State private var address: String
     @State private var slot: ContentBlockerSlot = .custom
+    @State private var file: FileList?
+    @State private var isChoosingFile = false
     @State private var problem: String?
     @Environment(\.dismiss) private var dismiss
 
@@ -298,13 +286,27 @@ private struct AddListSheet: View {
             Form {
                 Section {
                     TextField(.listsAddName, text: $name, prompt: Text(.listsAddNamePrompt))
-                    TextField(.listsAddAddress, text: $address, prompt: Text(verbatim: "https://example.com/filters.txt"))
-                        .forWebAddress()
+                    if let file {
+                        LabeledContent(.listsAddFileTitle, value: file.name)
+                    } else {
+                        TextField(.listsAddAddress, text: $address, prompt: Text(verbatim: "https://example.com/filters.txt"))
+                            .forWebAddress()
+                    }
                     Picker(.listsAddCategory, selection: $slot) {
                         ForEach(ContentBlockerSlot.allCases) { slot in
                             Text(slot.title).tag(slot)
                         }
                     }
+                }
+
+                Section {
+                    Button(.listsAddFile, systemImage: "doc") { isChoosingFile = true }
+                        .fileImporter(isPresented: $isChoosingFile, allowedContentTypes: [.data]) { result in // Lists have many endings.
+                            guard case .success(let url) = result else { return }
+                            Task { await choose(url) }
+                        }
+                } footer: {
+                    Text(.listsAddFileHelp)
                 }
 
                 if let problem {
@@ -323,18 +325,29 @@ private struct AddListSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(.commonAdd) {
                         Task {
-                            problem = await model.add(name: name, address: address, slot: slot)
+                            problem = if let file {
+                                await model.add(name: name, file: file, slot: slot)
+                            } else {
+                                await model.add(name: name, address: address, slot: slot)
+                            }
                             if problem == nil { dismiss() }
                         }
                     }
-                    .disabled(address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(file == nil && address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
         }
         .formStyle(.grouped) // A sheet does not take it from its window.
-        .interactiveDismissDisabled(name != list.name || address != list.address) // Nothing that was typed goes with a swipe.
+        .interactiveDismissDisabled(name != list.name || address != list.address || file != nil) // Nothing that was typed goes with a swipe.
         #if os(macOS)
-        .frame(minWidth: 520, minHeight: 280)
+        .frame(minWidth: 520, minHeight: 380)
         #endif
+    }
+
+    /// Not read in the main thread, as a list can have 25 MB.
+    private func choose(_ url: URL) async {
+        file = await Task.detached { FileList(contentsOf: url) }.value
+        problem = file == nil ? String(localized: .listsAddFileInvalid) : nil
+        if let file, name.isEmpty { name = file.name }
     }
 }

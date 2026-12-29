@@ -92,6 +92,12 @@
   "picker_cancel": {
     "message": "キャンセル"
   },
+  "picker_next": {
+    "message": "ほかの部分を選ぶか、「完了」を押してください。"
+  },
+  "done": {
+    "message": "完了"
+  },
   "picker_rule": {
     "message": "ルール"
   },
@@ -149,6 +155,9 @@
   "addon_shorts": {
     "message": "ショートを通常の動画で開く"
   },
+  "addon_quality": {
+    "message": "動画の画質を固定"
+  },
   "addon_search": {
     "message": "AIなしのGoogle"
   },
@@ -202,6 +211,9 @@
   },
   "part_autoplay": {
     "message": "自動再生を停止"
+  },
+  "part_video_controls": {
+    "message": "Apple標準のビデオコントロール"
   },
   "picture": {
     "message": "ピクチャインピクチャを開く"

@@ -35,6 +35,17 @@ struct WebsitesView: View {
                 } footer: {
                     Text(.breakageAbout)
                 }
+                if model.hasRedirects {
+                    Section {
+                        NavigationLink {
+                            RedirectsView(services: services)
+                        } label: {
+                            Label(.redirectsTitle, systemImage: "arrow.triangle.turn.up.right.diamond").labelStyle(.themed)
+                        }
+                    } footer: {
+                        Text(.redirectsAbout)
+                    }
+                }
             }
 
             Section {

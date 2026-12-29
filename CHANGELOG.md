@@ -14,8 +14,10 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **Links lead straight to their page**, past pages that only count the click, as in many emails and shops.
 - **New add-on: Stop Autoplay.** Videos start only when you press play. It is off at first.
 - **New add-on: Picture in Picture.** The Aspis button in Safari puts the video of a page into a small window. It is off at first.
-- **Three more add-ons**, all off at first. *Do Not Sell My Data* tells every website not to sell or share your data (Global Privacy Control).
-  *Google Without AI* shows only links when you search. *Shorts as Videos* opens YouTube Shorts in the normal player.
+- **Five more add-ons**, all off at first. *Do Not Sell My Data* tells every website not to sell or share your data (Global Privacy Control).
+  *Google Without AI* shows only links when you search. *Shorts as Videos* opens YouTube Shorts in the normal player. *Fixed Video Quality* starts
+  YouTube's videos in the quality you choose. *Apple's Video Controls* gives videos Safari's own buttons instead of the website's.
+- **Hide several parts of a page in one go**: the panel stays open until you press Done, and Undo brings the last part back.
 
 ### When a Website Does Not Work
 
@@ -31,8 +33,10 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
   Most of the others would run code from a list, which Aspis never does.
 - **New lists, all off at first**: against malware and phishing, share buttons, AI features and tracking codes in links, and one that keeps websites away
   from the devices in your home network.
-- **Links that add a filter list**, as on filterlists.com, open Aspis with the list filled in. You decide whether to add it. Filters are part of
-  Advanced Mode.
+- **Links that add a filter list**, as on filterlists.com, open Aspis with the list filled in. You decide whether to add it. A list can also come from
+  a file. Filters are part of Advanced Mode.
+- **Redirects of your own** in Advanced Mode, under Websites: open another address instead of the one you go to, for example Wikipedia's website for
+  computers instead of the one for phones.
 - **Search in Filters** finds a list by its name, its purpose or its language.
 - **Your rules say what is wrong**: each line without effect has its reason, and a tap selects it.
 - Every new kind of rule has a switch of its own in Advanced Mode.

@@ -17,7 +17,8 @@ const ADDONS = [
   // Embedded players show neither the buttons below a video nor lists of videos.
   { id: "aspis-static-dislikes", setting: "showsDislikes", script: "addon-dislikes.js", domains: ["youtube.com"], allFrames: false },
   { id: "aspis-static-titles", setting: "showsBetterTitles", script: "addon-titles.js", domains: ["youtube.com"], allFrames: false },
-  { id: "aspis-static-shorts", setting: "opensShortsAsVideos", script: "addon-shorts.js", domains: ["youtube.com"], allFrames: false }
+  { id: "aspis-static-shorts", setting: "opensShortsAsVideos", script: "addon-shorts.js", domains: ["youtube.com"], allFrames: false },
+  { id: "aspis-static-quality", setting: "fixesVideoQuality", script: "addon-quality.js", domains: ["youtube.com", "youtube-nocookie.com"], allFrames: true }
 ];
 const shardName = (index) => `shard-${String(index).padStart(2, "0")}`;
 /// The add-ons for this website, whether they are on or not. Without those for all websites.

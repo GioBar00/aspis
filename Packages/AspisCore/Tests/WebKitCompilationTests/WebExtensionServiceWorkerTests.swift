@@ -272,20 +272,21 @@ struct WebExtensionServiceWorkerTests {
         #expect(ask(frame: "https://www.youtube.com/", tab: nil) == "false 00 []")
     }
 
-    @Test("Show Dislikes, Better Titles and Shorts as Videos run on YouTube's own pages only, each while its switch is on")
-    func otherAddOnsFollowTheirSettings() async throws {
+    @Test("The other add-ons for YouTube run only there, each while its switch is on", arguments: [
+        ("showsDislikes", "dislikes", false), ("showsBetterTitles", "titles", false), ("opensShortsAsVideos", "shorts", false), ("fixesVideoQuality", "quality", true),
+    ])
+    func otherAddOnsFollowTheirSettings(setting: String, script: String, isInPlayersElsewhere: Bool) async throws {
         let h = try await Harness(customRules: "")
         try h.loadWorker()
         h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
-        for (setting, script) in [("showsDislikes", "dislikes"), ("showsBetterTitles", "titles"), ("opensShortsAsVideos", "shorts")] {
-            #expect(h.js("__registered.has('aspis-static-\(script)')").toBool() == false)
-            h.js("__native.response.settings.\(setting) = true; __now += 16000; commit(1, 0, 'https://m.youtube.com/');")
-            #expect(h.strings("registeredMatches('aspis-static-\(script)')") == ["*://*.youtube.com/*"])
-            #expect(h.js("(({ world, allFrames, js }) => JSON.stringify([world, allFrames, js]))(__registered.get('aspis-static-\(script)'))").toString()
-                == #"["ISOLATED",false,["addon-\#(script).js"]]"#)
-            h.js("__native.response.settings.\(setting) = false; __now += 16000; commit(1, 0, 'https://m.youtube.com/');")
-            #expect(h.js("__registered.has('aspis-static-\(script)')").toBool() == false)
-        }
+        #expect(h.js("__registered.has('aspis-static-\(script)')").toBool() == false)
+        h.js("__native.response.settings.\(setting) = true; __now += 16000; commit(1, 0, 'https://m.youtube.com/');")
+        #expect(h.strings("registeredMatches('aspis-static-\(script)')")
+            == ["*://*.youtube.com/*"] + (isInPlayersElsewhere ? ["*://*.youtube-nocookie.com/*"] : []))
+        #expect(h.js("(({ world, allFrames, js }) => JSON.stringify([world, allFrames, js]))(__registered.get('aspis-static-\(script)'))").toString()
+            == #"["ISOLATED",\#(isInPlayersElsewhere),["addon-\#(script).js"]]"#)
+        h.js("__native.response.settings.\(setting) = false; __now += 16000; commit(1, 0, 'https://m.youtube.com/');")
+        #expect(h.js("__registered.has('aspis-static-\(script)')").toBool() == false)
     }
 
     @Test("Only YouTube pages may ask about dislikes and titles, for 20 videos at most, and odd answers become none")
@@ -660,6 +661,23 @@ struct WebExtensionServiceWorkerTests {
             == #"{"action":"showHiddenPart","rule":"a.test##.ad","hostname":"a.test"}"#)
         h.js("__ask({ type: 'SHOW_HIDDEN_PART', rule: 'a.test##.ad', domain: 'a.test' }, 'https://a.test/');")
         #expect(!h.js("__answer.ok").toBool())
+    }
+
+    @Test("The picker undoes a hidden part only on the website it runs on, and only from the page's top frame")
+    func pickerUndoes() async throws {
+        let h = try await Harness(customRules: "")
+        try h.loadWorker()
+        h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
+        for (frame, isAllowed) in [(0, true), (3, false)] {
+            h.js("""
+                __native.calls.length = 0; globalThis.__answer = null;
+                chrome.runtime.onMessage._fire({ type: 'UNDO_HIDDEN_PART', rule: 'a.test##.ad', domain: 'other.test' },
+                  { url: 'https://a.test/x', frameId: \(frame), tab: { id: 1, url: 'https://a.test/x' } }, (r) => { __answer = r; });
+                """)
+            #expect(h.js("__answer.ok").toBool() == isAllowed)
+            #expect(h.js("JSON.stringify(__native.calls.filter((c) => c.action === 'showHiddenPart'))").toString()
+                == (isAllowed ? #"[{"action":"showHiddenPart","rule":"a.test##.ad","hostname":"a.test"}]"# : "[]"))
+        }
     }
 
     @Test("Only the popup opens Aspis at Advanced Mode, with the link the app knows")

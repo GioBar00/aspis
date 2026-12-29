@@ -92,6 +92,12 @@
   "picker_cancel": {
     "message": "Abbrechen"
   },
+  "picker_next": {
+    "message": "Wähle noch etwas aus oder nimm „Fertig“."
+  },
+  "done": {
+    "message": "Fertig"
+  },
   "picker_rule": {
     "message": "Regel"
   },
@@ -149,6 +155,9 @@
   "addon_shorts": {
     "message": "Shorts als Videos"
   },
+  "addon_quality": {
+    "message": "Feste Videoqualität"
+  },
   "addon_search": {
     "message": "Google ohne KI"
   },
@@ -202,6 +211,9 @@
   },
   "part_autoplay": {
     "message": "Autoplay stoppen"
+  },
+  "part_video_controls": {
+    "message": "Apples Videosteuerung"
   },
   "picture": {
     "message": "Bild in Bild öffnen"

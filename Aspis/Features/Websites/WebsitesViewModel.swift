@@ -17,6 +17,7 @@ final class WebsitesViewModel {
     init(_ services: AppServices) { self.services = services }
 
     var isAdvanced: Bool { configuration.interfaceSettings.isAdvanced }
+    var hasRedirects: Bool { services.features.contains(.ownRedirects) }
     var paused: [String] { configuration.allowlistedDomains }
     var hiddenParts: [HiddenPart] { configuration.hiddenParts }
 

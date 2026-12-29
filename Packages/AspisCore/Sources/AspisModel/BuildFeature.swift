@@ -14,12 +14,16 @@ public enum BuildFeature: String, CaseIterable, Sendable {
     case dnsShield
     /// Also needs the entitlement for iCloud: without it, the app crashes when someone turns sync on.
     case iCloudSync
+    /// Another address instead of one someone goes to (`OwnRedirect`).
+    case ownRedirects
     case skipSponsors
     case showDislikes
     case stopAutoplay
+    case appleVideoControls
     case pictureInPicture
     case doNotSell
     case shortsAsVideos
+    case fixedVideoQuality
     case searchWithoutAI
     /// In no build yet: DeArrow allows its data in a browser extension only with its author's permission.
     case betterTitles

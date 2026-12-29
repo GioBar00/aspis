@@ -9,6 +9,7 @@
 /// `part` is what an exception for a website leaves out (`WebsitePart` in the app). A paused website is always left out.
 const PAGE_ADDONS = [
   { setting: "stopsAutoplay", script: "addon-autoplay.js", part: "autoplay" },
+  { setting: "usesAppleVideoControls", script: "addon-controls.js", part: "videoControls" },
   { setting: "asksNotToSell", script: "addon-do-not-sell.js" }
 ];
 

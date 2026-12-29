@@ -35,10 +35,14 @@ const DEFAULT_SETTINGS = Object.freeze({
   showsDislikes: false,
   showsBetterTitles: false,
   stopsAutoplay: false,
+  usesAppleVideoControls: false,
   popsOutVideos: false,
   asksNotToSell: false,
   opensShortsAsVideos: false,
-  searchesWithoutAI: false
+  fixesVideoQuality: false,
+  searchesWithoutAI: false,
+  /// `OwnRedirect` in the app.
+  redirects: []
 });
 
 /// The scriptlets behind a feature with a switch of its own. All others belong to `enableScriptlets`.

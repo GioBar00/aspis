@@ -42,9 +42,11 @@ private extension AddOn {
         case .showDislikes: .dislikesToggle
         case .betterTitles: .titlesToggle
         case .stopAutoplay: .autoplayToggle
+        case .appleVideoControls: .controlsToggle
         case .pictureInPicture: .pictureToggle
         case .doNotSell: .doNotSellToggle
         case .shortsAsVideos: .shortsToggle
+        case .fixedVideoQuality: .qualityToggle
         case .searchWithoutAI: .searchToggle
         }
     }
@@ -55,9 +57,9 @@ private extension AddOn {
         case .skipSponsors: Text(verbatim: "YouTube · SponsorBlock")
         case .showDislikes: Text(verbatim: "YouTube · Return YouTube Dislike")
         case .betterTitles: Text(verbatim: "YouTube · DeArrow")
-        case .shortsAsVideos: Text(verbatim: "YouTube")
+        case .shortsAsVideos, .fixedVideoQuality: Text(verbatim: "YouTube")
         case .searchWithoutAI: Text(verbatim: "Google")
-        case .stopAutoplay, .pictureInPicture, .doNotSell: Text(.addOnsAllWebsites)
+        case .stopAutoplay, .appleVideoControls, .pictureInPicture, .doNotSell: Text(.addOnsAllWebsites)
         }
     }
 
@@ -67,9 +69,11 @@ private extension AddOn {
         case .showDislikes: .dislikesHelp
         case .betterTitles: .titlesHelp
         case .stopAutoplay: .autoplayHelp
+        case .appleVideoControls: .controlsHelp
         case .pictureInPicture: .pictureHelp
         case .doNotSell: .doNotSellHelp
         case .shortsAsVideos: .shortsHelp
+        case .fixedVideoQuality: .qualityHelp
         case .searchWithoutAI: .searchHelp
         }
     }
@@ -79,7 +83,7 @@ private extension AddOn {
         case .skipSponsors: .sponsorsPrivacy
         case .showDislikes: .dislikesPrivacy
         case .betterTitles: .titlesPrivacy
-        case .shortsAsVideos, .searchWithoutAI, .stopAutoplay, .pictureInPicture, .doNotSell: .addOnsNoServer
+        case .shortsAsVideos, .fixedVideoQuality, .searchWithoutAI, .stopAutoplay, .appleVideoControls, .pictureInPicture, .doNotSell: .addOnsNoServer
         }
     }
 
@@ -89,7 +93,7 @@ private extension AddOn {
         case .skipSponsors: (.sponsorsSource, "https://sponsor.ajay.app/")
         case .showDislikes: (.dislikesSource, "https://returnyoutubedislike.com/")
         case .betterTitles: (.titlesSource, "https://dearrow.ajay.app/")
-        case .shortsAsVideos, .searchWithoutAI, .stopAutoplay, .pictureInPicture, .doNotSell: nil
+        case .shortsAsVideos, .fixedVideoQuality, .searchWithoutAI, .stopAutoplay, .appleVideoControls, .pictureInPicture, .doNotSell: nil
         }
     }
 
@@ -99,9 +103,11 @@ private extension AddOn {
         case .showDislikes: "hand.thumbsdown.fill"
         case .betterTitles: "text.quote"
         case .stopAutoplay: "pause.rectangle.fill"
+        case .appleVideoControls: "slider.horizontal.below.rectangle"
         case .pictureInPicture: "pip.enter"
         case .doNotSell: "hand.raised.fill"
         case .shortsAsVideos: "play.rectangle.fill"
+        case .fixedVideoQuality: "4k.tv.fill"
         case .searchWithoutAI: "text.magnifyingglass"
         }
     }
@@ -116,6 +122,12 @@ private struct AddOnSections: View {
         Section {
             Toggle(isOn: $model[isOn: addOn]) {
                 if addOn == .skipSponsors { label(for: .sponsor) } else { Text(addOn.title) }
+            }
+            if addOn == .fixedVideoQuality {
+                Picker(.qualityChoice, selection: $model.videoQuality) {
+                    ForEach(VideoQuality.allCases) { Text(verbatim: $0 == .p2160 ? "2160p (4K)" : "\($0.rawValue)p") }
+                }
+                .disabled(!model[isOn: addOn])
             }
         } footer: {
             VStack(alignment: .leading, spacing: Space.s) {

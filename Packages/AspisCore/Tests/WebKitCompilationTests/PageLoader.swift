@@ -63,6 +63,15 @@ extension WKWebView {
     }
 }
 
+/// Ten seconds of silence, which a video element plays like a film.
+let silentFilm: String = {
+    let samples = Data(repeating: 128, count: 80_000)
+    func bytes(_ value: Int, _ count: Int) -> Data { Data((0..<count).map { UInt8(value >> (8 * $0) & 0xFF) }) }
+    let format = bytes(16, 4) + bytes(1, 2) + bytes(1, 2) + bytes(8_000, 4) + bytes(8_000, 4) + bytes(1, 2) + bytes(8, 2)
+    let file = Data("RIFF".utf8) + bytes(36 + samples.count, 4) + Data("WAVEfmt ".utf8) + format + Data("data".utf8) + bytes(samples.count, 4) + samples
+    return "data:audio/wav;base64," + file.base64EncodedString()
+}()
+
 @Suite("The tests' own page loader")
 @MainActor
 struct PageLoaderTests {

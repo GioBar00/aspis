@@ -258,6 +258,8 @@ public actor WebExtensionNativeMessageHandler {
             "enableTrackingParamStripping": extra.enableTrackingParamStripping,
             "skipsTrackingPages": extra.skipsTrackingPages,
             "showBadgeCounts": extra.showBadgeCounts,
+            "videoQuality": addOns.videoQuality.rawValue,
+            "redirects": features.contains(.ownRedirects) ? config.redirects.filter(\.isOn).map { ["from": $0.from, "to": $0.to] } : [],
             "theme": config.interfaceSettings.theme.rawValue,
             "isAdvanced": config.interfaceSettings.isAdvanced,
             "aiEnabled": config.aiSettings.isEnabled,
