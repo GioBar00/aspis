@@ -35,6 +35,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **New add-on: Apple's Video Controls.** Videos on websites get Safari's own buttons instead of the website's. It is off at first.
 - **Redirects of your own** in Advanced Mode, under Websites: open another address instead of the one you go to, for example Wikipedia's website for
   computers instead of the one for phones.
+- **A filter list from a file**: "Add a List" in Advanced Mode also takes a file. Aspis keeps a copy on the device.
 - **New add-on: Stop Autoplay.** Videos on websites start only when you press play. It is off at first, and can be off on single websites.
 - **New add-on: Picture in Picture.** The Aspis button in Safari puts the video of a page into a small window. It is off at first.
 - **Your rules say what is wrong**: each line without effect has its reason, and a tap selects it. Scriptlets Aspis does not have are found too.

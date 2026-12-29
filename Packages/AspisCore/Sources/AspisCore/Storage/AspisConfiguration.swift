@@ -418,7 +418,7 @@ public struct AspisBackup: Codable, Equatable, Sendable {
         self.schemaVersion = AspisConfiguration.currentSchemaVersion
         self.exportedAt = exportedAt
         self.enabledListIDs = configuration.enabledListIDs.sorted()
-        self.customSubscriptions = configuration.customSubscriptions
+        self.customSubscriptions = configuration.customSubscriptions.filter { !$0.isFile }
         self.customRulesText = configuration.customRulesText
         self.allowlistedDomains = configuration.allowlistedDomains.sorted()
         self.websiteExceptions = configuration.websiteExceptions

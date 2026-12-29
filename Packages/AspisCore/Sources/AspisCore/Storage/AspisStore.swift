@@ -165,7 +165,7 @@ public actor AspisStore: AspisStoring {
     public func removeLeftovers(catalog: [BuiltInFilterList] = FilterListCatalog.all) async throws -> [String] {
         try withAdvisoryLock(exclusive: true) {
             let config = try loadOrRepairUnlocked()
-            let lists = Set((catalog.map(\.id) + config.customSubscriptions.map { "custom-\($0.id)" })
+            let lists = Set((catalog.map(\.id) + config.customSubscriptions.map(\.listID))
                 .map { container.rawFilterListURL(for: $0).lastPathComponent })
             let compiled = Set((ContentBlockerSlot.allCases.map(container.compiledSlotURL(for:))
                 + [container.webExtensionBundleFileURL, container.dnsBlocklistFileURL, container.dnsBlocklistBinaryURL, container.derivedStateFileURL])
@@ -328,7 +328,7 @@ public actor AspisStore: AspisStoring {
 
         return { [updatePolicy] current in
             current.enabledListIDs = enabledIDs
-            current.customSubscriptions = subscriptions
+            current.customSubscriptions = subscriptions + current.customSubscriptions.filter(\.isFile)
             current.customRulesText = backup.customRulesText
             current.allowlistedDomains = sanitizedAllowlist
             current.websiteExceptions = exceptions ?? current.websiteExceptions

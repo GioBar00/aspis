@@ -96,7 +96,7 @@ final class FilterListsViewModel {
     enum ListState { case failed(String), updated(Date, size: String), builtIn, notDownloaded }
 
     func state(of list: BuiltInFilterList) -> ListState { state(of: list.id) ?? (list.bundledFallbackName == nil ? .notDownloaded : .builtIn) }
-    func state(of list: CustomSubscription) -> ListState { state(of: "custom-\(list.id)") ?? .notDownloaded }
+    func state(of list: CustomSubscription) -> ListState { state(of: list.listID) ?? .notDownloaded }
 
     private func state(of id: String) -> ListState? {
         guard let state = configuration.listStates[id] else { return nil }
@@ -126,7 +126,7 @@ final class FilterListsViewModel {
         Task {
             await services.rules.change { settings in
                 settings.customSubscriptions.removeAll { $0.id == list.id }
-                settings.listStates.removeValue(forKey: "custom-\(list.id)")
+                settings.listStates.removeValue(forKey: list.listID)
             }
             await services.removeLeftovers()
         }
@@ -145,6 +145,14 @@ final class FilterListsViewModel {
             $0.usesOwnRules = true
         }) else { return services.settings.messages[.error] }
         Task { await services.rules.update(.missing) } // The list is in the settings already and says there how its download goes.
+        return nil
+    }
+
+    /// Returns what is wrong with the list, or nothing.
+    func add(name: String, file: FileList, slot: ContentBlockerSlot) async -> String? {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard await services.addList(from: file, as: name.isEmpty ? file.name : name, slot: slot) else { return services.settings.messages[.error] }
+        Task { await services.rules.build() }
         return nil
     }
 }

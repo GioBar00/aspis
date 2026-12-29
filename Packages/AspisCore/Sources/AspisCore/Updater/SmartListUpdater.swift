@@ -97,7 +97,7 @@ public actor SmartListUpdater {
     /// Of the lists that come from a server.
     private func enabledIDs(in config: AspisConfiguration) -> [String] {
         catalog.map(\.id).filter(config.enabledListIDs.contains)
-            + config.activeSubscriptions.filter { $0.url != nil }.map { "custom-\($0.id)" }
+            + config.activeSubscriptions.filter { $0.url != nil }.map(\.listID)
     }
 
     /// Compiles all currently enabled local/bundled lists, custom rules, and allowlist into
@@ -158,7 +158,7 @@ public actor SmartListUpdater {
         } + initialConfig.activeSubscriptions.compactMap { custom in
             custom.url.map {
                 FetchTarget(
-                    id: "custom-\(custom.id)",
+                    id: custom.listID,
                     urls: [$0],
                     defaultIntervalSeconds: initialConfig.updatePolicy.intervalSeconds,
                     isBuiltIn: false
@@ -576,9 +576,8 @@ public actor SmartListUpdater {
 
         // 2. Enabled custom subscriptions
         for custom in config.activeSubscriptions {
-            let key = "custom-\(custom.id)"
-            if let text = await store.loadRawFilterList(listID: key) {
-                texts.append((text, key, custom.slot))
+            if let text = await store.loadRawFilterList(listID: custom.listID) {
+                texts.append((text, custom.listID, custom.slot))
             }
         }
 

@@ -12956,6 +12956,218 @@
         }
       }
     },
+    "lists.add.file" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei auswählen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose File…"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose File…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir archivo…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un fichier…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli file…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを選択…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher arquivo…"
+          }
+        }
+      }
+    },
+    "lists.add.file_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis behält eine Kopie der Datei auf diesem Gerät. Sie wird nicht aktualisiert und kommt weder in iCloud noch in Backups. Um sie zu ersetzen, füge eine Datei mit demselben Namen hinzu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis keeps a copy of the file on this device. It is not updated, and goes neither into iCloud nor into backups. To replace it, add a file with the same name."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis keeps a copy of the file on this device. It is not updated, and goes neither into iCloud nor into backups. To replace it, add a file with the same name."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis guarda una copia del archivo en este dispositivo. No se actualiza ni se incluye en iCloud o en las copias de seguridad. Para sustituirla, añade un archivo con el mismo nombre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis garde une copie du fichier sur cet appareil. Elle n’est pas mise à jour et ne va ni dans iCloud ni dans les sauvegardes. Pour la remplacer, ajoutez un fichier du même nom."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspis conserva una copia del file su questo dispositivo. Non viene aggiornata e non finisce né in iCloud né nei backup. Per sostituirla, aggiungi un file con lo stesso nome."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルのコピーをこのデバイスに保存します。更新はされず、iCloudやバックアップにも含まれません。置き換えるには、同じ名前のファイルを追加してください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Aspis guarda uma cópia do arquivo neste dispositivo. Ela não é atualizada nem vai para o iCloud ou os backups. Para substituí-la, adicione um arquivo com o mesmo nome."
+          }
+        }
+      }
+    },
+    "lists.add.file_invalid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei ist keine Filterliste, oder sie ist größer als 25 MB."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is not a filter list, or it is larger than 25 MB."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is not a filter list, or it is larger than 25 MB."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo no es una lista de filtros o supera los 25 MB."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier n’est pas une liste de filtres, ou il dépasse 25 Mo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file non è una lista di filtri, oppure supera i 25 MB."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルはフィルタリストではないか、25 MBを超えています。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este arquivo não é uma lista de filtros ou tem mais de 25 MB."
+          }
+        }
+      }
+    },
+    "lists.add.file_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivo"
+          }
+        }
+      }
+    },
     "lists.add.name" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13380,6 +13592,59 @@
         }
       }
     },
+    "lists.from_file" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus einer Datei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From a file"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From a file"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De un archivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depuis un fichier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da un file"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルから"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De um arquivo"
+          }
+        }
+      }
+    },
     "lists.languages" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13545,49 +13810,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Füge eine beliebige Liste für uBlock Origin oder Adblock Plus oder eine Hosts-Liste über ihre Webadresse hinzu."
+            "value" : "Füge eine beliebige Liste für uBlock Origin oder Adblock Plus oder eine Hosts-Liste hinzu, über ihre Webadresse oder aus einer Datei."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add any uBlock Origin, Adblock Plus or hosts list by its web address."
+            "value" : "Add any uBlock Origin, Adblock Plus or hosts list, by its web address or from a file."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add any uBlock Origin, Adblock Plus or hosts list by its web address."
+            "value" : "Add any uBlock Origin, Adblock Plus or hosts list, by its web address or from a file."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añade cualquier lista de uBlock Origin, de Adblock Plus o de hosts con su dirección web."
+            "value" : "Añade cualquier lista de uBlock Origin, de Adblock Plus o de hosts, con su dirección web o desde un archivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoutez une liste uBlock Origin, Adblock Plus ou hosts à l’aide de son adresse web."
+            "value" : "Ajoutez une liste uBlock Origin, Adblock Plus ou hosts, à l’aide de son adresse web ou depuis un fichier."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi qualsiasi lista uBlock Origin, Adblock Plus o hosts tramite il suo indirizzo web."
+            "value" : "Aggiungi qualsiasi lista uBlock Origin, Adblock Plus o hosts, tramite il suo indirizzo web o da un file."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "uBlock Origin、Adblock Plus、hosts形式のリストを、Webアドレスで追加できます。"
+            "value" : "uBlock Origin、Adblock Plus、hosts形式のリストを、Webアドレスまたはファイルから追加できます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicione qualquer lista do uBlock Origin, do Adblock Plus ou de hosts pelo endereço web."
+            "value" : "Adicione qualquer lista do uBlock Origin, do Adblock Plus ou de hosts, pelo endereço web ou de um arquivo."
           }
         }
       }
