@@ -25,6 +25,7 @@ importScripts(
   "background/activity.js",
   "background/rules.js",
   "background/skips.js",
+  "background/fix.js",
   "background/messages.js"
 );
 
@@ -32,11 +33,11 @@ importScripts(
 /// extension stored (or the defaults), because Safari drops registered scripts on an extension update.
 async function startUp(force) {
   if (await syncFromNativeApp(force, true)) return;
-  const { bundle, settings, allowlist } = await loadCachedState();
+  const { bundle, settings, allowlist, partsOff } = await loadCachedState();
   const store = async (marked) => {
     if (marked) await api.storage.local.set({ [STORAGE_KEYS.BUNDLE]: marked });
   };
-  await store(await refreshStaticScripts(bundle, settings, allowlist, store));
+  await store(await refreshStaticScripts({ bundle, settings, allowlist, partsOff }, store));
 }
 
 api.runtime.onInstalled.addListener(() => startUp(true));

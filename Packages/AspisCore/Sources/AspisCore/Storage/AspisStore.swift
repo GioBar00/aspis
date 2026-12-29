@@ -301,6 +301,11 @@ public actor AspisStore: AspisStoring {
 
         // Validate & normalize domains
         let sanitizedAllowlist = Self.sanitizeDomains(backup.allowlistedDomains) { DomainNormalizer.normalizeDomain($0, stripSchemeAndPath: true, allowIPv4: true) }
+        let exceptions = backup.websiteExceptions.map { all in
+            AspisConfiguration.cleaned(all.prefix(Self.maxDomainOverrideCount).compactMap { exception in
+                DomainNormalizer.website(from: exception.website).map { WebsiteException(website: $0, parts: exception.parts) }
+            })
+        }
         guard sanitizedAllowlist.count <= Self.maxDomainOverrideCount else {
             throw AspisStoreError.invalidBackupData(String(localized: "backup.too_many_websites", defaultValue: "It has too many paused websites.", bundle: .module))
         }
@@ -326,6 +331,7 @@ public actor AspisStore: AspisStoring {
             current.customSubscriptions = subscriptions
             current.customRulesText = backup.customRulesText
             current.allowlistedDomains = sanitizedAllowlist
+            current.websiteExceptions = exceptions ?? current.websiteExceptions
             // Sync dates describe the device that made the backup, not this one.
             let ownPolicy = current.updatePolicy
             current.updatePolicy = updatePolicy

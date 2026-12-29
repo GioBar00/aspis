@@ -36,15 +36,16 @@ async function resolveRulesForFrame(frameHostname, topLevelHostname, isTopFrame)
   const applying = (rules) => (Array.isArray(rules) ? rules.filter((rule) => !isExcluded(host, rule.excludedDomains)) : []);
   const rulesOf = (rulesByKey) => (siteKeys.length === 0 ? [] : [...siteKeys, ...matchingPatterns(host, rulesByKey)]
     .flatMap((key) => applying(rulesByKey?.[key])));
-  const scriptlets = rulesOf(bundle?.scriptletsByDomain).filter((inv) => isScriptletOn(inv, settings));
-  const procedural = rulesOf(bundle?.proceduralByDomain);
-  const bannerClicks = settings.enableBannerClicks ? rulesOf(bundle?.clicksByDomain) : [];
-  if (siteKeys.length > 0) procedural.push(...applying(bundle.globalProcedural));
+  const works = (part) => !allowlisted && ![topLevelHostname, host].some((name) => isDomainInList(name, state.partsOff[part]));
+  const changesPage = works("page");
+  const scriptlets = changesPage ? rulesOf(bundle?.scriptletsByDomain).filter((inv) => isScriptletOn(inv, settings)) : [];
+  const procedural = changesPage ? [...rulesOf(bundle?.proceduralByDomain), ...applying(bundle?.globalProcedural)] : [];
+  const bannerClicks = settings.enableBannerClicks && works("nuisances") ? rulesOf(bundle?.clicksByDomain) : [];
 
   return {
     allowlisted,
-    enableScriptlets: !allowlisted && Boolean(settings.enableScriptlets),
-    enableProceduralCosmetics: !allowlisted && Boolean(settings.enableProceduralCosmetics),
+    enableScriptlets: changesPage && Boolean(settings.enableScriptlets),
+    enableProceduralCosmetics: changesPage && Boolean(settings.enableProceduralCosmetics),
     scriptlets: uniqueBy(scriptlets, callKey),
     procedural: uniqueBy(procedural, ({ baseSelector, steps }) => JSON.stringify([baseSelector, steps])),
     bannerClicks: uniqueBy(bannerClicks, ({ conditions, delay, steps }) => JSON.stringify([conditions, delay, steps])),

@@ -98,6 +98,7 @@ enum Scenario: String, CaseIterable {
         configuration.interfaceSettings.isAdvanced = UserDefaults.standard.bool(forKey: "AspisAdvanced")
         guard self != .setupNeeded else { return configuration }
         configuration.allowlistedDomains = ["example.com", "example.org"]
+        configuration.setPartsOff([.nuisances, .page], on: "shop.example")
         configuration.customRulesText = "example.com##.promo"
         if self == .changed {
             configuration.customRulesText += "\n||ads.example^"

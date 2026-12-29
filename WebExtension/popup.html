@@ -29,9 +29,25 @@
     <button id="picker-btn" type="button" class="row action" data-i18n="hide_part" disabled></button>
     <button id="ai-scan-btn" type="button" class="row action" data-i18n="scan" hidden></button>
 
+    <button id="fix-btn" type="button" class="row action" data-i18n="fix" hidden></button>
+    <section id="fix-section" class="card" aria-labelledby="fix-question" hidden>
+      <h2 id="fix-question" data-i18n="fix_question"></h2>
+      <p id="fix-step"></p>
+      <div class="buttons">
+        <button id="fix-yes" type="button" class="small" data-i18n="fix_yes"></button>
+        <button id="fix-no" type="button" class="small" data-i18n="fix_no"></button>
+        <button id="fix-stop" type="button" class="small" data-i18n="fix_stop"></button>
+      </div>
+    </section>
+
+    <section id="parts-section" hidden>
+      <h2 data-i18n="parts"></h2>
+      <div id="parts-list" class="switches"></div>
+    </section>
+
     <section id="addons-section" hidden>
       <h2 data-i18n="addons"></h2>
-      <div id="addons-list"></div>
+      <div id="addons-list" class="switches"></div>
     </section>
 
     <p id="status-banner" role="status" aria-live="polite"></p>

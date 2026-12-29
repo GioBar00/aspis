@@ -17,6 +17,7 @@
   const pickerBtn = byId("picker-btn");
   const scanBtn = byId("ai-scan-btn");
   const syncBtn = byId("sync-btn");
+  const fixBtn = byId("fix-btn");
   const statusEl = byId("status-banner");
 
   let tab = null;
@@ -105,35 +106,84 @@
         setStatus(t("switching"));
         run(showBtn, { type: "SHOW_HIDDEN_PART", rule, domain: hostname }, async (res) => {
           renderHiddenParts(parts.filter((part) => part.rule !== rule));
-          if (res.reloadFailed) return setStatus(t("old_rules"));
-          setStatus("");
-          await api.tabs.reload(tab.id);
+          await showChange(res);
         });
       });
       return element("li", {}, element("div", { className: "item-head" }, element("code", { text: selector }), showBtn));
     }));
   }
 
+  /// The website has to load again to show a change, unless Safari still has the old rules.
+  async function showChange(res) {
+    if (res.reloadFailed) return setStatus(t("old_rules"));
+    setStatus("");
+    await api.tabs.reload(tab.id);
+  }
+
+  /// A switch in a list. `message` gives what to send to switch it on or off.
+  function switchRow(title, isOnNow, message) {
+    const button = element("button", { className: "row" }, element("span", { text: title }), element("span", { className: "switch" }));
+    button.setAttribute("role", "switch");
+    button.setAttribute("aria-checked", String(isOnNow));
+    button.lastChild.setAttribute("aria-hidden", "true");
+    button.addEventListener("click", () => {
+      const isOn = button.getAttribute("aria-checked") !== "true";
+      run(button, message(isOn), async (res) => {
+        button.setAttribute("aria-checked", String(isOn));
+        await showChange(res);
+      });
+    });
+    return button;
+  }
+
   /// The add-ons that run on this website. One that is switched off here stays in the list until the popup closes.
   function renderAddons(settings) {
     const titles = { skipsSponsors: t("addon_sponsors"), showsDislikes: t("addon_dislikes"), showsBetterTitles: t("addon_titles") };
     byId("addons-section").hidden = settings.length === 0;
-    byId("addons-list").replaceChildren(...settings.map((setting) => {
-      const button = element("button", { className: "row" },
-        element("span", { text: titles[setting] || setting }), element("span", { className: "switch" }));
-      button.setAttribute("role", "switch");
-      button.setAttribute("aria-checked", "true");
-      button.lastChild.setAttribute("aria-hidden", "true");
-      button.addEventListener("click", () => {
-        const isOn = button.getAttribute("aria-checked") !== "true";
-        run(button, { type: "SET_ADDON", setting, isOn }, async () => {
-          button.setAttribute("aria-checked", String(isOn));
-          setStatus("");
-          await api.tabs.reload(tab.id);
-        });
-      });
-      return button;
-    }));
+    byId("addons-list").replaceChildren(...settings.map((setting) =>
+      switchRow(titles[setting] || setting, true, (isOn) => ({ type: "SET_ADDON", setting, isOn }))));
+  }
+
+  /// By their names in the app (`WebsitePart`).
+  const partTitles = {
+    page: t("part_page"), nuisances: t("part_nuisances"), trackers: t("part_trackers"), ads: t("part_ads"), links: t("part_links"),
+    ownRules: t("part_own_rules"), everything: t("part_everything")
+  };
+
+  /// The parts of Aspis on this website: in advanced mode all, otherwise those that are off here.
+  function renderParts(shown, off) {
+    const offNow = new Set(off);
+    byId("parts-section").hidden = shown.length === 0;
+    byId("parts-list").replaceChildren(...shown.map((part) => switchRow(partTitles[part] || part, !offNow.has(part), (isOn) => {
+      if (isOn) offNow.delete(part);
+      else offNow.add(part);
+      return { type: "SET_PARTS_OFF", domain: hostname, parts: [...offNow] };
+    })));
+  }
+
+  /// Asks whether the website works with the part that is left out now, or offers to look for that part.
+  function renderFix(step, canStart) {
+    fixBtn.hidden = Boolean(step) || !canStart;
+    byId("fix-section").hidden = !step;
+    if (step) toggleBtn.hidden = pickerBtn.hidden = true; // The question first.
+    byId("fix-step").textContent = step ? t("fix_step", partTitles[step] || step) : "";
+  }
+
+  /// Sends an answer about the fix, then shows the next step or how it ended.
+  function runFix(button, message) {
+    setStatus(t("switching"));
+    run(button, { ...message, domain: hostname }, async (res) => {
+      if (res.step) {
+        renderFix(res.step);
+        renderState(res.step === "everything");
+        renderParts([], []);
+        return showChange(res);
+      }
+      await refresh();
+      if (res.isFixed) return setStatus(t("fix_found"));
+      await showChange(res);
+      if (res.isFixed === false && !res.reloadFailed) setStatus(t("fix_not_aspis"));
+    });
   }
 
   function renderActivity(logs) {
@@ -190,6 +240,11 @@
       toggleBtn.disabled = pickerBtn.disabled = false;
       scanBtn.hidden = settings.allowWebExtensionPageScan !== true;
       renderHiddenParts(status.hiddenParts);
+
+      const { fixStep, partsInUse = [], partsOff = [] } = status;
+      renderFix(fixStep, !status.isAllowlisted);
+      const shown = settings.isAdvanced ? [...new Set([...partsInUse, ...partsOff])] : partsOff;
+      renderParts(status.isAllowlisted || fixStep ? [] : shown, partsOff);
     } catch (err) {
       console.error("Aspis:", err);
       setStatus(t("failed"));
@@ -200,10 +255,12 @@
     setStatus(t("switching"));
     run(toggleBtn, { type: "TOGGLE_ALLOWLIST", domain: hostname }, async (res) => {
       renderState(res.isAllowlisted);
-      if (res.isAllowlisted) renderAddons([]);
-      if (res.reloadFailed) return setStatus(t("old_rules"));
-      setStatus("");
-      await api.tabs.reload(tab.id);
+      renderFix(null, !res.isAllowlisted);
+      if (res.isAllowlisted) {
+        renderAddons([]);
+        renderParts([], []);
+      }
+      await showChange(res);
     });
   });
 
@@ -215,6 +272,11 @@
       if (hostname && !res.reloadFailed) await api.tabs.reload(tab.id);
     });
   });
+
+  fixBtn.addEventListener("click", () => runFix(fixBtn, { type: "START_FIX" }));
+  byId("fix-yes").addEventListener("click", ({ currentTarget }) => runFix(currentTarget, { type: "ANSWER_FIX", works: true }));
+  byId("fix-no").addEventListener("click", ({ currentTarget }) => runFix(currentTarget, { type: "ANSWER_FIX", works: false }));
+  byId("fix-stop").addEventListener("click", ({ currentTarget }) => runFix(currentTarget, { type: "STOP_FIX" }));
 
   pickerBtn.addEventListener("click", () => {
     run(pickerBtn, { type: "START_PICKER", tabId: tab?.id }, () => window.close());

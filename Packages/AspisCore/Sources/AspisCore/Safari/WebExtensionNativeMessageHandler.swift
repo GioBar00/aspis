@@ -96,9 +96,14 @@ public actor WebExtensionNativeMessageHandler {
         case "addCustomRule":
             return try await handleAddCustomRule(rawRule: field("rule"), hostname: field("hostname"))
 
-        case "hiddenParts":
-            let parts = await store.loadConfiguration().hiddenParts(on: DomainNormalizer.website(from: field("hostname")) ?? "")
-            return ["ok": true, "parts": parts.map { ["rule": $0.rule, "selector": $0.selector] }]
+        case "website":
+            return await handleWebsite(DomainNormalizer.website(from: field("hostname")) ?? "")
+
+        case "setPartsOff":
+            return try await handleSetPartsOff(
+                Set(field("parts").split(separator: ",").compactMap { WebsitePart(rawValue: String($0)) }),
+                rawDomain: field("domain"), isPaused: message["isPaused"].map { $0 == "true" }
+            )
 
         case "showHiddenPart":
             return try await handleShowHiddenPart(rule: field("rule"), hostname: field("hostname"))
@@ -267,6 +272,9 @@ public actor WebExtensionNativeMessageHandler {
             "unchanged": unchanged,
             "buildFlavor": buildFlavor.rawValue,
             "allowlistedDomains": config.allowlistedDomains,
+            "partsOff": Dictionary(uniqueKeysWithValues: WebsitePart.allCases.map { part in
+                (part.rawValue, WebsiteExemptions(exceptions: config.websiteExceptions).websites(without: part))
+            }),
             "settings": settingsDict,
             "totalNativeRules": report?.totalNativeRules ?? 0,
             "activeScriptletRules": reportCounts?.scriptlets ?? report?.activeScriptletRules ?? 0,
@@ -296,35 +304,45 @@ public actor WebExtensionNativeMessageHandler {
             return ["ok": false, "error": "Invalid domain."]
         }
 
-        // On sub.example.com, going on also ends the pause of example.com, or nothing would change there.
-        let mutation: (oldAllowlist: [String], newAllowlist: [String], isNowAllowlisted: Bool, removed: [String]) =
-            try await store.mutateConfiguration { config in
-                let previous = config.allowlistedDomains
-                let matching = previous.filter { entry in
-                    DomainNormalizer.domain(normalized, matchesScope: entry)
-                }
-                if !matching.isEmpty {
-                    let matchingSet = Set(matching)
-                    config.allowlistedDomains.removeAll { matchingSet.contains($0) }
-                    return (previous, config.allowlistedDomains, false, matching)
-                } else {
-                    config.allowlistedDomains.append(normalized)
-                    config.allowlistedDomains.sort()
-                    return (previous, config.allowlistedDomains, true, [])
-                }
-            }
-
-        let changedSlots = try await patchAllowlistIncrementallyOrCompile(
-            oldAllowlist: mutation.oldAllowlist,
-            newAllowlist: mutation.newAllowlist
-        )
+        let (old, new) = try await store.mutateConfiguration { config in
+            let old = config.exemptions
+            let isPaused = config.allowlistedDomains.contains { DomainNormalizer.domain(normalized, matchesScope: $0) }
+            config.setPaused(!isPaused, on: normalized)
+            return (old, config.exemptions)
+        }
         return [
             "ok": true,
-            "reloadFailed": await reloadInSafari(changedSlots) == false,
+            "reloadFailed": await reloadInSafari(try patchExemptionsOrCompile(from: old, to: new)) == false,
             "domain": normalized,
-            "isAllowlisted": mutation.isNowAllowlisted,
-            "removedDomains": mutation.removed
+            "isAllowlisted": new.paused.count > old.paused.count,
+            "removedDomains": old.paused.filter { !new.paused.contains($0) }
         ]
+    }
+
+    /// What the popup shows about a website.
+    private func handleWebsite(_ website: String) async -> [String: Any] {
+        let config = await store.loadConfiguration()
+        let off = config.partsOff(on: website)
+        return [
+            "ok": true,
+            "hiddenParts": config.hiddenParts(on: website).map { ["rule": $0.rule, "selector": $0.selector] },
+            "inUse": config.partsInUse.map(\.rawValue),
+            "off": WebsitePart.allCases.filter(off.contains).map(\.rawValue)
+        ]
+    }
+
+    /// Leaves out exactly these parts on the website, and pauses or resumes it if asked to.
+    private func handleSetPartsOff(_ parts: Set<WebsitePart>, rawDomain: String, isPaused: Bool?) async throws -> [String: Any] {
+        guard let website = DomainNormalizer.website(from: rawDomain), !website.isEmpty else {
+            return ["ok": false, "error": "Invalid domain."]
+        }
+        let (old, new) = try await store.mutateConfiguration { config in
+            let old = config.exemptions
+            config.setPartsOff(parts, on: website)
+            if let isPaused { config.setPaused(isPaused, on: website) }
+            return (old, config.exemptions)
+        }
+        return ["ok": true, "reloadFailed": await reloadInSafari(try patchExemptionsOrCompile(from: old, to: new)) == false]
     }
 
     private func handleAddCustomRule(
@@ -463,59 +481,41 @@ public actor WebExtensionNativeMessageHandler {
 
     // MARK: - Changing compiled rules
 
-    /// Changes the rule for the paused websites in the compiled files. Compiles the lists only if there are no such files yet.
-    private func patchAllowlistIncrementallyOrCompile(
-        oldAllowlist: [String],
-        newAllowlist: [String]
-    ) async throws -> [ContentBlockerSlot] {
-        var existingSlotRules: [ContentBlockerSlot: [SafariContentBlockerRule]] = [:]
+    /// Puts the websites into the compiled files, where the last rule of each blocker names those it does nothing on. Compiles the lists
+    /// if a file is missing. Returns the blockers that changed.
+    private func patchExemptionsOrCompile(from old: WebsiteExemptions, to new: WebsiteExemptions) async throws -> [ContentBlockerSlot] {
         let decoder = JSONDecoder()
+        var payloads: [CompiledSlotPayload] = []
         for slot in ContentBlockerSlot.allCases {
+            let oldPause = SafariContentBlockerRule.pausing(on: old.websites(without: slot))
+            let newPause = SafariContentBlockerRule.pausing(on: new.websites(without: slot))
+            guard oldPause != newPause else { continue }
             let url = await store.compiledSlotURL(for: slot)
-            guard let data = try? Data(contentsOf: url),
-                  let rules = try? decoder.decode([SafariContentBlockerRule].self, from: data)
-            else {
+            guard let data = try? Data(contentsOf: url), var rules = try? decoder.decode([SafariContentBlockerRule].self, from: data) else {
                 return try await updater.compileLocal(forceReloadAll: false).changedSlots
             }
-            existingSlotRules[slot] = rules
-        }
-        guard let existingBundle = await store.loadWebExtensionBundle() else {
-            return try await updater.compileLocal(forceReloadAll: false).changedSlots
-        }
-
-        let oldPause = SafariContentBlockerRule.pausing(on: oldAllowlist)
-        let newPause = SafariContentBlockerRule.pausing(on: newAllowlist)
-
-        var updatedHashes: [ContentBlockerSlot: String] = [:]
-
-        for slot in ContentBlockerSlot.allCases {
-            var rules = existingSlotRules[slot] ?? []
-            if rules.count == 1 && rules[0] == .inertSentinel {
-                rules.removeAll()
-            }
+            if rules == [.inertSentinel] { rules.removeAll() }
             if let oldPause, rules.last == oldPause { rules.removeLast() }
             if let newPause {
                 if rules.count >= ContentBlockerSlot.maxRulesPerSlot { rules.removeLast() }
                 rules.append(newPause)
             }
-
-            let payload = CompiledSlotPayload(slot: slot, rules: rules)
-            _ = try await store.saveCompiledSlot(payload)
-            updatedHashes[slot] = payload.sha256
+            payloads.append(CompiledSlotPayload(slot: slot, rules: rules))
+        }
+        guard let bundle = await store.loadWebExtensionBundle() else {
+            return try await updater.compileLocal(forceReloadAll: false).changedSlots
         }
 
-        let patchedBundle = existingBundle.patchingAllowlist(
-            oldAllowlist: oldAllowlist,
-            newAllowlist: newAllowlist
-        )
-        _ = try await store.saveWebExtensionBundle(patchedBundle)
+        for payload in payloads { _ = try await store.saveCompiledSlot(payload) }
+        let links = (old: old.websites(without: .links), new: new.websites(without: .links))
+        let patched = links.old == links.new ? bundle : bundle.patchingAllowlist(oldAllowlist: links.old, newAllowlist: links.new)
+        if patched != bundle { _ = try await store.saveWebExtensionBundle(patched) }
 
-        try await store.mutateConfiguration { [updatedHashes] config in
-            config.compiledSlotHashes.merge(updatedHashes) { $1 }
-            config.webExtensionBundleHash = patchedBundle.sha256
+        try await store.mutateConfiguration { [hashes = payloads.map { ($0.slot, $0.sha256) }] config in
+            config.compiledSlotHashes.merge(hashes) { $1 }
+            config.webExtensionBundleHash = patched.sha256
         }
-
-        return ContentBlockerSlot.allCases
+        return payloads.map(\.slot)
     }
 
     /// Adds one rule to the compiled files. Compiles the lists if the rule is an exception, because that can touch every blocker.

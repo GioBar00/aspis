@@ -739,7 +739,7 @@ struct WebExtensionRuntimeTests {
             await handler.handleMessageResponse(msg).dictionary
         }
         func rules(on host: String) async throws -> [String] {
-            let parts = try await invoke(["action": "hiddenParts", "hostname": host])["parts"] as? [[String: String]]
+            let parts = try await invoke(["action": "website", "hostname": host])["hiddenParts"] as? [[String: String]]
             return try #require(parts).compactMap { $0["rule"] }
         }
         func hiddenBySafari() async throws -> Set<String> {

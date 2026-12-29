@@ -159,19 +159,33 @@ button:focus-visible {
 }
 
 /* One card with a line between its switches. */
-#addons-list {
+.switches {
   overflow: hidden;
   border-radius: var(--radius-card);
   background: var(--surface);
 }
 
-#addons-list .row {
+.switches .row {
   border-radius: 0;
   background: none;
 }
 
-#addons-list .row + .row { border-top: 1px solid var(--border); }
-#addons-list .row:focus-visible { outline-offset: -3px; }
+.switches .row + .row { border-top: 1px solid var(--border); }
+.switches .row:focus-visible { outline-offset: -3px; }
+
+.card {
+  padding: var(--space-m) var(--space-l);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.card :is(h2, p) { margin: 0 0 var(--space-s); }
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
 
 #status-banner {
   margin: 0;
