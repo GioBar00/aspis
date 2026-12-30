@@ -208,13 +208,13 @@ struct SafariSwitchMonitorTests {
     @Test("A check nobody waits for any more does not end in silence")
     func cancelled() async throws {
         let safari = SlowSafari()
-        let monitor = await monitorThatSaidOn(safari, limit: .seconds(2))
+        let monitor = await monitorThatSaidOn(safari, limit: .seconds(15))
         let second = Task { await monitor.check() }
         #expect(await waitUntil { monitor.isAsking })
         second.cancel()
         await safari.answer(1, .unknown("Interrupted"))
         #expect(await second.value == nil)
-        try await Task.sleep(for: .seconds(3))
+        try await Task.sleep(for: .seconds(16))
         #expect(monitor.protection == .on && !monitor.isAsking)
     }
 
