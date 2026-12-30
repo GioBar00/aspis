@@ -7,7 +7,7 @@ import AspisEngine
 import Foundation
 import Testing
 
-@Suite("Changing the paused websites in the files of the blockers")
+@Suite("Changing the files of the blockers")
 struct CompiledSlotFileTests {
     /// 300 blocks for ads, with an exception, hides, and blocks of the others.
     private static let lists = [
@@ -44,6 +44,32 @@ struct CompiledSlotFileTests {
             }
         }
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).count == ContentBlockerSlot.allCases.count)
+    }
+
+    @Test("Exchanging what someone hides gives the same bytes as compiling anew, and a file with another end still gets the new part")
+    func exchangingHides() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "end-\(UUID()).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let list = FilterParser().parse("||list.test^\n@@||list.test/ok^\n##.list\n@@||page.test^$generichide,document", listID: "l", slot: .custom)
+        let paused = WebsiteExemptions(paused: ["paused.test"])
+        func own(_ text: String) -> ParsedFilterList { FilterParser().parse(text, listID: ParsedFilterList.ownRulesID, slot: .custom) }
+        func end(_ text: String) -> Data { SafariRuleCompiler().endOfCustomBlocker(for: own(text)) }
+        func compile(_ text: String) throws -> CompiledSlotPayload {
+            try #require(SafariRuleCompiler().compile(parsedLists: [list, own(text)], paused: paused.bySlot).payloads[.custom])
+        }
+        try compile("").jsonData.write(to: url)
+        let file = CompiledSlotFile(url: url, slot: .custom)
+        let blocks = "||mine.test^\n@@||quiet.test^$document"
+        let steps = ["", "a.test##.one", "a.test##.one\na.test##.two\nb.test##.\"x\"", "a.test##.two", ""]
+        for (old, new) in zip(steps, steps.dropFirst()) {
+            #expect(try file.exchangeEnd(from: end(old), to: end(new), paused: paused) == compile(new).sha256)
+            #expect(try Data(contentsOf: url) == compile(new).jsonData)
+        }
+        #expect(try file.exchangeEnd(from: end(""), to: end(""), paused: paused) == nil)
+
+        #expect(throws: CompiledSlotFile.Unexpected.self) { try file.exchangeEnd(from: end(blocks), to: end(blocks + "\na.test##.one"), paused: paused) }
+        _ = try file.exchangeEnd(from: end(blocks), to: end(blocks + "\na.test##.one"), orAdding: end("a.test##.one"), paused: paused)
+        #expect(try Data(contentsOf: url) == compile("a.test##.one").jsonData)
     }
 
     @Test("A file that is missing, cut off or from other settings is not touched")

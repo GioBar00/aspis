@@ -20,7 +20,7 @@ public struct FileList: Equatable, Sendable {
               let data = try? Data(contentsOf: url), !data.contains(0), let text = String(data: data, encoding: .utf8),
               FilterListContentCheck.rejection(of: text, replacing: nil, requiresExpandedIncludes: false, acceptsShortList: true) == nil
         else { return nil }
-        let title = FilterPreprocessor.extractMetadata(from: text).title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let title = FilterListMetadata(of: text).title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         name = String((title.isEmpty ? url.deletingPathExtension().lastPathComponent : title).prefix(100))
         self.text = text
     }

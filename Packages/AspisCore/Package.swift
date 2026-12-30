@@ -29,7 +29,7 @@ let package = Package(
     ],
     // The filter engine has versions of its own. After raising this one, run scripts/refresh-scriptlet-snapshot.sh --render-only.
     dependencies: [
-        .package(url: "https://github.com/GioBar00/aspis-engine", exact: "0.1.0")
+        .package(url: "https://github.com/GioBar00/aspis-engine", revision: "2d7b3c967fd2f1816cb6c816eafc7121d89326a1")
     ],
     targets: [
         .target(

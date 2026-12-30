@@ -187,6 +187,14 @@ struct OwnRulesTests {
         #expect(model.preview.problems.map(\.reason) == [.scriptlet("nonsense")])
     }
 
+    @Test("Every own rule for Safari counts, also an exception with nothing to lift and a block without a host")
+    func ownRulesForSafari() async {
+        let model = CustomRulesViewModel(makeServices())
+        model.text = "@@||shop.example^\n/banner/"
+        await model.updatePreview()
+        #expect(model.preview.nativeRules == 2 && model.preview.skippedCount == 0)
+    }
+
     @Test("Only the public address of a list is accepted", arguments: ["", "lists.example/a.txt", "http://lists.example/a.txt", "https://127.0.0.1/a.txt"])
     func wrongAddress(_ address: String) async {
         let model = FilterListsViewModel(makeServices())
