@@ -21,6 +21,8 @@ public final class AspisPacketTunnelEngine: Sendable {
         var startServers: [String] = []
         var startNetwork: NetworkSignature?
         var rulesRetry: Task<Void, Never>?
+        /// Reads the rules again when a website is paused or resumed in Safari.
+        var following: Task<Void, Never>?
     }
 
     /// Most of these only wait for a place in the pipeline, which asks fewer at once.
@@ -90,7 +92,15 @@ public final class AspisPacketTunnelEngine: Sendable {
             state.network = nil
         }
         await pipeline.setNetworkServers(servers)
+        let changes = SettingsNotice.pausesChanged.arrivals() // Before reading them, so that none is missed.
         await reloadFromAppGroup()
+        let following = Task { [weak self] in
+            for await _ in changes { await self?.reloadFromAppGroup() }
+        }
+        state.withLock { state in
+            state.following?.cancel()
+            state.following = following
+        }
     }
 
     /// Returns whether the rules could be read. If not, the current ones stay in use and it tries again
@@ -162,6 +172,8 @@ public final class AspisPacketTunnelEngine: Sendable {
         state.withLock { state in
             state.rulesRetry?.cancel()
             state.rulesRetry = nil
+            state.following?.cancel()
+            state.following = nil
         }
         await pipeline.handleNetworkChange()
     }

@@ -12,7 +12,7 @@ import Testing
 struct CompiledRulesRevisionTests {
     /// Existing installs compile their rules again after an update only if `CompiledRulesRevision.current` changed. So when this test
     /// fails: a new engine has changed the number already, otherwise raise `ownPart` by one. Then copy both values here.
-    private static let expected = (revision: 2100, fingerprint: "b04ef1ef149346fa")
+    private static let expected = (revision: 2101, fingerprint: "c263f127a814ee98")
 
     /// The engine has tests of its own for every kind of rule. This is one for each file that Aspis writes.
     private static let sample = """

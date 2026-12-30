@@ -139,6 +139,15 @@ private struct Shield {
     }
 }
 
+private struct NoSafari: SafariBlockerCoordinating {
+    func state(for slot: ContentBlockerSlot) async -> SlotExtensionState { .enabled }
+    func allStates() async -> [ContentBlockerSlot: SlotExtensionState] { [:] }
+    func webExtensionState() async -> SlotExtensionState { .enabled }
+    func reload(slots: [ContentBlockerSlot]) async -> [ContentBlockerSlot: String] { [:] }
+    func openExtensionSettings(for slots: [ContentBlockerSlot]) async -> Bool { false }
+    func openWebExtensionSettings() async -> Bool { false }
+}
+
 private func temporaryDirectory() throws -> URL {
     let url = FileManager.default.temporaryDirectory.appendingPathComponent("aspis-dns-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -1023,6 +1032,35 @@ struct DNSPausedWebsitesTests {
         rules.blocklist = .domains(["bank.test", "shop.test", "ad.test"])
         let matcher = rules.makeMatcher()
         #expect(["bank.test", "shop.test", "ad.test"].map { matcher.evaluate($0) == .allowed } == [true, true, false])
+    }
+
+    @Test("Pausing and resuming a website in Safari reaches the running tunnel, also after the app compiled the rules in between")
+    func fromSafari() async throws {
+        let store = AspisStore(container: AppGroupContainer(baseURL: try temporaryDirectory()))
+        try await store.mutateConfiguration {
+            $0.enabledListIDs = []
+            $0.customRulesText = "||ads.example^"
+        }
+        let app = SmartListUpdater(store: store, catalog: [])
+        _ = try await app.compileLocal()
+        let shield = Shield(blocked: [], source: .packets)
+        let engine = AspisPacketTunnelEngine(container: store.container, pipeline: shield.pipeline) { [] }
+        await engine.prepare()
+        func isBlocked() async -> Bool {
+            let before = await shield.pipeline.snapshot().blockedQueries
+            _ = await shield.ask("ads.example")
+            return await shield.pipeline.snapshot().blockedQueries > before
+        }
+        #expect(await isBlocked())
+
+        let safari = WebExtensionNativeMessageHandler(store: store, safariCoordinator: NoSafari())
+        for isPaused in [true, false] {
+            _ = await safari.handleMessageResponse(["action": "toggleAllowlist", "domain": "ads.example"])
+            for _ in 0..<100 where await isBlocked() == isPaused { try await Task.sleep(for: .milliseconds(20)) }
+            #expect(await isBlocked() != isPaused)
+            _ = try await app.compileIfNeeded()
+        }
+        await engine.stop()
     }
 }
 

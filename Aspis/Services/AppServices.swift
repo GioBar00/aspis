@@ -5,6 +5,7 @@
 import AspisCore
 import AspisDNS
 import AspisEngine
+import AspisModel
 import Foundation
 import Observation
 
@@ -141,7 +142,7 @@ final class AppServices {
         await refreshSystemStates()
         dnsShield.observeStatus()
         Task { [weak self] in
-            for await _ in BlockingSwitchNotice.arrivals() { await self?.comeBack() }
+            for await _ in SettingsNotice.changed.arrivals() { await self?.comeBack() }
         }
         // These can take a while, so the launch does not wait for them.
         Task { await dnsShield.updateExtensionIfNeeded() }
