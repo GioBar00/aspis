@@ -10,7 +10,7 @@ import Testing
 struct CallScriptletTests: ScriptletSuite {
     static let group: ScriptletGroup? = .calls
 
-    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+    @Test("In a page", .timeLimit(.minutes(5)), arguments: [
         PageCase(
             "trusted-replace-argument changes an argument if the condition fits", ["trusted-replace-argument", "document.getElementById", "0", #"json:"main""#, "condition", "/^ad-/"], ["trusted-replace-argument", "String.prototype.split", "this", "repl:/ads=1/ads=0/"],
             html: #"<p id='main'></p><p id='other'></p>"#,

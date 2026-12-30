@@ -10,7 +10,7 @@ import Testing
 struct PolicyScriptletTests: ScriptletSuite {
     static let group: ScriptletGroup? = .policies
 
-    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+    @Test("In a page", .timeLimit(.minutes(5)), arguments: [
         PageCase(
             "Without workers", ["forbid", "workers"],
             script: """

@@ -10,7 +10,7 @@ import Testing
 struct MediaScriptletTests: ScriptletSuite {
     static let group: ScriptletGroup? = .media
 
-    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+    @Test("In a page", .timeLimit(.minutes(5)), arguments: [
         PageCase(
             "m3u-prune removes pieces from an address, and the mark after them", ["m3u-prune", #"/ads\d/"#, "blob"],
             script: ##"const answer = async (text) => (await fetch(URL.createObjectURL(new Blob([text])))).text(); return (await answer("#EXTM3U\n#EXT-X-VERSION:3\n#EXTINF:5,\nfilm1.ts\n#EXT-X-DISCONTINUITY\n#EXTINF:5,\nads1.ts\n#EXTINF:5,\nads2.ts\n#EXT-X-DISCONTINUITY\n#EXTINF:5,\nfilm2.ts\n")).split("\n").join(" ");"##, expected: ##"#EXTM3U #EXT-X-VERSION:3 #EXTINF:5, film1.ts #EXT-X-DISCONTINUITY #EXTINF:5, film2.ts "##

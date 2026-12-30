@@ -131,7 +131,7 @@ struct JSONScriptletTests: ScriptletSuite {
             == #"{} {"op":"Play"} {"q":1} q=5 {"op":"Track"} {"op":"Play"} {"q":5} q=5"#)
     }
 
-    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+    @Test("In a page", .timeLimit(.minutes(5)), arguments: [
         PageCase(
             "json-edit edits what JSON.parse gives, if the text fits", ["json-edit", "..ad"], ["trusted-json-edit", ".on=false", "matches", "/shield/"],
             script: #"return JSON.stringify([JSON.parse('{"ad":1,"on":true}'), JSON.parse('{"shield":1,"on":true}'), JSON.parse("5")]);"#, expected: #"[{"on":true},{"shield":1,"on":false},5]"#

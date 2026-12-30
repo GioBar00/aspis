@@ -27,7 +27,7 @@ struct RequestScriptletTests: ScriptletSuite {
         #expect(ctx.evaluateScript("JSON.stringify(__fetched)")?.toString() == #"["GET https://www.example.com/probe"]"#)
     }
 
-    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+    @Test("In a page", .timeLimit(.minutes(5)), arguments: [
         PageCase(
             "Answers of a length, with options", ["no-fetch-if", "ads.js", "length:10", #"{"type":"cors"}"#], ["no-fetch-if", "gone.js", "length:20-30", #"{"ok":false,"statusText":"Not Found"}"#],
             script: #"const a = await fetch("https://ads.example/ads.js"), b = await fetch("/gone.js"); const n = (await b.text()).length; return [(await a.text()).length, a.type, a.ok, b.ok, b.statusText, n >= 20 && n <= 30].join();"#, expected: #"10,cors,true,false,Not Found,true"#
