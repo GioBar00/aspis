@@ -12,7 +12,7 @@ import Testing
 struct RuleCompilerRevisionTests {
     /// Existing installs recompile after an app update only if `RuleCompilerRevision.current` changed.
     /// So whenever this test fails: raise that number by one, then copy the new fingerprint here.
-    private static let expected = (revision: 14, fingerprint: "731e6ce0e0d984c4")
+    private static let expected = (revision: 15, fingerprint: "92afb93020827954")
 
     /// One example per kind of rule. Extend it when the compiler learns a new one.
     private static let sample = """
@@ -55,6 +55,8 @@ struct RuleCompilerRevisionTests {
     /^moving[0-9]+\\.example$/,site.example>>##+js(set-constant, ads.moving, false)
     ||elsewhere.example^$domain=~entity.*
     ||moving.example^$domain=/^moving[0-9]+\\.example$/
+    ||moving.example/page$doc,urlskip=/\\/page\\/(http.+)$/ +https
+    ||spaced.example^$script,_____,domain=site.example
     ||frame.example^$frame,redirect=noopframe
     .gif$image,to=pictures.example
     $removeparam=ref,to=shop.example|~a.shop.example

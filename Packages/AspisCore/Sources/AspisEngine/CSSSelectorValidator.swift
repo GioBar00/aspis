@@ -56,6 +56,8 @@ public enum CSSSelectorValidator {
         var insideSelectorArgument = false
         /// A pseudo-element ends its complex selector: nothing may follow it (`a::before .x`, `a::before.x`).
         var afterPseudoElement = false
+        /// How many arguments this is in.
+        var depth = 0
         /// Records every pseudo-class and pseudo-element name met, for `isChunkSafe`.
         var names: [String]? = nil
     }
@@ -463,7 +465,12 @@ public enum CSSSelectorValidator {
             // Validate selector-list arguments for standard selector-taking pseudo-classes
             let outerInsideArgument = context.insideSelectorArgument
             context.insideSelectorArgument = true
-            defer { context.insideSelectorArgument = outerInsideArgument }
+            context.depth += 1
+            defer {
+                context.insideSelectorArgument = outerInsideArgument
+                context.depth -= 1
+            }
+            guard context.depth <= SelectorNesting.limit else { return false }
             switch name {
             case "not", "is", "where", "matches", "-webkit-any":
                 guard validateSelectorList(chars, start: argStart, end: argEnd, allowLeadingCombinator: false, &context) else {

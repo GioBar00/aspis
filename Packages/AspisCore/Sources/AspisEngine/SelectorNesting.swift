@@ -4,6 +4,10 @@
 
 /// Follows the quotes, brackets, parentheses and escapes of a CSS selector, one character after the other.
 struct SelectorNesting {
+    /// How many parentheses and brackets may be in one another. Real lists have up to six. Each level is a call within a call, and too many
+    /// of them would end the app, so a line of a broken or hostile list must not decide how many there are.
+    static let limit = 32
+
     private var quote: Character?
     private var brackets = 0
     private var parentheses = 0

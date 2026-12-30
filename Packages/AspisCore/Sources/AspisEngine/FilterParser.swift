@@ -63,6 +63,16 @@ public struct FilterParser: Sendable {
         "other": .other, "object": .other, "object-subrequest": .other
     ]
 
+    /// Every option of uBlock Origin and AdGuard, also those Aspis has no use for: they tell where the options of a rule begin.
+    private static let optionNames: Set<String> = Set(resourceTypeOptions.keys).union([
+        "important", "badfilter", "match-case", "reason", "all", "document", "doc", "subdocument", "frame", "popunder",
+        "third-party", "3p", "first-party", "1p", "strict3p", "strict1p",
+        "domain", "from", "to", "denyallow", "ipaddress", "method", "header", "app", "network",
+        "inline-script", "inline-font", "empty", "mp4", "webrtc", "genericblock", "generichide", "ghide", "specifichide", "shide", "elemhide", "ehide",
+        "content", "jsinject", "urlblock", "extension", "stealth", "cname", "cookie", "hls", "jsonprune", "xmlprune",
+        "csp", "permissions", "redirect", "redirect-rule", "rewrite", "removeparam", "queryprune", "removeheader", "replace", "uritransform", "urlskip"
+    ])
+
     public init(environment: PreprocessorEnvironment = .currentPlatformSafari) {
         self.environment = environment
     }
@@ -328,7 +338,10 @@ public struct FilterParser: Sendable {
 
     /// Lists for AdGuard often hide with a style. Then the selector alone is enough, and Safari itself can do it.
     private static func withoutHidingStyle(_ selector: String) -> String {
-        guard let style = selector.firstRange(of: /:style\(\s*display\s*:\s*none\s*!important\s*;?\s*\)$/) else { return selector }
+        // Swift builds the expression anew each time, which took most of the time for a list. Few selectors have a style.
+        guard selector.containsText(":style("),
+              let style = selector.firstRange(of: /:style\(\s*display\s*:\s*none\s*!important\s*;?\s*\)$/)
+        else { return selector }
         return String(selector[..<style.lowerBound])
     }
 
@@ -484,6 +497,9 @@ public struct FilterParser: Sendable {
         case "reason":
             // Informational uBO metadata modifier — safe to ignore
             break
+        case _ where name.allSatisfy { $0 == "_" }:
+            // `$script,_____,domain=…`: means nothing. uBlock Origin's lists keep a regular expression and what follows it apart with it.
+            break
         default:
             if let type = resourceTypeOptions[name] {
                 rule.resourceTypes.insert(type)
@@ -523,6 +539,9 @@ public struct FilterParser: Sendable {
             }
         }
 
+        if let dollar = Self.startOfKnownOptions(in: input) {
+            return (input[..<dollar], input[input.index(after: dollar)...])
+        }
         guard let dollar = input.lastIndex(of: "$") else {
             return (input, nil)
         }
@@ -531,6 +550,17 @@ public struct FilterParser: Sendable {
             return (input, nil)
         }
         return (input[..<dollar], afterDollar)
+    }
+
+    /// The first `$` with the name of an option behind it. A later one can be a part of an option's value: `$domain=/^shop[0-9]+\.com$/`.
+    private static func startOfKnownOptions(in input: Substring) -> Substring.Index? {
+        var rest = input
+        while let dollar = rest.firstIndex(of: "$") {
+            rest = rest[rest.index(after: dollar)...]
+            let name = rest.drop { $0 == "~" }.prefix { $0 != "," && $0 != "=" && $0 != "$" }
+            if optionNames.contains(name.lowercased()) { return dollar }
+        }
+        return nil
     }
 
     /// Splits comma-separated options while ignoring commas inside regex option values

@@ -2,6 +2,12 @@
 
 What changed for people who use Aspis. Version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- **Filter lists are read about four times as fast.**
+- **A broken filter list can no longer make Aspis crash.** A line with hundreds of parts in one another did.
+- **Links in Bing's search results lead straight to the page**, and a few more rules of uBlock Origin's lists work.
+
 ## [1.3.0] - 2026-12-30
 
 ### Fewer Distractions
