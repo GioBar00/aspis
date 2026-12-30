@@ -328,7 +328,10 @@ public struct FilterParser: Sendable {
 
     /// Lists for AdGuard often hide with a style. Then the selector alone is enough, and Safari itself can do it.
     private static func withoutHidingStyle(_ selector: String) -> String {
-        guard let style = selector.firstRange(of: /:style\(\s*display\s*:\s*none\s*!important\s*;?\s*\)$/) else { return selector }
+        // Swift builds the expression anew each time, which took most of the time for a list. Few selectors have a style.
+        guard selector.containsText(":style("),
+              let style = selector.firstRange(of: /:style\(\s*display\s*:\s*none\s*!important\s*;?\s*\)$/)
+        else { return selector }
         return String(selector[..<style.lowerBound])
     }
 
