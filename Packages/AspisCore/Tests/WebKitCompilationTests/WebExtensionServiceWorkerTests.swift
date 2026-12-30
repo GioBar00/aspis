@@ -63,6 +63,8 @@ struct WebExtensionServiceWorkerTests {
     globalThis.__executeCalls = [];
     globalThis.__dnr = [];
     globalThis.__dnrRejectListRules = false;
+    globalThis.__dnrIsLocked = false;
+    globalThis.__dnrTries = 0;
     globalThis.__snapshotIndex = null;
     globalThis.__tabURL = "";
     globalThis.__frames = {};
@@ -106,6 +108,8 @@ struct WebExtensionServiceWorkerTests {
       declarativeNetRequest: {
         async getDynamicRules() { return __dnr; },
         async updateDynamicRules({ removeRuleIds, addRules }) {
+          __dnrTries += 1;
+          if (__dnrIsLocked) throw new Error("Failed to delete rules from dynamic rules storage.");
           if (__dnrRejectListRules && addRules.some((r) => r.id >= 10000)) throw new Error("Rule rejected");
           __dnr = [...__dnr.filter((r) => !removeRuleIds.includes(r.id)), ...addRules];
         }
@@ -1049,6 +1053,28 @@ struct WebExtensionServiceWorkerTests {
         h.js("__dnrRejectListRules = false; chrome.runtime.onMessage._fire({ type: 'FORCE_SYNC' }, { url: 'safari-web-extension://test/popup.html' }, () => {});")
         #expect(h.js("__dnr.length").toInt32() == builtIn + 1)
         #expect(h.js("new Set(__dnr.map((r) => r.priority)).size").toInt32() == 1)
+    }
+
+    @Test("Rules that Safari did not take, because its storage was locked, get in with the next sync, and nothing is tried without end")
+    func lockedRuleStorage() async throws {
+        let h = try await Harness(customRules: "||dnr.test^$removeparam=foo")
+        h.js("__dnrIsLocked = true; __native.response.settings.asksNotToSell = true;")
+        try h.loadWorker()
+        h.js("chrome.runtime.onInstalled._fire({ reason: 'update' });")
+        #expect(h.js("__dnr.length").toInt32() == 0)
+
+        let sync = "__now += 61000; commit(1, 0, 'https://example.com/');"
+        h.js("__dnrIsLocked = false; \(sync)")
+        #expect(h.js("__dnr.length").toInt32() == Int32(WebExtensionCompiler.baselineTrackingParams.count) + 2)
+        h.js("__dnrTries = 0; \(sync)")
+        #expect(h.js("__dnrTries").toInt32() == 0, "Safari has them all")
+
+        // It refuses for good: a few more tries, then none until there are other rules.
+        h.js("__dnrIsLocked = true; __native.response.settings.enableTrackingParamStripping = false; \(sync)")
+        h.js("__native.response.settings.enableTrackingParamStripping = true;")
+        for _ in 1...8 { h.js(sync) }
+        h.js("__dnrTries = 0; \(sync)")
+        #expect(h.js("__dnrTries").toInt32() == 0)
     }
 
     @Test("Every text the popup, the picker and the add-ons show exists in every language")

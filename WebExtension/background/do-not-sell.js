@@ -6,9 +6,9 @@
  * Pages can also ask for it with a script: `addon-do-not-sell.js`. */
 "use strict";
 
-/// `exempt` are the websites that neither send nor get the signal.
+/// `exempt` are the websites that neither send nor get the signal. Returns whether Safari has the rule.
 async function signalNotToSell({ asksNotToSell }, exempt) {
-  if (!api.declarativeNetRequest?.updateDynamicRules) return;
+  if (!api.declarativeNetRequest?.updateDynamicRules) return true;
   const exceptions = exempt.length > 0 ? { excludedInitiatorDomains: exempt, excludedRequestDomains: exempt } : {};
   try {
     await replaceRequestRules((id) => id === DO_NOT_SELL_RULE_ID, asksNotToSell ? [{
@@ -17,7 +17,9 @@ async function signalNotToSell({ asksNotToSell }, exempt) {
       action: { type: "modifyHeaders", requestHeaders: [{ header: "Sec-GPC", operation: "set", value: "1" }] },
       condition: { urlFilter: "*", resourceTypes: ["main_frame", "sub_frame", "script", "stylesheet", "image", "font", "media", "xmlhttprequest", "ping", "websocket", "other"], ...exceptions }
     }] : []);
+    return true;
   } catch (err) {
     console.warn("[Aspis] Safari refused the rule for Do Not Sell My Data:", err);
+    return false;
   }
 }

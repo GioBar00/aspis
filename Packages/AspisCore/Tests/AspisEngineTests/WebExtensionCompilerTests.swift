@@ -225,6 +225,17 @@ struct WebExtensionCompilerTests {
         #expect(conditions("$removeparam=ref,to=a.example,header=x").isEmpty)
     }
 
+    @Test("The rules for links never name so many websites that Safari's compiler runs out of memory")
+    func removeParamWebsites() {
+        let others = (1...100).map { "~w\($0).example" }.joined(separator: "|")
+        let rules = (1...1_000).map { "||shop\($0).example^$removeparam=ref,domain=\(others)" } + ["||zoo.example^$removeparam=ref"]
+        let list = FilterParser().parse(rules.joined(separator: "\n"), listID: "x", slot: .privacy)
+        let compiled = WebExtensionCompiler().compile(parsedLists: [list]).dnrRemoveParamRules
+        let websites = compiled.reduce(0) { $0 + ($1.condition.excludedInitiatorDomains?.count ?? 0) }
+        #expect(websites == WebExtensionCompiler.maxDNRWebsites)
+        #expect(compiled.contains { $0.condition.urlFilter?.hasPrefix("||zoo.example^") == true }, "A rule that names none always has room")
+    }
+
     @Test("DNR $removeparam honors $badfilter, @@ exceptions, excludeDomains, loadType, resourceTypes, and deterministic ordering")
     func removeParamDNRCompilation() throws {
         let raw = """

@@ -59,6 +59,10 @@ public struct WebExtensionCompiler: Sendable {
     /// Safari allows 30,000, but counts the old rules too while they are replaced, up to version 27.3.
     public static let maxDNRRules = 10_000
 
+    /// How many websites all list rules may name together. Safari makes one more rule of its own for each, and its compiler needs gigabytes
+    /// for some hundred thousand. All lists that Aspis offers together name about 2,000.
+    static let maxDNRWebsites = 10_000
+
     /// The built-in tracking-parameter rules have the IDs from 1, one per parameter, and the list rules the
     /// IDs from here. The extension installs the built-in ones alone if Safari rejects the list rules.
     public static let firstListDNRRuleID = 10_000
