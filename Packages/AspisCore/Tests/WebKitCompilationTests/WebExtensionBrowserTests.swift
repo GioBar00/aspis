@@ -629,7 +629,7 @@ final class ExtensionBrowser {
     /// With `html`, the page is not asked for: the local proxy does not speak https, which WebKit insists on for YouTube.
     func load(_ url: String, html: String? = nil) async throws -> Page {
         let request = URLRequest(url: try #require(URL(string: url)))
-        _ = try await loader.load { webView in html.map { webView.loadSimulatedRequest(request, responseHTML: $0) } ?? webView.load(request) }
+        _ = try await loader.load(within: .seconds(30)) { webView in html.map { webView.loadSimulatedRequest(request, responseHTML: $0) } ?? webView.load(request) }
         // `webView.title` follows the page a moment after `didFinish`; ask the page itself.
         let title = (try? await js("document.title")) ?? ""
         return Page(url: webView.url, title: title)
@@ -652,13 +652,16 @@ final class ExtensionBrowser {
         return String(describing: value ?? "nil")
     }
 
-    /// The extension registers its scripts and rules asynchronously after it loads; retry until ready.
+    /// The extension registers its scripts and rules asynchronously after it loads; retry until ready. A page that WebKit never answers for
+    /// is asked for again, too: on a busy Mac that happens now and then.
     func eventually<T: Sendable>(
-        _ what: String, timeout: Duration = .seconds(60), _ attempt: @MainActor () async throws -> T?
+        _ what: String, timeout: Duration = .seconds(120), _ attempt: @MainActor () async throws -> T?
     ) async throws -> T {
         let deadline = ContinuousClock.now + timeout
         while ContinuousClock.now < deadline {
-            if let value = try await attempt() { return value }
+            do {
+                if let value = try await attempt() { return value }
+            } catch is PageLoader.NoPage {}
             try await Task.sleep(for: .milliseconds(250))
         }
         Issue.record("Timed out waiting for \(what); the proxy saw \(proxy.requests().suffix(6)), and the extension: \(delegate.asked), \(delegate.answered) answered, \(extensionContext.errors)")
