@@ -12,6 +12,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **Fewer ads on websites in over 50 languages**, from Italian, German and Japanese to Korean, Hindi and Arabic. Aspis turns on the list for each language of
   the device.
 - **Links lead straight to their page**, past pages that only count the click, as in many emails and shops.
+- **Ads are blocked on iPhones with several languages too.** With these lists, the rules against ads would get larger than iOS allows. Now Aspis spreads them.
 - **New add-on: Stop Autoplay.** Videos start only when you press play. It is off at first.
 - **New add-on: Picture in Picture.** The Aspis button in Safari puts the video of a page into a small window. It is off at first.
 - **Seven more add-ons**, all off at first. *Do Not Sell My Data* tells every website not to sell or share your data (Global Privacy Control).
@@ -24,6 +25,8 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 
 ### When a Website Does Not Work
 
+- **Switches in the Aspis button move at once.** On an iPhone, Safari still needs up to half a minute to load the change. You can close the window
+  meanwhile, and the page loads again by itself.
 - **"Website Not Working?"** in the Aspis button in Safari leaves out one part of Aspis after another and asks whether it works now. Only the part that
   breaks the website stays off there. You can then report it on GitHub, with a form that is filled in already. Aspis sends nothing by itself.
 - **A tidier window behind the Aspis button in Safari**: the switch is next to the website's name, tools stand side by side, and Blocking, Add-ons and Hidden by

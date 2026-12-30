@@ -66,7 +66,7 @@
     "message": "Öffne eine Website, um Aspis dort zu verwenden."
   },
   "switching": {
-    "message": "Safari lädt die Änderung. Das kann einige Sekunden dauern."
+    "message": "Safari lädt die Änderung und danach die Seite. Du kannst dieses Fenster schließen."
   },
   "old_rules": {
     "message": "Gesichert, aber Safari verwendet noch die alten Regeln. Öffne Aspis, um es erneut zu versuchen."

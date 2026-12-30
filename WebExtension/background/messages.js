@@ -36,7 +36,26 @@ async function changeInApp(payload) {
   return res;
 }
 
-/// Only the popup may send these.
+/// Which website is waiting for Safari to load a change, and when to stop believing it. In case this script ends before.
+const CHANGE_KEY = "aspisChange";
+const CHANGE_LIMIT_MS = 120_000;
+
+/// Makes a change the popup asks for and lets the page in `tabToReload` load again, which shows it. Safari on an iPhone needs up to half a
+/// minute before, so the popup does not do this itself: someone may have closed it, or left the website.
+async function changeThenReload(change, tabToReload) {
+  const website = await hostOfTab(tabToReload);
+  await api.storage.session.set({ [CHANGE_KEY]: { website, end: Date.now() + CHANGE_LIMIT_MS } });
+  try {
+    const res = await change();
+    const isOld = !res?.ok || res.reloadFailed || res.isFixed; // Safari kept the old rules, or the page shows them already.
+    if (!isOld && await hostOfTab(tabToReload) === website) await api.tabs.reload(tabToReload);
+    return res;
+  } finally {
+    await api.storage.session.remove(CHANGE_KEY);
+  }
+}
+
+/// Only the popup may send these. With `tabToReload` if they change what the page there shows.
 const popupMessages = {
   GET_POPUP_STATUS: (message) => handlePopupStatus(message.tabId, message.tabURL),
 
@@ -176,7 +195,9 @@ const pageMessages = {
 async function answer(message, sender) {
   const type = String(message?.type);
   if (Object.hasOwn(popupMessages, type)) {
-    return isPopupSender(sender) ? popupMessages[type](message) : { ok: false, error: "Unauthorized sender." };
+    if (!isPopupSender(sender)) return { ok: false, error: "Unauthorized sender." };
+    const run = () => popupMessages[type](message);
+    return typeof message.tabToReload === "number" ? changeThenReload(run, message.tabToReload) : run();
   }
   if (Object.hasOwn(pageMessages, type)) return pageMessages[type](message, sender);
   return { ok: false, error: "Unknown message type." };

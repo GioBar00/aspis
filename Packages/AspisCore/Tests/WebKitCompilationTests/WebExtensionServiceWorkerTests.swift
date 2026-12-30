@@ -68,6 +68,7 @@ struct WebExtensionServiceWorkerTests {
     globalThis.__frames = {};
     globalThis.__openTabs = [];
     globalThis.__createdTabs = [];
+    globalThis.__reloadedTabs = [];
     globalThis.__tabIcons = {};
     globalThis.chrome = {
       runtime: {
@@ -100,7 +101,7 @@ struct WebExtensionServiceWorkerTests {
         async executeScript(details) { __executeCalls.push(details); return [{ result: [] }]; }
       },
       webNavigation: { async getFrame({ tabId, frameId }) { return { url: (frameId === 0 && __tabURL) || __frames[`${tabId} ${frameId}`] || "" }; }, onCommitted: makeEvent() },
-      tabs: { async query() { return __openTabs; }, async create({ url }) { __createdTabs.push(url); }, onRemoved: makeEvent(), onUpdated: makeEvent(), async sendMessage() { return {}; } },
+      tabs: { async query() { return __openTabs; }, async create({ url }) { __createdTabs.push(url); }, async reload(tabId) { __reloadedTabs.push(tabId); }, onRemoved: makeEvent(), onUpdated: makeEvent(), async sendMessage() { return {}; } },
       action: { async setBadgeText() {}, async setBadgeBackgroundColor() {}, async setIcon({ path, tabId }) { if (tabId === undefined) globalThis.__buttonIcon = path[48]; else __tabIcons[tabId] = path[48]; } },
       declarativeNetRequest: {
         async getDynamicRules() { return __dnr; },
@@ -654,6 +655,34 @@ struct WebExtensionServiceWorkerTests {
             #expect(h.js("__answer.ok").toBool(), "\(type)")
             #expect(h.js("__answer.reloadFailed === \(failed)").toBool(), "\(type)")
         }
+    }
+
+    @Test("After a change, the website loads again without the popup, unless Safari has the old rules or someone has left it", arguments: [
+        (#"{ ok: true }"#, "https://shop.test/", true), (#"{ ok: true }"#, "https://other.test/", false),
+        (#"{ ok: true, reloadFailed: true }"#, "https://shop.test/", false), (#"{ ok: false }"#, "https://shop.test/", false)
+    ])
+    func reloadAfterChange(answer: String, address: String, reloads: Bool) async throws {
+        let h = try await Harness(customRules: "")
+        try h.loadWorker()
+        h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
+        func ask(_ message: String) {
+            h.js("chrome.runtime.onMessage._fire(\(message), { url: 'safari-web-extension://test/popup.html' }, (answer) => { __answer = answer; });")
+        }
+        // Safari takes its time, and the popup is opened again meanwhile.
+        h.js("""
+            __tabURL = 'https://shop.test/';
+            const send = chrome.runtime.sendNativeMessage;
+            chrome.runtime.sendNativeMessage = (id, message) =>
+              message.action === 'toggleAllowlist' ? new Promise((resolve) => { __finish = () => resolve(\(answer)); }) : send(id, message);
+            """)
+        ask("{ type: 'TOGGLE_ALLOWLIST', domain: 'shop.test', tabToReload: 7 }")
+        ask("{ type: 'GET_POPUP_STATUS', tabId: 7, tabURL: 'https://shop.test/' }")
+        #expect(h.js("__answer.isChanging").toBool() && h.js("__reloadedTabs.length").toInt32() == 0)
+
+        h.js("__tabURL = '\(address)'; __finish();")
+        #expect(h.js("__reloadedTabs.join()").toString() == (reloads ? "7" : ""))
+        ask("{ type: 'GET_POPUP_STATUS', tabId: 7, tabURL: 'https://shop.test/' }")
+        #expect(h.js("__answer.isChanging === false").toBool())
     }
 
     @Test("Only the popup lists hidden parts and shows them again")

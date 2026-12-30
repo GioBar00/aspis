@@ -535,38 +535,28 @@ public actor WebExtensionNativeMessageHandler {
     /// Puts the websites into the compiled files, where the last rule of each blocker names those it does nothing on. Compiles the lists
     /// if a file is missing. Returns the blockers that changed.
     private func patchExemptionsOrCompile(from old: WebsiteExemptions, to new: WebsiteExemptions) async throws -> [ContentBlockerSlot] {
-        let decoder = JSONDecoder()
-        var payloads: [CompiledSlotPayload] = []
-        for slot in ContentBlockerSlot.allCases {
-            let oldPause = SafariContentBlockerRule.pausing(on: old.websites(without: slot))
-            let newPause = SafariContentBlockerRule.pausing(on: new.websites(without: slot))
-            guard oldPause != newPause else { continue }
-            let url = await store.compiledSlotURL(for: slot)
-            guard let data = try? Data(contentsOf: url), var rules = try? decoder.decode([SafariContentBlockerRule].self, from: data) else {
-                return try await updater.compileLocal(forceReloadAll: false).changedSlots
-            }
-            if rules == [.inertSentinel] { rules.removeAll() }
-            if let oldPause, rules.last == oldPause { rules.removeLast() }
-            if let newPause {
-                if rules.count >= ContentBlockerSlot.maxRulesPerSlot { rules.removeLast() }
-                rules.append(newPause)
-            }
-            payloads.append(CompiledSlotPayload(slot: slot, rules: rules))
-        }
         guard let bundle = await store.loadWebExtensionBundle() else {
             return try await updater.compileLocal(forceReloadAll: false).changedSlots
         }
+        var hashes: [ContentBlockerSlot: String] = [:]
+        do {
+            for slot in ContentBlockerSlot.allCases {
+                let file = CompiledSlotFile(url: await store.compiledSlotURL(for: slot), slot: slot)
+                hashes[slot] = try file.exchangePauses(from: old, to: new)
+            }
+        } catch is CompiledSlotFile.Unexpected {
+            return try await updater.compileLocal(forceReloadAll: false).changedSlots
+        }
 
-        for payload in payloads { _ = try await store.saveCompiledSlot(payload) }
         let links = (old: old.websites(without: .links), new: new.websites(without: .links))
         let patched = links.old == links.new ? bundle : bundle.patchingAllowlist(oldAllowlist: links.old, newAllowlist: links.new)
         if patched != bundle { _ = try await store.saveWebExtensionBundle(patched) }
 
-        try await store.mutateConfiguration { [hashes = payloads.map { ($0.slot, $0.sha256) }] config in
+        try await store.mutateConfiguration { [hashes] config in
             config.compiledSlotHashes.merge(hashes) { $1 }
             config.webExtensionBundleHash = patched.sha256
         }
-        return payloads.map(\.slot)
+        return ContentBlockerSlot.allCases.filter { hashes[$0] != nil }
     }
 
     /// Adds one rule to the compiled files. Compiles the lists if the rule is an exception, because that can touch every blocker.
@@ -606,8 +596,13 @@ public actor WebExtensionNativeMessageHandler {
             } ?? customRules.endIndex
 
             let existingSet = Set(customRules)
-            let headroom = max(0, ContentBlockerSlot.maxRulesPerSlot - customRules.count)
-            let newRules = deltaRules.filter { !existingSet.contains($0) }.prefix(headroom)
+            let newRules = deltaRules.filter { !existingSet.contains($0) }
+            // A full blocker first has to hand others to one with room.
+            guard customRules.count + newRules.count <= ContentBlockerSlot.maxRulesPerSlot,
+                  existingCustomData.count + newRules.reduce(0, { $0 + $1.byteCount }) <= ContentBlockerSlot.maxBytesPerSlot
+            else {
+                return try await updater.compileLocal(forceReloadAll: false).changedSlots
+            }
             if !newRules.isEmpty {
                 customRules.insert(contentsOf: newRules, at: insertIndex)
                 let payload = CompiledSlotPayload(slot: .custom, rules: customRules)
