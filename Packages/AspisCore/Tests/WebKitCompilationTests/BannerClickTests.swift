@@ -34,7 +34,7 @@ struct BannerClickTests {
     """
 
     /// Runs the files the click rules need, and nothing else of the extension, apart from the page's scripts as in Safari.
-    private func open(_ rules: [ClickRule], html: String = page) throws -> WKWebView {
+    private func open(_ rules: [ClickRule], html: String = page) async throws -> WKWebView {
         let files = try Self.files.map {
             try String(contentsOf: WebExtensionServiceWorkerTests.resourcesURL.appendingPathComponent($0), encoding: .utf8)
         }
@@ -49,7 +49,7 @@ struct BannerClickTests {
             injectionTime: .atDocumentStart, forMainFrameOnly: true, in: Self.world
         ))
         let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600), configuration: configuration)
-        webView.loadHTMLString(html, baseURL: URL(string: "https://shop.example/"))
+        try await webView.show(html, at: "https://shop.example/")
         return webView
     }
 
@@ -58,9 +58,9 @@ struct BannerClickTests {
     /// The IDs clicked by the time an extra last rule, a click on `#accept`, has run.
     private func clicks(_ steps: String, conditions: String = "", delay: String = "", html: String = page) async throws -> [String] {
         let rule = try #require(ClickRule(arguments: [steps, conditions, delay]))
-        let webView = try open([rule, try #require(ClickRule(arguments: ["500, #accept"]))], html: html)
-        let deadline = ContinuousClock.now + .seconds(30)
-        while ContinuousClock.now < deadline {
+        let webView = try await open([rule, try #require(ClickRule(arguments: ["500, #accept"]))], html: html)
+        // Counted in looks at the page, not in seconds: on a busy computer the time passes while the test waits for its turn.
+        for _ in 0..<600 {
             let clicked = try await webView.callAsyncJavaScript("return window.clicks ?? []", contentWorld: .page) as? [String] ?? []
             // On a busy computer a click with a long delay may already have come after it.
             if let last = clicked.firstIndex(of: "accept") {

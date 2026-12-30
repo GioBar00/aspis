@@ -56,8 +56,8 @@ struct OtherPagesTests {
             URLRequest(url: try #require(URL(string: address))),
             responseHTML: "<body><a href='/shorts/AbCdEfGh_-1'><b>Short</b></a><video></video></body>"
         )
-        let deadline = ContinuousClock.now + .seconds(30)
-        while !watcher.isLoaded, watcher.next == nil, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(50)) }
+        // Counted in looks, not in seconds: on a busy computer the time passes while the test waits for its turn.
+        for _ in 0..<600 where !watcher.isLoaded && watcher.next == nil { try await Task.sleep(for: .milliseconds(50)) }
         if watcher.next == nil { _ = try? await webView.evaluateJavaScript(action) }
         for _ in 0..<20 where watcher.next == nil { try await Task.sleep(for: .milliseconds(50)) }
         return watcher.next

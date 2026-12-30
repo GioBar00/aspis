@@ -95,13 +95,7 @@ extension ScriptletSuite {
             configuration.userContentController.add(list)
         }
         let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600), configuration: configuration)
-        webView.loadHTMLString("<!DOCTYPE html><html><head></head><body>\(test.html)</body></html>", baseURL: URL(string: "https://www.example.com/"))
-        // What is not there yet when the view has only just begun to load.
-        let deadline = ContinuousClock.now + .seconds(30)
-        while try await webView.evaluateJavaScript("location.host === 'www.example.com' && document.readyState === 'complete'") as? Bool != true {
-            try #require(ContinuousClock.now < deadline, "The page did not load")
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        try await webView.show("<!DOCTYPE html><html><head></head><body>\(test.html)</body></html>", at: "https://www.example.com/")
         let applied = try await webView.evaluateJavaScript("applied") as? Int
         #expect(applied == test.rules.count, "Not every scriptlet did its work")
         return try await webView.callAsyncJavaScript(
