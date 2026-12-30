@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+import AspisWebKitTesting
 @testable import AspisCore
-@testable import AspisEngine
+import AspisEngine
 import AspisModel
 import Foundation
 import Testing

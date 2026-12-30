@@ -3,6 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 #if canImport(JavaScriptCore)
+import AspisWebKitTesting
 import Foundation
 import JavaScriptCore
 import Testing

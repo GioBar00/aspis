@@ -2,16 +2,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
-// Refreshes the copy of the built-in lists' scriptlet rules that ships in the Safari web extension.
+// Refreshes the copy of the built-in lists' scriptlet rules that ships in the Safari web extension, and the scriptlets themselves, which
+// come with the engine.
 // Run it through `scripts/refresh-scriptlet-snapshot.sh` before each release. See ScriptletSnapshot.swift.
 //
 //   aspis-scriptlet-snapshot --resources <WebExtension> [--lists-dir <dir>] [--render-only]
 //
 // --lists-dir   read <list id>.txt files from this folder instead of downloading the lists
-// --render-only rebuild the shard files from the existing index.json and page-scriptlets.js (no lists needed)
+// --render-only write only page-scriptlets.js and the shard files, those from the existing index.json (no lists needed)
 
 import AspisCore
 import AspisEngine
+import AspisPageScriptlets
 import Foundation
 
 func fail(_ message: String) -> Never {
@@ -35,6 +37,8 @@ guard let resourcesPath else { fail("--resources is required") }
 let resources = URL(fileURLWithPath: resourcesPath, isDirectory: true)
 let snapshotDir = resources.appendingPathComponent("snapshot", isDirectory: true)
 let indexURL = snapshotDir.appendingPathComponent("index.json")
+
+try PageScriptlets.source().write(to: resources.appendingPathComponent(PageScriptlets.fileName), options: .atomic)
 
 func listVersion(_ text: String) -> String {
     for line in text.split(separator: "\n", maxSplits: 40, omittingEmptySubsequences: true).prefix(40) {

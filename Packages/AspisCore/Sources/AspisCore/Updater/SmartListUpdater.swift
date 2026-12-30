@@ -76,7 +76,7 @@ public actor SmartListUpdater {
 
     private func needsCompile(_ config: AspisConfiguration) async -> Bool {
         if config.lastCompilationReport == nil
-            || config.compilerRevision != RuleCompilerRevision.current
+            || config.compilerRevision != CompiledRulesRevision.current
             || config.compiledChoices != config.ruleChoicesFingerprint
             || config.compiledSlotHashes.count < ContentBlockerSlot.allCases.count
             || config.webExtensionBundleHash == nil
@@ -343,7 +343,7 @@ public actor SmartListUpdater {
             config.dnsBlocklistHash = dnsBlocklistHash
             config.lastCompilationReport = report
             // A list that arrived meanwhile is not in these rules.
-            config.compilerRevision = lists == config.listContents ? RuleCompilerRevision.current : nil
+            config.compilerRevision = lists == config.listContents ? CompiledRulesRevision.current : nil
             config.compiledChoices = choices
         }
     }

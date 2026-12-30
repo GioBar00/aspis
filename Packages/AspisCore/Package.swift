@@ -5,6 +5,11 @@
 
 import PackageDescription
 
+// Products of the filter engine, https://github.com/GioBar00/aspis-engine
+let engine = Target.Dependency.product(name: "AspisEngine", package: "aspis-engine")
+let pageScriptlets = Target.Dependency.product(name: "AspisPageScriptlets", package: "aspis-engine")
+let webKitTesting = Target.Dependency.product(name: "AspisWebKitTesting", package: "aspis-engine")
+
 let package = Package(
     name: "AspisCore",
     defaultLocalization: "en",
@@ -16,27 +21,20 @@ let package = Package(
     products: [
         .library(name: "AspisCore", targets: ["AspisCore"]),
         .library(name: "AspisShieldControl", targets: ["AspisShieldControl"]),
-        .library(name: "AspisEngine", targets: ["AspisEngine", "AspisRuleSlots"]),
         .library(name: "AspisModel", targets: ["AspisModel"]),
         .library(name: "AspisExtensionKit", targets: ["AspisExtensionKit"]),
         .library(name: "AspisDNS", targets: ["AspisDNS"]),
         .library(name: "AspisShieldRuntime", targets: ["AspisShieldRuntime"]),
         .library(name: "AspisPacketTunnel", targets: ["AspisPacketTunnel"])
     ],
+    // The filter engine has versions of its own. After raising this one, run scripts/refresh-scriptlet-snapshot.sh --render-only.
+    dependencies: [
+        .package(url: "https://github.com/GioBar00/aspis-engine", exact: "0.1.0")
+    ],
     targets: [
-        // The five groups of rules, each in a blocker of its own. Apart from the engine, because the blockers know them and have to stay small.
-        .target(
-            name: "AspisRuleSlots"
-        ),
-        // Filter lists go in as text, rules for Safari and for the web extension come out. It loads, stores and shows nothing, and
-        // knows nothing else of Aspis, so that it can have a repository of its own.
-        .target(
-            name: "AspisEngine",
-            dependencies: ["AspisRuleSlots"]
-        ),
         .target(
             name: "AspisModel",
-            dependencies: ["AspisRuleSlots"]
+            dependencies: [.product(name: "AspisRuleSlots", package: "aspis-engine")]
         ),
         .target(
             name: "AspisExtensionKit",
@@ -65,7 +63,7 @@ let package = Package(
         // small and use only the modules above.
         .target(
             name: "AspisCore",
-            dependencies: ["AspisModel", "AspisEngine", "AspisDNS"],
+            dependencies: ["AspisModel", engine, "AspisDNS"],
             resources: [
                 .process("Storage/Resources"),
                 .process("Localizable.xcstrings")
@@ -78,35 +76,31 @@ let package = Package(
         ),
         .executableTarget(
             name: "aspis-scriptlet-snapshot",
-            dependencies: ["AspisCore", "AspisEngine"]
-        ),
-        .testTarget(
-            name: "AspisEngineTests",
-            dependencies: ["AspisEngine"]
+            dependencies: ["AspisCore", engine, pageScriptlets]
         ),
         .testTarget(
             name: "AspisCoreTests",
-            dependencies: ["AspisCore", "AspisEngine"]
+            dependencies: ["AspisCore", engine, pageScriptlets]
         ),
         .testTarget(
             name: "AspisDNSTests",
-            dependencies: ["AspisModel", "AspisDNS", "AspisCore", "AspisEngine", "AspisPacketTunnel", "AspisShieldControl", "AspisShieldRuntime"]
+            dependencies: ["AspisModel", "AspisDNS", "AspisCore", engine, "AspisPacketTunnel", "AspisShieldControl", "AspisShieldRuntime"]
         ),
         .testTarget(
             name: "AspisAITests",
-            dependencies: ["AspisModel", "AspisCore", "AspisEngine", "AspisDNS"]
+            dependencies: ["AspisModel", "AspisCore", engine, "AspisDNS"]
         ),
         .testTarget(
             name: "AspisAddOnTests",
-            dependencies: ["AspisModel", "AspisCore", "AspisEngine"]
+            dependencies: ["AspisModel", "AspisCore", engine]
         ),
         .testTarget(
             name: "AspisUpdaterTests",
-            dependencies: ["AspisModel", "AspisCore", "AspisEngine", "AspisDNS", "AspisExtensionKit"]
+            dependencies: ["AspisModel", "AspisCore", engine, "AspisDNS", "AspisExtensionKit"]
         ),
         .testTarget(
             name: "WebKitCompilationTests",
-            dependencies: ["AspisModel", "AspisCore", "AspisEngine", "AspisShieldControl"]
+            dependencies: ["AspisModel", "AspisCore", engine, webKitTesting, "AspisShieldControl"]
         )
     ]
 )

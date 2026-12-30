@@ -35,17 +35,17 @@ connection. `scripts/try-scenario.sh` starts one and takes a picture. A new stat
 - **Texts are in seven languages**, and English in two spellings: `en` is British, `en-US` American. Give a new one an ID and add it to the catalogue in every language you can write, and say in the pull request which are
   missing.
 - **Corners, distances and colours have names** in `Aspis/Shared/Design.swift`. Use the name, not the number.
-- **When the compiled rules change**, a test fails. If you meant to change them, raise `RuleCompilerRevision.current` and copy the new fingerprint
-  into the test, so that installed copies compile their rules again.
+- **The filter engine has [a repository of its own](https://github.com/GioBar00/aspis-engine)**: the parser, the compilers and the scriptlets. `Packages/AspisCore/Package.swift` names the version.
+- **When the compiled rules change**, a test fails. If you meant to change them, raise `ownPart` in `CompiledRulesRevision.swift` (a new engine does it by itself) and copy the new
+  values into the test, so that installed copies compile their rules again.
 - Write for people: say in `CHANGELOG.md` in a line what a user notices.
 
 **A new filter list** goes into `FilterListCatalog.all`. Check that its licence allows the use, and name it in `THIRD_PARTY_NOTICES.md` and in
 `Aspis/Features/Settings/Help/HelpView.swift`.
 
-**A new scriptlet** goes into the group that does this kind of work: an entry in its Swift file (`AspisEngine/Scriptlets/ScriptletGroup+….swift`), a function in
-the JavaScript file with the same name (`Scriptlets/groups`), and tests in its suite, which runs with that group alone. Then run
-`scripts/build-page-scriptlets.sh` and `scripts/refresh-scriptlet-snapshot.sh`. Helpers two groups need go into `Scriptlets/shared`. Follow uBlock Origin's behaviour, but write it from the documentation, not
-from its code. Refuse arguments you do not support: a rule that silently does less can break a page.
+**A new scriptlet**, or another change to what Aspis understands of a list, goes into [the engine](https://github.com/GioBar00/aspis-engine). Its `CONTRIBUTING.md` says how, and how to try a change here before it
+has a version. To use a new version, raise it in `Packages/AspisCore/Package.swift`, let Xcode and `swift build` resolve it (both files `Package.resolved` change), and run `scripts/refresh-scriptlet-snapshot.sh --render-only`, which copies the
+scriptlets into `WebExtension/page-scriptlets.js`. Never edit that file itself.
 
 ## Licence of contributions
 
