@@ -9,7 +9,7 @@
     "message": "Block ads here"
   },
   "hide_part": {
-    "message": "Hide Part of This Page…"
+    "message": "Hide a Part"
   },
   "copy_link": {
     "message": "Copy Clean Link"
@@ -32,11 +32,14 @@
   "failed": {
     "message": "Aspis did not answer. Open the Aspis app, then try again."
   },
+  "no_answer": {
+    "message": "Aspis: Extra does not answer. Quit Safari, then open it again."
+  },
   "state_on": {
-    "message": "Aspis is on for this website."
+    "message": "Aspis is on"
   },
   "state_paused": {
-    "message": "Aspis is paused on this website."
+    "message": "Aspis is paused"
   },
   "pause_length": {
     "message": "How Long?"
@@ -51,7 +54,7 @@
     "message": "Until I Resume"
   },
   "state_paused_until": {
-    "message": "Aspis is paused on this website until $1."
+    "message": "Paused until $1"
   },
   "state_off": {
     "message": "Blocking is off on every website."
@@ -63,7 +66,7 @@
     "message": "Open a website to use Aspis on it."
   },
   "switching": {
-    "message": "Safari is loading the change. This can take a few seconds."
+    "message": "Safari is loading the change, and then the page. You can close this window."
   },
   "old_rules": {
     "message": "Saved, but Safari still uses the old rules. Open Aspis to try again."
@@ -130,6 +133,9 @@
   },
   "show_again": {
     "message": "Show Again"
+  },
+  "show_again_label": {
+    "message": "Show $1 again"
   },
   "advanced_hint": {
     "message": "There is more for experts:"
@@ -204,7 +210,7 @@
     "message": "Stop"
   },
   "fix_found": {
-    "message": "This stays off on this website. The rest of Aspis goes on."
+    "message": "Stays off on this website: $1. The rest of Aspis goes on."
   },
   "report": {
     "message": "Report on GitHub…"
@@ -216,7 +222,7 @@
     "message": "Aspis is not the reason. Everything is on again."
   },
   "parts": {
-    "message": "On This Website"
+    "message": "Blocking"
   },
   "part_everything": {
     "message": "All of Aspis"
@@ -248,13 +254,19 @@
   "part_copy_and_paste": {
     "message": "Allow Copy and Paste"
   },
+  "part_do_not_sell": {
+    "message": "Do Not Sell My Data"
+  },
   "picture": {
-    "message": "Open Picture in Picture"
+    "message": "Picture in Picture"
   },
   "picture_back": {
-    "message": "Put Video Back into the Page"
+    "message": "Put Video Back"
   },
   "picture_refused": {
     "message": "Play the video in the page first, then try again."
+  },
+  "count_off": {
+    "message": "Off: $1"
   }
 }

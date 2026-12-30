@@ -19,6 +19,10 @@ final class AppNavigation {
     #endif
     /// Counted up each time a link leads to the settings. Each time, they start from their first page.
     private(set) var settingsRequests = 0
+    #if os(macOS)
+    /// The page the settings window shows. Only as long as the window is open: the next time, it starts from the first page again.
+    var settingsPane = SettingsPane.general
+    #endif
     /// Counted up to open the main window on the Mac.
     private(set) var mainWindowRequests = 0
     /// The settings should show where Advanced Mode is. Its row takes this back once it has lit up.
@@ -51,7 +55,7 @@ final class AppNavigation {
     private func showAdvancedMode() {
         pointsAtAdvancedMode = true
         #if os(macOS)
-        SettingsPane.current = .advanced
+        settingsPane = .advanced
         #else
         section = .settings
         #endif

@@ -117,6 +117,36 @@ struct PickerTests {
         #expect(result == #"[true,[],true,"light dark"]"#)
     }
 
+    @Test("Says in words what was hidden, as it was when it was chosen, and never what someone typed")
+    func words() async throws {
+        let result = try await picker(over: """
+        <style>* { margin: 0 } body > * { display: block; width: 300px; height: 40px; border: 0; overflow: hidden }</style>
+        <p id="p">Read <b>this</b>
+          now<span style="display:none">secret</span></p>
+        <img id="img" alt=" A shoe " src="data:,"><a id="a" href="#">More</a><video id="video"></video>
+        <div id="ad"><iframe title="Advertisement" srcdoc="ad"></iframe></div>
+        <div id="box"><h2>News</h2><p>for you</p></div><div id="empty"><i></i></div>
+        <div id="form">Sign in <input value="me@mail.test" aria-label="Mail"><textarea>typed</textarea><i contenteditable>also typed</i></div>
+        <input id="password" type="password" value="hunter2" aria-label="hunter2"><div id="editor" contenteditable><i>my letter</i></div>
+        """, """
+        const words = [];
+        for (const id of ["p", "img", "a", "video", "ad", "box", "empty", "form", "password", "editor"]) {
+          const part = document.getElementById(id), box = part.getBoundingClientRect();
+          press(box.right - 5, box.bottom - 5);
+          while (panel.querySelector(".rule-box").textContent.split("##")[1] !== `#${id}`) panel.querySelector(".actions button").click();
+          part.setAttribute("aria-label", "changed"); // Too late.
+          if (id === "p") part.textContent = "changed";
+          await click(primary);
+          words.push([id, sent.at(-1).kind, sent.at(-1).text]);
+        }
+        await click(undo);
+        return [words, Object.keys(sent.at(-1))];
+        """)
+        #expect(result == ##"[[["p","text","Read this now"],["img","image","A shoe"],["a","button","More"],["video","video",""],"##
+            + ##"["ad","frame","Advertisement"],["box","area","News for you"],["empty","area",""],["form","area","Sign in"],"##
+            + ##"["password","area",""],["editor","area",""]],["type","rule"]]"##)
+    }
+
     /// Opens the picker over a page and runs `script`, which finds the panel's parts by name. The app answers with the next of `answers`,
     /// or that all went well.
     private func picker(over body: String, _ script: String) async throws -> String? {

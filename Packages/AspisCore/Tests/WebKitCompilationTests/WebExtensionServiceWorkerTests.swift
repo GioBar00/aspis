@@ -63,11 +63,14 @@ struct WebExtensionServiceWorkerTests {
     globalThis.__executeCalls = [];
     globalThis.__dnr = [];
     globalThis.__dnrRejectListRules = false;
+    globalThis.__dnrIsLocked = false;
+    globalThis.__dnrTries = 0;
     globalThis.__snapshotIndex = null;
     globalThis.__tabURL = "";
     globalThis.__frames = {};
     globalThis.__openTabs = [];
     globalThis.__createdTabs = [];
+    globalThis.__reloadedTabs = [];
     globalThis.__tabIcons = {};
     globalThis.chrome = {
       runtime: {
@@ -100,11 +103,13 @@ struct WebExtensionServiceWorkerTests {
         async executeScript(details) { __executeCalls.push(details); return [{ result: [] }]; }
       },
       webNavigation: { async getFrame({ tabId, frameId }) { return { url: (frameId === 0 && __tabURL) || __frames[`${tabId} ${frameId}`] || "" }; }, onCommitted: makeEvent() },
-      tabs: { async query() { return __openTabs; }, async create({ url }) { __createdTabs.push(url); }, onRemoved: makeEvent(), onUpdated: makeEvent(), async sendMessage() { return {}; } },
+      tabs: { async query() { return __openTabs; }, async create({ url }) { __createdTabs.push(url); }, async reload(tabId) { __reloadedTabs.push(tabId); }, onRemoved: makeEvent(), onUpdated: makeEvent(), async sendMessage() { return {}; } },
       action: { async setBadgeText() {}, async setBadgeBackgroundColor() {}, async setIcon({ path, tabId }) { if (tabId === undefined) globalThis.__buttonIcon = path[48]; else __tabIcons[tabId] = path[48]; } },
       declarativeNetRequest: {
         async getDynamicRules() { return __dnr; },
         async updateDynamicRules({ removeRuleIds, addRules }) {
+          __dnrTries += 1;
+          if (__dnrIsLocked) throw new Error("Failed to delete rules from dynamic rules storage.");
           if (__dnrRejectListRules && addRules.some((r) => r.id >= 10000)) throw new Error("Rule rejected");
           __dnr = [...__dnr.filter((r) => !removeRuleIds.includes(r.id)), ...addRules];
         }
@@ -656,25 +661,54 @@ struct WebExtensionServiceWorkerTests {
         }
     }
 
+    @Test("After a change, the website loads again without the popup, unless Safari has the old rules or someone has left it", arguments: [
+        (#"{ ok: true }"#, "https://shop.test/", true), (#"{ ok: true }"#, "https://other.test/", false),
+        (#"{ ok: true, reloadFailed: true }"#, "https://shop.test/", false), (#"{ ok: false }"#, "https://shop.test/", false)
+    ])
+    func reloadAfterChange(answer: String, address: String, reloads: Bool) async throws {
+        let h = try await Harness(customRules: "")
+        try h.loadWorker()
+        h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
+        func ask(_ message: String) {
+            h.js("chrome.runtime.onMessage._fire(\(message), { url: 'safari-web-extension://test/popup.html' }, (answer) => { __answer = answer; });")
+        }
+        // Safari takes its time, and the popup is opened again meanwhile.
+        h.js("""
+            __tabURL = 'https://shop.test/';
+            const send = chrome.runtime.sendNativeMessage;
+            chrome.runtime.sendNativeMessage = (id, message) =>
+              message.action === 'toggleAllowlist' ? new Promise((resolve) => { __finish = () => resolve(\(answer)); }) : send(id, message);
+            """)
+        ask("{ type: 'TOGGLE_ALLOWLIST', domain: 'shop.test', tabToReload: 7 }")
+        ask("{ type: 'GET_POPUP_STATUS', tabId: 7, tabURL: 'https://shop.test/' }")
+        #expect(h.js("__answer.isChanging").toBool() && h.js("__reloadedTabs.length").toInt32() == 0)
+
+        h.js("__tabURL = '\(address)'; __finish();")
+        #expect(h.js("__reloadedTabs.join()").toString() == (reloads ? "7" : ""))
+        ask("{ type: 'GET_POPUP_STATUS', tabId: 7, tabURL: 'https://shop.test/' }")
+        #expect(h.js("__answer.isChanging === false").toBool())
+    }
+
     @Test("Only the popup lists hidden parts and shows them again")
     func hiddenPartsReachThePopup() async throws {
         let h = try await Harness(customRules: "")
         try h.loadWorker()
         h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
         h.js("""
-            __native.response.hiddenParts = [{ rule: 'a.test##.ad', selector: '.ad' }];
+            __native.response.hiddenParts = [{ website: 'a.test', rule: 'a.test##.ad', selector: '.ad' }, { website: 'b.test', rule: 'b.test##.ad', selector: '.ad' }];
             globalThis.__ask = (message, url) => {
               globalThis.__answer = null;
               chrome.runtime.onMessage._fire(message, { url }, (r) => { __answer = r; });
             };
             __ask({ type: 'GET_POPUP_STATUS', tabId: 1, tabURL: 'https://www.a.test/x' }, 'safari-web-extension://test/popup.html');
             """)
-        #expect(h.js("__answer.hiddenParts[0].rule").toString() == "a.test##.ad")
-        #expect(h.js("__native.calls.at(-1).action").toString() == "website")
+        #expect(h.js("__answer.hiddenParts.map(({ rule }) => rule).join()").toString() == "a.test##.ad")
         h.js("__ask({ type: 'SHOW_HIDDEN_PART', rule: 'a.test##.ad', domain: 'a.test' }, 'safari-web-extension://test/popup.html');")
         #expect(h.js("__answer.ok").toBool())
-        #expect(h.js("JSON.stringify(__native.calls.at(-1))").toString()
+        // Then it fetches what is hidden now, so that the popup is right the next time.
+        #expect(h.js("JSON.stringify(__native.calls.at(-2))").toString()
             == #"{"action":"showHiddenPart","rule":"a.test##.ad","hostname":"a.test"}"#)
+        #expect(h.js("__native.calls.at(-1).action").toString() == "getBundle")
         h.js("__ask({ type: 'SHOW_HIDDEN_PART', rule: 'a.test##.ad', domain: 'a.test' }, 'https://a.test/');")
         #expect(!h.js("__answer.ok").toBool())
     }
@@ -694,6 +728,19 @@ struct WebExtensionServiceWorkerTests {
             #expect(h.js("JSON.stringify(__native.calls.filter((c) => c.action === 'showHiddenPart'))").toString()
                 == (isAllowed ? #"[{"action":"showHiddenPart","rule":"a.test##.ad","hostname":"a.test"}]"# : "[]"))
         }
+    }
+
+    @Test("What the picker says about a part reaches the app")
+    func pickerDescribes() async throws {
+        let h = try await Harness(customRules: "")
+        try h.loadWorker()
+        h.js("chrome.runtime.onInstalled._fire({ reason: 'install' });")
+        h.js("""
+            chrome.runtime.onMessage._fire({ type: 'ADD_CUSTOM_RULE', rule: 'a.test##.ad', kind: 'image', text: 'Get our app' },
+              { url: 'https://a.test/x', frameId: 0, tab: { id: 1, url: 'https://a.test/x' } }, () => {});
+            """)
+        #expect(h.js("JSON.stringify(__native.calls.find((c) => c.action === 'addCustomRule'))").toString()
+            == #"{"action":"addCustomRule","rule":"a.test##.ad","hostname":"a.test","kind":"image","text":"Get our app"}"#)
     }
 
     @Test("Only the popup opens Aspis at Advanced Mode, with the link the app knows")
@@ -1006,6 +1053,28 @@ struct WebExtensionServiceWorkerTests {
         h.js("__dnrRejectListRules = false; chrome.runtime.onMessage._fire({ type: 'FORCE_SYNC' }, { url: 'safari-web-extension://test/popup.html' }, () => {});")
         #expect(h.js("__dnr.length").toInt32() == builtIn + 1)
         #expect(h.js("new Set(__dnr.map((r) => r.priority)).size").toInt32() == 1)
+    }
+
+    @Test("Rules that Safari did not take, because its storage was locked, get in with the next sync, and nothing is tried without end")
+    func lockedRuleStorage() async throws {
+        let h = try await Harness(customRules: "||dnr.test^$removeparam=foo")
+        h.js("__dnrIsLocked = true; __native.response.settings.asksNotToSell = true;")
+        try h.loadWorker()
+        h.js("chrome.runtime.onInstalled._fire({ reason: 'update' });")
+        #expect(h.js("__dnr.length").toInt32() == 0)
+
+        let sync = "__now += 61000; commit(1, 0, 'https://example.com/');"
+        h.js("__dnrIsLocked = false; \(sync)")
+        #expect(h.js("__dnr.length").toInt32() == Int32(WebExtensionCompiler.baselineTrackingParams.count) + 2)
+        h.js("__dnrTries = 0; \(sync)")
+        #expect(h.js("__dnrTries").toInt32() == 0, "Safari has them all")
+
+        // It refuses for good: a few more tries, then none until there are other rules.
+        h.js("__dnrIsLocked = true; __native.response.settings.enableTrackingParamStripping = false; \(sync)")
+        h.js("__native.response.settings.enableTrackingParamStripping = true;")
+        for _ in 1...8 { h.js(sync) }
+        h.js("__dnrTries = 0; \(sync)")
+        #expect(h.js("__dnrTries").toInt32() == 0)
     }
 
     @Test("Every text the popup, the picker and the add-ons show exists in every language")

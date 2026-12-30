@@ -5,32 +5,10 @@
 /* Messages from the popup, the picker and the content script. */
 "use strict";
 
+/// The popup shows what is stored by itself. This tells it what someone may just have changed in the app.
 async function handlePopupStatus(tabId, tabURL) {
-  // Always asks, because someone may come straight from changing something in the app. It answers cheaply.
   await syncFromNativeApp(false);
-  const state = await loadCachedState();
-
-  const logKey = tabLogKey(tabId);
-  const logs = typeof tabId === "number" ? (await api.storage.session.get(logKey))[logKey] : null;
-  const hostname = extractHostnameFromURL(tabURL);
-  const website = hostname ? await sendNative({ action: "website", hostname }).catch(() => null) : null;
-  const list = (value) => (Array.isArray(value) ? value : []);
-
-  return {
-    hostname,
-    isWebPage: Boolean(hostname),
-    isAllowlisted: isDomainInList(hostname, state.allowlist),
-    pauseEnd: website?.pauseEnd ?? null,
-    logs: list(logs),
-    meta: state.meta,
-    settings: state.settings,
-    hiddenParts: list(website?.hiddenParts),
-    partsInUse: list(website?.inUse),
-    partsOff: list(website?.off),
-    picture: hostname ? await pictureOf(tabId) : null,
-    fixStep: (await storedFixes())[hostname]?.left[0],
-    addons: addonsFor(hostname).map(({ setting }) => setting).filter((setting) => state.settings[setting])
-  };
+  return popupStatus(tabId, tabURL);
 }
 
 /// Empty for a page the extension may not see. Not `tabs.get`: Safari would ask the person for that page.
@@ -58,7 +36,26 @@ async function changeInApp(payload) {
   return res;
 }
 
-/// Only the popup may send these.
+/// Which website is waiting for Safari to load a change, and when to stop believing it. In case this script ends before.
+const CHANGE_KEY = "aspisChange";
+const CHANGE_LIMIT_MS = 120_000;
+
+/// Makes a change the popup asks for and lets the page in `tabToReload` load again, which shows it. Safari on an iPhone needs up to half a
+/// minute before, so the popup does not do this itself: someone may have closed it, or left the website.
+async function changeThenReload(change, tabToReload) {
+  const website = await hostOfTab(tabToReload);
+  await api.storage.session.set({ [CHANGE_KEY]: { website, end: Date.now() + CHANGE_LIMIT_MS } });
+  try {
+    const res = await change();
+    const isOld = !res?.ok || res.reloadFailed || res.isFixed; // Safari kept the old rules, or the page shows them already.
+    if (!isOld && await hostOfTab(tabToReload) === website) await api.tabs.reload(tabToReload);
+    return res;
+  } finally {
+    await api.storage.session.remove(CHANGE_KEY);
+  }
+}
+
+/// Only the popup may send these. With `tabToReload` if they change what the page there shows.
 const popupMessages = {
   GET_POPUP_STATUS: (message) => handlePopupStatus(message.tabId, message.tabURL),
 
@@ -78,7 +75,7 @@ const popupMessages = {
   SET_ADDON: ({ setting, isOn }) => changeInApp({ action: "setAddOn", setting: String(setting || ""), isOn: String(isOn === true) }),
 
   SHOW_HIDDEN_PART: ({ rule, domain }) =>
-    sendNative({ action: "showHiddenPart", rule: String(rule || ""), hostname: normalizeHost(domain) }),
+    changeInApp({ action: "showHiddenPart", rule: String(rule || ""), hostname: normalizeHost(domain) }),
 
   CLEAN_LINK: ({ link }) => sendNative({ action: "cleanLink", link: String(link || "") }),
 
@@ -178,7 +175,8 @@ const pageMessages = {
 
     const hostname = fromPopup ? await hostOfTab(message.tabId) : hostOfPicker(sender);
     const rule = String(message.rule || "").trim();
-    const res = await changeInApp({ action: "addCustomRule", rule, ...(hostname && { hostname }) });
+    const words = fromPopup ? {} : { kind: String(message.kind || ""), text: String(message.text || "") };
+    const res = await changeInApp({ action: "addCustomRule", rule, ...(hostname && { hostname }), ...words });
 
     if (res?.ok && fromPopup && typeof message.tabId === "number" && typeof message.selector === "string" && message.selector) {
       try {
@@ -197,7 +195,9 @@ const pageMessages = {
 async function answer(message, sender) {
   const type = String(message?.type);
   if (Object.hasOwn(popupMessages, type)) {
-    return isPopupSender(sender) ? popupMessages[type](message) : { ok: false, error: "Unauthorized sender." };
+    if (!isPopupSender(sender)) return { ok: false, error: "Unauthorized sender." };
+    const run = () => popupMessages[type](message);
+    return typeof message.tabToReload === "number" ? changeThenReload(run, message.tabToReload) : run();
   }
   if (Object.hasOwn(pageMessages, type)) return pageMessages[type](message, sender);
   return { ok: false, error: "Unknown message type." };

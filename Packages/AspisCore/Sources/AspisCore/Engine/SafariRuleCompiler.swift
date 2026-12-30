@@ -7,15 +7,18 @@ import Foundation
 /// Turns filter lists, the person's own rules and the paused websites into the rules of Safari's five content blockers.
 public struct SafariRuleCompiler: Sendable {
     public let maxRulesPerSlot: Int
+    public let maxBytesPerSlot: Int
     public let maxCosmeticSelectorsPerChunk: Int
     public let maxCosmeticChunkBytes: Int
 
     public init(
         maxRulesPerSlot: Int = ContentBlockerSlot.maxRulesPerSlot,
+        maxBytesPerSlot: Int = ContentBlockerSlot.maxBytesPerSlot,
         maxCosmeticSelectorsPerChunk: Int = 250,
         maxCosmeticChunkBytes: Int = 16_384
     ) {
         self.maxRulesPerSlot = maxRulesPerSlot
+        self.maxBytesPerSlot = maxBytesPerSlot
         self.maxCosmeticSelectorsPerChunk = max(1, maxCosmeticSelectorsPerChunk)
         self.maxCosmeticChunkBytes = max(256, maxCosmeticChunkBytes)
     }
@@ -75,6 +78,27 @@ public struct SafariRuleCompiler: Sendable {
         }
     }
 
+    /// How much a blocker can still take.
+    private struct Room {
+        var rules: Int
+        var bytes: Int
+
+        /// False if the rule does not fit, and then nothing changes.
+        mutating func take(_ rule: SafariContentBlockerRule) -> Bool {
+            let size = rule.byteCount
+            guard rules > 0, bytes >= size else { return false }
+            rules -= 1
+            bytes -= size
+            return true
+        }
+
+        /// What has its place already.
+        mutating func reserve(_ others: [SafariContentBlockerRule]) {
+            rules -= others.count
+            bytes -= others.reduce(0) { $0 + $1.byteCount }
+        }
+    }
+
     private struct SlotBuckets {
         /// Blocks that leave out some hosts or sites, each followed by its `ignore-previous-rules` rules. They come
         /// before all other blocks, so the exceptions cannot lift those. The ones for pages and frames also come
@@ -85,6 +109,8 @@ public struct SafariRuleCompiler: Sendable {
         private var seenExceptedBlocks: Set<[SafariContentBlockerRule]> = []
 
         var networkBlocks = UniqueRules()
+        /// Blocks of full blockers, and after those of each one the rule that lifts them where that blocker does nothing.
+        var movedBlocks: [SafariContentBlockerRule] = []
         var networkExceptions = UniqueRules()
         var importantBlocks = UniqueRules()
         var documentExceptions = UniqueRules()
@@ -284,9 +310,16 @@ public struct SafariRuleCompiler: Sendable {
         let genericHideRules = genericHideRules(for: hideExceptions.genericHosts)
         let groups = ContentBlockerSlot.allCases.map { ($0, buckets[$0]?.cosmeticGroups ?? [:]) }
         let cosmeticsBySlot = Dictionary(uniqueKeysWithValues: groups.concurrentMap { ($0.0, buildChunkedCosmeticRules(from: $0.1)) })
-        let effectiveLimit = max(1, maxRulesPerSlot - (pauses.values.map(\.count).max() ?? 0))
-        let mirroredCount = genericHideRules.count + globalNetworkExceptions.rules.count + globalDocumentExceptions.rules.count
-        spreadBlocks(in: &buckets, cosmetics: cosmeticsBySlot, limit: effectiveLimit - mirroredCount)
+        let limit = Room(
+            rules: max(1, maxRulesPerSlot - (pauses.values.map(\.count).max() ?? 0)),
+            bytes: maxBytesPerSlot - "[]".utf8.count - (pauses.values.map { $0.reduce(0) { $0 + $1.byteCount } }.max() ?? 0)
+        )
+        var ownLimit = limit
+        // Always the same for the paused websites, or pausing one would move other blocks, and Safari would load more blockers again.
+        let pauseBytes = maxBytesPerSlot - limit.bytes
+        ownLimit.bytes = min(maxBytesPerSlot - maxBytesPerSlot / 50, limit.bytes - pauseBytes)
+        ownLimit.reserve(genericHideRules + globalNetworkExceptions.rules + globalDocumentExceptions.rules)
+        spreadBlocks(in: &buckets, cosmetics: cosmeticsBySlot, limit: ownLimit, exemptions: exemptions)
 
         // 5. Serialize each slot deterministically & compute SHA-256. The slots do not depend on each other here.
         let finished = buckets
@@ -297,7 +330,7 @@ public struct SafariRuleCompiler: Sendable {
                 genericHideRules: genericHideRules,
                 globalNetworkExceptions: globalNetworkExceptions,
                 globalDocumentExceptions: globalDocumentExceptions,
-                limit: effectiveLimit
+                limit: limit
             )
             return CompiledSlotPayload(slot: slot, rules: rules + (pauses[slot] ?? []), overflowCount: overflow)
         }
@@ -357,39 +390,48 @@ public struct SafariRuleCompiler: Sendable {
 
     /// A full blocker hands its last blocks to those with room, so the limit is the five blockers together. A block means the same in
     /// each of them, because they all carry every list's exceptions.
-    /// - Parameter limit: How many rules of its own a blocker can have.
+    /// - Parameter limit: How much a blocker can have besides what all of them carry.
     private func spreadBlocks(
-        in buckets: inout [ContentBlockerSlot: SlotBuckets], cosmetics: [ContentBlockerSlot: CosmeticRules], limit: Int
+        in buckets: inout [ContentBlockerSlot: SlotBuckets], cosmetics: [ContentBlockerSlot: CosmeticRules], limit: Room, exemptions: WebsiteExemptions
     ) {
-        var room: [ContentBlockerSlot: Int] = [:]
-        var homeless: [(origin: ContentBlockerSlot, block: SafariContentBlockerRule)] = []
+        var room: [ContentBlockerSlot: Room] = [:]
+        var homeless: [(origin: ContentBlockerSlot, blocks: ArraySlice<SafariContentBlockerRule>)] = []
         for slot in ContentBlockerSlot.allCases {
             guard let bucket = buckets[slot], let hides = cosmetics[slot] else { continue }
+            var free = limit
+            for rules in [bucket.importantBlocks.rules, hides.generic, hides.specific, bucket.exceptedPageBlocks, bucket.exceptedBlocks] { free.reserve(rules) }
             let blocks = bucket.networkBlocks.rules
-            let free = limit - bucket.importantBlocks.rules.count
-                - hides.generic.count - hides.specific.count
-                - bucket.exceptedCount - blocks.count
-            if free < 0 {
-                let moving = min(-free, blocks.count)
-                homeless += blocks.suffix(moving).map { (slot, $0) }
-                buckets[slot]?.networkBlocks.rules.removeLast(moving)
+            let staying = blocks.prefix { free.take($0) }.count
+            if staying < blocks.count {
+                homeless.append((slot, blocks[staying...]))
+                buckets[slot]?.networkBlocks.rules.removeLast(blocks.count - staying)
             }
-            room[slot] = max(0, free)
+            room[slot] = free
         }
-        for slot in ContentBlockerSlot.allCases {
-            let moving = homeless.prefix(room[slot] ?? 0)
-            for item in moving { buckets[slot]?.networkBlocks.append(item.block) }
-            homeless.removeFirst(moving.count)
+        for index in homeless.indices {
+            let origin = homeless[index].origin
+            let pause = SafariContentBlockerRule.pausingMovedBlocks(of: origin, on: exemptions.websites(without: origin))
+            let emptyPause = SafariContentBlockerRule.pausingMovedBlocks(of: origin, on: [])
+            // First the blockers with few hides for every page, because the pause lifts those too. The one with the person's own rules comes
+            // later: Safari has to load all of it again for each part they hide.
+            for slot in [ContentBlockerSlot.privacy, .security, .custom, .annoyances, .ads] where slot != origin && !homeless[index].blocks.isEmpty {
+                guard var free = room[slot], free.take(emptyPause) else { continue }
+                let moving = homeless[index].blocks.prefix { free.take($0) }
+                guard !moving.isEmpty else { continue }
+                buckets[slot]?.movedBlocks += moving + [pause]
+                homeless[index].blocks.removeFirst(moving.count)
+                room[slot] = free
+            }
+            // What fits nowhere goes back to its own blocker, which drops and counts it below.
+            buckets[origin]?.networkBlocks.rules += homeless[index].blocks
         }
-        // What fits nowhere goes back to its own blocker, which drops and counts it below.
-        for item in homeless { buckets[item.origin]?.networkBlocks.rules.append(item.block) }
     }
 
     /// One slot's rules in the order WebKit needs, without the user's allowlist, and how many did not fit.
     ///
     ///   1. Generic `css-display-none` rules, then the `$generichide` sites that turn them off
     ///      (before any block, so they lift none)
-    ///   2. Network blocks
+    ///   2. Network blocks, first those of full blockers
     ///   3. Standard network `@@` exceptions (overrides #2, but not the hides in #5)
     ///   4. `$important` blocks (overrides #3 standard network exceptions)
     ///   5. Site-specific `css-display-none` rules
@@ -404,19 +446,18 @@ public struct SafariRuleCompiler: Sendable {
         genericHideRules: [SafariContentBlockerRule],
         globalNetworkExceptions: UniqueRules,
         globalDocumentExceptions: UniqueRules,
-        limit: Int
+        limit: Room
     ) -> (rules: [SafariContentBlockerRule], overflow: Int) {
         // Cross-slot exceptions are mirrored only into slots with rules they can lift. A slot always keeps
         // its own, even if it has no blocks (e.g. standalone unbreak list).
-        let hasBlocks = !bucket.networkBlocks.rules.isEmpty || bucket.exceptedCount > 0 || !bucket.importantBlocks.rules.isEmpty
+        let hasBlocks = !bucket.networkBlocks.rules.isEmpty || !bucket.movedBlocks.isEmpty || bucket.exceptedCount > 0 || !bucket.importantBlocks.rules.isEmpty
         let hasContent = hasBlocks || !cosmetics.generic.isEmpty || !cosmetics.specific.isEmpty
 
         // When a slot is full, rules are dropped from the end of the order they are taken in below.
         var remaining = limit
         var overflow = 0
         func take(_ rules: [SafariContentBlockerRule]) -> ArraySlice<SafariContentBlockerRule> {
-            let kept = rules.prefix(remaining)
-            remaining -= kept.count
+            let kept = rules.prefix { remaining.take($0) }
             overflow += rules.count - kept.count
             return kept
         }
@@ -430,12 +471,15 @@ public struct SafariRuleCompiler: Sendable {
         let generic = take(cosmetics.generic.isEmpty ? [] : cosmetics.generic + genericHideRules)
         let specific = take(cosmetics.specific)
         // A block must never lose its exceptions, so these are taken all or not at all.
-        let fits = bucket.exceptedCount <= remaining
+        var afterwards = remaining
+        afterwards.reserve(bucket.exceptedPageBlocks + bucket.exceptedBlocks)
+        let fits = afterwards.rules >= 0 && afterwards.bytes >= 0
         if !fits { overflow += bucket.exceptedCount }
         let exceptedPages = take(fits ? bucket.exceptedPageBlocks : [])
         let excepted = take(fits ? bucket.exceptedBlocks : [])
+        let moved = take(bucket.movedBlocks)
         let blocks = take(bucket.networkBlocks.rules)
-        let ordered = [exceptedPages, generic, excepted, blocks, networkExceptions, important, specific, documentExceptions]
+        let ordered = [exceptedPages, generic, moved, excepted, blocks, networkExceptions, important, specific, documentExceptions]
         return (Array(ordered.joined()), overflow)
     }
 

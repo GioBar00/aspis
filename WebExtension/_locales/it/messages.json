@@ -9,7 +9,7 @@
     "message": "Blocca la pubblicità qui"
   },
   "hide_part": {
-    "message": "Nascondi una parte della pagina…"
+    "message": "Nascondi una parte"
   },
   "copy_link": {
     "message": "Copia link pulito"
@@ -32,11 +32,14 @@
   "failed": {
     "message": "Aspis non ha risposto. Apri l'app Aspis e riprova."
   },
+  "no_answer": {
+    "message": "Aspis: Extra non risponde. Chiudi del tutto Safari e riaprilo."
+  },
   "state_on": {
-    "message": "Aspis è attiva su questo sito."
+    "message": "Aspis è attiva"
   },
   "state_paused": {
-    "message": "Aspis è in pausa su questo sito."
+    "message": "Aspis è in pausa"
   },
   "pause_length": {
     "message": "Per quanto tempo?"
@@ -51,7 +54,7 @@
     "message": "Finché non riprendo"
   },
   "state_paused_until": {
-    "message": "Aspis è in pausa su questo sito. Termina: $1"
+    "message": "In pausa. Termina: $1"
   },
   "state_off": {
     "message": "Il blocco è disattivato su tutti i siti web."
@@ -63,7 +66,7 @@
     "message": "Apri un sito web per usare Aspis."
   },
   "switching": {
-    "message": "Safari sta caricando la modifica. Possono volerci alcuni secondi."
+    "message": "Safari sta caricando la modifica e poi la pagina. Puoi chiudere questa finestra."
   },
   "old_rules": {
     "message": "Salvato, ma Safari usa ancora le vecchie regole. Apri Aspis per riprovare."
@@ -130,6 +133,9 @@
   },
   "show_again": {
     "message": "Mostra di nuovo"
+  },
+  "show_again_label": {
+    "message": "Mostra di nuovo $1"
   },
   "advanced_hint": {
     "message": "C’è di più per gli esperti:"
@@ -204,7 +210,7 @@
     "message": "Interrompi"
   },
   "fix_found": {
-    "message": "Questo resta disattivato su questo sito. Il resto di Aspis continua."
+    "message": "Resta disattivato su questo sito: $1. Il resto di Aspis continua."
   },
   "report": {
     "message": "Segnala su GitHub…"
@@ -216,7 +222,7 @@
     "message": "La causa non è Aspis. Tutto è di nuovo attivo."
   },
   "parts": {
-    "message": "Su questo sito"
+    "message": "Blocco"
   },
   "part_everything": {
     "message": "Tutto Aspis"
@@ -248,13 +254,19 @@
   "part_copy_and_paste": {
     "message": "Consenti copia e incolla"
   },
+  "part_do_not_sell": {
+    "message": "Non vendere i miei dati"
+  },
   "picture": {
-    "message": "Apri Picture in Picture"
+    "message": "Picture in Picture"
   },
   "picture_back": {
-    "message": "Rimetti il video nella pagina"
+    "message": "Rimetti il video"
   },
   "picture_refused": {
     "message": "Avvia prima il video nella pagina, poi riprova."
+  },
+  "count_off": {
+    "message": "Disattivati: $1"
   }
 }

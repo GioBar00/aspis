@@ -97,10 +97,7 @@ public actor WebExtensionNativeMessageHandler {
             return try await handleSetAddOn(setting: field("setting"), isOn: message["isOn"] == "true")
 
         case "addCustomRule":
-            return try await handleAddCustomRule(rawRule: field("rule"), hostname: field("hostname"))
-
-        case "website":
-            return await handleWebsite(DomainNormalizer.website(from: field("hostname")) ?? "")
+            return try await handleAddCustomRule(rawRule: field("rule"), hostname: field("hostname"), kind: field("kind"), text: field("text"))
 
         case "cleanLink":
             guard let link = URL(string: field("link")) else { return ["ok": false, "error": "Invalid link."] }
@@ -291,9 +288,15 @@ public actor WebExtensionNativeMessageHandler {
             "allowlistedDomains": config.pausedWebsites,
             "nextPauseEnd": Self.milliseconds(config.nextPauseEnd),
             "partsOff": Dictionary(uniqueKeysWithValues: WebsitePart.allCases.map { part in
-                (part.rawValue, WebsiteExemptions(exceptions: config.websiteExceptions).websites(without: part))
+                (part.rawValue, config.exceptions(for: part))
             }),
             "settings": settingsDict,
+            // For the popup, which is ready at once with them.
+            "partsInUse": config.partsInUse.map(\.rawValue),
+            "pauseEnds": config.pauseEnds.mapValues { Self.milliseconds($0) },
+            "hiddenParts": config.hiddenParts.map {
+                ["website": $0.website, "rule": $0.rule, "selector": $0.selector, "title": $0.title, "detail": $0.detail]
+            },
             "totalNativeRules": report?.totalNativeRules ?? 0,
             "activeScriptletRules": reportCounts?.scriptlets ?? report?.activeScriptletRules ?? 0,
             "activeProceduralRules": reportCounts?.procedural ?? report?.activeProceduralRules ?? 0,
@@ -370,19 +373,6 @@ public actor WebExtensionNativeMessageHandler {
         return ["ok": true, "pauseEnd": Self.milliseconds(end)]
     }
 
-    /// What the popup shows about a website.
-    private func handleWebsite(_ website: String) async -> [String: Any] {
-        let config = await store.loadConfiguration()
-        let off = config.partsOff(on: website)
-        return [
-            "ok": true,
-            "pauseEnd": Self.milliseconds(config.pauseEnd(on: website)),
-            "hiddenParts": config.hiddenParts(on: website).map { ["rule": $0.rule, "selector": $0.selector] },
-            "inUse": config.partsInUse.map(\.rawValue),
-            "off": WebsitePart.allCases.filter(off.contains).map(\.rawValue)
-        ]
-    }
-
     /// Leaves out exactly these parts on the website, and pauses or resumes it if asked to.
     private func handleSetPartsOff(_ parts: Set<WebsitePart>, rawDomain: String, isPaused: Bool?) async throws -> [String: Any] {
         guard let website = DomainNormalizer.website(from: rawDomain), !website.isEmpty else {
@@ -399,7 +389,9 @@ public actor WebExtensionNativeMessageHandler {
 
     private func handleAddCustomRule(
         rawRule: String,
-        hostname: String
+        hostname: String,
+        kind: String,
+        text: String
     ) async throws -> [String: Any] {
         let trimmed = rawRule.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty,
@@ -432,7 +424,14 @@ public actor WebExtensionNativeMessageHandler {
         // If the own rules were off, this adds only the new one: compiling all lists needs more memory than iOS gives an
         // extension. The app adds the others, at once if it runs, or when it next does.
         let ownRulesWereOff = try await store.mutateConfiguration { settings in
-            defer { settings.addOwnRules([trimmed]) }
+            defer {
+                // Only the picker says what it was, and it always says the kind.
+                if !host.isEmpty, let kind = HiddenPartNote.Kind(rawValue: kind) {
+                    settings.hide(trimmed, as: HiddenPartNote(kind: kind, text: text))
+                } else {
+                    settings.addOwnRules([trimmed])
+                }
+            }
             return !settings.usesOwnRules
         }
         let changedSlots = try await patchCustomRuleIncrementallyOrCompile(ruleText: trimmed)
@@ -444,7 +443,7 @@ public actor WebExtensionNativeMessageHandler {
         let host = DomainNormalizer.website(from: hostname) ?? ""
         let part = try await store.mutateConfiguration { config -> HiddenPart? in
             let part = config.hiddenParts(on: host).first { $0.rule == rule }
-            if let part { config.showAgain(part) }
+            if let part { config.showAgain([part]) }
             return part
         }
         guard let part else { return ["ok": false, "error": "This part is not hidden."] }
@@ -536,38 +535,28 @@ public actor WebExtensionNativeMessageHandler {
     /// Puts the websites into the compiled files, where the last rule of each blocker names those it does nothing on. Compiles the lists
     /// if a file is missing. Returns the blockers that changed.
     private func patchExemptionsOrCompile(from old: WebsiteExemptions, to new: WebsiteExemptions) async throws -> [ContentBlockerSlot] {
-        let decoder = JSONDecoder()
-        var payloads: [CompiledSlotPayload] = []
-        for slot in ContentBlockerSlot.allCases {
-            let oldPause = SafariContentBlockerRule.pausing(on: old.websites(without: slot))
-            let newPause = SafariContentBlockerRule.pausing(on: new.websites(without: slot))
-            guard oldPause != newPause else { continue }
-            let url = await store.compiledSlotURL(for: slot)
-            guard let data = try? Data(contentsOf: url), var rules = try? decoder.decode([SafariContentBlockerRule].self, from: data) else {
-                return try await updater.compileLocal(forceReloadAll: false).changedSlots
-            }
-            if rules == [.inertSentinel] { rules.removeAll() }
-            if let oldPause, rules.last == oldPause { rules.removeLast() }
-            if let newPause {
-                if rules.count >= ContentBlockerSlot.maxRulesPerSlot { rules.removeLast() }
-                rules.append(newPause)
-            }
-            payloads.append(CompiledSlotPayload(slot: slot, rules: rules))
-        }
         guard let bundle = await store.loadWebExtensionBundle() else {
             return try await updater.compileLocal(forceReloadAll: false).changedSlots
         }
+        var hashes: [ContentBlockerSlot: String] = [:]
+        do {
+            for slot in ContentBlockerSlot.allCases {
+                let file = CompiledSlotFile(url: await store.compiledSlotURL(for: slot), slot: slot)
+                hashes[slot] = try file.exchangePauses(from: old, to: new)
+            }
+        } catch is CompiledSlotFile.Unexpected {
+            return try await updater.compileLocal(forceReloadAll: false).changedSlots
+        }
 
-        for payload in payloads { _ = try await store.saveCompiledSlot(payload) }
         let links = (old: old.websites(without: .links), new: new.websites(without: .links))
         let patched = links.old == links.new ? bundle : bundle.patchingAllowlist(oldAllowlist: links.old, newAllowlist: links.new)
         if patched != bundle { _ = try await store.saveWebExtensionBundle(patched) }
 
-        try await store.mutateConfiguration { [hashes = payloads.map { ($0.slot, $0.sha256) }] config in
+        try await store.mutateConfiguration { [hashes] config in
             config.compiledSlotHashes.merge(hashes) { $1 }
             config.webExtensionBundleHash = patched.sha256
         }
-        return payloads.map(\.slot)
+        return ContentBlockerSlot.allCases.filter { hashes[$0] != nil }
     }
 
     /// Adds one rule to the compiled files. Compiles the lists if the rule is an exception, because that can touch every blocker.
@@ -607,8 +596,13 @@ public actor WebExtensionNativeMessageHandler {
             } ?? customRules.endIndex
 
             let existingSet = Set(customRules)
-            let headroom = max(0, ContentBlockerSlot.maxRulesPerSlot - customRules.count)
-            let newRules = deltaRules.filter { !existingSet.contains($0) }.prefix(headroom)
+            let newRules = deltaRules.filter { !existingSet.contains($0) }
+            // A full blocker first has to hand others to one with room.
+            guard customRules.count + newRules.count <= ContentBlockerSlot.maxRulesPerSlot,
+                  existingCustomData.count + newRules.reduce(0, { $0 + $1.byteCount }) <= ContentBlockerSlot.maxBytesPerSlot
+            else {
+                return try await updater.compileLocal(forceReloadAll: false).changedSlots
+            }
             if !newRules.isEmpty {
                 customRules.insert(contentsOf: newRules, at: insertIndex)
                 let payload = CompiledSlotPayload(slot: .custom, rules: customRules)

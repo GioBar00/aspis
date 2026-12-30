@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
-/* Aspis: Extra's button in Safari: pauses Aspis on a website and hides parts of a page. */
+/* Aspis: Extra's button in Safari: pauses Aspis on a website and hides parts of a page. It shows what is stored (`background/website.js`),
+ * and then what someone may just have changed in the app. */
 (() => {
   "use strict";
 
-  const api = typeof browser !== "undefined" ? browser : chrome;
   const t = (key, ...values) => api.i18n.getMessage(key, values.map(String)) || key;
   const byId = (id) => document.getElementById(id);
 
@@ -28,6 +28,12 @@
   /// Whether this build has reports, and what "Website Not Working?" just found.
   let offersReports = false;
   let partToReport = "";
+  /// The parts of Aspis that are off on this website now.
+  let partsOffNow = new Set();
+  /// How often something was pressed. An answer to an earlier question must not undo what that shows.
+  let presses = 0;
+  /// Whether Safari was still loading a change from before this window opened.
+  let wasChanging = false;
 
   function element(tag, { text, className } = {}, ...children) {
     const el = document.createElement(tag);
@@ -35,6 +41,11 @@
     if (text) el.textContent = text;
     el.append(...children);
     return el;
+  }
+
+  /// How much is in a group, or how much of it is off, on the line that opens it.
+  function setValue(section, text) {
+    byId(section).querySelector(".value").textContent = text;
   }
 
   const smallButton = (key) => element("button", { text: t(key), className: "small" });
@@ -59,6 +70,7 @@
   /// Runs a step that asks the background script, and shows what went wrong if it fails.
   async function run(button, message, onSuccess) {
     const hadFocus = document.activeElement === button;
+    presses += 1;
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
     try {
@@ -80,9 +92,15 @@
     }
   }
 
+  /// Short, and broken after a dot if it needs two lines.
+  function showHost(host) {
+    hostEl.replaceChildren(...host.replace(/^www\./, "").split(/(?<=\.)/).flatMap((part) => [part, document.createElement("wbr")]));
+  }
+
   /// `end` is when a pause ends by itself, in milliseconds since 1970.
   function renderState(isPaused, end) {
     toggleBtn.setAttribute("aria-checked", String(!isPaused));
+    byId("site-card").classList.toggle("is-on", !isPaused);
     stateEl.textContent = end ? t("state_paused_until", clockTime(end)) : t(isPaused ? "state_paused" : "state_on");
     showLogo(!isPaused);
     byId("pause-section").hidden = !isPaused;
@@ -120,80 +138,99 @@
     }));
   }
 
-  function renderHiddenParts(parts) {
+  /// In the app's words. The selector says more only to those who write rules.
+  function renderHiddenParts(parts, isAdvanced) {
     byId("hidden-section").hidden = parts.length === 0;
-    byId("hidden-list").replaceChildren(...parts.map(({ rule, selector }) => {
+    setValue("hidden-section", String(parts.length));
+    byId("hidden-list").replaceChildren(...parts.map(({ rule, selector, title, detail }) => {
       const showBtn = smallButton("show_again");
+      showBtn.setAttribute("aria-label", t("show_again_label", title));
       showBtn.addEventListener("click", () => {
         setStatus(t("switching"));
-        run(showBtn, { type: "SHOW_HIDDEN_PART", rule, domain: hostname }, async (res) => {
-          renderHiddenParts(parts.filter((part) => part.rule !== rule));
-          await showChange(res);
+        run(showBtn, { type: "SHOW_HIDDEN_PART", rule, domain: hostname, tabToReload: tab.id }, (res) => {
+          renderHiddenParts(parts.filter((part) => part.rule !== rule), isAdvanced);
+          showChange(res);
         });
       });
-      return element("li", {}, element("div", { className: "item-head" }, element("code", { text: selector }), showBtn));
+      return element("li", {},
+        element("div", { className: "item-head" }, element("span", { text: title }), showBtn),
+        element("div", { text: detail, className: "muted" }),
+        ...(isAdvanced ? [element("code", { text: selector })] : []));
     }));
   }
 
-  /// The website has to load again to show a change, unless Safari still has the old rules.
-  async function showChange(res) {
-    if (res.reloadFailed) return setStatus(t("old_rules"));
-    setStatus("");
-    await api.tabs.reload(tab.id);
+  /// The background script lets the website load again, unless Safari still has the old rules.
+  const showChange = (res) => setStatus(res.reloadFailed ? t("old_rules") : "");
+
+  /// Fills a group with switches, and hides one without any.
+  function renderSwitches(section, list, rows) {
+    byId(section).hidden = rows.length === 0;
+    byId(list).replaceChildren(...rows);
+    countSwitches(section);
   }
 
-  /// A switch in a list. `message` gives what to send to switch it on or off.
+  function countSwitches(section) {
+    const states = Array.from(byId(section).querySelectorAll("[role=switch]"), (row) => row.getAttribute("aria-checked"));
+    const off = states.filter((state) => state === "false").length;
+    setValue(section, off > 0 ? t("count_off", off) : String(states.length));
+  }
+
+  /// A switch in a list, which moves at once and back if it fails. `message` gives what to send to switch it on or off.
   function switchRow(title, isOnNow, message) {
     const button = element("button", { className: "row" }, element("span", { text: title }), element("span", { className: "switch" }));
     button.setAttribute("role", "switch");
     button.setAttribute("aria-checked", String(isOnNow));
     button.lastChild.setAttribute("aria-hidden", "true");
-    button.addEventListener("click", () => {
+    const show = (isOn) => {
+      button.setAttribute("aria-checked", String(isOn));
+      countSwitches(button.closest("details").id);
+    };
+    button.addEventListener("click", async () => {
       const isOn = button.getAttribute("aria-checked") !== "true";
-      run(button, message(isOn), async (res) => {
-        button.setAttribute("aria-checked", String(isOn));
-        await showChange(res);
-      });
+      show(isOn);
+      setStatus(t("switching"));
+      if (!await run(button, { ...message(isOn), tabToReload: tab.id }, showChange)) show(!isOn);
     });
     return button;
   }
 
-  /// The add-ons that run on this website. One that is switched off here stays in the list until the popup closes.
-  function renderAddons(settings) {
-    const titles = {
-      skipsSponsors: t("addon_sponsors"), showsDislikes: t("addon_dislikes"), showsBetterTitles: t("addon_titles"),
-      opensShortsAsVideos: t("addon_shorts"), fixesVideoQuality: t("addon_quality"), quietsYouTube: t("addon_quiet"),
-      searchesWithoutAI: t("addon_search")
-    };
-    byId("addons-section").hidden = settings.length === 0;
-    byId("addons-list").replaceChildren(...settings.map((setting) =>
-      switchRow(titles[setting] || setting, true, (isOn) => ({ type: "SET_ADDON", setting, isOn }))));
+  /// By their settings. Those for all websites are in `partTitles`.
+  const addonTitles = {
+    skipsSponsors: t("addon_sponsors"), showsDislikes: t("addon_dislikes"), showsBetterTitles: t("addon_titles"),
+    opensShortsAsVideos: t("addon_shorts"), fixesVideoQuality: t("addon_quality"), quietsYouTube: t("addon_quiet"),
+    searchesWithoutAI: t("addon_search")
+  };
+
+  /// The add-ons that run on this website: those made for it, by their settings, and those for all websites, as parts that can be off
+  /// here alone. One that is switched off here stays in the list until the popup closes.
+  function renderAddons(settings, parts = []) {
+    renderSwitches("addons-section", "addons-list", [
+      ...settings.map((setting) => switchRow(addonTitles[setting] || setting, true, (isOn) => ({ type: "SET_ADDON", setting, isOn }))),
+      ...parts.map(partRow)
+    ]);
   }
 
   /// By their names in the app (`WebsitePart`).
   const partTitles = {
     page: t("part_page"), nuisances: t("part_nuisances"), trackers: t("part_trackers"), ads: t("part_ads"), links: t("part_links"),
     autoplay: t("part_autoplay"), videoControls: t("part_video_controls"), copyAndPaste: t("part_copy_and_paste"),
-    ownRules: t("part_own_rules"), everything: t("part_everything")
+    doNotSell: t("part_do_not_sell"), ownRules: t("part_own_rules"), everything: t("part_everything")
   };
 
-  const ADDON_PARTS = ["autoplay", "videoControls", "copyAndPaste"];
+  /// A switch for a part of Aspis on this website only.
+  const partRow = (part) => switchRow(partTitles[part] || part, !partsOffNow.has(part), (isOn) => {
+    if (isOn) partsOffNow.delete(part);
+    else partsOffNow.add(part);
+    return { type: "SET_PARTS_OFF", domain: hostname, parts: [...partsOffNow] };
+  });
 
-  /// Switches for parts of Aspis on this website.
-  function renderParts(shown, off) {
-    const offNow = new Set(off);
-    byId("parts-section").hidden = shown.length === 0;
-    byId("parts-list").replaceChildren(...shown.map((part) => switchRow(partTitles[part] || part, !offNow.has(part), (isOn) => {
-      if (isOn) offNow.delete(part);
-      else offNow.add(part);
-      return { type: "SET_PARTS_OFF", domain: hostname, parts: [...offNow] };
-    })));
-  }
+  const renderParts = (parts) => renderSwitches("parts-section", "parts-list", parts.map(partRow));
 
   /// Asks whether the website works with the part that is left out now, or offers to look for that part.
   function renderFix(step, canStart) {
     fixBtn.hidden = Boolean(step) || !canStart;
     byId("fix-section").hidden = !step;
+    byId("groups").hidden = Boolean(step);
     if (step) toggleBtn.hidden = byId("pause-section").hidden = pickerBtn.hidden = pictureBtn.hidden = linkBtn.hidden = true; // The question first.
     byId("fix-step").textContent = step ? t("fix_step", partTitles[step] || step) : "";
   }
@@ -202,11 +239,10 @@
   function runFix(button, message) {
     byId("report-section").hidden = true;
     setStatus(t("switching"));
-    run(button, { ...message, domain: hostname }, async (res) => {
+    run(button, { ...message, domain: hostname, tabToReload: tab.id }, async (res) => {
       if (res.step) {
         renderState(res.step === "everything");
         renderFix(res.step);
-        renderParts([], []);
         byId("fix-section").focus(); // VoiceOver reads the question. The button that was pressed may be gone.
         return showChange(res);
       }
@@ -214,9 +250,9 @@
       if (res.isFixed) {
         partToReport = res.found;
         byId("report-section").hidden = !offersReports;
-        return setStatus(t("fix_found"));
+        return setStatus(t("fix_found", partTitles[res.found] || res.found));
       }
-      await showChange(res);
+      showChange(res);
       if (res.isFixed === false && !res.reloadFailed) setStatus(t("fix_not_aspis"));
     });
   }
@@ -224,11 +260,11 @@
   /// For the page's video, if it has one that can move.
   function renderPicture(picture) {
     pictureBtn.hidden = !picture;
-    pictureBtn.textContent = t(picture?.isOut ? "picture_back" : "picture");
+    pictureBtn.lastElementChild.textContent = t(picture?.isOut ? "picture_back" : "picture");
   }
 
   function renderActivity(logs) {
-    byId("activity-count").textContent = String(logs.length);
+    setValue("advanced-section", String(logs.length));
     byId("activity-list").replaceChildren(...(logs.length === 0
       ? [element("li", { text: t("no_activity"), className: "muted" })]
       : logs.map((entry) => element("li", {},
@@ -243,74 +279,120 @@
     byId("rules-stat").textContent = t("rules", count(meta?.totalNativeRules), count(meta?.activeScriptletRules));
   }
 
+  /// How long the background script may take before the window says that it does not answer. Starting it takes about half a second.
+  const ANSWER_LIMIT = 4000;
+
+  function showReady() {
+    document.body.offsetWidth; // What is there now has its place. Only what changes later moves.
+    document.body.classList.add("is-ready");
+  }
+
+  function showNoAnswer() {
+    setStatus(t("no_answer"));
+    toggleBtn.disabled = pickerBtn.disabled = true;
+    showReady();
+  }
+
   async function refresh() {
     document.documentElement.lang = api.i18n.getUILanguage();
     for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+    let hasNoAnswer = false;
+    const limit = setTimeout(() => {
+      hasNoAnswer = true;
+      showNoAnswer();
+    }, ANSWER_LIMIT);
     try {
       [tab = null] = await api.tabs.query({ active: true, currentWindow: true });
+      const stored = await popupStatus(tab?.id, tab?.url);
+      if (stored.meta) show(stored);
+      showReady();
+
+      const pressesBefore = presses;
       const status = await api.runtime.sendMessage({ type: "GET_POPUP_STATUS", tabId: tab?.id, tabURL: tab?.url || "" });
-      if (!status) return setStatus(t("failed"));
-
-      const settings = status.settings || {};
-      showTheme(settings.theme);
-      offersReports = settings.offersReports === true;
-      byId("advanced-section").hidden = !settings.isAdvanced;
-      byId("advanced-hint").hidden = Boolean(settings.isAdvanced);
-      renderActivity(Array.isArray(status.logs) ? status.logs : []);
-      renderMeta(status.meta);
-
-      // They go on while blocking is off, but not on a website where Aspis is paused.
-      renderAddons(status.isAllowlisted || !Array.isArray(status.addons) ? [] : status.addons);
-
-      renderPicture(status.picture);
-
-      linkBtn.hidden = !status.isWebPage;
-
-      const isOff = settings.isBlockingOn === false;
-      turnOnBtn.hidden = !isOff;
-      if (isOff) {
-        showLogo(false);
-        // Nothing is blocked anywhere, so there is nothing to pause or to hide here.
-        toggleBtn.hidden = pickerBtn.hidden = scanBtn.hidden = true;
-        hostEl.textContent = status.hostname || "Aspis";
-        stateEl.textContent = t("state_off");
-        return;
-      }
-      toggleBtn.hidden = pickerBtn.hidden = !status.isWebPage;
-      if (!status.isWebPage) {
-        stateEl.textContent = t("no_website");
-        return;
-      }
-      hostname = status.hostname;
-      hostEl.textContent = hostname;
-      renderState(status.isAllowlisted, status.pauseEnd);
-      toggleBtn.disabled = pickerBtn.disabled = false;
-      scanBtn.hidden = settings.allowWebExtensionPageScan !== true;
-      renderHiddenParts(status.hiddenParts);
-
-      const { fixStep, partsInUse = [], partsOff = [] } = status;
-      renderFix(fixStep, !status.isAllowlisted);
-      // Not everyone wants these add-ons on every website, so their switches are always there while they are on.
-      const wanted = settings.isAdvanced ? partsInUse : partsInUse.filter((part) => ADDON_PARTS.includes(part));
-      const shown = [...new Set([...wanted, ...partsOff])];
-      renderParts(status.isAllowlisted || fixStep ? [] : shown, partsOff);
+      if (!status?.settings) return showNoAnswer();
+      if (hasNoAnswer) setStatus("");
+      const isNew = JSON.stringify({ ...status, meta: null }) !== JSON.stringify({ ...stored, meta: null });
+      if (presses === pressesBefore && (isNew || hasNoAnswer || !stored.meta)) show(status);
     } catch (err) {
       console.error("Aspis:", err);
-      setStatus(t("failed"));
+      showNoAnswer();
+    } finally {
+      clearTimeout(limit);
     }
   }
 
-  toggleBtn.addEventListener("click", () => {
+  function show(status) {
+    const { settings, isWebPage, isAllowlisted, fixStep, addons, addonParts, partsInUse, partsOff } = status;
+    hostname = status.hostname;
+    wasChanging = status.isChanging && presses === 0;
+    if (wasChanging) setStatus(t("switching"));
+    showTheme(settings.theme);
+    offersReports = settings.offersReports === true;
+    byId("advanced-section").hidden = !settings.isAdvanced;
+    byId("advanced-hint").hidden = Boolean(settings.isAdvanced);
+    renderActivity(status.logs);
+    renderMeta(status.meta);
+
+    partsOffNow = new Set(partsOff);
+    const isAddon = (part) => addonParts.includes(part);
+    // They go on while blocking is off, but not on a website where Aspis is paused.
+    renderAddons(isAllowlisted ? [] : addons, isAllowlisted ? [] : partsInUse.filter(isAddon));
+    showPicture(isWebPage && settings.popsOutVideos);
+    linkBtn.hidden = !isWebPage;
+
+    const isOff = settings.isBlockingOn === false;
+    turnOnBtn.hidden = !isOff;
+    toggleBtn.hidden = pickerBtn.hidden = isOff || !isWebPage;
+    toggleBtn.disabled = pickerBtn.disabled = false;
+    scanBtn.hidden = isOff || !isWebPage || settings.allowWebExtensionPageScan !== true;
+    if (isOff) {
+      showLogo(false);
+      showHost(hostname || "Aspis");
+      stateEl.textContent = t("state_off");
+      return;
+    }
+    if (!isWebPage) {
+      stateEl.textContent = t("no_website");
+      return;
+    }
+    showHost(hostname);
+    renderState(isAllowlisted, status.pauseEnd);
+    renderHiddenParts(status.hiddenParts, settings.isAdvanced === true);
+    renderFix(fixStep, !isAllowlisted);
+    // The parts of blocking are for Advanced Mode, except those that are off here.
+    const shown = new Set([...(settings.isAdvanced ? partsInUse : []), ...partsOff]);
+    renderParts(isAllowlisted ? [] : [...shown].filter((part) => !isAddon(part)));
+  }
+
+  /// The page has to be asked for its video, which nothing else waits for.
+  async function showPicture(isOn) {
+    const picture = isOn ? await pictureOf(tab.id) : null;
+    if (byId("fix-section").hidden) renderPicture(picture);
+  }
+
+  /// Shows the change at once, while Safari is still loading it, and takes it back if it fails.
+  toggleBtn.addEventListener("click", async () => {
+    const isPaused = toggleBtn.getAttribute("aria-checked") === "true";
+    renderState(isPaused);
     setStatus(t("switching"));
-    run(toggleBtn, { type: "TOGGLE_ALLOWLIST", domain: hostname }, async (res) => {
+    const hasChanged = await run(toggleBtn, { type: "TOGGLE_ALLOWLIST", domain: hostname, tabToReload: tab.id }, (res) => {
       renderState(res.isAllowlisted);
       renderFix(null, !res.isAllowlisted);
       if (res.isAllowlisted) {
         renderAddons([]);
-        renderParts([], []);
+        renderParts([]);
       }
-      await showChange(res);
+      showChange(res);
     });
+    if (!hasChanged) renderState(!isPaused);
+  });
+
+  /// A change that was still loading when this window opened has ended.
+  api.storage.onChanged.addListener((changes, area) => {
+    if (area === "session" && wasChanging && changes.aspisChange && !changes.aspisChange.newValue) {
+      setStatus("");
+      refresh();
+    }
   });
 
   for (const button of pauseBtns) {
@@ -321,10 +403,9 @@
 
   turnOnBtn.addEventListener("click", () => {
     setStatus(t("switching"));
-    run(turnOnBtn, { type: "TURN_BLOCKING_ON" }, async (res) => {
-      setStatus(res.reloadFailed ? t("old_rules") : "");
+    run(turnOnBtn, { type: "TURN_BLOCKING_ON", ...(hostname && { tabToReload: tab.id }) }, async (res) => {
+      showChange(res);
       await refresh();
-      if (hostname && !res.reloadFailed) await api.tabs.reload(tab.id);
     });
   });
 
@@ -388,5 +469,6 @@
     else setStatus(t("failed"));
   });
 
+  document.addEventListener("keydown", () => document.body.classList.add("uses-keys"), { once: true, capture: true });
   document.addEventListener("DOMContentLoaded", refresh);
 })();

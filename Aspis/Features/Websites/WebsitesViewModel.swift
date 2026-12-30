@@ -19,13 +19,9 @@ final class WebsitesViewModel {
     var isAdvanced: Bool { configuration.interfaceSettings.isAdvanced }
     var hasRedirects: Bool { services.features.contains(.ownRedirects) }
     var pauses: [PausedWebsite] { configuration.pauses }
-    var hiddenParts: [HiddenPart] { configuration.hiddenParts }
+    var hiddenWebsites: [HiddenWebsite] { configuration.hiddenWebsites }
 
-    /// Counts the parts of one website, the first that was hidden as 1. Its rule says something only to people who write rules.
-    func number(of part: HiddenPart) -> Int {
-        let parts = hiddenParts.filter { $0.website == part.website }
-        return parts.count - (parts.firstIndex(of: part) ?? 0)
-    }
+    func hiddenParts(on website: String) -> [HiddenPart] { hiddenWebsites.first { $0.website == website }?.parts ?? [] }
 
     var isDNSShieldOn: Bool { services.dnsShield.status.isActive }
 
@@ -72,14 +68,10 @@ final class WebsitesViewModel {
     func isOn(_ part: WebsitePart, on website: String) -> Bool { !configuration.partsOff(on: website).contains(part) }
 
     func set(_ part: WebsitePart, isOn: Bool, on website: String) {
-        services.rules.set { settings in
-            var off = settings.partsOff(on: website)
-            if isOn { off.remove(part) } else { off.insert(part) }
-            settings.setPartsOff(off, on: website)
-        }
+        services.rules.set(part, isOn: isOn, on: website)
     }
 
     func resume(_ domain: String) { Task { await websites.resume(domain) } }
 
-    func showAgain(_ part: HiddenPart) { Task { await services.rules.change { $0.showAgain(part) } } }
+    func showAgain(_ parts: [HiddenPart]) { services.rules.set { $0.showAgain(parts) } }
 }

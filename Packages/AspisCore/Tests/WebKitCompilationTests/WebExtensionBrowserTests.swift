@@ -10,407 +10,468 @@ import Testing
 import Network
 import WebKit
 
-/// Loads the real `Aspis: Extra` extension into WebKit's extension controller, answers its native
-/// messages with the real `WebExtensionNativeMessageHandler`, and serves pages from a local proxy.
-/// What these tests see is what a page in Safari sees, minus Safari's own UI.
-@Suite("Layer 2 — the extension in WebKit", .serialized)
-@MainActor
-struct WebExtensionBrowserTests {
+/// The tests that open a browser with the real extension, one at a time. Each needs WebKit's answers on the main thread, which hundreds of others use too:
+/// `scripts/test-package.sh` runs these after them.
+@Suite("In a browser with Aspis: Extra", .serialized)
+enum InTheBrowser {}
 
-    @Test("A snapshot scriptlet runs before the page's inline script; a newer rule still runs, later")
-    func documentStartBeatsInlineScripts() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        let browser = try await ExtensionBrowser(
-            snapshotRules: "static.test##+js(set-constant, adGate, false)",
-            liveRules: """
-            static.test##+js(set-constant, adGate, false)
-            late.test##+js(set-constant, lateGate, 1)
-            """,
-            pages: [
-                "static.test": "<html><head><script>window.leaked = '__aspisExecuteScriptlets' in window; window.adGate = true; document.title = 'inline saw ' + String(window.adGate);</script></head><body>s</body></html>",
-                "late.test": "<html><head><script>document.title = 'inline saw ' + String(window.lateGate);</script></head><body>l</body></html>"
-            ]
-        )
-        let title = try await browser.eventually("static.test page title") {
-            let page = try await browser.load("http://static.test/")
-            return page.title == "inline saw false" ? page.title : nil
-        }
-        #expect(title == "inline saw false")
-        #expect(try await browser.js("String(window.leaked)") == "false", "the page can see Aspis's runtime")
+extension InTheBrowser {
+    /// Loads the real `Aspis: Extra` extension into WebKit's extension controller, answers its native
+    /// messages with the real `WebExtensionNativeMessageHandler`, and serves pages from a local proxy.
+    /// What these tests see is what a page in Safari sees, minus Safari's own UI.
+    @Suite("Layer 2 — the extension in WebKit")
+    @MainActor
+    struct WebExtensionBrowserTests {
 
-        let late = try await browser.eventually("late.test lateGate") {
-            _ = try await browser.load("http://late.test/")
-            try await Task.sleep(for: .milliseconds(300))
-            return try await browser.js("String(window.lateGate)") == "1" ? "1" : nil
-        }
-        #expect(late == "1")
-        #expect(try await browser.js("document.title") == "inline saw undefined")
-        browser.close()
-    }
-
-    @Test("The app learns when the extension may run on every website, and not before")
-    func everyWebsiteIsReported() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        let page = "<html><head><title>p</title></head><body>p</body></html>"
-        let browser = try await ExtensionBrowser(
-            snapshotRules: "unrelated.test##+js(set-constant, a, 1)",
-            liveRules: "static.test##+js(set-constant, gate, 1)", pages: ["static.test": page],
-            allowedWebsites: ["*://static.test/*"]
-        )
-        _ = try await browser.eventually("the extension's rules") {
-            _ = try await browser.load("http://static.test/")
-            // On a busy computer, a page may be read before the script has run in it.
-            try await Task.sleep(for: .milliseconds(300))
-            return try await browser.js("String(window.gate)") == "1" ? true : nil
-        }
-        #expect(await browser.store.loadConfiguration().extraRunsOnEveryWebsite == false)
-
-        try browser.allow(["*://*/*"])
-        _ = try await browser.eventually("the report") {
-            _ = try await browser.load("http://static.test/")
-            return await browser.store.loadConfiguration().extraRunsOnEveryWebsite ? true : nil
-        }
-        browser.close()
-    }
-
-    @Test("Safari never has to ask for a website because of something Aspis: Extra does by itself")
-    func neverAsksForWebsites() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        let page = "<html><body>p</body></html>"
-        let browser = try await ExtensionBrowser(
-            snapshotRules: "unrelated.test##+js(set-constant, a, 1)", liveRules: "static.test##+js(set-constant, gate, 1)",
-            pages: ["static.test": page, "private.test": "<html><body><iframe src='http://static.test/'></iframe></body></html>"], allowedWebsites: ["*://static.test/*", "*://*.youtube.com/*"]
-        )
-        _ = try await browser.eventually("the script in the page") {
-            _ = try await browser.load("http://static.test/")
-            try await Task.sleep(for: .milliseconds(300))
-            return try await browser.js("String(window.gate)") == "1" ? true : nil
-        }
-        _ = try await browser.load("http://private.test/")
-        // While a website is open that it may not see: an add-on starts, a website is paused, and the popup opens.
-        for message in [
-            "{ type: 'SET_ADDON', setting: 'skipsSponsors', isOn: true }", "{ type: 'TOGGLE_ALLOWLIST', domain: 'static.test' }",
-            "{ type: 'GET_POPUP_STATUS', tabURL: 'http://static.test/' }"
-        ] {
-            #expect(try await browser.askFromPopup(message))
-        }
-        let configuration = await browser.store.loadConfiguration()
-        #expect(configuration.addOns[.skipSponsors] && configuration.allowlistedDomains == ["static.test"])
-        // A frame of a website it may see, in one that it may not.
-        _ = try await browser.load("http://private.test/")
-        try await Task.sleep(for: .milliseconds(500))
-        #expect(browser.websitesAskedFor.isEmpty)
-        browser.close()
-    }
-
-    @Test("Scriptlets run in a frame, unless Aspis is paused on the page around it")
-    func scriptletsInFrames() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        // The frame tells the page around it what it sees.
-        let around = "<html><body><script>onmessage = (event) => { window.seen = event.data }</script><iframe src='http://widget.test/'></iframe></body></html>"
-        let browser = try await ExtensionBrowser(
-            snapshotRules: "unrelated.test##+js(set-constant, a, 1)", liveRules: "widget.test##+js(set-constant, gate, 1)",
-            pages: [
-                "news.test": around, "paused.test": around,
-                "widget.test": "<html><body><script>setInterval(() => parent.postMessage(String(window.gate), '*'), 50)</script></body></html>"
-            ],
-            choices: { $0.allowlistedDomains = ["paused.test"] }
-        )
-        _ = try await browser.eventually("the script in the frame") {
-            _ = try await browser.load("http://news.test/")
-            try await Task.sleep(for: .milliseconds(400))
-            return try await browser.js("window.seen") == "1" ? true : nil
-        }
-        _ = try await browser.load("http://paused.test/")
-        let seen = try await browser.eventually("the frame's message") {
-            try await Task.sleep(for: .milliseconds(400))
-            let seen = try await browser.js("window.seen ?? ''")
-            return seen.isEmpty ? nil : seen
-        }
-        #expect(seen == "undefined")
-        browser.close()
-    }
-
-    @Test("Rules for an entity (bigsearch.*) run on its sites under any country suffix, except excluded ones")
-    func entityRules() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        let page = "<html><head><title>e</title></head><body><p class=\"row\">Sponsored</p></body></html>"
-        let hosts = ["www.bigsearch.de", "bigsearch.co.uk", "bigsearch.fr", "bigsearch.other.test"]
-        let browser = try await ExtensionBrowser(
-            snapshotRules: "unrelated.test##+js(set-constant, a, 1)",
-            liveRules: """
-            bigsearch.*##+js(set-constant, entityGate, 1)
-            bigsearch.fr#@#+js(set-constant, entityGate, 1)
-            bigsearch.*,~bigsearch.fr##p.row:has-text(Sponsored)
-            other.test,~bigsearch.*##+js(set-constant, entityGate, 2)
-            """,
-            pages: Dictionary(uniqueKeysWithValues: hosts.map { ($0, page) })
-        )
-        func state(_ host: String) async throws -> String {
-            _ = try await browser.load("http://\(host)/")
-            try await Task.sleep(for: .milliseconds(400))
-            return try await browser.js(
-                "String(window.entityGate) + ' ' + getComputedStyle(document.querySelector('p.row')).display"
+        @Test("A snapshot scriptlet runs before the page's inline script; a newer rule still runs, later")
+        func documentStartBeatsInlineScripts() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let browser = try await ExtensionBrowser(
+                snapshotRules: "static.test##+js(set-constant, adGate, false)",
+                liveRules: """
+                static.test##+js(set-constant, adGate, false)
+                late.test##+js(set-constant, lateGate, 1)
+                """,
+                pages: [
+                    "static.test": "<html><head><script>window.leaked = '__aspisExecuteScriptlets' in window; window.adGate = true; document.title = 'inline saw ' + String(window.adGate);</script></head><body>s</body></html>",
+                    "late.test": "<html><head><script>document.title = 'inline saw ' + String(window.lateGate);</script></head><body>l</body></html>"
+                ]
             )
-        }
-        for host in ["www.bigsearch.de", "bigsearch.co.uk"] {
-            #expect(try await browser.eventually(host) { try await state(host) == "1 none" ? true : nil })
-        }
-        // On a busy computer, a page may be read before the script has run in it.
-        let other = "bigsearch.other.test"
-        #expect(try await browser.eventually(other) { try await state(other) == "2 block" ? true : nil })
-        #expect(try await state("bigsearch.fr") == "undefined block")
-        browser.close()
-    }
+            let title = try await browser.eventually("static.test page title") {
+                let page = try await browser.load("http://static.test/")
+                return page.title == "inline saw false" ? page.title : nil
+            }
+            #expect(title == "inline saw false")
+            #expect(try await browser.js("String(window.leaked)") == "false", "the page can see Aspis's runtime")
 
-    @Test("Tracking parameters are stripped with the shipped manifest, the built-in and list rules together")
-    func trackingParametersAreStripped() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        let browser = try await ExtensionBrowser(
-            snapshotRules: "",
-            liveRules: "||dnr.test^$removeparam=foo",
-            pages: ["dnr.test": "<html><body>dnr</body></html>"]
-        )
-        // The rules install asynchronously after the extension loads: each attempt uses a new path, and
-        // passes only once the server itself receives the stripped request.
-        var attempt = 0
-        let query = try await browser.eventually("stripped request at the server") {
-            attempt += 1
-            let page = try await browser.load("http://dnr.test/page\(attempt)?utm_source=x&foo=1&id=2")
-            try await Task.sleep(for: .milliseconds(100))
-            return browser.proxy.requests().contains("GET dnr.test/page\(attempt)?id=2") ? page.url?.query : nil
+            let late = try await browser.eventually("late.test lateGate") {
+                _ = try await browser.load("http://late.test/")
+                try await Task.sleep(for: .milliseconds(300))
+                return try await browser.js("String(window.lateGate)") == "1" ? "1" : nil
+            }
+            #expect(late == "1")
+            #expect(try await browser.js("document.title") == "inline saw undefined")
+            browser.close()
         }
-        #expect(query == "id=2")
-        browser.close()
-    }
 
-    @Test("A tracking page that opens in a tab is left for the page behind it")
-    func trackingPageIsSkipped() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        let page = "<html><head><title>tracker</title></head><body></body></html>"
-        let rules = "||track.test/go?$doc,urlskip=?url"
-        let browser = try await ExtensionBrowser(snapshotRules: rules, liveRules: rules, pages: [
-            "track.test": page, "goal.test": page.replacing("tracker", with: "goal")
-        ])
-        let address = try await browser.eventually("the page behind") {
-            _ = try await browser.load("http://track.test/go?url=http%3A%2F%2Fgoal.test%2Fnews")
+        @Test("The app learns when the extension may run on every website, and not before")
+        func everyWebsiteIsReported() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let page = "<html><head><title>p</title></head><body>p</body></html>"
+            let browser = try await ExtensionBrowser(
+                snapshotRules: "unrelated.test##+js(set-constant, a, 1)",
+                liveRules: "static.test##+js(set-constant, gate, 1)", pages: ["static.test": page],
+                allowedWebsites: ["*://static.test/*"]
+            )
+            _ = try await browser.eventually("the extension's rules") {
+                _ = try await browser.load("http://static.test/")
+                // On a busy computer, a page may be read before the script has run in it.
+                try await Task.sleep(for: .milliseconds(300))
+                return try await browser.js("String(window.gate)") == "1" ? true : nil
+            }
+            #expect(await browser.store.loadConfiguration().extraRunsOnEveryWebsite == false)
+
+            try browser.allow(["*://*/*"])
+            _ = try await browser.eventually("the report") {
+                _ = try await browser.load("http://static.test/")
+                return await browser.store.loadConfiguration().extraRunsOnEveryWebsite ? true : nil
+            }
+            browser.close()
+        }
+
+        @Test("Safari never has to ask for a website because of something Aspis: Extra does by itself")
+        func neverAsksForWebsites() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let page = "<html><body>p</body></html>"
+            let browser = try await ExtensionBrowser(
+                snapshotRules: "unrelated.test##+js(set-constant, a, 1)", liveRules: "static.test##+js(set-constant, gate, 1)",
+                pages: ["static.test": page, "private.test": "<html><body><iframe src='http://static.test/'></iframe></body></html>"], allowedWebsites: ["*://static.test/*", "*://*.youtube.com/*"]
+            )
+            _ = try await browser.eventually("the script in the page") {
+                _ = try await browser.load("http://static.test/")
+                try await Task.sleep(for: .milliseconds(300))
+                return try await browser.js("String(window.gate)") == "1" ? true : nil
+            }
+            _ = try await browser.load("http://private.test/")
+            // While a website is open that it may not see: an add-on starts, a website is paused, and the popup opens.
+            for message in [
+                "{ type: 'SET_ADDON', setting: 'skipsSponsors', isOn: true }", "{ type: 'TOGGLE_ALLOWLIST', domain: 'static.test' }",
+                "{ type: 'GET_POPUP_STATUS', tabURL: 'http://static.test/' }"
+            ] {
+                #expect(try await browser.askFromPopup(message))
+            }
+            let configuration = await browser.store.loadConfiguration()
+            #expect(configuration.addOns[.skipSponsors] && configuration.allowlistedDomains == ["static.test"])
+            // A frame of a website it may see, in one that it may not.
+            _ = try await browser.load("http://private.test/")
             try await Task.sleep(for: .milliseconds(500))
-            return browser.webView.url?.host() == "goal.test" ? browser.webView.url : nil
+            #expect(browser.websitesAskedFor.isEmpty)
+            browser.close()
         }
-        #expect(address.absoluteString == "http://goal.test/news")
-        #expect(try await browser.load("http://track.test/other?url=http%3A%2F%2Fgoal.test%2F").title == "tracker")
-        browser.close()
-    }
 
-    @Test("Frames and pages the content blockers block stay blocked while Aspis: Extra strips parameters")
-    func parameterRulesLeaveBlockedDocumentsBlocked() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        // WebKit asks the rule lists in hash order. A redirect rule that matches first cancels the block, so
-        // one list could pass by chance; with eight, some come after the extension's rules.
-        let lists = 0..<8
-        let frames = lists.map { "<iframe src='http://frames.test/list\($0)/f'></iframe><iframe src='http://frames.test/list\($0)/g?gclid=1&sid=2'></iframe>" }.joined()
-        let browser = try await ExtensionBrowser(
-            snapshotRules: "",
-            liveRules: "||frames.test^$removeparam=foo\n$removeparam=sid",
-            blockerRules: lists.map { "/list\($0)/*$document,subdocument" },
-            pages: ["top.test": "<html><body>\(frames)<iframe src='http://frames.test/allowed'></iframe></body></html>"]
-        )
-        var attempt = 0
-        _ = try await browser.eventually("stripped request at the server") { () -> Bool? in
-            attempt += 1
-            _ = try await browser.load("http://frames.test/page\(attempt)?utm_source=x&foo=1&id=2")
-            return browser.proxy.requests().contains("GET frames.test/page\(attempt)?id=2") ? true : nil
-        }
-        _ = try await browser.load("http://top.test/")
-        _ = try await browser.eventually("the allowed frame") {
-            browser.proxy.requests().contains("GET frames.test/allowed") ? true : nil
-        }
-        for list in lists { _ = try await browser.load("http://frames.test/list\(list)/page") }
-        #expect(browser.proxy.requests().filter { $0.contains("frames.test/list") } == [])
-        browser.close()
-    }
-
-    @Test("Quoted cookie values with commas, trusted-set-cookie expiry and method:HEAD needles work in a page")
-    func cookieAndHeadRules() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        let rules = """
-        cookie.test##+js(trusted-set-cookie, consent, '{"a":1,"b":2}', 1year)
-        cookie.test##+js(no-fetch-if, method:HEAD)
-        """
-        let browser = try await ExtensionBrowser(
-            snapshotRules: rules,
-            liveRules: rules,
-            pages: [
-                "cookie.test": """
-                <html><head><script>
-                fetch("/probe" + location.search, { method: "HEAD" }).then((r) => { window.headStatus = r.status; });
-                fetch("/probe2" + location.search).then((r) => { window.getStatus = r.status; });
-                document.title = document.cookie;
-                </script></head><body>c</body></html>
-                """
-            ]
-        )
-        // The extension registers its scripts a moment after it loads, and a page loaded before that sends
-        // its HEAD request: only a script in place at document_start can stop an inline fetch. So each
-        // attempt has its own probe paths, and only that attempt's requests count.
-        var attempt = 0
-        let cookie = try await browser.eventually("an attempt that blocks HEAD and sees the cookie") { () -> String? in
-            attempt += 1
-            let page = try await browser.load("http://cookie.test/?n=\(attempt)")
-            // Once both fetches have settled, a HEAD request that was really sent has reached the server.
-            _ = try await browser.eventually("both probes settled") { () -> Bool? in
-                try await browser.js("[window.headStatus, window.getStatus].join()") == "200,200" ? true : nil
+        @Test("The popup shows the website in front, with what is stored about it")
+        func popup() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let browser = try await ExtensionBrowser(
+                snapshotRules: "unrelated.test##+js(set-constant, a, 1)",
+                liveRules: "static.test##+js(set-constant, gate, 1)\nstatic.test##.banner\nother.test##.x",
+                pages: ["static.test": "<html><body>p</body></html>"]
+            )
+            _ = try await browser.eventually("the extension's rules") {
+                _ = try await browser.load("http://static.test/")
+                try await Task.sleep(for: .milliseconds(300))
+                return try await browser.js("String(window.gate)") == "1" ? true : nil
             }
-            let requests = browser.proxy.requests()
-            guard requests.contains("GET cookie.test/probe2?n=\(attempt)"),
-                  !requests.contains("HEAD cookie.test/probe?n=\(attempt)")
-            else { return nil }
-            return page.title.contains("consent=") ? page.title : nil
+            let popup = try await browser.openPopup()
+            let shown = try await browser.eventually("the popup") {
+                try await popup.callAsyncJavaScript("""
+                const byId = (id) => document.getElementById(id);
+                if (!document.body.classList.contains("is-ready") || byId("site-toggle").hidden) return null;
+                return [byId("site-host").textContent, byId("site-toggle").ariaChecked, byId("hidden-list").children.length].join();
+                """, contentWorld: .page) as? String
+            }
+            #expect(shown == "static.test,true,1")
+            browser.close()
         }
-        #expect(cookie.contains(#"consent={"a":1,"b":2}"#))
-        browser.close()
-    }
 
-    @Test("A cookie banner that comes late, in a shadow root, is answered, and not on another website")
-    func cookieBannerIsAnswered() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        let rules = """
-        banner.test##+js(trusted-click-element, 'banner-box >>> .settings, banner-box >>> .reject', !cookie:answered, 100)
-        banner.test##+js(trusted-set-local-storage-item, consent, '{"ads":false,"at":$now$}')
-        """
-        let page = """
-        <html><body><script>
-        window.clicks = []; window.stored = localStorage.getItem("consent");
-        setTimeout(() => {
-          const box = document.body.appendChild(document.createElement("banner-box")).attachShadow({ mode: "open" });
-          const add = (name, then) => {
-            const button = box.appendChild(document.createElement("button"));
-            button.className = name;
-            button.onclick = () => { clicks.push(name); then?.(); };
-          };
-          add("accept");
-          add("settings", () => setTimeout(() => add("reject", () => { document.cookie = "answered=1"; }), 200));
-        }, 300);
-        </script></body></html>
-        """
-        let browser = try await ExtensionBrowser(
-            snapshotRules: rules, liveRules: rules, pages: ["banner.test": page, "other.test": page]
-        )
-        // The extension registers its scripts a moment after it loads. A page before that gets them too late for its first
-        // script, and is not the case to test; its answer is taken back.
-        _ = try await browser.eventually("the stored item from the first inline script on") { () -> String? in
+        @Test("Scriptlets run in a frame, unless Aspis is paused on the page around it")
+        func scriptletsInFrames() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            // The frame tells the page around it what it sees.
+            let around = "<html><body><script>onmessage = (event) => { window.seen = event.data }</script><iframe src='http://widget.test/'></iframe></body></html>"
+            let browser = try await ExtensionBrowser(
+                snapshotRules: "unrelated.test##+js(set-constant, a, 1)", liveRules: "widget.test##+js(set-constant, gate, 1)",
+                pages: [
+                    "news.test": around, "paused.test": around,
+                    "widget.test": "<html><body><script>setInterval(() => parent.postMessage(String(window.gate), '*'), 50)</script></body></html>"
+                ],
+                choices: { $0.allowlistedDomains = ["paused.test"] }
+            )
+            _ = try await browser.eventually("the script in the frame") {
+                _ = try await browser.load("http://news.test/")
+                try await Task.sleep(for: .milliseconds(400))
+                return try await browser.js("window.seen") == "1" ? true : nil
+            }
+            _ = try await browser.load("http://paused.test/")
+            let seen = try await browser.eventually("the frame's message") {
+                try await Task.sleep(for: .milliseconds(400))
+                let seen = try await browser.js("window.seen ?? ''")
+                return seen.isEmpty ? nil : seen
+            }
+            #expect(seen == "undefined")
+            browser.close()
+        }
+
+        @Test("Rules for an entity (bigsearch.*) run on its sites under any country suffix, except excluded ones")
+        func entityRules() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let page = "<html><head><title>e</title></head><body><p class=\"row\">Sponsored</p></body></html>"
+            let hosts = ["www.bigsearch.de", "bigsearch.co.uk", "bigsearch.fr", "bigsearch.other.test"]
+            let browser = try await ExtensionBrowser(
+                snapshotRules: "unrelated.test##+js(set-constant, a, 1)",
+                liveRules: """
+                bigsearch.*##+js(set-constant, entityGate, 1)
+                bigsearch.fr#@#+js(set-constant, entityGate, 1)
+                bigsearch.*,~bigsearch.fr##p.row:has-text(Sponsored)
+                other.test,~bigsearch.*##+js(set-constant, entityGate, 2)
+                """,
+                pages: Dictionary(uniqueKeysWithValues: hosts.map { ($0, page) })
+            )
+            func state(_ host: String) async throws -> String {
+                _ = try await browser.load("http://\(host)/")
+                try await Task.sleep(for: .milliseconds(400))
+                return try await browser.js(
+                    "String(window.entityGate) + ' ' + getComputedStyle(document.querySelector('p.row')).display"
+                )
+            }
+            for host in ["www.bigsearch.de", "bigsearch.co.uk"] {
+                #expect(try await browser.eventually(host) { try await state(host) == "1 none" ? true : nil })
+            }
+            // On a busy computer, a page may be read before the script has run in it.
+            let other = "bigsearch.other.test"
+            #expect(try await browser.eventually(other) { try await state(other) == "2 block" ? true : nil })
+            #expect(try await state("bigsearch.fr") == "undefined block")
+            browser.close()
+        }
+
+        @Test("Tracking parameters are stripped with the shipped manifest, the built-in and list rules together")
+        func trackingParametersAreStripped() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let browser = try await ExtensionBrowser(
+                snapshotRules: "",
+                liveRules: "||dnr.test^$removeparam=foo",
+                pages: ["dnr.test": "<html><body>dnr</body></html>"]
+            )
+            // The rules install asynchronously after the extension loads: each attempt uses a new path, and
+            // passes only once the server itself receives the stripped request.
+            var attempt = 0
+            let query = try await browser.eventually("stripped request at the server") {
+                attempt += 1
+                let page = try await browser.load("http://dnr.test/page\(attempt)?utm_source=x&foo=1&id=2")
+                try await Task.sleep(for: .milliseconds(100))
+                return browser.proxy.requests().contains("GET dnr.test/page\(attempt)?id=2") ? page.url?.query : nil
+            }
+            #expect(query == "id=2")
+            browser.close()
+        }
+
+        @Test("With thousands of rules and many websites to spare, Safari has them soon, spares these and cleans the others")
+        func manyParameterRules() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let rules = (1...3_000).map { "||shop\($0).test^$removeparam=code\($0 % 50)" }
+                + (1...100).map { "@@||spared\($0).test^$removeparam" } + ["$removeparam=foo"]
+            let page = "<html><body>p</body></html>"
+            let browser = try await ExtensionBrowser(
+                snapshotRules: "", liveRules: rules.joined(separator: "\n"), pages: ["shop7.test": page, "spared7.test": page]
+            )
+            var attempt = 0
+            try await browser.eventually("a clean address") {
+                attempt += 1
+                _ = try await browser.load("http://shop7.test/page\(attempt)?code7=1&foo=1&id=2")
+                try await Task.sleep(for: .milliseconds(100))
+                return browser.proxy.requests().contains("GET shop7.test/page\(attempt)?id=2") ? () : nil
+            }
+            _ = try await browser.load("http://spared7.test/?utm_source=x&foo=1")
+            #expect(browser.proxy.requests().contains("GET spared7.test/?utm_source=x&foo=1"))
+            browser.close()
+        }
+
+        @Test("A tracking page that opens in a tab is left for the page behind it")
+        func trackingPageIsSkipped() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let page = "<html><head><title>tracker</title></head><body></body></html>"
+            let rules = "||track.test/go?$doc,urlskip=?url"
+            let browser = try await ExtensionBrowser(snapshotRules: rules, liveRules: rules, pages: [
+                "track.test": page, "goal.test": page.replacing("tracker", with: "goal")
+            ])
+            let address = try await browser.eventually("the page behind") {
+                _ = try await browser.load("http://track.test/go?url=http%3A%2F%2Fgoal.test%2Fnews")
+                try await Task.sleep(for: .milliseconds(500))
+                return browser.webView.url?.host() == "goal.test" ? browser.webView.url : nil
+            }
+            #expect(address.absoluteString == "http://goal.test/news")
+            #expect(try await browser.load("http://track.test/other?url=http%3A%2F%2Fgoal.test%2F").title == "tracker")
+            browser.close()
+        }
+
+        @Test("Frames and pages the content blockers block stay blocked while Aspis: Extra strips parameters")
+        func parameterRulesLeaveBlockedDocumentsBlocked() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            // WebKit asks the rule lists in hash order. A redirect rule that matches first cancels the block, so
+            // one list could pass by chance; with eight, some come after the extension's rules.
+            let lists = 0..<8
+            let frames = lists.map { "<iframe src='http://frames.test/list\($0)/f'></iframe><iframe src='http://frames.test/list\($0)/g?gclid=1&sid=2'></iframe>" }.joined()
+            let browser = try await ExtensionBrowser(
+                snapshotRules: "",
+                liveRules: "||frames.test^$removeparam=foo\n$removeparam=sid\n@@||spared.test^$removeparam",
+                blockerRules: lists.map { "/list\($0)/*$document,subdocument" },
+                pages: [
+                    "top.test": "<html><body>\(frames)<iframe src='http://frames.test/allowed'></iframe></body></html>",
+                    // The rule that leaves its links alone must not let anything through either.
+                    "spared.test": "<html><body>\(frames)\(frames.replacing("frames.test", with: "spared.test"))<iframe src='http://frames.test/last'></iframe></body></html>",
+                ]
+            )
+            var attempt = 0
+            _ = try await browser.eventually("stripped request at the server") { () -> Bool? in
+                attempt += 1
+                _ = try await browser.load("http://frames.test/page\(attempt)?utm_source=x&foo=1&id=2")
+                return browser.proxy.requests().contains("GET frames.test/page\(attempt)?id=2") ? true : nil
+            }
+            _ = try await browser.load("http://top.test/")
+            _ = try await browser.eventually("the allowed frame") {
+                browser.proxy.requests().contains("GET frames.test/allowed") ? true : nil
+            }
+            _ = try await browser.load("http://spared.test/")
+            _ = try await browser.eventually("the allowed frame of the website to spare") {
+                browser.proxy.requests().contains("GET frames.test/last") ? true : nil
+            }
+            for list in lists { _ = try await browser.load("http://frames.test/list\(list)/page") }
+            #expect(browser.proxy.requests().filter { $0.contains(".test/list") } == [])
+            browser.close()
+        }
+
+        @Test("Quoted cookie values with commas, trusted-set-cookie expiry and method:HEAD needles work in a page")
+        func cookieAndHeadRules() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let rules = """
+            cookie.test##+js(trusted-set-cookie, consent, '{"a":1,"b":2}', 1year)
+            cookie.test##+js(no-fetch-if, method:HEAD)
+            """
+            let browser = try await ExtensionBrowser(
+                snapshotRules: rules,
+                liveRules: rules,
+                pages: [
+                    "cookie.test": """
+                    <html><head><script>
+                    fetch("/probe" + location.search, { method: "HEAD" }).then((r) => { window.headStatus = r.status; });
+                    fetch("/probe2" + location.search).then((r) => { window.getStatus = r.status; });
+                    document.title = document.cookie;
+                    </script></head><body>c</body></html>
+                    """
+                ]
+            )
+            // The extension registers its scripts a moment after it loads, and a page loaded before that sends
+            // its HEAD request: only a script in place at document_start can stop an inline fetch. So each
+            // attempt has its own probe paths, and only that attempt's requests count.
+            var attempt = 0
+            let cookie = try await browser.eventually("an attempt that blocks HEAD and sees the cookie") { () -> String? in
+                attempt += 1
+                let page = try await browser.load("http://cookie.test/?n=\(attempt)")
+                // Once both fetches have settled, a HEAD request that was really sent has reached the server.
+                _ = try await browser.eventually("both probes settled") { () -> Bool? in
+                    try await browser.js("[window.headStatus, window.getStatus].join()") == "200,200" ? true : nil
+                }
+                let requests = browser.proxy.requests()
+                guard requests.contains("GET cookie.test/probe2?n=\(attempt)"),
+                      !requests.contains("HEAD cookie.test/probe?n=\(attempt)")
+                else { return nil }
+                return page.title.contains("consent=") ? page.title : nil
+            }
+            #expect(cookie.contains(#"consent={"a":1,"b":2}"#))
+            browser.close()
+        }
+
+        @Test("A cookie banner that comes late, in a shadow root, is answered, and not on another website")
+        func cookieBannerIsAnswered() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let rules = """
+            banner.test##+js(trusted-click-element, 'banner-box >>> .settings, banner-box >>> .reject', !cookie:answered, 100)
+            banner.test##+js(trusted-set-local-storage-item, consent, '{"ads":false,"at":$now$}')
+            """
+            let page = """
+            <html><body><script>
+            window.clicks = []; window.stored = localStorage.getItem("consent");
+            setTimeout(() => {
+              const box = document.body.appendChild(document.createElement("banner-box")).attachShadow({ mode: "open" });
+              const add = (name, then) => {
+                const button = box.appendChild(document.createElement("button"));
+                button.className = name;
+                button.onclick = () => { clicks.push(name); then?.(); };
+              };
+              add("accept");
+              add("settings", () => setTimeout(() => add("reject", () => { document.cookie = "answered=1"; }), 200));
+            }, 300);
+            </script></body></html>
+            """
+            let browser = try await ExtensionBrowser(
+                snapshotRules: rules, liveRules: rules, pages: ["banner.test": page, "other.test": page]
+            )
+            // The extension registers its scripts a moment after it loads. A page before that gets them too late for its first
+            // script, and is not the case to test; its answer is taken back.
+            _ = try await browser.eventually("the stored item from the first inline script on") { () -> String? in
+                _ = try await browser.load("http://banner.test/")
+                guard try await browser.js("String(stored)").hasPrefix(#"{"ads":false,"at":1"#) else {
+                    try await Task.sleep(for: .seconds(1))
+                    _ = try await browser.js("(localStorage.clear(), document.cookie = 'answered=; max-age=0')")
+                    return nil
+                }
+                return "stored"
+            }
+            let clicks = try await browser.eventually("both clicks") {
+                let clicks = try await browser.js("clicks.join()")
+                return clicks == "settings,reject" ? clicks : nil
+            }
+            #expect(clicks == "settings,reject")
+            // The condition asks for the cookie to be missing, and now it is there.
             _ = try await browser.load("http://banner.test/")
-            guard try await browser.js("String(stored)").hasPrefix(#"{"ads":false,"at":1"#) else {
-                try await Task.sleep(for: .seconds(1))
-                _ = try await browser.js("(localStorage.clear(), document.cookie = 'answered=; max-age=0')")
-                return nil
+            _ = try await browser.load("http://other.test/")
+            try await Task.sleep(for: .seconds(1))
+            #expect(try await browser.js("[clicks.length, stored].join()") == "0,")
+            browser.close()
+        }
+
+        @Test("On YouTube the lists' rules decide how a video is asked for, and an empty frame offers no way around them")
+        func youTubeRules() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let edit = #"www.youtube.com##+js(trusted-edit-inbound-object, JSON.stringify, 0, [?.attestationRequest][?.context.client.userAgent*="eafg"]+={"params":"fromSnapshot"})"#
+            let bypass = "www.youtube.com##+js(trusted-prevent-dom-bypass, Node.prototype.appendChild, fetch)"
+            let trap = "www.youtube.com##+js(set, ytInitialPlayerResponse.other, false)"
+            let newer = #"""
+            www.youtube.com##+js(trusted-edit-inbound-object, JSON.stringify, 0, [?.attestationRequest][?.context.client.userAgent*="zz99"]+={"params":"fromNewList"})
+            """#
+            let page = #"""
+            <html><head><script>
+            window.ask = () => JSON.parse(JSON.stringify({
+              videoId: "v1", attestationRequest: {}, playbackContext: { contentPlaybackContext: {} },
+              context: { client: { clientName: "WEB", userAgent: "Mozilla/5.0 (Mac) Safari" } }
+            })).params;
+            window.inline = ask();
+            window.ytInitialPlayerResponse = { adSlots: [1], other: true };
+            window.first = [ytInitialPlayerResponse.adSlots, ytInitialPlayerResponse.other].join();
+            </script></head><body><script>
+            const frame = document.createElement("iframe");
+            document.body.appendChild(frame);
+            window.sameFetch = frame.contentWindow.fetch === window.fetch;
+            </script></body></html>
+            """#
+            let browser = try await ExtensionBrowser(
+                snapshotRules: [edit, bypass, trap].joined(separator: "\n"),
+                liveRules: [edit, bypass, trap, newer].joined(separator: "\n"), pages: [:]
+            )
+            let seen = try await browser.eventually("the rules from the first inline script on") {
+                _ = try await browser.load("https://www.youtube.com/watch", html: page)
+                let seen = try await browser.js("[inline, first, sameFetch].join(' ')")
+                return seen == "fromSnapshot ,false true" ? seen : nil
             }
-            return "stored"
+            #expect(seen == "fromSnapshot ,false true")
+            // A rule newer than the snapshot comes when the page commits, and is in time for the next video.
+            let later = try await browser.eventually("the newer rule") {
+                let later = try await browser.js("String(ask())")
+                return later == "fromNewList" ? later : nil
+            }
+            #expect(later == "fromNewList")
+            browser.close()
         }
-        let clicks = try await browser.eventually("both clicks") {
-            let clicks = try await browser.js("clicks.join()")
-            return clicks == "settings,reject" ? clicks : nil
-        }
-        #expect(clicks == "settings,reject")
-        // The condition asks for the cookie to be missing, and now it is there.
-        _ = try await browser.load("http://banner.test/")
-        _ = try await browser.load("http://other.test/")
-        try await Task.sleep(for: .seconds(1))
-        #expect(try await browser.js("[clicks.length, stored].join()") == "0,")
-        browser.close()
-    }
 
-    @Test("On YouTube the lists' rules decide how a video is asked for, and an empty frame offers no way around them")
-    func youTubeRules() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        let edit = #"www.youtube.com##+js(trusted-edit-inbound-object, JSON.stringify, 0, [?.attestationRequest][?.context.client.userAgent*="eafg"]+={"params":"fromSnapshot"})"#
-        let bypass = "www.youtube.com##+js(trusted-prevent-dom-bypass, Node.prototype.appendChild, fetch)"
-        let trap = "www.youtube.com##+js(set, ytInitialPlayerResponse.other, false)"
-        let newer = #"""
-        www.youtube.com##+js(trusted-edit-inbound-object, JSON.stringify, 0, [?.attestationRequest][?.context.client.userAgent*="zz99"]+={"params":"fromNewList"})
-        """#
-        let page = #"""
-        <html><head><script>
-        window.ask = () => JSON.parse(JSON.stringify({
-          videoId: "v1", attestationRequest: {}, playbackContext: { contentPlaybackContext: {} },
-          context: { client: { clientName: "WEB", userAgent: "Mozilla/5.0 (Mac) Safari" } }
-        })).params;
-        window.inline = ask();
-        window.ytInitialPlayerResponse = { adSlots: [1], other: true };
-        window.first = [ytInitialPlayerResponse.adSlots, ytInitialPlayerResponse.other].join();
-        </script></head><body><script>
-        const frame = document.createElement("iframe");
-        document.body.appendChild(frame);
-        window.sameFetch = frame.contentWindow.fetch === window.fetch;
-        </script></body></html>
-        """#
-        let browser = try await ExtensionBrowser(
-            snapshotRules: [edit, bypass, trap].joined(separator: "\n"),
-            liveRules: [edit, bypass, trap, newer].joined(separator: "\n"), pages: [:]
-        )
-        let seen = try await browser.eventually("the rules from the first inline script on") {
-            _ = try await browser.load("https://www.youtube.com/watch", html: page)
-            let seen = try await browser.js("[inline, first, sameFetch].join(' ')")
-            return seen == "fromSnapshot ,false true" ? seen : nil
+        @Test("rmnt honours excludes and stops at interactive; aeld honours elements (as uBlock Origin)")
+        func extraArgumentsInAPage() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let rules = #"""
+            extras.test##+js(rmnt, script, adblockCheck, excludes, /^self\.__next/)
+            extras.test##+js(aeld, click, , elements, #a)
+            """#
+            let browser = try await ExtensionBrowser(
+                snapshotRules: rules,
+                liveRules: rules,
+                pages: [
+                    "extras.test": """
+                    <html><head>
+                    <script>window.ranA = true; /* adblockCheck */</script>
+                    <script>self.__next_f = 1; window.ranB = true; /* adblockCheck */</script>
+                    <script>window.ranC = true;</script>
+                    </head><body><button id="a">a</button><button id="b">b</button>
+                    <script>
+                    document.getElementById("a").addEventListener("click", () => { window.clickA = true; });
+                    document.getElementById("b").addEventListener("click", () => { window.clickB = true; });
+                    document.title = "loaded";
+                    </script></body></html>
+                    """
+                ]
+            )
+            let state = try await browser.eventually("rmnt at document_start") {
+                _ = try await browser.load("http://extras.test/")
+                let ran = try await browser.js("[window.ranA, window.ranB, window.ranC].map(String).join()")
+                return ran == "undefined,true,true" ? ran : nil
+            }
+            #expect(state == "undefined,true,true")
+            let clicks = try await browser.js("""
+                (() => { document.getElementById("a").click(); document.getElementById("b").click();
+                  return [window.clickA, window.clickB].map(String).join(); })()
+            """)
+            #expect(clicks == "undefined,true")
+            // Added after the page became interactive: uBlock Origin no longer watches, so it stays
+            let late = try await browser.js("""
+                await new Promise((resolve) => {
+                  const s = document.createElement("script");
+                  s.type = "text/plain";
+                  s.textContent = "adblockCheck";
+                  document.head.appendChild(s);
+                  setTimeout(() => resolve(s.textContent), 100);
+                })
+            """)
+            #expect(late == "adblockCheck")
+            browser.close()
         }
-        #expect(seen == "fromSnapshot ,false true")
-        // A rule newer than the snapshot comes when the page commits, and is in time for the next video.
-        let later = try await browser.eventually("the newer rule") {
-            let later = try await browser.js("String(ask())")
-            return later == "fromNewList" ? later : nil
-        }
-        #expect(later == "fromNewList")
-        browser.close()
-    }
-
-    @Test("rmnt honours excludes and stops at interactive; aeld honours elements (as uBlock Origin)")
-    func extraArgumentsInAPage() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        let rules = #"""
-        extras.test##+js(rmnt, script, adblockCheck, excludes, /^self\.__next/)
-        extras.test##+js(aeld, click, , elements, #a)
-        """#
-        let browser = try await ExtensionBrowser(
-            snapshotRules: rules,
-            liveRules: rules,
-            pages: [
-                "extras.test": """
-                <html><head>
-                <script>window.ranA = true; /* adblockCheck */</script>
-                <script>self.__next_f = 1; window.ranB = true; /* adblockCheck */</script>
-                <script>window.ranC = true;</script>
-                </head><body><button id="a">a</button><button id="b">b</button>
-                <script>
-                document.getElementById("a").addEventListener("click", () => { window.clickA = true; });
-                document.getElementById("b").addEventListener("click", () => { window.clickB = true; });
-                document.title = "loaded";
-                </script></body></html>
-                """
-            ]
-        )
-        let state = try await browser.eventually("rmnt at document_start") {
-            _ = try await browser.load("http://extras.test/")
-            let ran = try await browser.js("[window.ranA, window.ranB, window.ranC].map(String).join()")
-            return ran == "undefined,true,true" ? ran : nil
-        }
-        #expect(state == "undefined,true,true")
-        let clicks = try await browser.js("""
-            (() => { document.getElementById("a").click(); document.getElementById("b").click();
-              return [window.clickA, window.clickB].map(String).join(); })()
-        """)
-        #expect(clicks == "undefined,true")
-        // Added after the page became interactive: uBlock Origin no longer watches, so it stays
-        let late = try await browser.js("""
-            await new Promise((resolve) => {
-              const s = document.createElement("script");
-              s.type = "text/plain";
-              s.textContent = "adblockCheck";
-              document.head.appendChild(s);
-              setTimeout(() => resolve(s.textContent), 100);
-            })
-        """)
-        #expect(late == "adblockCheck")
-        browser.close()
     }
 }
 
@@ -452,6 +513,7 @@ final class ExtensionBrowser {
             var config = AspisConfiguration(enabledListIDs: [])
             config.customRulesText = rules
             config.webExtensionSettings.enableTrackingParamStripping = stripsTrackingParameters
+            choices(&config)
             try await store.saveConfiguration(config)
             _ = try await SmartListUpdater(store: store).compileLocal(forceReloadAll: true)
             return try #require(await store.loadWebExtensionBundle())
@@ -469,7 +531,6 @@ final class ExtensionBrowser {
                 .write(to: snapshotDir.appendingPathComponent(ScriptletSnapshot.shardFileName(shard)))
         }
         _ = try await compile(liveRules)
-        try await store.mutateConfiguration(choices)
 
         proxy = try LocalProxy(pages: pages)
         let port = try await proxy.start()
@@ -548,6 +609,13 @@ final class ExtensionBrowser {
         return answer as? Bool == true
     }
 
+    /// The real popup, with the page in `webView` in front.
+    func openPopup() async throws -> WKWebView {
+        let popup = WKWebView(frame: CGRect(x: 0, y: 0, width: 320, height: 600), configuration: try #require(extensionContext.webViewConfiguration))
+        _ = try await PageLoader(popup).load { $0.load(URLRequest(url: extensionContext.baseURL.appending(path: "popup.html"))) }
+        return popup
+    }
+
     /// Unloads the extension, so its worker does not keep running beside the next test's.
     func close() {
         controller.didCloseTab(delegate.window.tabs[0], windowIsClosing: true)
@@ -592,7 +660,7 @@ final class ExtensionBrowser {
             if let value = try await attempt() { return value }
             try await Task.sleep(for: .milliseconds(250))
         }
-        Issue.record("Timed out waiting for \(what); the proxy saw \(proxy.requests().suffix(6))")
+        Issue.record("Timed out waiting for \(what); the proxy saw \(proxy.requests().suffix(6)), and the extension: \(delegate.asked), \(delegate.answered) answered, \(extensionContext.errors)")
         throw CancellationError()
     }
 }
@@ -629,6 +697,9 @@ final class ControllerDelegate: NSObject, WKWebExtensionControllerDelegate {
     let handler: WebExtensionNativeMessageHandler
     let window = ExtensionWindow()
     private(set) var websitesAskedFor: Set<URL> = []
+    /// What the extension asked the app, and how often it got an answer.
+    private(set) var asked: [String] = []
+    private(set) var answered = 0
 
     init(handler: WebExtensionNativeMessageHandler) {
         self.handler = handler
@@ -660,11 +731,15 @@ final class ControllerDelegate: NSObject, WKWebExtensionControllerDelegate {
     ) {
         let request = SafariWebExtensionBridge.transferableMessage(message as? [String: Any] ?? [:])
         let handler = self.handler
+        asked.append(request["action"] ?? "")
         nonisolated(unsafe) let reply = replyHandler
         Task {
             let response = await handler.handleMessageResponse(request)
             nonisolated(unsafe) let dictionary = response.dictionary
-            await MainActor.run { reply(dictionary, nil) }
+            await MainActor.run {
+                reply(dictionary, nil)
+                answered += 1
+            }
         }
     }
 }

@@ -204,9 +204,10 @@ struct WebExtensionListSyntaxTests {
         let bundle = WebExtensionCompiler().compile(parsedLists: [parsed], allowlistedDomains: ["paused.test"])
         #expect(bundle.scriptletsByDomain["paused.test"]?.count == 1)
         #expect(bundle.proceduralByDomain["paused.test"]?.count == 1)
-        for rule in bundle.dnrRemoveParamRules {
-            #expect(rule.condition.excludedInitiatorDomains?.contains("paused.test") == true)
-        }
+        #expect(bundle.dnrRemoveParamRules.compactMap(\.sparedWebsites) == [["paused.test"], ["paused.test"]])
+        let resumed = bundle.patchingAllowlist(oldAllowlist: ["paused.test"], newAllowlist: [])
+        #expect(resumed.dnrRemoveParamRules == bundle.dnrRemoveParamRules.filter { $0.sparedWebsites == nil })
+        #expect(resumed.patchingAllowlist(oldAllowlist: [], newAllowlist: ["paused.test"]).dnrRemoveParamRules == bundle.dnrRemoveParamRules)
 
         // A list's own `@@||site^$document` still removes them
         let exempt = FilterParser().parse(rules + "\n@@||paused.test^$document", listID: "ublock-filters", slot: .ads)

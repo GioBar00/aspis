@@ -26,8 +26,9 @@ final class PageLoader: NSObject, WKNavigationDelegate {
         webView.navigationDelegate = self
     }
 
-    /// False if the page could not be loaded, as when a rule blocks it.
-    func load(within limit: Duration = .seconds(60), _ start: (WKWebView) -> WKNavigation?) async throws -> Bool {
+    /// False if the page could not be loaded, as when a rule blocks it. The limit is long, because all pages of a run share one thread:
+    /// on GitHub's machines one may wait a minute for its turn.
+    func load(within limit: Duration = .seconds(180), _ start: (WKWebView) -> WKNavigation?) async throws -> Bool {
         let watch = Task {
             try await Task.sleep(for: limit)
             end(.failure(NoPage(description: "WebKit said nothing about the page for \(limit)")))

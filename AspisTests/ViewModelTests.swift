@@ -82,8 +82,11 @@ struct HomeTests {
         let navigation = AppNavigation()
         navigation.open(URL(string: "aspis://settings/other")!)
         #expect(!navigation.pointsAtAdvancedMode && navigation.settingsRequests == 0)
+        #expect(navigation.settingsPane == .general)
         navigation.open(AspisLink.advancedMode)
         #expect(navigation.pointsAtAdvancedMode && navigation.settingsRequests == 1)
+        #expect(navigation.settingsPane == .advanced)
+        #expect(AppNavigation().settingsPane == .general, "Aspis does not remember the page")
     }
 
     @Test("A link with a filter list leads to Filters, or in standard mode to Advanced Mode, and changes nothing")
@@ -251,6 +254,21 @@ struct OwnRulesTests {
         try await wait { !model.pauses.contains { $0.website == "news.example" } }
     }
 
+    @Test("What someone hid is in words, website by website, and comes back one by one or all at once")
+    func hiddenParts() async throws {
+        let services = makeServices()
+        let model = WebsitesViewModel(services)
+        #expect(model.hiddenWebsites.map(\.website) == ["news.example", "example.com"])
+        let parts = model.hiddenParts(on: "news.example")
+        #expect(parts.map(\.kind) == [.video, .area, .image, .area, .area])
+        #expect(parts[2].title.contains("Get our app") && parts[4].title == "Newsletter popup")
+        model.showAgain([parts[2]])
+        #expect(model.hiddenParts(on: "news.example").map(\.rule) == parts.map(\.rule).filter { $0 != parts[2].rule })
+        model.showAgain(model.hiddenParts(on: "news.example"))
+        #expect(model.hiddenWebsites.map(\.website) == ["example.com"])
+        await services.rules.waitUntilDone()
+    }
+
     @Test("Single parts of Aspis go off on one website, and it leaves the list when all are on again")
     func partsOfAWebsite() async throws {
         let model = WebsitesViewModel(makeServices())
@@ -281,6 +299,30 @@ struct OwnRulesTests {
         #expect(model.redirects.map(\.isOn) == [false])
         model.delete(redirect)
         #expect(model.redirects.isEmpty)
+    }
+}
+
+@Suite("Add-ons")
+@MainActor
+struct AddOnsViewModelTests {
+    @Test("Every add-on of this build is in one group, and no group is empty")
+    func groups() {
+        let groups = AddOnsViewModel(makeServices()).groups
+        #expect(groups.flatMap(\.addOns).sorted { $0.rawValue < $1.rawValue } == AddOn.included().sorted { $0.rawValue < $1.rawValue })
+        #expect(groups.allSatisfy { !$0.addOns.isEmpty })
+    }
+
+    @Test("An add-on goes off on one website by whatever someone typed, shows there under Websites, and comes back")
+    func singleWebsites() throws {
+        let services = makeServices()
+        let model = AddOnsViewModel(services), websites = WebsitesViewModel(services)
+        #expect(model.exceptions(for: .doNotSell) == [] && model.exceptions(for: .quietYouTube) == nil && model.exceptions(for: .pictureInPicture) == nil)
+        #expect(model.turnOff(.doNotSell, on: "not a website") == String(localized: .domainInvalid))
+        #expect(model.turnOff(.doNotSell, on: "https://www.news.example/today") == nil)
+        #expect(model.exceptions(for: .doNotSell) == ["news.example"] && model.exceptions(for: .copyAndPaste) == [])
+        #expect(!websites.isOn(.doNotSell, on: "news.example") && websites.isOn(.copyAndPaste, on: "news.example"))
+        model.turnOn(.doNotSell, on: "news.example")
+        #expect(model.exceptions(for: .doNotSell) == [] && !websites.exceptions.contains { $0.website == "news.example" })
     }
 }
 
@@ -332,7 +374,8 @@ struct SettingsTests {
         model.resetAdvanced()
         try await wait { services.message(.resetDone) }
         #expect(!model.hasAdvancedChanges && model.isAdvanced)
-        #expect(services.settings.configuration.customRulesText == "example.com##.promo")
+        #expect(services.settings.configuration.customRulesText.hasPrefix("example.com##.promo\n"))
+        #expect(!services.settings.configuration.customRulesText.contains("||ads.example^"))
     }
 
     @Test("The settings from before a reset can be brought back, and a broken backup changes nothing")

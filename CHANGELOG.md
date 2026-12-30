@@ -2,66 +2,65 @@
 
 What changed for people who use Aspis. Version numbers follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.0] - 2026-12-29
 
-- **Far fewer cookie banners**: Aspis now also uses EasyList's cookie list, with about 28,000 rules, ten times as many as before. For thousands of
-  websites it saves an answer before the banner can appear.
-- **"Pop-ups" also covers EasyList's lists** against newsletters, requests for notifications, chat windows and other distractions. New in Filters, all
-  off at first: share buttons, AI widgets, and more tracking codes in links.
-- **Cookie banners on over a thousand more websites are answered**, where hiding them was not enough. If a banner has a button such as "Reject
-  all", Aspis: Extra presses that one, as on YouTube. On some websites there is only "Accept".
-  "Answer Cookie Banners" in Advanced Mode switches it off.
-- **More rules of the filter lists work**, about 770 of the 1,150 that Aspis had to leave out: against pages that detect ad blockers, windows that
-  open by themselves, ads inside videos and dialogs in the way. So do those for all websites with one ending, such as `.pl`. What
-  is left would mostly run code from a list, which Aspis never does.
-- **Rules in AdGuard's own writing work**, and rules with several conditions, for websites that keep changing their name, and for frames inside a website. Of
-  almost 12,000 rules that Aspis left out of 70 filter lists, it now uses about 7,000.
-- Fixed: some hiding rules with conditions looked in the wrong place of the page, and hid nothing or too much.
-- **Fewer websites notice that an ad was blocked**: Aspis: Extra lets the page believe that a blocked script, image or request arrived, where a
-  filter list asks for it. It also takes scripts out of a page before they run. "Replace Blocked Files" and "HTML Filters" in Advanced Mode
-  switch these off.
-- **Videos play on more websites whose player waits for an ad**: about 400 websites need Google's ad program, which the lists block. Aspis: Extra
-  now gives the player a stand-in that says the ad is over. There are others for Google's and Amazon's ad scripts, Google Analytics, and blocked
-  videos and sounds.
-- **"Website Not Working?"** in the Aspis button in Safari. It leaves out one part of Aspis after another on that website and asks whether it works
-  now. Only the part that breaks it stays off there. If Aspis is not the reason, everything goes on again.
+### Fewer Distractions
+
+- **Far fewer cookie banners**: EasyList's cookie list, with about 28,000 rules, is on now. Over a thousand more websites get an answer: Aspis: Extra
+  presses "Reject all" or a similar button where the banner has one. On some websites there is only "Accept".
+- **"Pop-ups" covers much more**: newsletters, requests for notifications, chat windows, Google's sign-in window and invitations to open an app.
+- **Fewer ads on websites in over 50 languages**, from Italian, German and Japanese to Korean, Hindi and Arabic. Aspis turns on the list for each language of
+  the device.
+- **Links lead straight to their page**, past pages that only count the click, as in many emails and shops.
+- **Ads are blocked on iPhones with several languages too.** With these lists, the rules against ads would get larger than iOS allows. Now Aspis spreads them.
+- **New add-on: Stop Autoplay.** Videos start only when you press play. It is off at first.
+- **New add-on: Picture in Picture.** The Aspis button in Safari puts the video of a page into a small window. It is off at first.
+- **Seven more add-ons**, all off at first. *Do Not Sell My Data* tells every website not to sell or share your data (Global Privacy Control).
+  *Google Without AI* shows only links when you search. *Shorts as Videos* opens YouTube Shorts in the normal player. *Fixed Video Quality* starts
+  YouTube's videos in the quality you choose. *Quiet YouTube* hides Shorts, suggested videos, comments or the videos on the home page. *Apple's Video
+  Controls* gives videos Safari's own buttons instead of the website's. *Allow Copy and Paste* works where a website forbids it.
+- **The add-ons are in groups**: YouTube, Videos and Browsing.
+- **Hide several parts of a page in one go**: the panel stays open until you press Done, and Undo brings the last part back.
+- **See what you hid**: Websites lists the parts you hid on each website in words, with the beginning of their text and the day.
+
+### When a Website Does Not Work
+
+- **Switches in the Aspis button move at once.** On an iPhone, Safari still needs up to half a minute to load the change. You can close the window
+  meanwhile, and the page loads again by itself.
+- **"Website Not Working?"** in the Aspis button in Safari leaves out one part of Aspis after another and asks whether it works now. Only the part that
+  breaks the website stays off there. You can then report it on GitHub, with a form that is filled in already. Aspis sends nothing by itself.
+- **A tidier window behind the Aspis button in Safari**: the switch is next to the website's name, tools stand side by side, and Blocking, Add-ons and Hidden by
+  You are one line each, which opens with a tap. It shows at once whether Aspis is on, and says so when Safari has not started Aspis: Extra.
+- **Pause a website for an hour or until tomorrow**, in the Aspis button, under Websites or with Shortcuts. The pause then ends by itself.
 - **Switches for single websites**: ads, trackers, cookie banners and more can be off on one website and stay on everywhere else.
-- **The Aspis button in Safari is grey** on websites where Aspis is paused, and while blocking is off. Safari showed it in blue then.
-- **Links that add a filter list**, as on filterlists.com, open Aspis with the list filled in. You decide whether to add it. Filters are part of
-  Advanced Mode.
-- **Three more add-ons**, all off at first. *Do Not Sell My Data* tells every website not to sell or share your data (Global Privacy Control).
-  *Google Without AI* shows only links when you search. *Shorts as Videos* opens YouTube Shorts in the normal player.
-- **New add-on: Allow Copy and Paste.** You can select, copy and paste text on websites that try to stop you. It is off at first.
-- **New add-on: Quiet YouTube.** Hides Shorts, suggested videos, comments or the videos on the home page, as you choose. It is off at first.
-- **New add-on: Fixed Video Quality.** YouTube starts each video in the quality you choose. It is off at first.
-- **New add-on: Apple's Video Controls.** Videos on websites get Safari's own buttons instead of the website's. It is off at first.
+  The page of an add-on has a list of the websites it is off on.
+- **The Aspis button in Safari is grey** where Aspis is paused, and while blocking is off. Before, Safari showed it in its colour, or in blue.
+- **Videos play on about 400 more websites** whose player waits for an ad, and fewer websites notice that an ad was blocked.
+
+### Filters and Rules
+
+- **Far more rules of the filter lists work**, also those in AdGuard's writing: Aspis now uses about 7,000 of the 12,000 rules it had to leave out of 70 lists.
+  Most of the others would run code from a list, which Aspis never does.
+- **New lists, all off at first**: against malware and phishing, share buttons, AI features and tracking codes in links, and one that keeps websites away
+  from the devices in your home network.
+- **Links that add a filter list**, as on filterlists.com, open Aspis with the list filled in. You decide whether to add it. A list can also come from
+  a file. Filters are part of Advanced Mode.
 - **Redirects of your own** in Advanced Mode, under Websites: open another address instead of the one you go to, for example Wikipedia's website for
   computers instead of the one for phones.
-- **A pause can end by itself**: after an hour or until tomorrow. In the Aspis button in Safari, under Websites and in Shortcuts.
-- **Copy Clean Link** in the Aspis button in Safari copies the page's link without tracking codes. In Shortcuts: Remove Tracking from Link.
-- **Report a website**: when "Website Not Working?" has found the part, you can open a report on GitHub that is filled in already. You read it and send it.
-- **A filter list from a file**: "Add a List" in Advanced Mode also takes a file. Aspis keeps a copy on the device.
-- **New add-on: Stop Autoplay.** Videos on websites start only when you press play. It is off at first, and can be off on single websites.
-- **New add-on: Picture in Picture.** The Aspis button in Safari puts the video of a page into a small window. It is off at first.
-- **Your rules say what is wrong**: each line without effect has its reason, and a tap selects it. Scriptlets Aspis does not have are found too.
-- **Better with very large text and VoiceOver**: names in Filters and buttons under Websites have enough room, and VoiceOver goes to the question of
-  "Website Not Working?".
-- **Hide several parts of a page in one go**: the panel stays open until you press Done, and Undo brings the last part back.
-- **Search in Filters**: finds a filter list by its name, its purpose or its language.
-- **Fewer ads on websites in over 50 languages**, from Italian, German and Japanese to Swedish, Korean, Hindi and Arabic. Aspis turns on the list for
-  each language of the device. All of them are in Filters, under Languages.
-- **"Pop-ups" also hides Google's sign-in window** and invitations to open an app, with two of AdGuard's lists. New in Filters, all off at first: AdGuard's
-  main list, its lists for cookie banners, share buttons and widgets, and lists against malware, phishing, AI features and tracking codes in links.
-- **A rule that hides a part only by its place in the page is left out.** Some of the lists emptied whole pages that way.
-- **Fewer ads in new windows and hidden workers** on about 40 websites, where a filter list gives a page a content policy.
-  "Page Policies" in Advanced Mode switches it off.
-- **Websites can be kept out of your home network**: a new list under Filters, Security, stops them from reaching the router, a printer or an app on
-  this device. It is off at first, because a few websites need that.
-- **Links lead straight to their page**: about 250 kinds of links go through a page that counts clicks, as in many emails and shops. Aspis: Extra
-  opens the page behind them instead. "Skip Tracking Pages" in Advanced Mode switches it off.
-- **Help, What Is New, Privacy and Acknowledgements are in the settings on the Mac too**, as on iPhone and iPad. The Help menu opens them there.
-- **The list of pages stays visible on an iPad held upright**, in Settings, Filters and DNS Shield. Before, it was behind the button at the top left.
-- Fixed: if Aspis: Extra was allowed only on some websites, Safari also asked about pages that merely contain a part of one, such as a video.
+- **Search in Filters** finds a list by its name, its purpose or its language.
+- **Your rules say what is wrong**: each line without effect has its reason, and a tap selects it.
+- Every new kind of rule has a switch of its own in Advanced Mode.
+
+### Also Better
+
+- **Copy Clean Link** in the Aspis button in Safari copies the page's address without tracking codes. Shortcuts can do the same with any link.
+- **Help, What Is New, Privacy and Acknowledgements are in the settings on the Mac too**, as on iPhone and iPad.
+- **The settings on the Mac open on their first page**, no longer on the one you saw last.
+- **The list of pages stays visible on an iPad held upright**, in Settings, Filters and DNS Shield.
+- **Very large text and VoiceOver**: names and buttons have enough room, and VoiceOver goes to the question of "Website Not Working?".
+- Fixed: some hiding rules emptied whole pages, hid too much, or hid nothing.
+- Fixed: if Aspis: Extra was allowed only on some websites, Safari could also ask about others: pages that merely contain a part of one, such as a
+  video, and pages opened right after it.
 - Fixed: a blocker that was off in Safari while the rules changed kept its old rules after it was turned on again.
 - Fixed, on Apple Vision Pro: the popup of Aspis: Extra in Safari was too narrow to read.
 

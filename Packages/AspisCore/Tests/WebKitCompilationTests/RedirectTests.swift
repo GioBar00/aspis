@@ -33,17 +33,23 @@ struct RedirectScriptTests {
         """, ["from": from, "to": to, "address": address])
         #expect(found == expected)
     }
+}
 
-    @Test("The other page opens, only while the redirect is on")
-    func opens() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        let browser = try await ExtensionBrowser(snapshotRules: "", liveRules: "", pages: [:]) {
-            $0.add(OwnRedirect(from: "old.test", to: "new.test")!)
-            $0.add(OwnRedirect(from: "off.test", to: "new.test", isOn: false)!)
+extension InTheBrowser {
+    @Suite("Redirects of one's own")
+    @MainActor
+    struct Redirects {
+        @Test("The other page opens, only while the redirect is on")
+        func opens() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let browser = try await ExtensionBrowser(snapshotRules: "", liveRules: "", pages: [:]) {
+                $0.add(OwnRedirect(from: "old.test", to: "new.test")!)
+                $0.add(OwnRedirect(from: "off.test", to: "new.test", isOn: false)!)
+            }
+            try await browser.load("http://old.test/page?a=1", leadsTo: "http://new.test/page?a=1")
+            #expect(try await browser.load("http://off.test/page").url?.host() == "off.test")
+            browser.close()
         }
-        try await browser.load("http://old.test/page?a=1", leadsTo: "http://new.test/page?a=1")
-        #expect(try await browser.load("http://off.test/page").url?.host() == "off.test")
-        browser.close()
     }
 }
 #endif

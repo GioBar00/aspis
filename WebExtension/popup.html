@@ -11,38 +11,30 @@
 </head>
 <body>
   <main>
-    <header>
-      <img id="logo" src="icons/teal-96.png" alt="" width="40" height="40">
+    <header id="site-card" class="card">
       <div class="site">
-        <h1 id="site-host">Aspis</h1>
-        <p id="site-state"></p>
+        <img id="logo" src="icons/teal-96.png" alt="" width="40" height="40">
+        <div class="site-text">
+          <h1 id="site-host">Aspis</h1>
+          <p id="site-state"></p>
+        </div>
+        <button id="site-toggle" type="button" role="switch" aria-checked="false" hidden>
+          <span class="spoken" data-i18n="block_here"></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
       </div>
+      <section id="pause-section" hidden>
+        <h2 data-i18n="pause_length"></h2>
+        <div class="buttons">
+          <button type="button" class="small" data-length="hour" data-i18n="pause_hour"></button>
+          <button type="button" class="small" data-length="untilTomorrow" data-i18n="pause_tomorrow"></button>
+          <button type="button" class="small" data-length="always" data-i18n="pause_always"></button>
+        </div>
+      </section>
     </header>
 
-    <button id="turn-on-btn" type="button" class="row action" data-i18n="turn_on" hidden></button>
+    <button id="turn-on-btn" type="button" class="primary" data-i18n="turn_on" hidden></button>
 
-    <button id="site-toggle" type="button" role="switch" aria-checked="false" class="row" disabled>
-      <span data-i18n="block_here"></span>
-      <span class="switch" aria-hidden="true"></span>
-    </button>
-
-    <section id="pause-section" class="card" hidden>
-      <h2 data-i18n="pause_length"></h2>
-      <div class="buttons">
-        <button type="button" class="small" data-length="hour" data-i18n="pause_hour"></button>
-        <button type="button" class="small" data-length="untilTomorrow" data-i18n="pause_tomorrow"></button>
-        <button type="button" class="small" data-length="always" data-i18n="pause_always"></button>
-      </div>
-    </section>
-
-    <button id="picker-btn" type="button" class="row action" data-i18n="hide_part" disabled></button>
-    <button id="ai-scan-btn" type="button" class="row action" data-i18n="scan" hidden></button>
-
-    <button id="picture-btn" type="button" class="row action" hidden></button>
-
-    <button id="link-btn" type="button" class="row action" data-i18n="copy_link" hidden></button>
-
-    <button id="fix-btn" type="button" class="row action" data-i18n="fix" hidden></button>
     <section id="fix-section" class="card" tabindex="-1" aria-labelledby="fix-question" aria-describedby="fix-step" hidden>
       <h2 id="fix-question" data-i18n="fix_question"></h2>
       <p id="fix-step"></p>
@@ -53,47 +45,78 @@
       </div>
     </section>
 
-    <section id="report-section" class="card" hidden>
-      <p data-i18n="report_hint"></p>
-      <button id="report-btn" type="button" class="small" data-i18n="report"></button>
+    <!-- What can be done with this page. -->
+    <div class="tools">
+      <button id="picker-btn" type="button" class="tool" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4.5 4.5l15 15"/></svg>
+        <span data-i18n="hide_part"></span>
+      </button>
+      <button id="ai-scan-btn" type="button" class="tool" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+        <span data-i18n="scan"></span>
+      </button>
+      <button id="picture-btn" type="button" class="tool" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><rect x="11.5" y="11.5" width="7" height="5" rx="1" fill="currentColor"/></svg>
+        <span></span>
+      </button>
+      <button id="link-btn" type="button" class="tool" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12.5 5.8"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.1-1.1"/></svg>
+        <span data-i18n="copy_link"></span>
+      </button>
+    </div>
+
+    <section id="ai-results-section" class="card" hidden>
+      <h2 data-i18n="scan_results"></h2>
+      <ul id="ai-findings-list"></ul>
     </section>
 
-    <section id="parts-section" hidden>
-      <h2 data-i18n="parts"></h2>
-      <div id="parts-list" class="switches"></div>
-    </section>
+    <!-- One line for each group. They share a name, so opening one closes the others. -->
+    <div id="groups" class="groups">
+      <details id="parts-section" name="group" hidden>
+        <summary><h2 data-i18n="parts"></h2><span class="value"></span></summary>
+        <div id="parts-list"></div>
+      </details>
+      <details id="addons-section" name="group" hidden>
+        <summary><h2 data-i18n="addons"></h2><span class="value"></span></summary>
+        <div id="addons-list"></div>
+      </details>
+      <details id="hidden-section" name="group" hidden>
+        <summary><h2 data-i18n="hidden_parts"></h2><span class="value"></span></summary>
+        <ul id="hidden-list"></ul>
+      </details>
+      <details id="advanced-section" name="group" hidden>
+        <summary><h2 data-i18n="activity"></h2><span class="value"></span></summary>
+        <ul id="activity-list"></ul>
+        <footer>
+          <span id="rules-stat"></span>
+          <button id="sync-btn" type="button" class="small" data-i18n="sync"></button>
+        </footer>
+      </details>
+    </div>
 
-    <section id="addons-section" hidden>
-      <h2 data-i18n="addons"></h2>
-      <div id="addons-list" class="switches"></div>
-    </section>
+    <button id="fix-btn" type="button" class="row action" data-i18n="fix" hidden></button>
 
     <p id="status-banner" role="status" aria-live="polite"></p>
 
-    <section id="hidden-section" hidden>
-      <h2 data-i18n="hidden_parts"></h2>
-      <ul id="hidden-list"></ul>
-    </section>
-
-    <section id="ai-results-section" hidden>
-      <h2 data-i18n="scan_results"></h2>
-      <ul id="ai-findings-list"></ul>
+    <section id="report-section" class="card" hidden>
+      <p data-i18n="report_hint"></p>
+      <button id="report-btn" type="button" class="small" data-i18n="report"></button>
     </section>
 
     <p id="advanced-hint" class="hint" hidden>
       <span data-i18n="advanced_hint"></span>
       <a id="advanced-link" href="aspis://settings/advanced" data-i18n="advanced_link"></a>
     </p>
-
-    <section id="advanced-section" hidden>
-      <h2><span data-i18n="activity"></span> <span id="activity-count" class="count">0</span></h2>
-      <ul id="activity-list"></ul>
-      <footer>
-        <span id="rules-stat"></span>
-        <button id="sync-btn" type="button" class="small" data-i18n="sync"></button>
-      </footer>
-    </section>
   </main>
+  <!-- What is stored, and the look for a video. None of them does anything by itself. -->
+  <script src="background/state.js"></script>
+  <script src="background/registration.js"></script>
+  <script src="background/activity.js"></script>
+  <script src="background/other-pages.js"></script>
+  <script src="background/page-addons.js"></script>
+  <script src="background/fix.js"></script>
+  <script src="background/website.js"></script>
+  <script src="background/picture.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

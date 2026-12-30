@@ -76,6 +76,37 @@ struct AddOnsTests {
         #expect(try await makeTempStore().importBackup(store.exportBackup()).addOns == chosen)
     }
 
+    @Test("Each group has the add-ons it is named after, and a build without some of them keeps the others in their group")
+    func groups() {
+        let groups = Dictionary(grouping: AddOn.allCases, by: \.group)
+        #expect(Set(groups.keys) == Set(AddOn.Group.allCases))
+        #expect(groups[.videos] == [.stopAutoplay, .appleVideoControls, .pictureInPicture])
+        #expect(groups[.browsing] == [.searchWithoutAI, .copyAndPaste, .doNotSell])
+        #expect(groups[.youTube]?.count == AddOn.allCases.count - 6)
+    }
+
+    @Test("The add-ons that change pages of all websites can be off on one, each by itself", arguments: AddOn.allCases)
+    func singleWebsites(_ addOn: AddOn) async throws {
+        let parts: [AddOn: WebsitePart] = [.stopAutoplay: .autoplay, .appleVideoControls: .videoControls, .copyAndPaste: .copyAndPaste, .doNotSell: .doNotSell]
+        #expect(addOn.websitePart == parts[addOn])
+        guard let part = addOn.websitePart else { return }
+
+        var config = AspisConfiguration()
+        config.addOns[addOn] = true
+        #expect(config.partsInUse.filter { $0.addOn != nil } == [part])
+        config.set(part, isOn: false, on: "example.com")
+        #expect(config.exceptions(for: part) == ["example.com"] && config.partsOff(on: "www.example.com") == [part])
+        // It comes back from the file, and reaches Aspis: Extra.
+        let store = makeTempStore()
+        try await store.mutateConfiguration { [config] in $0 = config }
+        #expect(await store.loadConfiguration().exceptions(for: part) == ["example.com"])
+        let handler = WebExtensionNativeMessageHandler(store: store, httpClient: Server("[]"), updatesLists: false)
+        let sent = await handler.handleMessageResponse(["action": "getBundle"]).dictionary["partsOff"] as? [String: [String]]
+        #expect(sent?.filter { !$0.value.isEmpty } == [part.rawValue: ["example.com"]])
+        config.set(part, isOn: true, on: "example.com")
+        #expect(config.websiteExceptions.isEmpty)
+    }
+
     @Test("The chosen quality reaches Aspis: Extra, and one this version does not know becomes the usual one")
     func videoQuality() async throws {
         let store = makeTempStore()

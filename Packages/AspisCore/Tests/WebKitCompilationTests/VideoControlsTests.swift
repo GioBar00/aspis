@@ -76,25 +76,31 @@ struct VideoControlsTests {
         let webView = try await player("video.muted = true;")
         #expect(try await answer("video.muted = false; await new Promise((done) => setTimeout(done, 200)); return state();", in: webView) == Self.apples)
     }
+}
 
-    @Test("They come with the page while the add-on is on, not on websites without it")
-    func inThePage() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        let page = "<body><script>const add = EventTarget.prototype.addEventListener; setInterval(() => { document.title = String(add !== EventTarget.prototype.addEventListener); }, 100);</script></body>"
-        let browser = try await ExtensionBrowser(snapshotRules: "", liveRules: "", pages: ["film.test": page, "other.test": page]) {
-            $0.addOns[.appleVideoControls] = true
-            $0.setPartsOff([.videoControls], on: "other.test")
-        }
-        // The first page may come before the extension is ready.
-        try await browser.eventually("the add-on", timeout: .seconds(60)) {
-            browser.webView.load(URLRequest(url: URL(string: "http://film.test/")!))
+extension InTheBrowser {
+    @Suite("Apple's Video Controls")
+    @MainActor
+    struct VideoControls {
+        @Test("They come with the page while the add-on is on, not on websites without it")
+        func inThePage() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let page = "<body><script>const add = EventTarget.prototype.addEventListener; setInterval(() => { document.title = String(add !== EventTarget.prototype.addEventListener); }, 100);</script></body>"
+            let browser = try await ExtensionBrowser(snapshotRules: "", liveRules: "", pages: ["film.test": page, "other.test": page]) {
+                $0.addOns[.appleVideoControls] = true
+                $0.setPartsOff([.videoControls], on: "other.test")
+            }
+            // The first page may come before the extension is ready.
+            try await browser.eventually("the add-on", timeout: .seconds(60)) {
+                browser.webView.load(URLRequest(url: URL(string: "http://film.test/")!))
+                try await Task.sleep(for: .seconds(2))
+                return browser.webView.title == "true" ? () : nil
+            }
+            browser.webView.load(URLRequest(url: URL(string: "http://other.test/")!))
             try await Task.sleep(for: .seconds(2))
-            return browser.webView.title == "true" ? () : nil
+            #expect(browser.webView.url?.host() == "other.test" && browser.webView.title == "false")
+            browser.close()
         }
-        browser.webView.load(URLRequest(url: URL(string: "http://other.test/")!))
-        try await Task.sleep(for: .seconds(2))
-        #expect(browser.webView.url?.host() == "other.test" && browser.webView.title == "false")
-        browser.close()
     }
 }
 #endif

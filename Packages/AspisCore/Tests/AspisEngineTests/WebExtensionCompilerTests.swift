@@ -225,6 +225,17 @@ struct WebExtensionCompilerTests {
         #expect(conditions("$removeparam=ref,to=a.example,header=x").isEmpty)
     }
 
+    @Test("The rules for links never name so many websites that Safari's compiler runs out of memory")
+    func removeParamWebsites() {
+        let others = (1...100).map { "~w\($0).example" }.joined(separator: "|")
+        let rules = (1...1_000).map { "||shop\($0).example^$removeparam=ref,domain=\(others)" } + ["||zoo.example^$removeparam=ref"]
+        let list = FilterParser().parse(rules.joined(separator: "\n"), listID: "x", slot: .privacy)
+        let compiled = WebExtensionCompiler().compile(parsedLists: [list]).dnrRemoveParamRules
+        let websites = compiled.reduce(0) { $0 + ($1.condition.excludedInitiatorDomains?.count ?? 0) }
+        #expect(websites == WebExtensionCompiler.maxDNRWebsites)
+        #expect(compiled.contains { $0.condition.urlFilter?.hasPrefix("||zoo.example^") == true }, "A rule that names none always has room")
+    }
+
     @Test("DNR $removeparam honors $badfilter, @@ exceptions, excludeDomains, loadType, resourceTypes, and deterministic ordering")
     func removeParamDNRCompilation() throws {
         let raw = """
@@ -251,8 +262,12 @@ struct WebExtensionCompilerTests {
 
         let baseline = try #require(bundle.dnrRemoveParamRules.first { $0.condition.urlFilter == "^utm_source=" })
         #expect(baseline.action.redirect?.transform.queryTransform.removeParams == ["utm_source"])
-        #expect(baseline.condition.excludedRequestDomains == ["trusted.example.ch"])
-        #expect(baseline.condition.excludedInitiatorDomains == ["trusted.example.ch"])
+        // The website to leave alone is in rules of its own, before all others, and in none of them.
+        let sparing = bundle.dnrRemoveParamRules.prefix(2)
+        #expect(sparing.map(\.condition.requestDomains) == [["trusted.example.ch"], nil])
+        #expect(sparing.map(\.condition.initiatorDomains) == [nil, ["trusted.example.ch"]])
+        #expect(sparing.allSatisfy { $0.action.type == "allow" && $0.priority > baseline.priority })
+        #expect(baseline.condition.excludedRequestDomains == nil && baseline.condition.excludedInitiatorDomains == nil)
 
         for param in ["click_token", "ref_id"] {
             let rule = try #require(bundle.dnrRemoveParamRules.first { $0.condition.urlFilter == "||tracker.example.com^*^\(param)=" })
@@ -267,7 +282,7 @@ struct WebExtensionCompilerTests {
         let xhrRule = try #require(bundle.dnrRemoveParamRules.first { $0.condition.urlFilter == "||xhr-api.example.com^*^trace_id=" })
         #expect(xhrRule.condition.resourceTypes == ["xmlhttprequest"])
         #expect(xhrRule.condition.domainType == "thirdParty")
-        #expect(xhrRule.condition.excludedInitiatorDomains == ["internal.example.com", "trusted.example.ch"])
+        #expect(xhrRule.condition.excludedInitiatorDomains == ["internal.example.com"])
 
         // Deterministic hash across repeated compilations (verifies lexicographicallyPrecedes ordering)
         let bundle2 = WebExtensionCompiler().compile(

@@ -798,6 +798,59 @@
         }
       }
     },
+    "add_ons.browsing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browsing"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browsing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navegación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブラウズ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navegação"
+          }
+        }
+      }
+    },
     "add_ons.help" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -904,6 +957,255 @@
         }
       }
     },
+    "add_ons.not_on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht auf diesen Websites"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not on These Websites"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not on These Websites"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No en estos sitios web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas sur ces sites web"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non su questi siti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフにするWebサイト"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não nestes sites"
+          }
+        }
+      }
+    },
+    "add_ons.not_on.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das geht auch mit der Aspis-Taste in Safari. Lade die Website neu, um die Änderung zu sehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Aspis button in Safari can do the same. Reload the website to see the change."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Aspis button in Safari can do the same. Reload the website to see the change."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El botón de Aspis en Safari hace lo mismo. Recarga el sitio web para ver el cambio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bouton Aspis dans Safari permet la même chose. Rechargez le site web pour voir le changement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo stesso si può fare con il pulsante di Aspis in Safari. Ricarica il sito per vedere la modifica."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SafariのAspisボタンでも同じことができます。変更を見るにはWebサイトを再読み込みしてください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O botão do Aspis no Safari faz o mesmo. Recarregue o site para ver a mudança."
+          }
+        }
+      }
+    },
+    "add_ons.not_on_count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nicht auf %lld Website"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nicht auf %lld Websites"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not on %lld website"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not on %lld websites"
+                }
+              }
+            }
+          }
+        },
+        "en-US" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not on %lld website"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not on %lld websites"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No en %lld sitio web"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No en %lld sitios web"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pas sur %lld site web"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pas sur %lld sites web"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Non su %lld sito"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Non su %lld siti"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld件のWebサイトではオフ"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Não em %lld site"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Não em %lld sites"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "add_ons.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -953,6 +1255,165 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Complementos"
+          }
+        }
+      }
+    },
+    "add_ons.turn_on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einschalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにする"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar"
+          }
+        }
+      }
+    },
+    "add_ons.turn_on.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %@ einschalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On for %@"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On for %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar en %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer sur %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva su %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@でオンにする"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar em %@"
+          }
+        }
+      }
+    },
+    "add_ons.videos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vídeos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vidéos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動画"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vídeos"
           }
         }
       }
@@ -2182,49 +2643,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos auf Websites starten erst, wenn du auf Wiedergabe drückst. Wo sie von selbst starten sollen, schalte das mit der Aspis-Taste in Safari für die Website aus."
+            "value" : "Videos auf Websites starten erst, wenn du auf Wiedergabe drückst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos on websites start only when you press play. Where you want them to start by themselves, switch this off for the website with the Aspis button in Safari."
+            "value" : "Videos on websites start only when you press play."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos on websites start only when you press play. Where you want them to start by themselves, switch this off for the website with the Aspis button in Safari."
+            "value" : "Videos on websites start only when you press play."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los vídeos de los sitios web solo empiezan cuando pulsas reproducir. Donde quieras que empiecen solos, desactívalo para ese sitio web con el botón de Aspis en Safari."
+            "value" : "Los vídeos de los sitios web solo empiezan cuando pulsas reproducir."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos des sites web ne démarrent que lorsque vous appuyez sur lecture. Là où elles doivent démarrer seules, désactivez ceci pour le site web avec le bouton Aspis dans Safari."
+            "value" : "Les vidéos des sites web ne démarrent que lorsque vous appuyez sur lecture."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I video dei siti partono solo quando premi play. Dove vuoi che partano da soli, disattivalo per quel sito con il pulsante di Aspis in Safari."
+            "value" : "I video dei siti partono solo quando premi play."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Webサイトの動画は、再生を押したときだけ始まります。自動で始めたいWebサイトでは、SafariのAspisボタンでオフにできます。"
+            "value" : "Webサイトの動画は、再生を押したときだけ始まります。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os vídeos dos sites só começam quando você toca em reproduzir. Onde quiser que comecem sozinhos, desative isto para o site com o botão do Aspis no Safari."
+            "value" : "Os vídeos dos sites só começam quando você toca em reproduzir."
           }
         }
       }
@@ -5452,49 +5913,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos auf Websites bekommen Safaris Tasten, auch für AirPlay und Bild-in-Bild. Die Tasten der Website verschwinden, zum Beispiel für die Qualität. Wo du sie brauchst, schalte das mit der Aspis-Taste in Safari für die Website aus."
+            "value" : "Videos auf Websites bekommen Safaris Tasten, auch für AirPlay und Bild-in-Bild. Die Tasten der Website verschwinden, zum Beispiel für die Qualität."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos on websites get Safari’s own buttons, also for AirPlay and Picture in Picture. The website’s buttons go away, for example for the quality. Where you need them, switch this off for the website with the Aspis button in Safari."
+            "value" : "Videos on websites get Safari’s own buttons, also for AirPlay and Picture in Picture. The website’s buttons go away, for example for the quality."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Videos on websites get Safari’s own buttons, also for AirPlay and Picture in Picture. The website’s buttons go away, for example for the quality. Where you need them, switch this off for the website with the Aspis button in Safari."
+            "value" : "Videos on websites get Safari’s own buttons, also for AirPlay and Picture in Picture. The website’s buttons go away, for example for the quality."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los vídeos de los sitios web muestran los botones de Safari, también para AirPlay e Imagen en imagen. Los del sitio web desaparecen, por ejemplo el de calidad. Donde los necesites, desactívalo para ese sitio web con el botón de Aspis en Safari."
+            "value" : "Los vídeos de los sitios web muestran los botones de Safari, también para AirPlay e Imagen en imagen. Los del sitio web desaparecen, por ejemplo el de calidad."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les vidéos des sites web reçoivent les boutons de Safari, aussi pour AirPlay et Image dans l’image. Ceux du site web disparaissent, par exemple pour la qualité. Là où il vous les faut, désactivez ceci pour le site web avec le bouton Aspis dans Safari."
+            "value" : "Les vidéos des sites web reçoivent les boutons de Safari, aussi pour AirPlay et Image dans l’image. Ceux du site web disparaissent, par exemple pour la qualité."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I video dei siti hanno i pulsanti di Safari, anche per AirPlay e Picture in Picture. Quelli del sito spariscono, per esempio per la qualità. Dove ti servono, disattivalo per quel sito con il pulsante di Aspis in Safari."
+            "value" : "I video dei siti hanno i pulsanti di Safari, anche per AirPlay e Picture in Picture. Quelli del sito spariscono, per esempio per la qualità."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Webサイトの動画に、Safari標準のボタンを表示します。AirPlayやピクチャインピクチャも使えます。画質の変更など、Webサイト独自のボタンは消えます。必要なWebサイトでは、SafariのAspisボタンでオフにできます。"
+            "value" : "Webサイトの動画に、Safari標準のボタンを表示します。AirPlayやピクチャインピクチャも使えます。画質の変更など、Webサイト独自のボタンは消えます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os vídeos dos sites recebem os botões do Safari, também para AirPlay e Picture in Picture. Os do site desaparecem, por exemplo o de qualidade. Onde precisar deles, desative isto para o site com o botão do Aspis no Safari."
+            "value" : "Os vídeos dos sites recebem os botões do Safari, também para AirPlay e Picture in Picture. Os do site desaparecem, por exemplo o de qualidade."
           }
         }
       }
@@ -5664,49 +6125,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Werbung auf Websites für Smartphones und in elf Sprachen"
+            "value" : "Filterlisten gegen Werbung, auch auf Smartphones und in elf Sprachen, und gegen Störendes"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ads on websites for phones and in eleven languages"
+            "value" : "Filter lists for ads, also on phones and in eleven languages, and for annoyances"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ads on websites for phones and in eleven languages"
+            "value" : "Filter lists for ads, also on phones and in eleven languages, and for annoyances"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anuncios en sitios web para móviles y en once idiomas"
+            "value" : "Listas de filtros contra anuncios, también en móviles y en once idiomas, y otras molestias"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Publicités sur les sites web pour téléphones et en onze langues"
+            "value" : "Listes de filtres contre les publicités, aussi sur téléphone et en onze langues, et contre les nuisances"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pubblicità sui siti per telefoni e in undici lingue"
+            "value" : "Liste di filtri per la pubblicità, anche sul telefono e in undici lingue, e per i fastidi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スマートフォン向けと11言語のWebサイトの広告"
+            "value" : "スマートフォンや11言語も含む広告と、迷惑な表示に対するフィルタリスト"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anúncios em sites para celular e em onze idiomas"
+            "value" : "Listas de filtros contra anúncios, também em celulares e em onze idiomas, e outros incômodos"
           }
         }
       }
@@ -5823,49 +6284,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filterlisten gegen Werbung und Tracker"
+            "value" : "Filterlisten gegen Werbung, Tracker, Cookie-Banner und anderes Störendes"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filter lists for ads and trackers"
+            "value" : "Filter lists for ads, trackers, cookie banners and other annoyances"
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filter lists for ads and trackers"
+            "value" : "Filter lists for ads, trackers, cookie banners and other annoyances"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listas de filtros contra anuncios y rastreadores"
+            "value" : "Listas de filtros contra anuncios, rastreadores, avisos de cookies y otras molestias"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listes de filtres contre les publicités et les traqueurs"
+            "value" : "Listes de filtres contre les publicités, les traqueurs, les bannières de cookies et autres nuisances"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liste di filtri per pubblicità e tracciamento"
+            "value" : "Liste di filtri per pubblicità, tracker, banner dei cookie e altri fastidi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "広告とトラッカーのフィルタリスト"
+            "value" : "広告、トラッカー、Cookieバナーなどの迷惑な表示に対するフィルタリスト"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listas de filtros contra anúncios e rastreadores"
+            "value" : "Listas de filtros contra anúncios, rastreadores, avisos de cookies e outros incômodos"
           }
         }
       }
@@ -6078,6 +6539,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texto da licença"
+          }
+        }
+      }
+    },
+    "credits.mozilla" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Teil dessen, was Googles Programm für Videowerbung ersetzt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part of what replaces Google’s program for video ads"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part of what replaces Google’s program for video ads"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte de lo que sustituye al programa de Google para anuncios en vídeos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une partie de ce qui remplace le programme de Google pour les publicités vidéo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte di ciò che sostituisce il programma di Google per la pubblicità nei video"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Googleの動画広告プログラムの代わりをする部分の一部"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte do que substitui o programa do Google para anúncios em vídeos"
           }
         }
       }
@@ -7996,49 +8510,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um den Rest zu entfernen, öffne die Aspis-Taste in Safari und wähle „Teil der Seite ausblenden“."
+            "value" : "Um den Rest zu entfernen, öffne die Aspis-Taste in Safari und wähle „Teil ausblenden“."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To remove what is left, open the Aspis button in Safari and choose Hide Part of This Page."
+            "value" : "To remove what is left, open the Aspis button in Safari and choose Hide a Part."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To remove what is left, open the Aspis button in Safari and choose Hide Part of This Page."
+            "value" : "To remove what is left, open the Aspis button in Safari and choose Hide a Part."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para quitar lo que quede, abre el botón de Aspis en Safari y elige «Ocultar parte de la página»."
+            "value" : "Para quitar lo que quede, abre el botón de Aspis en Safari y elige «Ocultar una parte»."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour retirer ce qui reste, ouvrez le bouton Aspis dans Safari et choisissez « Masquer une partie de la page »."
+            "value" : "Pour retirer ce qui reste, ouvrez le bouton Aspis dans Safari et choisissez « Masquer une partie »."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per togliere ciò che resta, apri il pulsante di Aspis in Safari e scegli Nascondi una parte della pagina."
+            "value" : "Per togliere ciò che resta, apri il pulsante di Aspis in Safari e scegli Nascondi una parte."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "残ったものを消すには、SafariのAspisボタンを開き、「ページの一部を隠す」を選びます。"
+            "value" : "残ったものを消すには、SafariのAspisボタンを開き、「一部を隠す」を選びます。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para remover o que sobrou, abra o botão do Aspis no Safari e escolha “Ocultar parte da página”."
+            "value" : "Para remover o que sobrou, abra o botão do Aspis no Safari e escolha “Ocultar uma parte”."
           }
         }
       }
@@ -9156,55 +9670,108 @@
         }
       }
     },
+    "help.website.pause" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oder schalte dort den Schalter neben dem Namen der Website aus. Die Seite lädt dann ohne Aspis neu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or turn off the switch next to the website’s name there. The page then reloads without Aspis."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or turn off the switch next to the website’s name there. The page then reloads without Aspis."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O desactiva allí el interruptor junto al nombre del sitio web. La página se vuelve a cargar sin Aspis."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ou désactivez-y l’interrupteur à côté du nom du site web. La page se recharge alors sans Aspis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppure disattiva lì l’interruttore accanto al nome del sito. La pagina si ricarica senza Aspis."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "または、そこでWebサイトの名前の横にあるスイッチをオフにします。ページはAspisなしで再読み込みされます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ou desative ali o botão ao lado do nome do site. A página recarrega sem o Aspis."
+          }
+        }
+      }
+    },
     "help.website.text" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffne auf dieser Website die Aspis-Taste in Safari und schalte „Werbung hier blockieren“ aus. Die Seite lädt dann ohne Aspis neu."
+            "value" : "Öffne auf dieser Website die Aspis-Taste in Safari und wähle „Website funktioniert nicht?“. Sie findet den Teil von Aspis, der stört, und schaltet nur diesen aus."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open the Aspis button in Safari on that website and turn off Block ads here. The page reloads without Aspis."
+            "value" : "Open the Aspis button in Safari on that website and choose “Website Not Working?”. It finds the part of Aspis that breaks it, and turns off only that."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open the Aspis button in Safari on that website and turn off Block ads here. The page reloads without Aspis."
+            "value" : "Open the Aspis button in Safari on that website and choose “Website Not Working?”. It finds the part of Aspis that breaks it, and turns off only that."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En ese sitio web, abre el botón de Aspis en Safari y desactiva «Bloquear anuncios aquí». La página se vuelve a cargar sin Aspis."
+            "value" : "En ese sitio web, abre el botón de Aspis en Safari y elige «¿No funciona el sitio web?». Encuentra la parte de Aspis que lo impide y desactiva solo esa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sur ce site web, ouvrez le bouton Aspis dans Safari et désactivez « Bloquer les pubs ici ». La page se recharge sans Aspis."
+            "value" : "Sur ce site web, ouvrez le bouton Aspis dans Safari et choisissez « Site web en panne ? ». Il trouve la partie d’Aspis qui bloque le site et ne désactive que celle-ci."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Su quel sito, apri il pulsante di Aspis in Safari e disattiva Blocca la pubblicità qui. La pagina si ricarica senza Aspis."
+            "value" : "Su quel sito, apri il pulsante di Aspis in Safari e scegli “Il sito non funziona?”. Trova la parte di Aspis che lo blocca e disattiva solo quella."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "そのWebサイトでSafariのAspisボタンを開き、「ここで広告をブロック」をオフにします。ページはAspisなしで再読み込みされます。"
+            "value" : "そのWebサイトでSafariのAspisボタンを開き、「Webサイトが動きませんか？」を選びます。原因になっているAspisの機能を見つけて、それだけをオフにします。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nesse site, abra o botão do Aspis no Safari e desative “Bloquear anúncios aqui”. A página recarrega sem o Aspis."
+            "value" : "Nesse site, abra o botão do Aspis no Safari e escolha “O site não funciona?”. Ele encontra a parte do Aspis que causa o problema e desativa só ela."
           }
         }
       }
@@ -15076,6 +15643,59 @@
         }
       }
     },
+    "news.privacy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu beim Datenschutz: Aspis lädt Filterlisten für die Sprachen deines Geräts. Der Server, von dem sie kommen, kann diese Sprachen erkennen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New about privacy: Aspis downloads filter lists for the languages of your device. The server they come from can tell these languages."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New about privacy: Aspis downloads filter lists for the languages of your device. The server they come from can tell these languages."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novedad en la privacidad: Aspis descarga listas de filtros para los idiomas de tu dispositivo. El servidor del que vienen puede saber cuáles son."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau pour la confidentialité : Aspis télécharge des listes de filtres pour les langues de votre appareil. Le serveur qui les fournit peut connaître ces langues."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novità sulla privacy: Aspis scarica liste di filtri per le lingue del dispositivo. Il server da cui arrivano può capire quali sono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーについての変更：Aspisは、デバイスの言語に合ったフィルタリストをダウンロードします。提供元のサーバーには、その言語がわかります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novidade na privacidade: o Aspis baixa listas de filtros para os idiomas do seu aparelho. O servidor de onde elas vêm pode saber quais são."
+          }
+        }
+      }
+    },
     "news.quiet.text" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15284,6 +15904,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Novidades do Aspis %@"
+          }
+        }
+      }
+    },
+    "news.websites.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter „Websites“: Aspis eine Stunde pausieren, Teile ausschalten oder Ausgeblendetes sehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under Websites, pause Aspis for an hour, turn off parts of it, or see what you hid."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under Websites, pause Aspis for an hour, turn off parts of it, or see what you hid."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En «Sitios web»: pausa Aspis una hora, desactiva partes o mira lo que ocultaste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans « Sites web » : pause d’une heure, parties à désactiver, éléments que vous avez masqués."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Siti web: metti in pausa Aspis per un’ora, disattivane delle parti o vedi cosa hai nascosto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「Webサイト」で、Aspisを1時間だけ止めたり、一部だけオフにしたり、隠したものを確認したりできます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em “Sites”: pause o Aspis por uma hora, desative partes ou veja o que você ocultou."
+          }
+        }
+      }
+    },
+    "news.websites.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Wahl für jede Website"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Choice for Each Website"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Choice for Each Website"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú decides en cada sitio web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre choix pour chaque site"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decidi tu per ogni sito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webサイトごとに選べます"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você escolhe em cada site"
           }
         }
       }
@@ -15983,49 +16709,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filterlisten kommen von den Websites, die sie veröffentlichen. Diese sehen deine IP-Adresse, aber nicht, was du besuchst."
+            "value" : "Filterlisten kommen von den Websites, die sie veröffentlichen. Diese sehen deine IP-Adresse und welche Listen du verwendest, aber nicht, was du besuchst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filter lists come from the websites that publish them. Those see your IP address, but not what you visit."
+            "value" : "Filter lists come from the websites that publish them. Those see your IP address and which lists you use, but not what you visit."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filter lists come from the websites that publish them. Those see your IP address, but not what you visit."
+            "value" : "Filter lists come from the websites that publish them. Those see your IP address and which lists you use, but not what you visit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las listas de filtros vienen de los sitios web que las publican. Estos ven tu dirección IP, pero no lo que visitas."
+            "value" : "Las listas de filtros vienen de los sitios web que las publican. Estos ven tu dirección IP y qué listas usas, pero no lo que visitas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les listes de filtres viennent des sites qui les publient. Ceux-ci voient votre adresse IP, mais pas ce que vous visitez."
+            "value" : "Les listes de filtres viennent des sites qui les publient. Ceux-ci voient votre adresse IP et les listes que vous utilisez, mais pas ce que vous visitez."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le liste di filtri arrivano dai siti che le pubblicano. Questi vedono il tuo indirizzo IP, ma non ciò che visiti."
+            "value" : "Le liste di filtri arrivano dai siti che le pubblicano. Questi vedono il tuo indirizzo IP e quali liste usi, ma non ciò che visiti."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フィルタリストは、公開元のWebサイトから取得します。公開元にはIPアドレスが見えますが、閲覧先は見えません。"
+            "value" : "フィルタリストは、公開元のWebサイトから取得します。公開元にはIPアドレスと使用中のリストが見えますが、閲覧先は見えません。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As listas de filtros vêm dos sites que as publicam. Eles veem seu endereço IP, mas não o que você visita."
+            "value" : "As listas de filtros vêm dos sites que as publicam. Eles veem seu endereço IP e quais listas você usa, mas não o que você visita."
           }
         }
       }
@@ -27883,108 +28609,251 @@
         }
       }
     },
+    "websites.hidden.count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Teil"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Teile"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld part"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parts"
+                }
+              }
+            }
+          }
+        },
+        "en-US" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld part"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parts"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld partes"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld partie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parties"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parti"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld個"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld partes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "websites.hidden.help" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teile von Seiten, die du mit der Aspis-Taste in Safari ausgeblendet hast. Lade die Seite neu, nachdem du etwas wieder angezeigt hast."
+            "value" : "Teile von Seiten, die du mit der Aspis-Taste in Safari ausgeblendet hast."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parts of pages you hid with the Aspis button in Safari. Reload the page after showing one again."
+            "value" : "Parts of pages you hid with the Aspis button in Safari."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parts of pages you hid with the Aspis button in Safari. Reload the page after showing one again."
+            "value" : "Parts of pages you hid with the Aspis button in Safari."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partes de páginas que has ocultado con el botón de Aspis en Safari. Vuelve a cargar la página después de mostrar una de nuevo."
+            "value" : "Partes de páginas que has ocultado con el botón de Aspis en Safari."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parties de pages que vous avez masquées avec le bouton Aspis dans Safari. Rechargez la page après en avoir réaffiché une."
+            "value" : "Parties de pages que vous avez masquées avec le bouton Aspis dans Safari."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parti di pagine che hai nascosto con il pulsante di Aspis in Safari. Dopo averne mostrata una di nuovo, ricarica la pagina."
+            "value" : "Parti di pagine che hai nascosto con il pulsante di Aspis in Safari."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SafariのAspisボタンで隠したページの一部です。再び表示したら、ページを再読み込みしてください。"
+            "value" : "SafariのAspisボタンで隠したページの一部です。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partes de páginas que você ocultou com o botão do Aspis no Safari. Recarregue a página depois de mostrar uma de novo."
+            "value" : "Partes de páginas que você ocultou com o botão do Aspis no Safari."
           }
         }
       }
     },
-    "websites.hidden.part" : {
+    "websites.hidden.reload" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgeblendeter Teil %lld"
+            "value" : "Lade die Seite neu, nachdem du etwas wieder angezeigt hast."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hidden part %lld"
+            "value" : "Reload the page after showing something again."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hidden part %lld"
+            "value" : "Reload the page after showing something again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parte oculta %lld"
+            "value" : "Vuelve a cargar la página después de mostrar algo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partie masquée %lld"
+            "value" : "Rechargez la page après avoir réaffiché quelque chose."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parte nascosta %lld"
+            "value" : "Dopo aver mostrato di nuovo qualcosa, ricarica la pagina."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "非表示の部分 %lld"
+            "value" : "再び表示したら、ページを再読み込みしてください。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parte oculta %lld"
+            "value" : "Recarregue a página depois de mostrar algo de novo."
           }
         }
       }
@@ -28780,6 +29649,165 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar de novo"
+          }
+        }
+      }
+    },
+    "websites.show_again.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wieder anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show %@ again"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show %@ again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a mostrar %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher à nouveau %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra di nuovo %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を再び表示"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar %@ de novo"
+          }
+        }
+      }
+    },
+    "websites.show_all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles wieder anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Everything Again"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Everything Again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a mostrar todo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout afficher à nouveau"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra di nuovo tutto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて再び表示"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar tudo de novo"
+          }
+        }
+      }
+    },
+    "websites.show_all.question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles auf %@ wieder anzeigen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show everything on %@ again?"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show everything on %@ again?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Volver a mostrar todo en %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout afficher à nouveau sur %@ ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrare di nuovo tutto su %@?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のすべてを再び表示しますか？"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar tudo de novo em %@?"
           }
         }
       }

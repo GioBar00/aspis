@@ -9,7 +9,7 @@
     "message": "Bloquear anuncios aquí"
   },
   "hide_part": {
-    "message": "Ocultar parte de la página…"
+    "message": "Ocultar una parte"
   },
   "copy_link": {
     "message": "Copiar enlace limpio"
@@ -32,11 +32,14 @@
   "failed": {
     "message": "Aspis no ha respondido. Abre la app Aspis e inténtalo de nuevo."
   },
+  "no_answer": {
+    "message": "Aspis: Extra no responde. Cierra Safari por completo y vuelve a abrirlo."
+  },
   "state_on": {
-    "message": "Aspis está activo en este sitio web."
+    "message": "Aspis está activo"
   },
   "state_paused": {
-    "message": "Aspis está en pausa en este sitio web."
+    "message": "Aspis está en pausa"
   },
   "pause_length": {
     "message": "¿Cuánto tiempo?"
@@ -51,7 +54,7 @@
     "message": "Hasta que lo reanude"
   },
   "state_paused_until": {
-    "message": "Aspis está en pausa en este sitio web. Termina: $1"
+    "message": "En pausa. Termina: $1"
   },
   "state_off": {
     "message": "El bloqueo está desactivado en todos los sitios web."
@@ -63,7 +66,7 @@
     "message": "Abre un sitio web para usar Aspis en él."
   },
   "switching": {
-    "message": "Safari está cargando el cambio. Puede tardar unos segundos."
+    "message": "Safari está cargando el cambio y después la página. Puedes cerrar esta ventana."
   },
   "old_rules": {
     "message": "Guardado, pero Safari sigue usando las reglas antiguas. Abre Aspis para intentarlo de nuevo."
@@ -130,6 +133,9 @@
   },
   "show_again": {
     "message": "Volver a mostrar"
+  },
+  "show_again_label": {
+    "message": "Volver a mostrar $1"
   },
   "advanced_hint": {
     "message": "Hay más para expertos:"
@@ -204,7 +210,7 @@
     "message": "Detener"
   },
   "fix_found": {
-    "message": "Esto queda desactivado en este sitio web. El resto de Aspis sigue activo."
+    "message": "Sigue desactivado en este sitio web: $1. El resto de Aspis sigue activo."
   },
   "report": {
     "message": "Informar en GitHub…"
@@ -216,7 +222,7 @@
     "message": "La causa no es Aspis. Todo está activado de nuevo."
   },
   "parts": {
-    "message": "En este sitio web"
+    "message": "Bloqueo"
   },
   "part_everything": {
     "message": "Todo Aspis"
@@ -248,13 +254,19 @@
   "part_copy_and_paste": {
     "message": "Permitir copiar y pegar"
   },
+  "part_do_not_sell": {
+    "message": "No vender mis datos"
+  },
   "picture": {
-    "message": "Abrir imagen dentro de imagen"
+    "message": "Imagen dentro de imagen"
   },
   "picture_back": {
-    "message": "Devolver el vídeo a la página"
+    "message": "Devolver el vídeo"
   },
   "picture_refused": {
     "message": "Reproduce primero el vídeo en la página y vuelve a intentarlo."
+  },
+  "count_off": {
+    "message": "Desactivado: $1"
   }
 }

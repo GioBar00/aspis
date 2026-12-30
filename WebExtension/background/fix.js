@@ -38,9 +38,9 @@ async function endFix(website, { off }) {
 
 const fixMessages = {
   async START_FIX(website) {
-    const { ok, inUse = [], off = [] } = await sendNative({ action: "website", hostname: website }) || {};
-    if (!ok) return { ok: false };
-    return tryNext(website, { off, left: [...inUse.filter((part) => !off.includes(part)), EVERYTHING] });
+    if (!await syncFromNativeApp(false)) return { ok: false };
+    const { partsInUse, partsOff: off } = await aboutWebsite(website);
+    return tryNext(website, { off, left: [...partsInUse.filter((part) => !off.includes(part)), EVERYTHING] });
   },
 
   /// Whether the website works with the current try.
