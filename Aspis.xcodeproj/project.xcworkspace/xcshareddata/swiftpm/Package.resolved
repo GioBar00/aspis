@@ -6,7 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/GioBar00/aspis-engine",
       "state" : {
-        "revision" : "2d7b3c967fd2f1816cb6c816eafc7121d89326a1"
+        "revision" : "011721f884ce7cb5fed4006ed91fef78242f20f1",
+        "version" : "0.2.0"
       }
     },
     {
