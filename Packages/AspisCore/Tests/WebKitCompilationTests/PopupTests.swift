@@ -31,7 +31,7 @@ struct PopupTests {
             globalThis.chrome = {
               i18n: { getMessage: (key, values = []) => [key, ...values].join(" "), getUILanguage: () => "en" },
               tabs: { query: async () => [{ id: 1, url: "https://www.shop.test/" }], reload: async () => {} },
-              storage: { local: { get: async () => stored }, session: { get: async () => ({}) }, onChanged: { addListener: () => {} } },
+              storage: { local: { get: async () => stored }, session: { get: async () => ({}) }, onChanged: { addListener: (tell) => { globalThis.tellStored = tell; } } },
               scripting: { executeScript: async () => [{ frameId: 0, result: \(picture) }] },
               runtime: { sendMessage: async ({ type }) => answers[type] ?? { ok: false } }
             };
@@ -129,6 +129,28 @@ struct PopupTests {
         _ = try await popup.webView.evaluateJavaScript("answer(\(Self.shop)); 0")
         try await Task.sleep(for: .milliseconds(100))
         #expect(try await popup.webView.evaluateJavaScript(Self.toggle) as? String == "false,false")
+    }
+
+    @Test("The switch moves at once while Safari loads the change, and back if that fails")
+    func movesAtOnce() async throws {
+        let popup = try await Popup(answers: "{ GET_POPUP_STATUS: \(Self.shop), TOGGLE_ALLOWLIST: new Promise((resolve) => { answer = resolve; }) }")
+        func state() async throws -> String? {
+            try await popup.webView.evaluateJavaScript("\(Self.toggle) + document.getElementById('status-banner').textContent") as? String
+        }
+        try await popup.wait(for: "!document.getElementById('site-toggle').disabled")
+        _ = try await popup.webView.evaluateJavaScript("document.getElementById('site-toggle').click()")
+        #expect(try await state() == "false,trueswitching")
+        _ = try await popup.webView.evaluateJavaScript("answer({ ok: false }); 0")
+        try await popup.wait(for: "!document.getElementById('site-toggle').disabled")
+        #expect(try await state() == "true,falsefailed")
+    }
+
+    @Test("A change that was loading before the popup opened is mentioned until it ends")
+    func changeFromBefore() async throws {
+        let popup = try await Popup(answers: "{ GET_POPUP_STATUS: { ...\(Self.shop), isChanging: true } }")
+        try await popup.wait(for: "document.getElementById('status-banner').textContent === 'switching'")
+        _ = try await popup.webView.evaluateJavaScript("answers.GET_POPUP_STATUS = \(Self.shop); tellStored({ aspisChange: {} }, 'session'); 0")
+        try await popup.wait(for: "document.getElementById('status-banner').textContent === ''")
     }
 
     @Test("A video gets its button without an answer, and only while the add-on is on", arguments: [true, false])

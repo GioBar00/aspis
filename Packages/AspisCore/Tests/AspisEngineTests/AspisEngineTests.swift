@@ -427,9 +427,10 @@ struct AspisEngineTests {
         )
         let payload = try #require(output.payloads[.ads])
         #expect(payload.ruleCount == 5)
-        // 41 blocks and an allowlist rule in each blocker: 20 blocks fit in the five of them.
+        // 41 blocks and an allowlist rule in each blocker: four blocks fit in the full one, and three in each of the others, which also
+        // need the rule that lifts them where the full one does nothing.
         #expect(ContentBlockerSlot.allCases.allSatisfy { output.payloads[$0]?.ruleCount == 5 })
-        #expect(payload.overflowCount == 21)
+        #expect(payload.overflowCount == 25)
         let decoded = try JSONDecoder().decode([SafariContentBlockerRule].self, from: payload.jsonData)
         #expect(decoded.last?.trigger.ifDomain == ["*safe.example.org"])
         #expect(decoded.contains { $0.trigger.urlFilter.contains("must\\.example\\.com") })

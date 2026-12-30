@@ -66,7 +66,7 @@
     "message": "Aspisを使うにはWebサイトを開いてください。"
   },
   "switching": {
-    "message": "Safariが変更を読み込んでいます。数秒かかることがあります。"
+    "message": "Safariが変更を読み込み、その後ページを読み込みます。このウインドウは閉じてもかまいません。"
   },
   "old_rules": {
     "message": "保存しましたが、Safariはまだ古いルールを使っています。Aspisを開いてもう一度お試しください。"

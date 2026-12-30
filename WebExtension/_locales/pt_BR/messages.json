@@ -66,7 +66,7 @@
     "message": "Abra um site para usar o Aspis nele."
   },
   "switching": {
-    "message": "O Safari está carregando a mudança. Isso pode levar alguns segundos."
+    "message": "O Safari está carregando a mudança e depois a página. Você pode fechar esta janela."
   },
   "old_rules": {
     "message": "Salvo, mas o Safari ainda usa as regras antigas. Abra o Aspis para tentar de novo."

@@ -66,7 +66,7 @@
     "message": "Open a website to use Aspis on it."
   },
   "switching": {
-    "message": "Safari is loading the change. This can take a few seconds."
+    "message": "Safari is loading the change, and then the page. You can close this window."
   },
   "old_rules": {
     "message": "Saved, but Safari still uses the old rules. Open Aspis to try again."

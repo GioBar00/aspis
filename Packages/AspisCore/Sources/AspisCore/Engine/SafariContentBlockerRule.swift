@@ -65,9 +65,49 @@ public struct SafariContentBlockerRule: Codable, Equatable, Sendable, Hashable {
         return domains.isEmpty ? nil : exemptingPages(of: domains)
     }
 
+    /// Follows the blocks that a blocker holds for a full one, and lifts them on the websites where that other blocker does nothing.
+    /// It names an address that cannot exist, so that it is there, and can be found, while there is no such website.
+    static func pausingMovedBlocks(of slot: ContentBlockerSlot, on websites: [String]) -> SafariContentBlockerRule {
+        SafariContentBlockerRule(
+            trigger: Trigger(urlFilter: "^[^:]+:", ifDomain: domains(websites) + ["*moved-\(slot.rawValue).aspis-noop.invalid"]),
+            action: Action(type: .ignorePreviousRules)
+        )
+    }
+
     /// Names as `if-domain` and `unless-domain` take them, each once and in order. A name that WebKit would refuse is left out, because it
     /// would refuse all rules with it.
     static func domains(_ names: some Collection<String>) -> [String] {
         Set(names.compactMap(DomainNormalizer.ruleScope)).map { "*" + $0 }.sorted()
+    }
+}
+
+extension SafariContentBlockerRule {
+    /// How many bytes the rule takes in the file of a blocker, with the comma after it. Counted, because encoding each rule would take
+    /// far longer.
+    var byteCount: Int {
+        var size = #"{"action":{"type":""},"trigger":{"url-filter":}},"#.utf8.count + action.type.rawValue.utf8.count + Self.byteCount(of: trigger.urlFilter)
+        if let selector = action.selector { size += #""selector":,"#.utf8.count + Self.byteCount(of: selector) }
+        if let isCaseSensitive = trigger.urlFilterIsCaseSensitive {
+            size += #""url-filter-is-case-sensitive":,"#.utf8.count + (isCaseSensitive ? 4 : 5)
+        }
+        let lists: [(Trigger.CodingKeys, [String]?)] = [
+            (.ifDomain, trigger.ifDomain), (.unlessDomain, trigger.unlessDomain), (.ifTopURL, trigger.ifTopURL), (.unlessTopURL, trigger.unlessTopURL),
+            (.resourceType, trigger.resourceType), (.loadType, trigger.loadType), (.loadContext, trigger.loadContext),
+        ]
+        for case let (key, list?) in lists {
+            size += key.rawValue.utf8.count + #""":[],"#.utf8.count + list.reduce(0) { $0 + Self.byteCount(of: $1) } + max(0, list.count - 1)
+        }
+        return size
+    }
+
+    /// The text in quotation marks, with what JSON writes in another way.
+    private static func byteCount(of text: String) -> Int {
+        text.utf8.reduce(2) { size, byte in
+            switch byte {
+            case UInt8(ascii: "\""), UInt8(ascii: "\\"), 0x08, 0x09, 0x0A, 0x0C, 0x0D: size + 2
+            case ..<0x20: size + 6
+            default: size + 1
+            }
+        }
     }
 }

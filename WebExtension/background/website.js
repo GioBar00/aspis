@@ -31,10 +31,13 @@ async function popupStatus(tabId, tabURL) {
   const website = await aboutWebsite(extractHostnameFromURL(tabURL));
   const { hostname, settings } = website;
   const logKey = tabLogKey(tabId);
+  const change = (await api.storage.session.get("aspisChange")).aspisChange;
   const logs = typeof tabId === "number" ? (await api.storage.session.get(logKey))[logKey] : null;
   return {
     ...website,
     isWebPage: Boolean(hostname),
+    /// Whether Safari is still loading a change someone made here.
+    isChanging: Boolean(hostname) && change?.website === hostname && Date.now() < change.end,
     logs: Array.isArray(logs) ? logs : [],
     fixStep: (await storedFixes())[hostname]?.left[0],
     addons: addonsFor(hostname).map(({ setting }) => setting).filter((setting) => settings[setting]),

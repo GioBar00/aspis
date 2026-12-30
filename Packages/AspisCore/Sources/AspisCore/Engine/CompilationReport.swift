@@ -25,7 +25,7 @@ public struct CompiledSlotPayload: Sendable, Equatable {
     }
 
     /// Same as encoding all rules at once, but on all cores: a full blocker has 150,000 of them.
-    private static func encoded(_ rules: [SafariContentBlockerRule]) throws -> Data {
+    static func encoded(_ rules: [SafariContentBlockerRule]) throws -> Data {
         let size = 8_192
         let parts = stride(from: 0, to: rules.count, by: size).map { rules[$0..<min($0 + size, rules.count)] }
         let encodedParts = parts.concurrentMap { part in

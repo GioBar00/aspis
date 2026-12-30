@@ -32,6 +32,8 @@
   let partsOffNow = new Set();
   /// How often something was pressed. An answer to an earlier question must not undo what that shows.
   let presses = 0;
+  /// Whether Safari was still loading a change from before this window opened.
+  let wasChanging = false;
 
   function element(tag, { text, className } = {}, ...children) {
     const el = document.createElement(tag);
@@ -145,9 +147,9 @@
       showBtn.setAttribute("aria-label", t("show_again_label", title));
       showBtn.addEventListener("click", () => {
         setStatus(t("switching"));
-        run(showBtn, { type: "SHOW_HIDDEN_PART", rule, domain: hostname }, async (res) => {
+        run(showBtn, { type: "SHOW_HIDDEN_PART", rule, domain: hostname, tabToReload: tab.id }, (res) => {
           renderHiddenParts(parts.filter((part) => part.rule !== rule), isAdvanced);
-          await showChange(res);
+          showChange(res);
         });
       });
       return element("li", {},
@@ -157,12 +159,8 @@
     }));
   }
 
-  /// The website has to load again to show a change, unless Safari still has the old rules.
-  async function showChange(res) {
-    if (res.reloadFailed) return setStatus(t("old_rules"));
-    setStatus("");
-    await api.tabs.reload(tab.id);
-  }
+  /// The background script lets the website load again, unless Safari still has the old rules.
+  const showChange = (res) => setStatus(res.reloadFailed ? t("old_rules") : "");
 
   /// Fills a group with switches, and hides one without any.
   function renderSwitches(section, list, rows) {
@@ -177,19 +175,21 @@
     setValue(section, off > 0 ? t("count_off", off) : String(states.length));
   }
 
-  /// A switch in a list. `message` gives what to send to switch it on or off.
+  /// A switch in a list, which moves at once and back if it fails. `message` gives what to send to switch it on or off.
   function switchRow(title, isOnNow, message) {
     const button = element("button", { className: "row" }, element("span", { text: title }), element("span", { className: "switch" }));
     button.setAttribute("role", "switch");
     button.setAttribute("aria-checked", String(isOnNow));
     button.lastChild.setAttribute("aria-hidden", "true");
-    button.addEventListener("click", () => {
+    const show = (isOn) => {
+      button.setAttribute("aria-checked", String(isOn));
+      countSwitches(button.closest("details").id);
+    };
+    button.addEventListener("click", async () => {
       const isOn = button.getAttribute("aria-checked") !== "true";
-      run(button, message(isOn), async (res) => {
-        button.setAttribute("aria-checked", String(isOn));
-        countSwitches(button.closest("details").id);
-        await showChange(res);
-      });
+      show(isOn);
+      setStatus(t("switching"));
+      if (!await run(button, { ...message(isOn), tabToReload: tab.id }, showChange)) show(!isOn);
     });
     return button;
   }
@@ -239,7 +239,7 @@
   function runFix(button, message) {
     byId("report-section").hidden = true;
     setStatus(t("switching"));
-    run(button, { ...message, domain: hostname }, async (res) => {
+    run(button, { ...message, domain: hostname, tabToReload: tab.id }, async (res) => {
       if (res.step) {
         renderState(res.step === "everything");
         renderFix(res.step);
@@ -252,7 +252,7 @@
         byId("report-section").hidden = !offersReports;
         return setStatus(t("fix_found", partTitles[res.found] || res.found));
       }
-      await showChange(res);
+      showChange(res);
       if (res.isFixed === false && !res.reloadFailed) setStatus(t("fix_not_aspis"));
     });
   }
@@ -324,6 +324,8 @@
   function show(status) {
     const { settings, isWebPage, isAllowlisted, fixStep, addons, addonParts, partsInUse, partsOff } = status;
     hostname = status.hostname;
+    wasChanging = status.isChanging && presses === 0;
+    if (wasChanging) setStatus(t("switching"));
     showTheme(settings.theme);
     offersReports = settings.offersReports === true;
     byId("advanced-section").hidden = !settings.isAdvanced;
@@ -368,17 +370,29 @@
     if (byId("fix-section").hidden) renderPicture(picture);
   }
 
-  toggleBtn.addEventListener("click", () => {
+  /// Shows the change at once, while Safari is still loading it, and takes it back if it fails.
+  toggleBtn.addEventListener("click", async () => {
+    const isPaused = toggleBtn.getAttribute("aria-checked") === "true";
+    renderState(isPaused);
     setStatus(t("switching"));
-    run(toggleBtn, { type: "TOGGLE_ALLOWLIST", domain: hostname }, async (res) => {
+    const hasChanged = await run(toggleBtn, { type: "TOGGLE_ALLOWLIST", domain: hostname, tabToReload: tab.id }, (res) => {
       renderState(res.isAllowlisted);
       renderFix(null, !res.isAllowlisted);
       if (res.isAllowlisted) {
         renderAddons([]);
         renderParts([]);
       }
-      await showChange(res);
+      showChange(res);
     });
+    if (!hasChanged) renderState(!isPaused);
+  });
+
+  /// A change that was still loading when this window opened has ended.
+  api.storage.onChanged.addListener((changes, area) => {
+    if (area === "session" && wasChanging && changes.aspisChange && !changes.aspisChange.newValue) {
+      setStatus("");
+      refresh();
+    }
   });
 
   for (const button of pauseBtns) {
@@ -389,10 +403,9 @@
 
   turnOnBtn.addEventListener("click", () => {
     setStatus(t("switching"));
-    run(turnOnBtn, { type: "TURN_BLOCKING_ON" }, async (res) => {
-      setStatus(res.reloadFailed ? t("old_rules") : "");
+    run(turnOnBtn, { type: "TURN_BLOCKING_ON", ...(hostname && { tabToReload: tab.id }) }, async (res) => {
+      showChange(res);
       await refresh();
-      if (hostname && !res.reloadFailed) await api.tabs.reload(tab.id);
     });
   });
 
