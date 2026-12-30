@@ -132,7 +132,13 @@ extension WebExtensionCompiler {
             }
         }
 
-        let groups = groupedParams.sorted { $0.key < $1.key }.prefix(max(0, Self.maxDNRRules - rules.count))
+        var websites = 0
+        let groups = groupedParams.sorted { $0.key < $1.key }.prefix(max(0, Self.maxDNRRules - rules.count)).filter { group in
+            let more = group.key.initiatorDomains.count + group.key.excludedInitiatorDomains.count + group.key.excludedRequestDomains.count
+            guard websites + more <= Self.maxDNRWebsites else { return false }
+            websites += more
+            return true
+        }
         rules += groups.enumerated().map { index, group in
             func orNil(_ domains: [String]) -> [String]? { domains.isEmpty ? nil : domains }
             return DNRRule(

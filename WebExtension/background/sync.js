@@ -10,6 +10,9 @@ const NAVIGATION_SYNC_STALE_MS = 60_000;
 /// On websites with an add-on: someone may come straight from turning it on in the app, which cannot tell this on iPhone.
 const ADDON_SYNC_STALE_MS = 15_000;
 const FIRST_LIST_DNR_RULE_ID = 10_000;
+/// Safari also refuses good rules, while its storage for them is locked: after an update, for example. If it still does after so many
+/// syncs, it is about the rules themselves, and the next ones get their chance.
+const MAX_REFUSALS = 5;
 /// Above those of all lists, so that each part of Aspis: Extra only touches its own rules.
 const DO_NOT_SELL_RULE_ID = 1_000_000;
 let runningSync = null;
@@ -21,8 +24,9 @@ async function replaceRequestRules(ours, addRules) {
   await api.declarativeNetRequest.updateDynamicRules({ removeRuleIds, addRules });
 }
 
+/// Returns whether Safari has all of them.
 async function applyDNRRules(dnrRules, enabled) {
-  if (!api.declarativeNetRequest?.updateDynamicRules) return;
+  if (!api.declarativeNetRequest?.updateDynamicRules) return true;
   // One place stays free for Do Not Sell My Data.
   const maxRules = (api.declarativeNetRequest.MAX_NUMBER_OF_DYNAMIC_AND_SESSION_RULES || 4_000) - 1;
   const replaceWith = (addRules) => replaceRequestRules((id) => id < DO_NOT_SELL_RULE_ID, addRules);
@@ -30,11 +34,11 @@ async function applyDNRRules(dnrRules, enabled) {
   const rules = enabled ? dnrRules.slice(0, maxRules) : [];
   try {
     await replaceWith(rules);
-    return;
+    return true;
   } catch (err) {
     console.warn("[Aspis] Safari refused the DNR rules:", err);
   }
-  if (rules.length === 0) return;
+  if (rules.length === 0) return false;
 
   // Error isolation: keep the built-in tracking-parameter rules even if Safari rejects a list rule
   try {
@@ -42,6 +46,7 @@ async function applyDNRRules(dnrRules, enabled) {
   } catch (err) {
     console.warn("[Aspis] Safari refused the built-in DNR rules too:", err);
   }
+  return false;
 }
 
 // MARK: - Coalesced Native Sync
@@ -157,19 +162,27 @@ async function runSync(force, refreshScripts) {
       if (bundle) toStore[STORAGE_KEYS.BUNDLE] = bundle;
     }
 
-    await api.storage.local.set(toStore);
-    // Re-apply DNR rules when the bundle changed, or when tracking stripping was turned on or off
-    const dnrToggled = Boolean(prevSettings.enableTrackingParamStripping) !== Boolean(settings.enableTrackingParamStripping);
-    if (bundleChanged || dnrToggled || !settings.enableTrackingParamStripping) {
-      await applyDNRRules(dnrRules, Boolean(settings.enableTrackingParamStripping));
-    }
-
+    // Rules for requests go to Safari when they changed, or if it did not take them last time.
+    const refusals = bundleChanged ? 0 : cached.refusals;
+    const triesAgain = refusals > 0 && refusals < MAX_REFUSALS;
+    const stripsLinks = Boolean(settings.enableTrackingParamStripping);
+    const linksChange = bundleChanged || triesAgain || !stripsLinks || stripsLinks !== Boolean(prevSettings.enableTrackingParamStripping);
     const withoutSignal = websitesWithout("doNotSell", { allowlist, partsOff });
-    const signalChanged = Boolean(prevSettings.asksNotToSell) !== Boolean(settings.asksNotToSell)
+    const signalChanges = refreshScripts || triesAgain || Boolean(prevSettings.asksNotToSell) !== Boolean(settings.asksNotToSell)
       || (settings.asksNotToSell && JSON.stringify(withoutSignal) !== JSON.stringify(websitesWithout("doNotSell", cached)));
-    if (signalChanged || refreshScripts) await signalNotToSell(settings, withoutSignal);
 
-    memCache = { bundle, dnrRules, bundleHash, allowlist, partsOff, settings, meta };
+    // Counted before Safari gets them, because it can also end in the middle.
+    if (linksChange || signalChanges) toStore[STORAGE_KEYS.REFUSALS] = Math.min(refusals + 1, MAX_REFUSALS);
+    await api.storage.local.set(toStore);
+    const hasLinks = !linksChange || await applyDNRRules(dnrRules, stripsLinks);
+    const hasSignal = !signalChanges || await signalNotToSell(settings, withoutSignal);
+    // The signal alone says nothing about rules for links that Safari refused for good.
+    const isComplete = hasLinks && hasSignal && (linksChange || refusals < MAX_REFUSALS);
+    if ((linksChange || signalChanges) && isComplete) await api.storage.local.set({ [STORAGE_KEYS.REFUSALS]: 0 });
+
+    memCache = {
+      bundle, dnrRules, bundleHash, allowlist, partsOff, settings, meta, refusals: isComplete ? 0 : toStore[STORAGE_KEYS.REFUSALS] ?? refusals
+    };
 
     for (const addon of ADDONS) {
       if (settings[addon.setting] && !prevSettings[addon.setting]) startInOpenTabs(addon, allowlist);

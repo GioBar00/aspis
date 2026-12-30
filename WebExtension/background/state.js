@@ -16,6 +16,8 @@ const STORAGE_KEYS = {
   PARTS_OFF: "aspisPartsOff",
   SETTINGS: "aspisSettings",
   META: "aspisMeta",
+  /// How often in a row Safari did not take the rules for requests. 0 once it has them.
+  REFUSALS: "aspisRefusals",
   /// What the popup shows about websites, beside the settings: see `website.js`.
   WEBSITES: "aspisWebsites",
   STATIC_SIGNATURES: "aspisStaticSignatures"
@@ -142,7 +144,8 @@ async function loadCachedState() {
     STORAGE_KEYS.ALLOWLIST,
     STORAGE_KEYS.PARTS_OFF,
     STORAGE_KEYS.SETTINGS,
-    STORAGE_KEYS.META
+    STORAGE_KEYS.META,
+    STORAGE_KEYS.REFUSALS
   ]);
   memCache = {
     bundle: stored[STORAGE_KEYS.BUNDLE] || null,
@@ -151,7 +154,8 @@ async function loadCachedState() {
     allowlist: Array.isArray(stored[STORAGE_KEYS.ALLOWLIST]) ? stored[STORAGE_KEYS.ALLOWLIST] : [],
     partsOff: stored[STORAGE_KEYS.PARTS_OFF] || {},
     settings: stored[STORAGE_KEYS.SETTINGS] || { ...DEFAULT_SETTINGS },
-    meta: stored[STORAGE_KEYS.META] || null
+    meta: stored[STORAGE_KEYS.META] || null,
+    refusals: stored[STORAGE_KEYS.REFUSALS] || 0
   };
   return memCache;
 }
