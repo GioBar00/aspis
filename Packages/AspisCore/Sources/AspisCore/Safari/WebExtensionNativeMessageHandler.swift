@@ -560,14 +560,14 @@ public actor WebExtensionNativeMessageHandler {
         return ContentBlockerSlot.allCases.filter { hashes[$0] != nil }
     }
 
-    /// Adds one rule to the compiled files. Compiles the lists if the rule is an exception, because that can touch every blocker.
+    /// Adds one rule to the compiled files. Compiles the lists if the rule does more than hide something, because its place is then among theirs.
     private func patchCustomRuleIncrementallyOrCompile(ruleText: String) async throws -> [ContentBlockerSlot] {
         let parsedDelta = FilterParser().parse(ruleText, listID: ParsedFilterList.ownRulesID, slot: .custom)
 
-        let isCrossSlotException = parsedDelta.networkRules.contains(where: { $0.isException || $0.isBadFilter })
-            || parsedDelta.cosmeticRules.contains(where: \.isException)
-            || parsedDelta.proceduralRules.contains(where: \.isException)
-        if isCrossSlotException {
+        let isOnlyHiding = parsedDelta.networkRules.isEmpty
+            && !parsedDelta.cosmeticRules.contains(where: \.isException)
+            && !parsedDelta.proceduralRules.contains(where: \.isException)
+        guard isOnlyHiding else {
             return try await updater.compileLocal(forceReloadAll: false).changedSlots
         }
 
@@ -591,10 +591,11 @@ public actor WebExtensionNativeMessageHandler {
             if customRules.count == 1 && customRules[0] == .inertSentinel {
                 customRules.removeAll()
             }
-            // Before the exceptions for whole pages, which lift only what stands before them
-            let insertIndex = customRules.firstIndex {
-                $0.action.type == .ignorePreviousRules && $0.trigger.urlFilter == ".*"
-            } ?? customRules.endIndex
+            // Right before the exceptions for whole pages at the end, which lift all that stands before them. Those of `$generichide` look the same,
+            // but come early in the file, and would show the part again on the thousands of websites they name.
+            let insertIndex = customRules.lastIndex {
+                $0.action.type != .ignorePreviousRules || $0.trigger.urlFilter != ".*"
+            }.map { $0 + 1 } ?? customRules.startIndex
 
             let existingSet = Set(customRules)
             let newRules = deltaRules.filter { !existingSet.contains($0) }

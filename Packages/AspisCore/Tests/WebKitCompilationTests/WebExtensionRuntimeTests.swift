@@ -834,6 +834,8 @@ struct WebExtensionRuntimeTests {
         #expect(!cfgAfterResume.allowlistedDomains.contains("sub.example.com"))
 
         // 4. addCustomRule validates, patches `.custom` incrementally, and rejects malicious/cross-domain/scriptlet inputs
+        try await store.mutateConfiguration { $0.customRulesText = "##.generic\n@@||example.com^$generichide" }
+        _ = try await SmartListUpdater(store: store).compileLocal()
         let added = try await invoke(["action": "addCustomRule", "rule": "example.com##.sticky-ad", "hostname": "www.example.com"])
         #expect((added["ok"] as? Bool) == true)
         let cfg = await store.loadConfiguration()
@@ -841,7 +843,9 @@ struct WebExtensionRuntimeTests {
 
         let customURL = await store.compiledSlotURL(for: .custom)
         let customRules = try JSONDecoder().decode([SafariContentBlockerRule].self, from: try Data(contentsOf: customURL))
-        #expect(customRules.contains { $0.action.selector?.contains(".sticky-ad") == true })
+        let hide = try #require(customRules.firstIndex { $0.action.selector?.contains(".sticky-ad") == true })
+        let sparing = try #require(customRules.lastIndex { $0.action.type == .ignorePreviousRules && $0.trigger.ifDomain?.contains("*example.com") == true })
+        #expect(sparing < hide, "`$generichide` must not show the part again")
 
         // Hiding a part while the own rules rest turns them on again. The extension adds only the new one, and the app the others.
         _ = try await store.mutateConfiguration { $0.usesOwnRules = false }
