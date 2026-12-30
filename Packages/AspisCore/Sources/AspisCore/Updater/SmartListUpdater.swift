@@ -3,6 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 import AspisDNS
+import AspisEngine
 import Foundation
 
 public enum ListFetchOutcome: Equatable, Sendable {
@@ -562,8 +563,8 @@ public actor SmartListUpdater {
     }
 
     /// Beside this actor, which compiles the web extension's rules meanwhile.
-    private nonisolated static func compileForSafari(_ lists: [ParsedFilterList], exemptions: WebsiteExemptions, now: Date) async -> CompilationOutput {
-        SafariRuleCompiler().compile(parsedLists: lists, exemptions: exemptions, now: now)
+    private nonisolated static func compileForSafari(_ lists: [ParsedFilterList], paused: [ContentBlockerSlot: [String]], now: Date) async -> CompilationOutput {
+        SafariRuleCompiler().compile(parsedLists: lists, paused: paused, now: now)
     }
 
     private func compileAndPersist(
@@ -599,7 +600,7 @@ public actor SmartListUpdater {
 
         let parsedLists = texts.concurrentMap { [parser] in parser.parse($0.text, listID: $0.id, slot: $0.slot) }
 
-        async let safariOutput = Self.compileForSafari(parsedLists, exemptions: config.exemptions, now: now)
+        async let safariOutput = Self.compileForSafari(parsedLists, paused: config.exemptions.bySlot, now: now)
 
         let starterExtra = BundledStarterLists.webExtensionStarterBaseline()
             .map { parser.parse($0, listID: "starter-extra", slot: .custom) }

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+import AspisEngine
 import Foundation
 import SafariServices
 
@@ -659,10 +660,7 @@ public actor WebExtensionNativeMessageHandler {
         if others.isEmpty {
             rules.remove(at: index)
         } else {
-            rules[index] = SafariContentBlockerRule(
-                trigger: hide.trigger,
-                action: .init(type: .cssDisplayNone, selector: others.joined(separator: ", "))
-            )
+            rules[index] = hide.hiding(others)
         }
         let payload = CompiledSlotPayload(slot: .custom, rules: rules)
         _ = try await store.saveCompiledSlot(payload)

@@ -4,6 +4,7 @@
 
 #if os(macOS)
 @testable import AspisCore
+@testable import AspisEngine
 import AspisModel
 import Foundation
 import Testing

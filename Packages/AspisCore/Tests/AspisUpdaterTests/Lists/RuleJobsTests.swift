@@ -4,6 +4,7 @@
 
 @testable import AspisCore
 import AspisDNS
+@testable import AspisEngine
 import Foundation
 import Testing
 

@@ -4,6 +4,7 @@
 
 #if os(macOS)
 @testable import AspisCore
+@testable import AspisEngine
 import Testing
 
 @Suite("Scriptlets: functions of the browser")

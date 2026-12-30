@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+public import AspisRuleSlots
 import Foundation
 
 /// Turns filter lists, the person's own rules and the paused websites into the rules of Safari's five content blockers.
@@ -186,9 +187,10 @@ public struct SafariRuleCompiler: Sendable {
         }
     }
 
+    /// - Parameter paused: The websites each blocker does nothing on.
     public func compile(
         parsedLists: [ParsedFilterList],
-        exemptions: WebsiteExemptions = WebsiteExemptions(),
+        paused: [ContentBlockerSlot: [String]] = [:],
         now: Date = .now
     ) -> CompilationOutput {
         var skipCounts: [SkipReason: Int] = [:]
@@ -303,7 +305,7 @@ public struct SafariRuleCompiler: Sendable {
 
         // 3. The websites each blocker does nothing on
         let pauses = Dictionary(uniqueKeysWithValues: ContentBlockerSlot.allCases.map { slot in
-            (slot, [SafariContentBlockerRule.pausing(on: exemptions.websites(without: slot))].compactMap(\.self))
+            (slot, [SafariContentBlockerRule.pausing(on: paused[slot] ?? [])].compactMap(\.self))
         })
 
         // 4. The order of the rules decides, so what every blocker has is counted before the rest is spread
@@ -319,7 +321,7 @@ public struct SafariRuleCompiler: Sendable {
         let pauseBytes = maxBytesPerSlot - limit.bytes
         ownLimit.bytes = min(maxBytesPerSlot - maxBytesPerSlot / 50, limit.bytes - pauseBytes)
         ownLimit.reserve(genericHideRules + globalNetworkExceptions.rules + globalDocumentExceptions.rules)
-        spreadBlocks(in: &buckets, cosmetics: cosmeticsBySlot, limit: ownLimit, exemptions: exemptions)
+        spreadBlocks(in: &buckets, cosmetics: cosmeticsBySlot, limit: ownLimit, paused: paused)
 
         // 5. Serialize each slot deterministically & compute SHA-256. The slots do not depend on each other here.
         let finished = buckets
@@ -392,7 +394,7 @@ public struct SafariRuleCompiler: Sendable {
     /// each of them, because they all carry every list's exceptions.
     /// - Parameter limit: How much a blocker can have besides what all of them carry.
     private func spreadBlocks(
-        in buckets: inout [ContentBlockerSlot: SlotBuckets], cosmetics: [ContentBlockerSlot: CosmeticRules], limit: Room, exemptions: WebsiteExemptions
+        in buckets: inout [ContentBlockerSlot: SlotBuckets], cosmetics: [ContentBlockerSlot: CosmeticRules], limit: Room, paused: [ContentBlockerSlot: [String]]
     ) {
         var room: [ContentBlockerSlot: Room] = [:]
         var homeless: [(origin: ContentBlockerSlot, blocks: ArraySlice<SafariContentBlockerRule>)] = []
@@ -410,7 +412,7 @@ public struct SafariRuleCompiler: Sendable {
         }
         for index in homeless.indices {
             let origin = homeless[index].origin
-            let pause = SafariContentBlockerRule.pausingMovedBlocks(of: origin, on: exemptions.websites(without: origin))
+            let pause = SafariContentBlockerRule.pausingMovedBlocks(of: origin, on: paused[origin] ?? [])
             let emptyPause = SafariContentBlockerRule.pausingMovedBlocks(of: origin, on: [])
             // First the blockers with few hides for every page, because the pause lifts those too. The one with the person's own rules comes
             // later: Safari has to load all of it again for each part they hide.

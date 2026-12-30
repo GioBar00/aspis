@@ -81,7 +81,7 @@ public enum CSSSelectorValidator {
     }
 
     /// The selectors of a list, without empty ones. Commas in quotes, brackets and parentheses do not separate selectors.
-    static func splitList(_ list: String) -> [String] {
+    public static func splitList(_ list: String) -> [String] {
         var nesting = SelectorNesting()
         return list.split { nesting.isAtTopLevel($0) && $0 == "," }
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }

@@ -4,6 +4,7 @@
 
 import AppIntents
 import AspisCore
+import AspisEngine
 
 /// What Siri and the Shortcuts app can do with Aspis. It all runs in the app itself, without opening it.
 ///

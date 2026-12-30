@@ -4,6 +4,7 @@
 
 import AspisCore
 import AspisDNS
+import AspisEngine
 import Foundation
 import Observation
 

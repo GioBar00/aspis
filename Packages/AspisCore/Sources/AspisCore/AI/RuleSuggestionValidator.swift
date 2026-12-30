@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+import AspisEngine
 import Foundation
 
 /// Every rule that a person did not write passes through here: from the rule helper, from the picker, and from a message of

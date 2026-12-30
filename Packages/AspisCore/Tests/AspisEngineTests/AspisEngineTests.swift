@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
-@testable import AspisCore
+@testable import AspisEngine
 import Foundation
 import Testing
 
@@ -321,7 +321,7 @@ struct AspisEngineTests {
 
         let output = SafariRuleCompiler().compile(
             parsedLists: [adsList, unbreakList],
-            exemptions: WebsiteExemptions(paused: ["trusted.example.org", "**poison.invalid", "bad.example:8080"])
+            paused: .everywhere(["trusted.example.org", "**poison.invalid", "bad.example:8080"])
         )
 
         // `$removeparam=...,badfilter` did NOT cancel `||normal-ad.example.com^`; only `$script,badfilter` cancelled `cancelled.example.com`
@@ -423,7 +423,7 @@ struct AspisEngineTests {
         let parsed = FilterParser().parse(manyBlocks, listID: "overflow", slot: .ads)
         let output = SafariRuleCompiler(maxRulesPerSlot: 5).compile(
             parsedLists: [parsed],
-            exemptions: WebsiteExemptions(paused: ["safe.example.org"])
+            paused: .everywhere(["safe.example.org"])
         )
         let payload = try #require(output.payloads[.ads])
         #expect(payload.ruleCount == 5)
@@ -455,7 +455,7 @@ struct AspisEngineTests {
 
     @Test("Compiler emits inert sentinel for empty slots when no allowlist is set")
     func emptySlotSentinel() throws {
-        let output = SafariRuleCompiler().compile(parsedLists: [], exemptions: WebsiteExemptions())
+        let output = SafariRuleCompiler().compile(parsedLists: [])
         for slot in ContentBlockerSlot.allCases {
             let payload = try #require(output.payloads[slot])
             #expect(payload.isSentinelOnly)
@@ -463,22 +463,6 @@ struct AspisEngineTests {
             let decoded = try JSONDecoder().decode([SafariContentBlockerRule].self, from: payload.jsonData)
             #expect(decoded == [.inertSentinel])
         }
-    }
-
-    @Test("Bundled offline starter lists load and compile across all 5 slots")
-    func bundledStarterLists() {
-        var parsed: [ParsedFilterList] = []
-        let parser = FilterParser()
-        for list in FilterListCatalog.all {
-            if let text = list.bundledFallbackName.flatMap(BundledStarterLists.load) {
-                parsed.append(parser.parse(text, listID: list.id, slot: list.slot))
-            }
-        }
-        #expect(parsed.count == ContentBlockerSlot.allCases.count)
-
-        let output = SafariRuleCompiler().compile(parsedLists: parsed)
-        #expect(output.report.totalNativeRules > 50)
-        #expect(output.report.dnsDomainsExtracted > 40)
     }
 
     @Test("DNS leaves hosts alone that a list needs on some sites, unless a hosts list or the user names them")
@@ -504,7 +488,7 @@ struct AspisEngineTests {
         )
         let hosts = FilterParser().parse("0.0.0.0 listed.example", listID: "hosts", slot: .privacy)
         let mine = FilterParser().parse("||mine.example^", listID: "mine", slot: .custom)
-        let output = SafariRuleCompiler().compile(parsedLists: [list, hosts, mine], exemptions: WebsiteExemptions())
+        let output = SafariRuleCompiler().compile(parsedLists: [list, hosts, mine])
 
         #expect(output.dnsDomains == [
             "parent.example", "listed.example", "mine.example", "must.example", "plain.example"

@@ -3,6 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 @testable import AspisCore
+@testable import AspisEngine
 import CryptoKit
 import Foundation
 import Testing

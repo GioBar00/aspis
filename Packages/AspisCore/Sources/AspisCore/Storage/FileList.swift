@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+import AspisEngine
 import Foundation
 
 /// A filter list from a file someone chose. Aspis keeps a copy, which belongs to this device: nothing updates it, and it is neither in iCloud nor

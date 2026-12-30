@@ -4,6 +4,7 @@
 
 import AppKit
 import AspisCore
+import AspisEngine
 import Foundation
 import SwiftUI
 import Testing

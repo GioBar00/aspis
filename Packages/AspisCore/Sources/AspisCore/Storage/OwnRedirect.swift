@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+import AspisEngine
 import Foundation
 
 /// Opens another address instead of the ones that begin with `from`. What comes after it stays the same. Aspis: Extra does it.

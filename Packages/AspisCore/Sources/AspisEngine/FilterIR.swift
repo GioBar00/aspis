@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+@_exported import AspisRuleSlots
 import Foundation
 
 /// WebKit-compatible resource types mapped from uBlock Origin / ABP network modifiers.
@@ -300,7 +301,7 @@ public struct SkippedRule: Equatable, Sendable, Hashable {
 /// Complete typed IR produced by `FilterParser` for a single filter list or custom rule block.
 public struct ParsedFilterList: Sendable {
     /// The `listID` of the rules someone wrote in Aspis.
-    static let ownRulesID = "user-custom-rules"
+    public static let ownRulesID = "user-custom-rules"
 
     public let listID: String
     public let slot: ContentBlockerSlot

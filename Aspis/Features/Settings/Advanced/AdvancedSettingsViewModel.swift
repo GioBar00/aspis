@@ -3,6 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 import AspisCore
+import AspisEngine
 import SwiftUI
 
 /// Advanced mode: Aspis: Extra, the rule helper and the technical details.

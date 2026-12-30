@@ -3,6 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 @testable import AspisCore
+@testable import AspisEngine
 import Foundation
 import Testing
 #if canImport(WebKit)
@@ -38,7 +39,7 @@ struct WebKitCompilationTests {
 
         let output = SafariRuleCompiler().compile(
             parsedLists: parsed,
-            exemptions: WebsiteExemptions(paused: ["example.org"])
+            paused: WebsiteExemptions(paused: ["example.org"]).bySlot
         )
 
         for slot in ContentBlockerSlot.allCases {
@@ -104,7 +105,7 @@ struct WebKitCompilationTests {
             .parse(tortureList, listID: "torture", slot: .ads)
         let output = SafariRuleCompiler().compile(
             parsedLists: [parsed],
-            exemptions: WebsiteExemptions(paused: ["allowlisted.example.com", "**bad.domain", "port.example:8080"])
+            paused: WebsiteExemptions(paused: ["allowlisted.example.com", "**bad.domain", "port.example:8080"]).bySlot
         )
 
         let payload = try #require(output.payloads[.ads])
@@ -215,7 +216,7 @@ struct WebKitCompilationTests {
         // Also compile ALL real lists simultaneously across all 5 slots with cross-slot `@@` propagation
         let combined = compiler.compile(
             parsedLists: combinedParsed,
-            exemptions: WebsiteExemptions(paused: ["trusted.example.com"])
+            paused: WebsiteExemptions(paused: ["trusted.example.com"]).bySlot
         )
         for slot in ContentBlockerSlot.allCases {
             let payload = try #require(combined.payloads[slot])

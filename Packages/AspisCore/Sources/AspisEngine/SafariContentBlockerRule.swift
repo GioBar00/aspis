@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+public import AspisRuleSlots
 import Foundation
 
 /// A rule as Safari's content blockers read it.
@@ -60,14 +61,19 @@ public struct SafariContentBlockerRule: Codable, Equatable, Sendable, Hashable {
     }
 
     /// The rule for the paused websites, or nil without any. It has to be the last one of each blocker, to lift all others.
-    static func pausing(on websites: [String]) -> SafariContentBlockerRule? {
+    public static func pausing(on websites: [String]) -> SafariContentBlockerRule? {
         let domains = Set(websites.compactMap(DomainNormalizer.normalizeWebKitDomain)).sorted()
         return domains.isEmpty ? nil : exemptingPages(of: domains)
     }
 
+    /// Hides these parts wherever this rule applies.
+    public func hiding(_ selectors: [String]) -> SafariContentBlockerRule {
+        SafariContentBlockerRule(trigger: trigger, action: Action(type: .cssDisplayNone, selector: selectors.joined(separator: ", ")))
+    }
+
     /// Follows the blocks that a blocker holds for a full one, and lifts them on the websites where that other blocker does nothing.
     /// It names an address that cannot exist, so that it is there, and can be found, while there is no such website.
-    static func pausingMovedBlocks(of slot: ContentBlockerSlot, on websites: [String]) -> SafariContentBlockerRule {
+    public static func pausingMovedBlocks(of slot: ContentBlockerSlot, on websites: [String]) -> SafariContentBlockerRule {
         SafariContentBlockerRule(
             trigger: Trigger(urlFilter: "^[^:]+:", ifDomain: domains(websites) + ["*moved-\(slot.rawValue).aspis-noop.invalid"]),
             action: Action(type: .ignorePreviousRules)
@@ -84,7 +90,7 @@ public struct SafariContentBlockerRule: Codable, Equatable, Sendable, Hashable {
 extension SafariContentBlockerRule {
     /// How many bytes the rule takes in the file of a blocker, with the comma after it. Counted, because encoding each rule would take
     /// far longer.
-    var byteCount: Int {
+    public var byteCount: Int {
         var size = #"{"action":{"type":""},"trigger":{"url-filter":}},"#.utf8.count + action.type.rawValue.utf8.count + Self.byteCount(of: trigger.urlFilter)
         if let selector = action.selector { size += #""selector":,"#.utf8.count + Self.byteCount(of: selector) }
         if let isCaseSensitive = trigger.urlFilterIsCaseSensitive {
