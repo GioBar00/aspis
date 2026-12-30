@@ -129,7 +129,10 @@ button:disabled {
 button { transition: opacity 0.2s; }
 button[aria-busy="true"] { transition-delay: 0.4s; }
 
-:is(button, summary):focus-visible {
+/* Safari puts the focus on the first group as soon as the window opens. The ring is only for those who then use the keys. */
+:is(button, summary):focus-visible { outline: none; }
+
+.uses-keys :is(button, summary):focus-visible {
   outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent);
   outline-offset: 2px;
 }
@@ -263,7 +266,11 @@ body:not(.is-ready) :is(button, #site-card, .switch), body:not(.is-ready) .switc
 
 /* What is in an open group lies a little deeper. */
 .groups details > :not(summary) { background: color-mix(in srgb, Canvas 65%, transparent); }
-.groups :is(.row, summary):focus-visible { outline-offset: -3px; }
+.uses-keys .groups :is(.row, summary):focus-visible {
+  border-color: transparent;
+  border-radius: var(--radius-card);
+  outline-offset: -3px;
+}
 
 summary {
   display: flex;

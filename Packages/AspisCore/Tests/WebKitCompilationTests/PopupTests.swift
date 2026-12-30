@@ -91,6 +91,16 @@ struct PopupTests {
         #expect(try await popup.isShown("site-toggle"))
     }
 
+    @Test("The ring around what has the focus waits for the first key, because Safari puts the focus on a group by itself")
+    func focusRing() async throws {
+        let popup = try await Popup(answers: "{ GET_POPUP_STATUS: \(Self.nobody) }", stored: Self.stored())
+        func usesKeys(after script: String) async throws -> Bool? {
+            try await popup.webView.evaluateJavaScript("\(script); document.body.classList.contains('uses-keys')") as? Bool
+        }
+        #expect(try await usesKeys(after: "document.querySelector('#parts-section summary').focus()") == false)
+        #expect(try await usesKeys(after: "document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))") == true)
+    }
+
     @Test("Without anything stored there is no switch before the answer")
     func nothingKnown() async throws {
         let popup = try await Popup(answers: "{ GET_POPUP_STATUS: \(Self.nobody) }", isPatient: false, host: "Aspis")

@@ -456,5 +456,6 @@
     else setStatus(t("failed"));
   });
 
+  document.addEventListener("keydown", () => document.body.classList.add("uses-keys"), { once: true, capture: true });
   document.addEventListener("DOMContentLoaded", refresh);
 })();
