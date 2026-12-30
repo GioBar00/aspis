@@ -215,6 +215,27 @@ extension InTheBrowser {
             browser.close()
         }
 
+        @Test("With thousands of rules and many websites to spare, Safari has them soon, spares these and cleans the others")
+        func manyParameterRules() async throws {
+            guard #available(macOS 15.4, *) else { return }
+            let rules = (1...3_000).map { "||shop\($0).test^$removeparam=code\($0 % 50)" }
+                + (1...100).map { "@@||spared\($0).test^$removeparam" } + ["$removeparam=foo"]
+            let page = "<html><body>p</body></html>"
+            let browser = try await ExtensionBrowser(
+                snapshotRules: "", liveRules: rules.joined(separator: "\n"), pages: ["shop7.test": page, "spared7.test": page]
+            )
+            var attempt = 0
+            try await browser.eventually("a clean address") {
+                attempt += 1
+                _ = try await browser.load("http://shop7.test/page\(attempt)?code7=1&foo=1&id=2")
+                try await Task.sleep(for: .milliseconds(100))
+                return browser.proxy.requests().contains("GET shop7.test/page\(attempt)?id=2") ? () : nil
+            }
+            _ = try await browser.load("http://spared7.test/?utm_source=x&foo=1")
+            #expect(browser.proxy.requests().contains("GET spared7.test/?utm_source=x&foo=1"))
+            browser.close()
+        }
+
         @Test("A tracking page that opens in a tab is left for the page behind it")
         func trackingPageIsSkipped() async throws {
             guard #available(macOS 15.4, *) else { return }
@@ -242,9 +263,13 @@ extension InTheBrowser {
             let frames = lists.map { "<iframe src='http://frames.test/list\($0)/f'></iframe><iframe src='http://frames.test/list\($0)/g?gclid=1&sid=2'></iframe>" }.joined()
             let browser = try await ExtensionBrowser(
                 snapshotRules: "",
-                liveRules: "||frames.test^$removeparam=foo\n$removeparam=sid",
+                liveRules: "||frames.test^$removeparam=foo\n$removeparam=sid\n@@||spared.test^$removeparam",
                 blockerRules: lists.map { "/list\($0)/*$document,subdocument" },
-                pages: ["top.test": "<html><body>\(frames)<iframe src='http://frames.test/allowed'></iframe></body></html>"]
+                pages: [
+                    "top.test": "<html><body>\(frames)<iframe src='http://frames.test/allowed'></iframe></body></html>",
+                    // The rule that leaves its links alone must not let anything through either.
+                    "spared.test": "<html><body>\(frames)\(frames.replacing("frames.test", with: "spared.test"))<iframe src='http://frames.test/last'></iframe></body></html>",
+                ]
             )
             var attempt = 0
             _ = try await browser.eventually("stripped request at the server") { () -> Bool? in
@@ -256,8 +281,12 @@ extension InTheBrowser {
             _ = try await browser.eventually("the allowed frame") {
                 browser.proxy.requests().contains("GET frames.test/allowed") ? true : nil
             }
+            _ = try await browser.load("http://spared.test/")
+            _ = try await browser.eventually("the allowed frame of the website to spare") {
+                browser.proxy.requests().contains("GET frames.test/last") ? true : nil
+            }
             for list in lists { _ = try await browser.load("http://frames.test/list\(list)/page") }
-            #expect(browser.proxy.requests().filter { $0.contains("frames.test/list") } == [])
+            #expect(browser.proxy.requests().filter { $0.contains(".test/list") } == [])
             browser.close()
         }
 
@@ -484,6 +513,7 @@ final class ExtensionBrowser {
             var config = AspisConfiguration(enabledListIDs: [])
             config.customRulesText = rules
             config.webExtensionSettings.enableTrackingParamStripping = stripsTrackingParameters
+            choices(&config)
             try await store.saveConfiguration(config)
             _ = try await SmartListUpdater(store: store).compileLocal(forceReloadAll: true)
             return try #require(await store.loadWebExtensionBundle())
@@ -501,7 +531,6 @@ final class ExtensionBrowser {
                 .write(to: snapshotDir.appendingPathComponent(ScriptletSnapshot.shardFileName(shard)))
         }
         _ = try await compile(liveRules)
-        try await store.mutateConfiguration(choices)
 
         proxy = try LocalProxy(pages: pages)
         let port = try await proxy.start()

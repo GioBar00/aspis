@@ -49,11 +49,12 @@ extension InTheBrowser {
             guard #available(macOS 15.4, *) else { return }
             let page = "<html><body><script>answered = fetch('http://other.test/data').catch(() => {})</script></body></html>"
             let browser = try await ExtensionBrowser(
-                snapshotRules: "", liveRules: "", pages: ["news.test": page, "paused.test": page, "shop.test": page]
+                snapshotRules: "", liveRules: "", pages: ["news.test": page, "paused.test": page, "shop.test": page, "links.test": page]
             ) {
                 $0.addOns[.doNotSell] = true
                 $0.setPaused(true, on: "paused.test")
                 $0.set(.doNotSell, isOn: false, on: "shop.test")
+                $0.set(.links, isOn: false, on: "links.test")
             }
             // `?` is what is left of the address without its tracking parameter: the rules for links go on.
             try await browser.eventually("the signal in the page and to both websites") {
@@ -62,6 +63,11 @@ extension InTheBrowser {
                 let isInPage = try await browser.js("navigator.globalPrivacyControl === true") == "1"
                 return isInPage && Set(["GET news.test/?", "GET other.test/data"]).isSubset(of: browser.proxy.requests(with: "sec-gpc: 1")) ? () : nil
             }
+            // Where only the links are left alone, the signal goes on.
+            _ = try await browser.load("http://links.test/?utm_source=mail")
+            _ = try await browser.js("await answered")
+            #expect(browser.proxy.requests(with: "sec-gpc: 1").contains("GET links.test/?utm_source=mail"))
+
             let before = browser.proxy.requests(with: "sec-gpc: 1").count
             for website in ["paused.test", "shop.test"] {
                 _ = try await browser.load("http://\(website)/")

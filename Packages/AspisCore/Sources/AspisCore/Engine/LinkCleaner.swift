@@ -11,12 +11,16 @@ public struct LinkCleaner: Sendable {
     private let rules: [DNRRule]
     /// The best known codes, if `rules` has nothing about them because Safari does not remove codes.
     private let known: Set<String>
+    /// Where the rules do nothing.
+    private let spared: [String]
 
     /// - Parameters:
     ///   - bundle: Without one, only the best known codes are removed.
     ///   - paused: The websites that `bundle` leaves alone because of the user's choice.
     init(bundle: WebExtensionRuleBundle?, paused: [String] = []) {
-        rules = bundle.map { paused.isEmpty ? $0 : $0.patchingAllowlist(oldAllowlist: paused, newAllowlist: []) }?.dnrRemoveParamRules ?? []
+        let all = bundle.map { paused.isEmpty ? $0 : $0.patchingAllowlist(oldAllowlist: paused, newAllowlist: []) }?.dnrRemoveParamRules ?? []
+        rules = all.filter { $0.sparedWebsites == nil }
+        spared = all.lazy.compactMap(\.sparedWebsites).first ?? []
         known = rules.contains { $0.id < WebExtensionCompiler.firstListDNRRuleID } ? [] : Set(WebExtensionCompiler.baselineTrackingParams)
     }
 
@@ -33,8 +37,9 @@ public struct LinkCleaner: Sendable {
         else { return link }
 
         let names = Set(items.map { $0.name.removingPercentEncoding ?? $0.name })
+        let isSpared = spared.contains { DomainNormalizer.domain(host, matchesScope: $0) }
         var codes = known.union(Self.shareCodes(on: host)).intersection(names)
-        for rule in rules {
+        for rule in rules where !isSpared {
             // Only a few rules are about a code in this link, so the slow look at the address comes last.
             let found = names.intersection(rule.action.redirect?.transform.queryTransform.removeParams ?? []).subtracting(codes)
             if !found.isEmpty, applies(rule.condition, to: link.absoluteString, on: host) { codes.formUnion(found) }

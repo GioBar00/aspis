@@ -13,7 +13,7 @@ async function signalNotToSell({ asksNotToSell }, exempt) {
   try {
     await replaceRequestRules((id) => id === DO_NOT_SELL_RULE_ID, asksNotToSell ? [{
       id: DO_NOT_SELL_RULE_ID,
-      priority: 1,
+      priority: 3, // Above the rules that leave the links of a website alone: they would keep the signal back too.
       action: { type: "modifyHeaders", requestHeaders: [{ header: "Sec-GPC", operation: "set", value: "1" }] },
       condition: { urlFilter: "*", resourceTypes: ["main_frame", "sub_frame", "script", "stylesheet", "image", "font", "media", "xmlhttprequest", "ping", "websocket", "other"], ...exceptions }
     }] : []);
