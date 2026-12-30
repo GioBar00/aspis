@@ -75,6 +75,29 @@ public struct DNRRule: Codable, Equatable, Sendable, Hashable {
     public var condition: Condition
 }
 
+extension DNRRule {
+    /// The rules that leave all links to and from these websites alone.
+    ///
+    /// Never write such websites into each rule instead: Safari makes one more rule of its own for every website in every rule. With the
+    /// longest lists it then needs gigabytes of memory, until it crashes.
+    static func sparing(_ websites: some Collection<String>) -> [DNRRule] {
+        guard !websites.isEmpty else { return [] }
+        let sorted = websites.sorted()
+        let types = ["main_frame", "sub_frame", "script", "image", "stylesheet", "font", "xmlhttprequest", "media", "ping", "websocket", "other"]
+        return [
+            Condition(requestDomains: sorted, resourceTypes: types), Condition(initiatorDomains: sorted, resourceTypes: types),
+        ].enumerated().map { index, condition in
+            DNRRule(
+                id: WebExtensionCompiler.firstSparingDNRRuleID + index, priority: WebExtensionCompiler.removeParamDNRPriority + 1,
+                action: Action(type: "allow"), condition: condition
+            )
+        }
+    }
+
+    /// The websites that this rule spares, or nil if it removes something.
+    var sparedWebsites: [String]? { action.type == "allow" ? condition.requestDomains ?? condition.initiatorDomains : nil }
+}
+
 /// All rules of Aspis: Extra, as its scripts read them from `web-extension-rules.json` in the App Group.
 public struct WebExtensionRuleBundle: Codable, Equatable, Sendable {
     public static let currentSchemaVersion = 1
@@ -116,17 +139,11 @@ public struct WebExtensionRuleBundle: Codable, Equatable, Sendable {
         let normalized = { DomainNormalizer.normalizeDomain($0, stripSchemeAndPath: true, allowIPv4: true) }
         let old = Set(oldAllowlist.compactMap(normalized))
         let new = Set(newAllowlist.compactMap(normalized))
-        func patched(_ domains: [String]?) -> [String]? {
-            let next = Set(domains ?? []).subtracting(old).union(new)
-            return next.isEmpty ? nil : next.sorted()
-        }
+        let spared = Set(dnrRemoveParamRules.lazy.compactMap(\.sparedWebsites).first ?? [])
+        let removing = dnrRemoveParamRules.filter { $0.sparedWebsites == nil }
 
         var bundle = self
-        for index in bundle.dnrRemoveParamRules.indices {
-            let condition = dnrRemoveParamRules[index].condition
-            bundle.dnrRemoveParamRules[index].condition.excludedRequestDomains = patched(condition.excludedRequestDomains)
-            bundle.dnrRemoveParamRules[index].condition.excludedInitiatorDomains = patched(condition.excludedInitiatorDomains)
-        }
+        bundle.dnrRemoveParamRules = removing.isEmpty ? [] : DNRRule.sparing(spared.subtracting(old).union(new)) + removing
         return bundle.stamped(now)
     }
 

@@ -63,6 +63,9 @@ public struct WebExtensionCompiler: Sendable {
     /// IDs from here. The extension installs the built-in ones alone if Safari rejects the list rules.
     public static let firstListDNRRuleID = 10_000
 
+    /// For the rules that leave websites alone, which stay when Safari rejects the list rules.
+    static let firstSparingDNRRuleID = firstListDNRRuleID - 10
+
     /// Every `$removeparam` rule shares one priority. Safari then applies all the rules that match a URL;
     /// with different priorities it applied only the highest, so the list rules hid the built-in one.
     public static let removeParamDNRPriority = 1
@@ -281,7 +284,7 @@ public struct WebExtensionCompiler: Sendable {
             activeScriptletCount: scriptlets.count + clicks.count,
             unsupportedScriptletCount: unsupportedScriptletCount,
             activeProceduralCount: procedural.count + globalProcedural.count,
-            dnrRuleCount: dnrRules.count
+            dnrRuleCount: dnrRules.count { $0.sparedWebsites == nil }
         ).stamped(now)
     }
 }

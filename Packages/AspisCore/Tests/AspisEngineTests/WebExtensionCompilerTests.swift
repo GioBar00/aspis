@@ -251,8 +251,12 @@ struct WebExtensionCompilerTests {
 
         let baseline = try #require(bundle.dnrRemoveParamRules.first { $0.condition.urlFilter == "^utm_source=" })
         #expect(baseline.action.redirect?.transform.queryTransform.removeParams == ["utm_source"])
-        #expect(baseline.condition.excludedRequestDomains == ["trusted.example.ch"])
-        #expect(baseline.condition.excludedInitiatorDomains == ["trusted.example.ch"])
+        // The website to leave alone is in rules of its own, before all others, and in none of them.
+        let sparing = bundle.dnrRemoveParamRules.prefix(2)
+        #expect(sparing.map(\.condition.requestDomains) == [["trusted.example.ch"], nil])
+        #expect(sparing.map(\.condition.initiatorDomains) == [nil, ["trusted.example.ch"]])
+        #expect(sparing.allSatisfy { $0.action.type == "allow" && $0.priority > baseline.priority })
+        #expect(baseline.condition.excludedRequestDomains == nil && baseline.condition.excludedInitiatorDomains == nil)
 
         for param in ["click_token", "ref_id"] {
             let rule = try #require(bundle.dnrRemoveParamRules.first { $0.condition.urlFilter == "||tracker.example.com^*^\(param)=" })
@@ -267,7 +271,7 @@ struct WebExtensionCompilerTests {
         let xhrRule = try #require(bundle.dnrRemoveParamRules.first { $0.condition.urlFilter == "||xhr-api.example.com^*^trace_id=" })
         #expect(xhrRule.condition.resourceTypes == ["xmlhttprequest"])
         #expect(xhrRule.condition.domainType == "thirdParty")
-        #expect(xhrRule.condition.excludedInitiatorDomains == ["internal.example.com", "trusted.example.ch"])
+        #expect(xhrRule.condition.excludedInitiatorDomains == ["internal.example.com"])
 
         // Deterministic hash across repeated compilations (verifies lexicographicallyPrecedes ordering)
         let bundle2 = WebExtensionCompiler().compile(
