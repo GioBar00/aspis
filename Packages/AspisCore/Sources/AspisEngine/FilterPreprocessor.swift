@@ -172,10 +172,11 @@ public struct FilterPreprocessor: Sendable {
         }
     }
 
-    /// Evaluates simple boolean expressions with `!`, `&&`, `||`, and parentheses.
+    /// Evaluates simple boolean expressions with `!`, `&&`, `||`, and parentheses. One with hundreds of parts is no real one, and could be
+    /// nested so deep that it ends the app.
     func evaluateExpression(_ expression: String) -> Bool {
         let tokens = tokenize(expression)
-        guard !tokens.isEmpty else { return false }
+        guard (1...100).contains(tokens.count) else { return false }
         var index = 0
         return parseOr(tokens, &index)
     }

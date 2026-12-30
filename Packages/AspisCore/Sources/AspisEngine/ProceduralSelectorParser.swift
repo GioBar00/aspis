@@ -31,6 +31,7 @@ struct ProceduralSelectorParser {
 
     private let chars: [Character]
     private var position = 0
+    private var depth = 0
 
     /// The selectors in a list, any of which has to match. Nil for what Aspis: Extra cannot do, and for what would hide the whole page.
     static func chains(of selector: String) -> [CompiledProceduralChain]? {
@@ -114,7 +115,9 @@ struct ProceduralSelectorParser {
         guard let op = Self.operators[name] else { return nil }
         if op == "has" || op == "not" {
             let start = position
-            guard let inner = readList(isNested: true), position < chars.count else { return nil }
+            depth += 1
+            defer { depth -= 1 }
+            guard depth <= SelectorNesting.limit, let inner = readList(isNested: true), position < chars.count else { return nil }
             let native = ":\(op)(\(String(chars[start..<position])))"
             position += 1
             if Self.isValid(native) { return .css(native) }
@@ -173,8 +176,9 @@ struct ProceduralSelectorParser {
     }
 
     /// Behind the quote, bracket or parenthesis that closes the one here.
-    private func endOfBlock(at start: Int) -> Int? {
+    private func endOfBlock(at start: Int, depth: Int = 1) -> Int? {
         guard chars[start] == "[" || chars[start] == "(" else { return endOfQuote(at: start) }
+        guard depth <= SelectorNesting.limit else { return nil }
         let close: Character = chars[start] == "[" ? "]" : ")"
         var index = start + 1
         while index < chars.count {
@@ -182,7 +186,7 @@ struct ProceduralSelectorParser {
             case close: return index + 1
             case "\\": index += 2
             case "\"", "'", "[", "(":
-                guard let end = endOfBlock(at: index) else { return nil }
+                guard let end = endOfBlock(at: index, depth: depth + 1) else { return nil }
                 index = end
             default: index += 1
             }
