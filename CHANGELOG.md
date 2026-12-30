@@ -2,7 +2,7 @@
 
 What changed for people who use Aspis. Version numbers follow [Semantic Versioning](https://semver.org/).
 
-## [1.3.0] - 2026-12-29
+## [1.3.0] - 2026-12-30
 
 ### Fewer Distractions
 
