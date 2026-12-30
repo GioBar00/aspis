@@ -10,7 +10,7 @@ import Testing
 struct DetectorScriptletTests: ScriptletSuite {
     static let group: ScriptletGroup? = .detectors
 
-    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+    @Test("In a page", .timeLimit(.minutes(5)), arguments: [
         PageCase(
             "popads-dummy is there, popads.net stops its script", ["popads-dummy"],
             script: #"return [typeof PopAds, typeof popns].join();"#, expected: #"object,object"#

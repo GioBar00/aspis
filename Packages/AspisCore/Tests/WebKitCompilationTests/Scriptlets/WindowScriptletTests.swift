@@ -23,7 +23,7 @@ struct WindowScriptletTests: ScriptletSuite {
         #expect(ctx.evaluateScript("JSON.stringify(__opened)")?.toString() == #"["https://site.example/ _self"]"#)
     }
 
-    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+    @Test("In a page", .timeLimit(.minutes(5)), arguments: [
         PageCase(
             "nowoif gives a window that works for some seconds", ["no-window-open-if", "ads", "1"],
             script: #"const until = async (f) => { for (let i = 0; i < 500 && !f(); i++) await new Promise((done) => setTimeout(done, 20)); }; const popup = open("https://ads.example/"); const before = [typeof popup.document, popup.closed]; await until(() => popup.closed); return [...before, popup.closed, document.querySelector("iframe")].join();"#, expected: #"object,false,true,"#

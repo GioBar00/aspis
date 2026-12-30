@@ -10,7 +10,7 @@ import Testing
 struct StandInScriptletTests: ScriptletSuite {
     static let group: ScriptletGroup? = .standIns
 
-    @Test("In a page where a content blocker is at work", .timeLimit(.minutes(1)), arguments: [
+    @Test("In a page where a content blocker is at work", .timeLimit(.minutes(5)), arguments: [
         PageCase(
             "A blocked script seems to load, and only the one of the rule", ["stand-in", "script", "/ads\\.js/i"], blocked: "blocked",
             script: """

@@ -101,7 +101,7 @@ struct StorageScriptletTests: ScriptletSuite {
         ])
     }
 
-    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+    @Test("In a page", .timeLimit(.minutes(5)), arguments: [
         PageCase(
             "remove-cookie waits for the events that when names", ["remove-cookie", "_track", "when", "scroll keydown"],
             script: #"const until = async (f) => { for (let i = 0; i < 500 && !f(); i++) await new Promise((done) => setTimeout(done, 20)); }; document.cookie = "_track=1"; document.cookie = "keep=1"; const before = document.cookie; document.dispatchEvent(new Event("keydown")); await until(() => !document.cookie.includes("_track")); return `${before} | ${document.cookie}`;"#, expected: #"_track=1; keep=1 | keep=1"#

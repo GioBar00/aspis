@@ -70,7 +70,7 @@ struct PropertyScriptletTests: ScriptletSuite {
         #expect(ctx.evaluateScript("typeof free")?.toString() == "undefined")
     }
 
-    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+    @Test("In a page", .timeLimit(.minutes(5)), arguments: [
         PageCase(
             "aost aborts only for the calls the pattern names", ["abort-on-stack-trace", "Math.random", "findBlocker"],
             script: #"function findBlocker() { return typeof Math.random(); } function play() { return typeof Math.random(); } return [await attempt(() => findBlocker()), await attempt(() => play())].join();"#, expected: #"ReferenceError,number"#

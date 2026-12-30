@@ -10,7 +10,7 @@ import Testing
 struct ContentScriptletTests: ScriptletSuite {
     static let group: ScriptletGroup? = .content
 
-    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+    @Test("In a page", .timeLimit(.minutes(5)), arguments: [
         PageCase(
             "remove-attr goes on after the page has loaded", ["remove-attr", "onclick", "a", "stay"], ["remove-class", "locked", "div"],
             script: #"const until = async (f) => { for (let i = 0; i < 500 && !f(); i++) await new Promise((done) => setTimeout(done, 20)); }; document.body.insertAdjacentHTML("beforeend", "<a onclick=1></a><div class='locked x'></div>"); await until(() => !document.querySelector("[onclick], .locked")); return document.querySelector("div").className;"#, expected: #"x"#

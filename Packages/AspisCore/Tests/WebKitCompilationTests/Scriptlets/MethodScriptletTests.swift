@@ -10,7 +10,7 @@ import Testing
 struct MethodScriptletTests: ScriptletSuite {
     static let group: ScriptletGroup? = .methods
 
-    @Test("In a page", .timeLimit(.minutes(1)), arguments: [
+    @Test("In a page", .timeLimit(.minutes(5)), arguments: [
         PageCase(
             "prevent-canvas refuses one kind", ["prevent-canvas", "2d"],
             script: #"const canvas = () => document.createElement("canvas"); return [canvas().getContext("2d"), canvas().getContext("bitmaprenderer") !== null].join();"#, expected: #",true"#

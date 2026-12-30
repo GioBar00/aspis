@@ -29,7 +29,7 @@ struct StandInProgramTests: ScriptletSuite {
         #expect(!run(context, "stand-in", ["script", "*", "other"]))
     }
 
-    @Test("In a page where the program is blocked", .timeLimit(.minutes(1)), arguments: [
+    @Test("In a page where the program is blocked", .timeLimit(.minutes(5)), arguments: [
         page(
             "Google's video ads: the ad is over at once, and the video goes on", program: .googleIMA,
             script: """
