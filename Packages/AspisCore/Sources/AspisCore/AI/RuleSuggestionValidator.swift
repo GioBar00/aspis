@@ -52,14 +52,14 @@ public enum RuleSuggestionValidator {
             normalizedRequiredHost = nil
         }
 
-        let parsed = FilterParser().parse(trimmed, listID: "ai-validate", slot: .custom)
+        let parsed = FilterParser().parse(trimmed, listID: "ai-validate", slot: .ads)
 
         // The parser leaves out what it does not understand, without saying so.
         let parsedTotal = parsed.scriptletRules.count
             + parsed.proceduralRules.count
             + parsed.cosmeticRules.count
             + parsed.networkRules.count
-            + parsed.hostRules.count
+            + parsed.hosts.count
         guard parsedTotal == 1 else {
             return invalid("Rule could not be parsed as a single valid uBO filter.")
         }
@@ -68,7 +68,7 @@ public enum RuleSuggestionValidator {
             guard !cosmeticOnly, allowScriptlets else {
                 return invalid("Scriptlet rules are not permitted in this context.")
             }
-            guard !scriptlet.hasUnsafeDomainWidening else {
+            guard !scriptlet.sites.widensWithoutOthers else {
                 return invalid("Scriptlet has unsupported wildcard/regex domain constraint.")
             }
             guard scriptlet.isException || AuditedScriptlet.resolve(scriptlet.name) != nil else {
@@ -79,11 +79,11 @@ public enum RuleSuggestionValidator {
             {
                 return invalid("Privileged trusted-* scriptlets cannot be generated automatically.")
             }
-            guard !scriptlet.includeDomains.isEmpty else {
+            guard !scriptlet.sites.includedDomains.isEmpty else {
                 return invalid("Scriptlets must target a specific domain.")
             }
             if let required = normalizedRequiredHost,
-               !domainsStayWithinScope(scriptlet.includeDomains, hostname: required)
+               !domainsStayWithinScope(scriptlet.sites.includedDomains, hostname: required)
             {
                 return invalid("Rule targets a domain outside '\(required)'.")
             }
@@ -91,19 +91,19 @@ public enum RuleSuggestionValidator {
         }
 
         if let proc = parsed.proceduralRules.first {
-            guard !proc.hasUnsafeDomainWidening else {
+            guard !proc.sites.widensWithoutOthers else {
                 return invalid("Procedural rule uses unsupported wildcard/regex domain.")
             }
             if cosmeticOnly && proc.isException {
                 return invalid("Cosmetic exceptions are not permitted for element blocking.")
             }
             if let required = normalizedRequiredHost {
-                guard !proc.includeDomains.isEmpty,
-                      domainsStayWithinScope(proc.includeDomains, hostname: required)
+                guard !proc.sites.includedDomains.isEmpty,
+                      domainsStayWithinScope(proc.sites.includedDomains, hostname: required)
                 else {
                     return invalid("Procedural rule must be scoped to '\(required)'.")
                 }
-            } else if proc.includeDomains.isEmpty {
+            } else if proc.sites.includedDomains.isEmpty {
                 return invalid("Global unscoped procedural rules are not permitted.")
             }
 
@@ -117,7 +117,7 @@ public enum RuleSuggestionValidator {
         }
 
         if let cos = parsed.cosmeticRules.first {
-            guard !cos.hasUnsafeDomainWidening else {
+            guard !cos.sites.widensWithoutOthers else {
                 return invalid("Cosmetic rule uses unsupported wildcard/regex domain.")
             }
             if cosmeticOnly && cos.isException {
@@ -130,11 +130,11 @@ public enum RuleSuggestionValidator {
             guard !isDestructiveSelector(selector) else {
                 return invalid("Overly broad bare-tag or universal selector '\(selector)' is not permitted.")
             }
-            guard !cos.includeDomains.isEmpty else {
+            guard !cos.sites.includedDomains.isEmpty else {
                 return invalid("Cosmetic rules must be scoped to at least one domain.")
             }
             if let required = normalizedRequiredHost,
-               !domainsStayWithinScope(cos.includeDomains, hostname: required)
+               !domainsStayWithinScope(cos.sites.includedDomains, hostname: required)
             {
                 return invalid("Cosmetic rule targets a domain outside '\(required)'.")
             }
@@ -152,15 +152,15 @@ public enum RuleSuggestionValidator {
         }
 
         if let net = parsed.networkRules.first {
-            guard !net.hasUnsafeDomainWidening else {
+            guard !net.sites.widensWithoutOthers else {
                 return invalid("Network rule uses unsupported wildcard/regex domain.")
             }
             guard !isDestructiveNetworkPattern(net) else {
                 return invalid("Overly broad wildcard or TLD-only network rule is not permitted.")
             }
             if let required = normalizedRequiredHost {
-                guard !net.includeDomains.isEmpty,
-                      domainsStayWithinScope(net.includeDomains, hostname: required)
+                guard !net.sites.includedDomains.isEmpty,
+                      domainsStayWithinScope(net.sites.includedDomains, hostname: required)
                 else {
                     return invalid("Network rule must be scoped to '\(required)'.")
                 }
@@ -171,9 +171,9 @@ public enum RuleSuggestionValidator {
             return suggestion(.safariNative)
         }
 
-        if let host = parsed.hostRules.first {
+        if let host = parsed.hosts.first {
             if let required = normalizedRequiredHost,
-               !DomainNormalizer.domain(host.domain, matchesScope: required)
+               !DomainNormalizer.domain(host, matchesScope: required)
             {
                 return invalid("Host rule targets a domain outside '\(required)'.")
             }
@@ -192,8 +192,9 @@ public enum RuleSuggestionValidator {
         return (valid, checked.count { !$0.isValid })
     }
 
+    /// Not as rules of the custom blocker: it leaves out an exception that nothing in it needs.
     private static func compilesForSafari(_ parsed: ParsedFilterList) -> Bool {
-        (SafariRuleCompiler().compile(parsedLists: [parsed]).payloads[.custom]?.ruleCount ?? 0) > 0
+        (SafariRuleCompiler().compile(parsedLists: [parsed]).payloads[parsed.slot]?.ruleCount ?? 0) > 0
     }
 
     // MARK: - Safety Predicates

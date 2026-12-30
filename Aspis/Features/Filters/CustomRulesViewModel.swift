@@ -84,9 +84,10 @@ private extension CustomRulesViewModel.Preview {
     init(of text: String) {
         self.init()
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        let parsed = FilterParser().parse(text, listID: "preview", slot: .custom)
+        // Not as rules of the custom blocker: it leaves out an exception that nothing in it needs, and here each rule counts.
+        let parsed = FilterParser().parse(text, listID: ParsedFilterList.ownRulesID, slot: .ads)
         let compiled = SafariRuleCompiler().compile(parsedLists: [parsed])
-        let payload = compiled.payloads[.custom]
+        let payload = compiled.payloads[.ads]
         nativeRules = payload?.ruleCount ?? 0
         let unknownScriptlets = parsed.unsupportedScriptlets.count
         scriptletRules = compiled.report.scriptletRulesCaptured - unknownScriptlets

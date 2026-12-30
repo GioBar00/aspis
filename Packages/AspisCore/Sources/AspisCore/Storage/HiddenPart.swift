@@ -32,20 +32,21 @@ public extension AspisConfiguration {
     /// The newest first.
     var hiddenParts: [HiddenPart] {
         guard !customRulesText.isEmpty else { return [] }
+        let parser = FilterParser()
+        func rules(in text: String) -> [CosmeticRule] { parser.parse(text, listID: ParsedFilterList.ownRulesID, slot: .custom).cosmeticRules }
+        // A line alone does not say whether an `!#if` leaves it out.
+        let active = Set(rules(in: customRulesText))
         var seen: Set<String> = [], numbers: [[String]: Int] = [:]
-        return FilterParser().parse(customRulesText, listID: ParsedFilterList.ownRulesID, slot: .custom).cosmeticRules
-            .filter { rule in
-                !rule.isException && rule.includeDomains.count == 1 && rule.excludeDomains.isEmpty
-                    && rule.entities == .none && seen.insert(rule.raw).inserted
-            }
-            .map { rule in
-                let website = rule.includeDomains[0]
-                let note = hiddenPartNotes[rule.raw], kind = note?.kind ?? SelectorName.kind(of: rule.selector)
-                let number = numbers[[website, kind.rawValue], default: 0] + 1
-                numbers[[website, kind.rawValue]] = number
-                return HiddenPart(rule: rule.raw, website: website, selector: rule.selector, kind: kind, note: note, number: number)
-            }
-            .reversed()
+        return ownRuleLines.compactMap { line -> HiddenPart? in
+            guard line.contains("##"), let rule = rules(in: line).first, active.contains(rule), !rule.isException,
+                  rule.sites.included.count == 1, rule.sites.excluded.isEmpty, let website = rule.sites.includedDomains.first,
+                  seen.insert(line).inserted
+            else { return nil }
+            let note = hiddenPartNotes[line], kind = note?.kind ?? SelectorName.kind(of: rule.selector)
+            let number = numbers[[website, kind.rawValue], default: 0] + 1
+            numbers[[website, kind.rawValue]] = number
+            return HiddenPart(rule: line, website: website, selector: rule.selector, kind: kind, note: note, number: number)
+        }.reversed()
     }
 
     /// The website where something was hidden last comes first.

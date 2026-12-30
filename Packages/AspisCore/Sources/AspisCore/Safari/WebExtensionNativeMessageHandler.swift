@@ -422,33 +422,31 @@ public actor WebExtensionNativeMessageHandler {
             return ["ok": false, "refused": true, "error": reason]
         }
 
-        // If the own rules were off, this adds only the new one: compiling all lists needs more memory than iOS gives an
-        // extension. The app adds the others, at once if it runs, or when it next does.
-        let ownRulesWereOff = try await store.mutateConfiguration { settings in
-            defer {
-                // Only the picker says what it was, and it always says the kind.
-                if !host.isEmpty, let kind = HiddenPartNote.Kind(rawValue: kind) {
-                    settings.hide(trimmed, as: HiddenPartNote(kind: kind, text: text))
-                } else {
-                    settings.addOwnRules([trimmed])
-                }
+        let (old, new) = try await store.mutateConfiguration { settings in
+            let old = settings
+            // Only the picker says what it was, and it always says the kind.
+            if !host.isEmpty, let kind = HiddenPartNote.Kind(rawValue: kind) {
+                settings.hide(trimmed, as: HiddenPartNote(kind: kind, text: text))
+            } else {
+                settings.addOwnRules([trimmed])
             }
-            return !settings.usesOwnRules
+            return (old, settings)
         }
-        let changedSlots = try await patchCustomRuleIncrementallyOrCompile(ruleText: trimmed)
-        if ownRulesWereOff { BlockingSwitchNotice.post() }
+        let changedSlots = try await patchOwnRulesOrCompile(from: old, to: new, adding: trimmed)
+        if !old.usesOwnRules { BlockingSwitchNotice.post() }
         return ["ok": true, "reloadFailed": await reloadInSafari(changedSlots) == false, "rule": trimmed]
     }
 
     private func handleShowHiddenPart(rule: String, hostname: String) async throws -> [String: Any] {
         let host = DomainNormalizer.website(from: hostname) ?? ""
-        let part = try await store.mutateConfiguration { config -> HiddenPart? in
-            let part = config.hiddenParts(on: host).first { $0.rule == rule }
-            if let part { config.showAgain([part]) }
-            return part
+        let change = try await store.mutateConfiguration { settings -> (old: AspisConfiguration, new: AspisConfiguration)? in
+            let old = settings
+            guard let part = settings.hiddenParts(on: host).first(where: { $0.rule == rule }) else { return nil }
+            settings.showAgain([part])
+            return (old, settings)
         }
-        guard let part else { return ["ok": false, "error": "This part is not hidden."] }
-        let changedSlots = try await unpatchHiddenPartOrCompile(part)
+        guard let change else { return ["ok": false, "error": "This part is not hidden."] }
+        let changedSlots = try await patchOwnRulesOrCompile(from: change.old, to: change.new)
         return ["ok": true, "reloadFailed": await reloadInSafari(changedSlots) == false]
     }
 
@@ -560,113 +558,53 @@ public actor WebExtensionNativeMessageHandler {
         return ContentBlockerSlot.allCases.filter { hashes[$0] != nil }
     }
 
-    /// Adds one rule to the compiled files. Compiles the lists if the rule does more than hide something, because its place is then among theirs.
-    private func patchCustomRuleIncrementallyOrCompile(ruleText: String) async throws -> [ContentBlockerSlot] {
-        let parsedDelta = FilterParser().parse(ruleText, listID: ParsedFilterList.ownRulesID, slot: .custom)
+    /// Lets the compiled files follow what someone hides or shows again. Compiles the lists if a rule does more than hide something on named
+    /// websites, because its place is then among theirs. If the own rules were off, only what they hide comes back here, and the app adds the others:
+    /// compiling all lists needs more memory than iOS gives an extension.
+    private func patchOwnRulesOrCompile(from old: AspisConfiguration, to new: AspisConfiguration, adding rule: String? = nil) async throws -> [ContentBlockerSlot] {
+        let compiler = SafariRuleCompiler()
+        func parse(_ text: String) -> ParsedFilterList { FilterParser().parse(text, listID: ParsedFilterList.ownRulesID, slot: .custom) }
+        func end(of text: String) -> Data { compiler.endOfCustomBlocker(for: parse(text)) }
 
-        let isOnlyHiding = parsedDelta.networkRules.isEmpty
-            && !parsedDelta.cosmeticRules.contains(where: \.isException)
-            && !parsedDelta.proceduralRules.contains(where: \.isException)
-        guard isOnlyHiding else {
-            return try await updater.compileLocal(forceReloadAll: false).changedSlots
-        }
-
-        let customURL = await store.compiledSlotURL(for: .custom)
-        guard let existingCustomData = try? Data(contentsOf: customURL),
-              var customRules = try? JSONDecoder().decode([SafariContentBlockerRule].self, from: existingCustomData),
-              let existingBundle = await store.loadWebExtensionBundle()
-        else {
-            return try await updater.compileLocal(forceReloadAll: false).changedSlots
-        }
-
-        var newCustomHash: String?
-        var newBundleHash: String?
-
-        // What Safari's content blockers can do
-        let deltaNative = SafariRuleCompiler().compile(parsedLists: [parsedDelta])
-        if let deltaPayload = deltaNative.payloads[.custom],
-           !deltaPayload.isSentinelOnly,
-           let deltaRules = try? JSONDecoder().decode([SafariContentBlockerRule].self, from: deltaPayload.jsonData)
-        {
-            if customRules.count == 1 && customRules[0] == .inertSentinel {
-                customRules.removeAll()
-            }
-            // Right before the exceptions for whole pages at the end, which lift all that stands before them. Those of `$generichide` look the same,
-            // but come early in the file, and would show the part again on the thousands of websites they name.
-            let insertIndex = customRules.lastIndex {
-                $0.action.type != .ignorePreviousRules || $0.trigger.urlFilter != ".*"
-            }.map { $0 + 1 } ?? customRules.startIndex
-
-            let existingSet = Set(customRules)
-            let newRules = deltaRules.filter { !existingSet.contains($0) }
-            // A full blocker first has to hand others to one with room.
-            guard customRules.count + newRules.count <= ContentBlockerSlot.maxRulesPerSlot,
-                  existingCustomData.count + newRules.reduce(0, { $0 + $1.byteCount }) <= ContentBlockerSlot.maxBytesPerSlot
-            else {
+        let added = rule.map(parse), addedEnd = added.map(compiler.endOfCustomBlocker)
+        if let added {
+            let isOnlyHiding = added.networkRules.isEmpty && added.hosts.isEmpty
+                && !added.cosmeticRules.contains(where: \.isException) && !added.proceduralRules.contains(where: \.isException)
+            guard isOnlyHiding, added.cosmeticRules.isEmpty || addedEnd?.isEmpty == false else {
                 return try await updater.compileLocal(forceReloadAll: false).changedSlots
             }
-            if !newRules.isEmpty {
-                customRules.insert(contentsOf: newRules, at: insertIndex)
-                let payload = CompiledSlotPayload(slot: .custom, rules: customRules)
-                _ = try await store.saveCompiledSlot(payload)
-                newCustomHash = payload.sha256
-            }
+        }
+
+        // What Safari's content blockers can do
+        let file = CompiledSlotFile(url: await store.compiledSlotURL(for: .custom), slot: .custom)
+        let customHash: String?
+        do {
+            customHash = try file.exchangeEnd(from: end(of: old.activeRulesText), to: end(of: new.activeRulesText), orAdding: addedEnd, paused: new.exemptions)
+        } catch is CompiledSlotFile.Unexpected {
+            return try await updater.compileLocal(forceReloadAll: false).changedSlots
         }
 
         // What only Aspis: Extra can do
-        if !parsedDelta.proceduralRules.isEmpty {
-            let deltaBundle = WebExtensionCompiler().compile(
-                parsedLists: [parsedDelta],
-                enableBaselineTrackingCleanup: false
-            )
-            if deltaBundle.activeProceduralCount > 0 {
-                let merged = existingBundle.mergingProcedural(from: deltaBundle)
+        var bundleHash: String?
+        if let added, !added.proceduralRules.isEmpty {
+            guard let bundle = await store.loadWebExtensionBundle() else {
+                return try await updater.compileLocal(forceReloadAll: false).changedSlots
+            }
+            let more = WebExtensionCompiler().compile(parsedLists: [added], enableBaselineTrackingCleanup: false)
+            if more.activeProceduralCount > 0 {
+                let merged = bundle.mergingProcedural(from: more)
                 _ = try await store.saveWebExtensionBundle(merged)
-                newBundleHash = merged.sha256
+                bundleHash = merged.sha256
             }
         }
 
-        if newCustomHash != nil || newBundleHash != nil {
-            try await store.mutateConfiguration { [newCustomHash, newBundleHash] config in
-                if let newCustomHash {
-                    config.compiledSlotHashes[.custom] = newCustomHash
-                }
-                if let newBundleHash {
-                    config.webExtensionBundleHash = newBundleHash
-                }
+        if customHash != nil || bundleHash != nil {
+            try await store.mutateConfiguration { [bundleHash] settings in
+                if let customHash { settings.compiledSlotHashes[.custom] = customHash }
+                if let bundleHash { settings.webExtensionBundleHash = bundleHash }
             }
         }
-
-        return newCustomHash == nil ? [] : [.custom]
-    }
-
-    /// Takes one selector out of the `.custom` slot, where it can share a rule with others of its website.
-    private func unpatchHiddenPartOrCompile(_ part: HiddenPart) async throws -> [ContentBlockerSlot] {
-        let parsed = FilterParser().parse(part.rule, listID: ParsedFilterList.ownRulesID, slot: .custom)
-        let customURL = await store.compiledSlotURL(for: .custom)
-        guard let own = SafariRuleCompiler().compile(parsedLists: [parsed]).payloads[.custom],
-              let hide = try? JSONDecoder().decode([SafariContentBlockerRule].self, from: own.jsonData).first,
-              let shown = hide.action.selector.map(CSSSelectorValidator.splitList),
-              let data = try? Data(contentsOf: customURL),
-              var rules = try? JSONDecoder().decode([SafariContentBlockerRule].self, from: data),
-              let index = rules.firstIndex(where: {
-                  $0.trigger == hide.trigger
-                      && Set(shown).isSubset(of: CSSSelectorValidator.splitList($0.action.selector ?? ""))
-              })
-        else {
-            return try await updater.compileLocal(forceReloadAll: false).changedSlots
-        }
-
-        let others = CSSSelectorValidator.splitList(rules[index].action.selector ?? "").filter { !shown.contains($0) }
-        if others.isEmpty {
-            rules.remove(at: index)
-        } else {
-            rules[index] = hide.hiding(others)
-        }
-        let payload = CompiledSlotPayload(slot: .custom, rules: rules)
-        _ = try await store.saveCompiledSlot(payload)
-        try await store.mutateConfiguration { $0.compiledSlotHashes[.custom] = payload.sha256 }
-        return [.custom]
+        return customHash == nil ? [] : [.custom]
     }
 }
 

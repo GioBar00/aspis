@@ -63,7 +63,7 @@ enum FilterListContentCheck {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if trimmed.hasPrefix("!") {
                 hasInclude = hasInclude || trimmed.hasPrefix("!#include ")
-            } else if !trimmed.isEmpty, trimmed != "#", !trimmed.hasPrefix("# "), !FilterPreprocessor.isHeader(trimmed) {
+            } else if !trimmed.isEmpty, trimmed != "#", !trimmed.hasPrefix("# "), !FilterListMetadata.isHeader(trimmed) {
                 rules += 1
             }
         }

@@ -1,13 +1,13 @@
 {
-  "originHash" : "bb3fa2f6ac739f38ef79fed906ae174fe27faf460a70422716be5b8ea8bf5e85",
+  "originHash" : "95266adfcb49d16a87ffe89b869c0c8aafd697899a474cb79df6a0926f81c4bf",
   "pins" : [
     {
       "identity" : "aspis-engine",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/GioBar00/aspis-engine",
       "state" : {
-        "revision" : "10d6e5147a7369c578dfdd6d1ee4fdec99a3e09a",
-        "version" : "0.1.0"
+        "revision" : "011721f884ce7cb5fed4006ed91fef78242f20f1",
+        "version" : "0.2.0"
       }
     },
     {

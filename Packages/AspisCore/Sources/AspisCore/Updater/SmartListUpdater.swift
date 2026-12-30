@@ -383,7 +383,7 @@ public actor SmartListUpdater {
                 text = newText
                 patchBytes += bytes
                 appliedPatches += 1
-                let nextPath = FilterPreprocessor.extractMetadata(from: newText).diffPath
+                let nextPath = FilterListMetadata(of: newText).diffPath
                 if nextPath == diffPath { break patching }
                 diffPath = nextPath
             case .upToDate:
@@ -397,7 +397,7 @@ public actor SmartListUpdater {
         // Upstream deletes old patches, so once the list has expired a missing patch proves nothing.
         guard appliedPatches > 0 || (isUpToDate && state.isFullListFresh(at: now)) else { return nil }
 
-        let metadata = FilterPreprocessor.extractMetadata(from: text)
+        let metadata = FilterListMetadata(of: text)
         let recheckInterval = metadata.diffExpiresSeconds ?? min(defaultIntervalSeconds, 21_600)
         state.diffExpiresAt = now.addingTimeInterval(recheckInterval)
         state.clearFailures()
@@ -526,7 +526,7 @@ public actor SmartListUpdater {
                     continue
                 }
 
-                let metadata = FilterPreprocessor.extractMetadata(from: text)
+                let metadata = FilterListMetadata(of: text)
                 state.etag = result.etag
                 state.lastModified = result.lastModified
                 state.etagOriginURLString = url.absoluteString
