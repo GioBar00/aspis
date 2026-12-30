@@ -19,7 +19,7 @@ public struct DerivedState: Codable, Equatable, Sendable {
     public var webExtensionBundleHash: String?
     public var dnsBlocklistHash: String?
     public var lastCompilationReport: CompilationReport?
-    /// `RuleCompilerRevision.current` of the app that produced the compiled files.
+    /// `CompiledRulesRevision.current` of the app that produced the compiled files.
     public var compilerRevision: Int?
     public var compiledChoices: String?
     public var lastSyncAttemptAt: Date?

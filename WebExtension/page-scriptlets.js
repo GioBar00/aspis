@@ -1,6 +1,6 @@
 /* The scriptlets, which run among the page's own scripts.
- * `scripts/build-page-scriptlets.sh` makes `WebExtension/page-scriptlets.js` from this file, `shared` and `groups`: a page
- * gets one function, but each group stands alone. Change the files in `Scriptlets`, never the result.
+ * `scripts/build-page-scriptlets.sh` of https://github.com/GioBar00/aspis-engine makes the finished file from the parts in `Scriptlets`:
+ * a page gets one function, but each group stands alone. Change the parts, never the result.
  *
  * Only the functions below can run. Filter lists supply a scriptlet
  * name and string arguments; no JavaScript text from a list is ever evaluated.
@@ -18,7 +18,7 @@
  *
  * Copyright (C) 2026 Giovanni Barbiero. GPL-3.0-or-later, with the additional terms in COPYRIGHT.md.
  * Contains functions ported from uBlock Origin (https://github.com/gorhill/uBlock) and changed for Aspis in 2026:
- * Copyright (C) 2019-present Raymond Hill and contributors, GPL-3.0-or-later. See NOTICE.txt.
+ * Copyright (C) 2019-present Raymond Hill and contributors, GPL-3.0-or-later. The notices that come with this file name all of them.
  */
 (() => {
   "use strict";

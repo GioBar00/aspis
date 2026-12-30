@@ -3,7 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 @testable import AspisCore
-@testable import AspisEngine
+import AspisEngine
 @testable import AspisExtensionKit
 import Foundation
 import Testing
@@ -237,11 +237,11 @@ struct StoredStateTests {
     @Test("Rules from another compiler version are rebuilt, at launch or by the next sync")
     func compilerUpdateRebuilds() async throws {
         let (updater, store) = try await makeSyncedInstall()
-        _ = try await store.mutateConfiguration { $0.compilerRevision = RuleCompilerRevision.current - 1 }
+        _ = try await store.mutateConfiguration { $0.compilerRevision = CompiledRulesRevision.current - 1 }
 
         #expect(try await updater.needsLocalCompile())
         _ = try await updater.syncAndCompile(now: start.addingTimeInterval(60))
-        #expect(await store.loadConfiguration().compilerRevision == RuleCompilerRevision.current)
+        #expect(await store.loadConfiguration().compilerRevision == CompiledRulesRevision.current)
         #expect(try await !updater.needsLocalCompile())
     }
 

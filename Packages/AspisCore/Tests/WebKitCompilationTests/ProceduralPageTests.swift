@@ -3,8 +3,9 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 #if os(macOS)
+import AspisWebKitTesting
 @testable import AspisCore
-@testable import AspisEngine
+import AspisEngine
 import AspisModel
 import Foundation
 import Testing

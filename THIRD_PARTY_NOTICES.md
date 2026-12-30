@@ -4,7 +4,7 @@ The code of Aspis is under the GNU GPL, version 3 or later ([COPYRIGHT.md](COPYR
 same projects are in the app under Settings → Acknowledgements (`Aspis/Features/Settings/Help/HelpView.swift`) and in
 `WebExtension/NOTICE.txt`, which ships with Aspis: Extra: change them together.
 
-Aspis uses one library, Sparkle, and only on the Mac outside the App Store. It uses no third-party font or image. Its icons and artwork are its own and not under the GPL: [ARTWORK.md](ARTWORK.md).
+Aspis uses one library of others, Sparkle, and only on the Mac outside the App Store. Its filter engine is [a repository of its own](https://github.com/GioBar00/aspis-engine), under the same terms. It uses no third-party font or image. Its icons and artwork are its own and not under the GPL: [ARTWORK.md](ARTWORK.md).
 
 ## Shipped inside the app
 
@@ -16,9 +16,8 @@ licences: the full text is in `Aspis/Sparkle-LICENSE.txt` and in the app. Source
 
 ### uBlock Origin
 
-- **Code**: `WebExtension/page-scriptlets.js`, made from the files in `Scriptlets`, contains functions ported from uBlock Origin's scriptlets, changed for Aspis
-  in 2026. The list of safe cookie values there and in
-  `Packages/AspisCore/Sources/AspisEngine/Scriptlets/ScriptletGroup+Storage.swift` is uBlock Origin's too. The names, arguments and
+- **Code**: `WebExtension/page-scriptlets.js`, made from the files in `Scriptlets` of [the engine](https://github.com/GioBar00/aspis-engine), contains functions ported from uBlock Origin's
+  scriptlets, changed for Aspis in 2026. The list of safe cookie values there and in the engine's `ScriptletGroup+Storage.swift` is uBlock Origin's too. The names, arguments and
   behaviour of all scriptlets follow uBlock Origin's, so that its lists work.
   Copyright © 2019-present Raymond Hill and contributors. GPL-3.0-or-later. Source: <https://github.com/gorhill/uBlock>
 - **Rules**: most of `WebExtension/snapshot/` is generated from the uBlock filters; the versions are in `index.json`. The YouTube
@@ -28,7 +27,7 @@ licences: the full text is in `Aspis/Sparkle-LICENSE.txt` and in the app. Source
 
 ### Mozilla Firefox
 
-`Scriptlets/programs/google-ima.js`, which is also in `WebExtension/page-scriptlets.js`, stands in for Google's program for video ads. Parts of it follow Firefox's stand-in,
+`google-ima.js` of the engine, which is also in `WebExtension/page-scriptlets.js`, stands in for Google's program for video ads. Parts of it follow Firefox's stand-in,
 as changed for uBlock Origin. By Mozilla and contributors. [MPL-2.0](https://mozilla.org/MPL/2.0/), which allows its use in a work under the GPL.
 Source: <https://github.com/gorhill/uBlock/blob/master/src/web_accessible_resources/google-ima.js>
 

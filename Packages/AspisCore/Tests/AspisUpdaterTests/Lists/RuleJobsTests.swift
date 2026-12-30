@@ -4,7 +4,7 @@
 
 @testable import AspisCore
 import AspisDNS
-@testable import AspisEngine
+import AspisEngine
 import Foundation
 import Testing
 
@@ -219,7 +219,7 @@ struct RuleJobsTests {
             async let update = jobs.update(.everyList)
             _ = await (build, update)
             #expect(["one", "two", "three"].allSatisfy(rules(for: .ads).contains))
-            #expect(await store.loadConfiguration().compilerRevision == RuleCompilerRevision.current)
+            #expect(await store.loadConfiguration().compilerRevision == CompiledRulesRevision.current)
         }
     }
 
