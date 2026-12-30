@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
-@_exported import AspisModel
 import Foundation
 
 /// Metadata extracted from standard uBlock Origin / Adblock Plus filter list headers.

@@ -3,6 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 @testable import AspisCore
+@testable import AspisEngine
 import AspisModel
 import Foundation
 import Testing
@@ -42,7 +43,7 @@ struct WebsiteExceptionTests {
             FilterParser().parse("||ads.test^", listID: "a", slot: .ads), FilterParser().parse("||spy.test^", listID: "p", slot: .privacy)
         ]
         let exemptions = WebsiteExemptions(paused: ["paused.test"], exceptions: [WebsiteException(website: "shop.test", parts: [.ads, .links])])
-        let output = SafariRuleCompiler().compile(parsedLists: lists, exemptions: exemptions)
+        let output = SafariRuleCompiler().compile(parsedLists: lists, paused: exemptions.bySlot)
         for slot in ContentBlockerSlot.allCases {
             let json = try #require(output.payloads[slot]?.jsonData)
             let last = try #require(JSONDecoder().decode([SafariContentBlockerRule].self, from: json).last)

@@ -3,6 +3,7 @@
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
 import AspisCore
+import AspisEngine
 import Foundation
 import Observation
 

@@ -7,7 +7,7 @@ import Foundation
 extension RandomAccessCollection where Self: Sendable, Element: Sendable, Index == Int {
     /// `map` on all processor cores, with the results in the same order. For work without side effects.
     /// - Parameter chunk: How many elements one core takes at once: enough that sharing out costs less than the work.
-    func concurrentMap<Result: Sendable>(chunk: Int = 1, _ transform: @Sendable (Element) -> Result) -> [Result] {
+    public func concurrentMap<Result: Sendable>(chunk: Int = 1, _ transform: @Sendable (Element) -> Result) -> [Result] {
         let chunks = (count + chunk - 1) / chunk
         guard chunks > 1 else { return map(transform) }
         return [Result](unsafeUninitializedCapacity: count) { buffer, initialized in

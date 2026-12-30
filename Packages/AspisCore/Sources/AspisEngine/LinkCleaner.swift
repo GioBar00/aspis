@@ -17,17 +17,11 @@ public struct LinkCleaner: Sendable {
     /// - Parameters:
     ///   - bundle: Without one, only the best known codes are removed.
     ///   - paused: The websites that `bundle` leaves alone because of the user's choice.
-    init(bundle: WebExtensionRuleBundle?, paused: [String] = []) {
+    public init(bundle: WebExtensionRuleBundle?, paused: [String] = []) {
         let all = bundle.map { paused.isEmpty ? $0 : $0.patchingAllowlist(oldAllowlist: paused, newAllowlist: []) }?.dnrRemoveParamRules ?? []
         rules = all.filter { $0.sparedWebsites == nil }
         spared = all.lazy.compactMap(\.sparedWebsites).first ?? []
         known = rules.contains { $0.id < WebExtensionCompiler.firstListDNRRuleID } ? [] : Set(WebExtensionCompiler.baselineTrackingParams)
-    }
-
-    /// With the rules on this device.
-    public init(store: any AspisStoring) async {
-        let settings = await store.loadConfiguration()
-        self.init(bundle: await store.loadWebExtensionBundle(), paused: settings.exemptions.websites(without: .links))
     }
 
     /// The link itself if there is nothing to remove.

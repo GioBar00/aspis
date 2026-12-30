@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+import AspisEngine
 import Foundation
 import WebKit
 
@@ -53,10 +54,10 @@ public enum WebKitRuleListBisector {
             let selectors = parts.count > 1 ? parts : [rawSelector]
             let valid = selectors.filter {
                 if CSSSelectorValidator.isValidWebKitSelector($0) { return true }
-                dropped.append(hiding($0, like: rule))
+                dropped.append(rule.hiding([$0]))
                 return false
             }
-            if !valid.isEmpty { preSanitized.append(hiding(valid.joined(separator: ", "), like: rule)) }
+            if !valid.isEmpty { preSanitized.append(rule.hiding(valid)) }
         }
 
         await bisect(preSanitized[...], encoder: encoder, store: store, kept: &kept, dropped: &dropped)
@@ -91,11 +92,11 @@ public enum WebKitRuleListBisector {
             }
             var keptParts: [SafariContentBlockerRule] = []
             await bisect(
-                parts.map { hiding($0, like: first) }[...],
+                parts.map { first.hiding([$0]) }[...],
                 encoder: encoder, store: store, kept: &keptParts, dropped: &dropped
             )
             if !keptParts.isEmpty {
-                kept.append(hiding(keptParts.compactMap(\.action.selector).joined(separator: ", "), like: first))
+                kept.append(first.hiding(keptParts.compactMap(\.action.selector)))
             }
             return
         }
@@ -126,9 +127,5 @@ public enum WebKitRuleListBisector {
             try? await store.removeContentRuleList(forIdentifier: id)
             return false
         }
-    }
-
-    private static func hiding(_ selector: String, like rule: SafariContentBlockerRule) -> SafariContentBlockerRule {
-        SafariContentBlockerRule(trigger: rule.trigger, action: .init(type: .cssDisplayNone, selector: selector))
     }
 }

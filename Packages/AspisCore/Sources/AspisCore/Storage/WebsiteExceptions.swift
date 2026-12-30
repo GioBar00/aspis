@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of Aspis. Additional terms (credit, name and icon, app stores): COPYRIGHT.md
 
+import AspisEngine
 import AspisModel
 
 /// A part of Aspis that can be left out on one website, where it breaks something. The names are saved, and Aspis: Extra has them too.
@@ -97,6 +98,11 @@ public struct WebsiteExemptions: Equatable, Sendable {
     /// The websites this blocker does nothing on.
     func websites(without slot: ContentBlockerSlot) -> [String] {
         WebsitePart.allCases.first { $0.slot == slot }.map(websites) ?? paused
+    }
+
+    /// The same for all blockers, as the engine takes it.
+    var bySlot: [ContentBlockerSlot: [String]] {
+        Dictionary(uniqueKeysWithValues: ContentBlockerSlot.allCases.map { ($0, websites(without: $0)) })
     }
 }
 

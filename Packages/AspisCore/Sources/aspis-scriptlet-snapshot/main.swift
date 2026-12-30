@@ -11,6 +11,7 @@
 // --render-only rebuild the shard files from the existing index.json and page-scriptlets.js (no lists needed)
 
 import AspisCore
+import AspisEngine
 import Foundation
 
 func fail(_ message: String) -> Never {
