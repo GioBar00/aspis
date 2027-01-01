@@ -475,6 +475,16 @@ struct DoHClientTests {
         DNSUpstreamEndpoint(name: hosts.joined(), urls: hosts.map { URL(string: "https://\($0).example/dns-query")! })
     }
 
+    @Test("When the network changes during a lookup, its next address is still asked")
+    func networkChange() async throws {
+        // The first address fails only after the change, and only that makes this ask the next.
+        let resolver = DoHUpstreamResolver(timeout: 0.5, hedgeDelay: .seconds(30), protocolClasses: [StubDoHServer.self])
+        async let reply = resolver.resolve(queryPacket: query("news.example"), endpoint: endpoint("silent-at-change", "good"))
+        while !StubDoHServer.seen.withLock({ $0.contains { $0.url?.host == "silent-at-change.example" } }) { try await Task.sleep(for: .milliseconds(1)) }
+        await resolver.resetConnections()
+        #expect(try await reply == Data(repeating: 7, count: 40))
+    }
+
     @Test("Sends a POST with the DNS message type")
     func request() async throws {
         let reply = try await resolver.resolve(queryPacket: query("a.example"), endpoint: endpoint("format"))
