@@ -2,16 +2,16 @@
 
 What changed for people who use Aspis. Version numbers follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.1] - 2027-01-01
 
-- **Filter lists are read about four times as fast.**
-- **A broken filter list can no longer make Aspis crash.** A line with hundreds of parts in one another did.
-- **What you hide stays hidden**, whatever the filter lists say, and your own rules stay when the lists get too large for Safari.
-- **Hiding a part is quicker**, and so is every update of the rules: Safari has about a quarter less to load.
-- **A part you hide on a page is hidden at once on every website.** On some, such as Reddit, it stayed visible until Aspis next updated its rules.
+- **The DNS Shield no longer crashes when the network changes**, for example from Wi-Fi to mobile data, while it looks up a name.
 - **The DNS Shield follows at once when you pause or resume a website in Safari.** Before, it did so only when you next opened Aspis. On a Mac, Aspis has to be
   running for it.
-- **The DNS Shield no longer crashes when the network changes**, for example from Wi-Fi to mobile data, while it looks up a name.
+- **A part you hide on a page is hidden at once on every website.** On some, such as Reddit, it stayed visible until Aspis next updated its rules.
+- **What you hide stays hidden**, whatever the filter lists say, and your own rules stay when the lists get too large for Safari.
+- **Aspis prepares its rules about eight times as fast**: on an iPhone 12 Pro Max in 0.6 instead of 5 seconds. Safari then has about a quarter less to load, and
+  hiding a part is quicker too.
+- **A broken filter list can no longer make Aspis crash.** A line with hundreds of parts in one another did.
 - **Links in Bing's search results lead straight to the page**, and a few more rules of uBlock Origin's lists work.
 
 ## [1.3.0] - 2026-12-30
