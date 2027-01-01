@@ -11,6 +11,7 @@ What changed for people who use Aspis. Version numbers follow [Semantic Versioni
 - **A part you hide on a page is hidden at once on every website.** On some, such as Reddit, it stayed visible until Aspis next updated its rules.
 - **The DNS Shield follows at once when you pause or resume a website in Safari.** Before, it did so only when you next opened Aspis. On a Mac, Aspis has to be
   running for it.
+- **The DNS Shield no longer crashes when the network changes**, for example from Wi-Fi to mobile data, while it looks up a name.
 - **Links in Bing's search results lead straight to the page**, and a few more rules of uBlock Origin's lists work.
 
 ## [1.3.0] - 2026-12-30

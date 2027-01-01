@@ -31,12 +31,10 @@ public enum DNSUpstreamError: Error, Sendable {
 /// needed to get to them. Redirects, cookies, caches and proxies are off.
 public final class DoHUpstreamResolver: DNSUpstreamResolving, Sendable {
     private struct State {
-        var session: URLSession
+        var connections: Connections
         /// The address that answered last, per endpoint. It is asked first next time.
         var preferredURLs: [String: URL] = [:]
     }
-
-    private static let maxResponseBytes = 16_384
 
     private let timeout: TimeInterval
     private let hedgeDelay: Duration
@@ -55,20 +53,12 @@ public final class DoHUpstreamResolver: DNSUpstreamResolving, Sendable {
         self.timeout = timeout
         self.hedgeDelay = hedgeDelay
         self.protocolClasses = protocolClasses
-        state = Mutex(State(session: Self.makeSession(timeout: timeout, protocolClasses: protocolClasses)))
-    }
-
-    deinit {
-        state.withLock { $0.session.finishTasksAndInvalidate() }
+        state = Mutex(State(connections: Connections(timeout: timeout, protocolClasses: protocolClasses)))
     }
 
     public func resetConnections() async {
-        let fresh = Self.makeSession(timeout: timeout, protocolClasses: protocolClasses)
-        let old = state.withLock { state in
-            defer { state = State(session: fresh) }
-            return state.session
-        }
-        old.finishTasksAndInvalidate()
+        let fresh = Connections(timeout: timeout, protocolClasses: protocolClasses)
+        state.withLock { $0 = State(connections: fresh) }
     }
 
     private enum Event: Sendable {
@@ -80,7 +70,7 @@ public final class DoHUpstreamResolver: DNSUpstreamResolving, Sendable {
     /// Asks the addresses of the endpoint one after another, each `hedgeDelay` after the previous one
     /// or as soon as that one fails, and returns the first answer.
     public func resolve(queryPacket: Data, endpoint: DNSUpstreamEndpoint) async throws -> Data {
-        let (session, preferred) = state.withLock { ($0.session, $0.preferredURLs[endpoint.name]) }
+        let preferred = state.withLock { $0.preferredURLs[endpoint.name] }
         var waiting = endpoint.urls
         if let preferred, let index = waiting.firstIndex(of: preferred) {
             waiting.insert(waiting.remove(at: index), at: 0)
@@ -108,9 +98,11 @@ public final class DoHUpstreamResolver: DNSUpstreamResolving, Sendable {
                 if !waiting.isEmpty {
                     let url = waiting.removeFirst()
                     running += 1
-                    group.addTask {
+                    group.addTask { [self] in
                         do {
-                            return .answer(url, try await Self.send(queryPacket, to: url, session: session))
+                            // The connections of this moment: the network may have changed since the address before.
+                            let connections = state.withLock { $0.connections }
+                            return .answer(url, try await connections.send(queryPacket, to: url))
                         } catch {
                             return .failure(error)
                         }
@@ -127,28 +119,16 @@ public final class DoHUpstreamResolver: DNSUpstreamResolving, Sendable {
             }
         }
     }
+}
 
-    private static func send(_ query: Data, to url: URL, session: URLSession) async throws -> Data {
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.httpBody = query
-        request.setValue("application/dns-message", forHTTPHeaderField: "Content-Type")
-        request.setValue("application/dns-message", forHTTPHeaderField: "Accept")
+/// The connections to the resolvers on one network. They close when the last request that uses them is done: `URLSession` ends the
+/// whole process if it gets a request after it was closed.
+private final class Connections: Sendable {
+    private static let maxResponseBytes = 16_384
 
-        let (bytes, response) = try await session.bytes(for: request, delegate: RedirectRefuser())
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard status == 200 else { throw DNSUpstreamError.badHTTPStatus(status) }
+    private let session: URLSession
 
-        var reply = Data()
-        for try await byte in bytes {
-            guard reply.count < maxResponseBytes else { throw DNSUpstreamError.responseTooLarge }
-            reply.append(byte)
-        }
-        guard reply.count >= DNSWireCodec.headerSize else { throw DNSUpstreamError.emptyResponse }
-        return reply
-    }
-
-    private static func makeSession(timeout: TimeInterval, protocolClasses: [AnyClass]) -> URLSession {
+    init(timeout: TimeInterval, protocolClasses: [AnyClass]) {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = timeout
         configuration.timeoutIntervalForResource = timeout
@@ -162,7 +142,30 @@ public final class DoHUpstreamResolver: DNSUpstreamResolving, Sendable {
         // A generic value: resolvers do not need to learn which app is asking.
         configuration.httpAdditionalHeaders = ["User-Agent": "DoH"]
         if !protocolClasses.isEmpty { configuration.protocolClasses = protocolClasses }
-        return URLSession(configuration: configuration)
+        session = URLSession(configuration: configuration)
+    }
+
+    deinit { session.finishTasksAndInvalidate() }
+
+    func send(_ query: Data, to url: URL) async throws -> Data {
+        defer { withExtendedLifetime(self) {} }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.httpBody = query
+        request.setValue("application/dns-message", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/dns-message", forHTTPHeaderField: "Accept")
+
+        let (bytes, response) = try await session.bytes(for: request, delegate: RedirectRefuser())
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard status == 200 else { throw DNSUpstreamError.badHTTPStatus(status) }
+
+        var reply = Data()
+        for try await byte in bytes {
+            guard reply.count < Self.maxResponseBytes else { throw DNSUpstreamError.responseTooLarge }
+            reply.append(byte)
+        }
+        guard reply.count >= DNSWireCodec.headerSize else { throw DNSUpstreamError.emptyResponse }
+        return reply
     }
 }
 
