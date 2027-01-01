@@ -11,7 +11,7 @@ import AspisEngine
 /// `CompiledRulesRevisionTests` fails when the rules change and this number does not.
 enum CompiledRulesRevision {
     /// Aspis's own part. Raise it when the rules change although the engine stays the same.
-    private static let ownPart = 0
+    private static let ownPart = 1
 
     static let current = RuleCompilerRevision.current * 100 + ownPart
 }

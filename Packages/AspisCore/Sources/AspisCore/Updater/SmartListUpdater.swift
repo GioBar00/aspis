@@ -619,8 +619,9 @@ public actor SmartListUpdater {
             // The extensions read names with a `*` from the settings; the table is only for whole names.
             if !clean.isEmpty, !DNSNames.isPattern(clean) { combinedDNSDomains.insert(clean) }
         }
+        // Not the paused websites: the extensions read them from the settings, and here they would stay after someone resumes one in Safari.
         let allowedDNSSet = Set(
-            (config.pausedWebsites + config.dnsShieldSettings.customAllowedDomains)
+            config.dnsShieldSettings.customAllowedDomains
                 .map(DNSDomainListCodec.normalizeDomain)
                 .filter { !$0.isEmpty && !DNSNames.isPattern($0) }
         ).union(output.dnsAllowedDomains)

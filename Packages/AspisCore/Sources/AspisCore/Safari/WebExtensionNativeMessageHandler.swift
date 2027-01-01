@@ -167,7 +167,7 @@ public actor WebExtensionNativeMessageHandler {
             return ["ok": false, "error": "Unknown add-on."]
         }
         try await store.mutateConfiguration { $0.addOns[addOn] = isOn }
-        BlockingSwitchNotice.post() // The app may show the switch right now.
+        SettingsNotice.changed.post() // The app may show the switch right now.
         return ["ok": true]
     }
 
@@ -316,7 +316,7 @@ public actor WebExtensionNativeMessageHandler {
             return config
         }
         let isReloaded = await reloadInSafari(config.slotsPendingSafariReload)
-        BlockingSwitchNotice.post()
+        SettingsNotice.changed.post()
         return ["ok": true, "reloadFailed": !isReloaded]
     }
 
@@ -333,7 +333,7 @@ public actor WebExtensionNativeMessageHandler {
         }
         return [
             "ok": true,
-            "reloadFailed": await reloadInSafari(try patchExemptionsOrCompile(from: old, to: new)) == false,
+            "reloadFailed": try await apply(new, insteadOf: old) == false,
             "domain": normalized,
             "isAllowlisted": new.paused.count > old.paused.count,
             "removedDomains": old.paused.filter { !new.paused.contains($0) }
@@ -350,7 +350,7 @@ public actor WebExtensionNativeMessageHandler {
                 config.endPauses()
                 return (old, config.exemptions)
             }
-            _ = await reloadInSafari(try patchExemptionsOrCompile(from: old, to: new))
+            _ = try await apply(new, insteadOf: old)
         } catch {
             AspisLog.safari.error("A pause could not be ended: \(error.localizedDescription, privacy: .public)")
         }
@@ -371,6 +371,7 @@ public actor WebExtensionNativeMessageHandler {
             return config.pauseEnd(on: website)
         }
         guard let end else { return ["ok": false, "error": "Not paused."] }
+        SettingsNotice.changed.post() // A running app waits for the end.
         return ["ok": true, "pauseEnd": Self.milliseconds(end)]
     }
 
@@ -385,7 +386,7 @@ public actor WebExtensionNativeMessageHandler {
             if let isPaused { config.setPaused(isPaused, on: website) }
             return (old, config.exemptions)
         }
-        return ["ok": true, "reloadFailed": await reloadInSafari(try patchExemptionsOrCompile(from: old, to: new)) == false]
+        return ["ok": true, "reloadFailed": try await apply(new, insteadOf: old) == false]
     }
 
     private func handleAddCustomRule(
@@ -433,7 +434,7 @@ public actor WebExtensionNativeMessageHandler {
             return (old, settings)
         }
         let changedSlots = try await patchOwnRulesOrCompile(from: old, to: new, adding: trimmed)
-        if !old.usesOwnRules { BlockingSwitchNotice.post() }
+        if !old.usesOwnRules { SettingsNotice.changed.post() }
         return ["ok": true, "reloadFailed": await reloadInSafari(changedSlots) == false, "rule": trimmed]
     }
 
@@ -530,6 +531,15 @@ public actor WebExtensionNativeMessageHandler {
     }
 
     // MARK: - Changing compiled rules
+
+    /// Lets everything follow a change of the websites where Aspis does nothing or less. Returns false if Safari did not take the rules.
+    private func apply(_ new: WebsiteExemptions, insteadOf old: WebsiteExemptions) async throws -> Bool {
+        let isAboutPauses = new.paused != old.paused
+        if isAboutPauses { SettingsNotice.pausesChanged.post() }
+        // Last, or the app would let Safari load the same rules a second time.
+        defer { if isAboutPauses { SettingsNotice.changed.post() } }
+        return await reloadInSafari(try patchExemptionsOrCompile(from: old, to: new))
+    }
 
     /// Puts the websites into the compiled files, where the last rule of each blocker names those it does nothing on. Compiles the lists
     /// if a file is missing. Returns the blockers that changed.
