@@ -1,4 +1,4 @@
 // Single source of truth for Aspis version & build numbers across all targets.
-ASPIS_MARKETING_VERSION = 1.3.0
+ASPIS_MARKETING_VERSION = 1.3.1
 // Raise this for every release: macOS replaces the running DNS extension only if its build number changed.
-ASPIS_BUILD_NUMBER = 35
+ASPIS_BUILD_NUMBER = 36
